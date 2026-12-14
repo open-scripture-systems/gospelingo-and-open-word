@@ -120,13 +120,16 @@ RINGMARK_STYLE = ('<!-- ows-ringmark: design/components.css -->\n<style>\n' +
 with open(os.path.join(DESIGN, 'motion.css'), encoding='utf8') as _f:
     # after the tokens and the components, so its transitions win; every page and the Study Workspace carry it
     MOTION_STYLE = '<!-- ows-motion: design/motion.css -->\n<style>\n' + _f.read() + '</style>\n'
+with open(os.path.join(DESIGN, 'chrome.css'), encoding='utf8') as _f:
+    # the site header and the site footer, on every page (after the tokens)
+    CHROME_STYLE = '<!-- ows-chrome: design/chrome.css -->\n<style>\n' + _f.read() + '</style>\n'
 # The section reveals of design/motion.css: a part of the page below the first screen rises once as it comes into view.
 # Nothing is hidden first: the class that animates is added only when the part enters the screen, so without this script
 # (or with less motion asked for, or in a browser without IntersectionObserver) the page is simply all there.
 MOTION_JS = """<script>
 (function () {
   if (!('IntersectionObserver' in window) || !window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var SEL = '.ows-page .wrap > section, .ows-page .wrap > h2, .ows-cards > li, .ows-duo > li, .ows-path > li, .ows-tracks > li, .ows-feature, .tool, .lc-list > li';
+  var SEL = '.ows-page .wrap > section:not(.ows-band), .ows-page .wrap > h2, .ows-cards > li, .ows-product, .ows-cols > li, .ows-index > li, .ows-il, .ows-tracks > li, .ows-feature, .tool, .lc-list > li';
   function start() {
     var fold = window.innerHeight, seen = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('ows-rise-in'); seen.unobserve(e.target); } });
@@ -221,48 +224,40 @@ CONTROLS = ('<div class="owsctl" data-ows-controls role="group" aria-label="Lang
             '<button type="button" class="owsbig-btn" data-ows-control="big" aria-pressed="false">'
             '<span class="owsbig-glyph" aria-hidden="true">Aa</span><span class="owsbig-lbl">Larger text</span></button></div>')
 CONTROLS_CSS = """<style>
-/* Header controls: one row, top right. Below 480px (600px in larger text) the bar stacks and the controls stay on top, right. */
-.a2bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-.a2bar-home { grid-template-columns: minmax(0, 1fr); }
+/* Header controls: the language menu and larger text, one row, top right of the site header (design/chrome.css lays
+   the header out). Rectangles with a thin border; the pressed one is filled with ink. */
 .owsctl { grid-column: -2; grid-row: 1; justify-self: end; display: flex; flex-wrap: nowrap; gap: var(--gap-ctl); align-items: center; }
 .owslang { position: relative; }
 /* drawn --ctl high (36 on phones), touch area --tap (the invisible edge of .ows-hit in design/components.css) */
-.owsglobe, .owsbig-btn { font: 600 15px/1 var(--font-ui); color: var(--ink); background: var(--sheet); border: 2px solid var(--ink); position: relative;
+.owsglobe, .owsbig-btn { font: 600 15px/1 var(--body); color: var(--ink); background: transparent; border: 1px solid var(--field-line); position: relative;
   min-height: var(--ctl); min-width: var(--tap); padding: 0 var(--ctl-pad); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0;
-  border-radius: var(--r-pill); }
+  border-radius: var(--r-ctl); }
 .owsglobe::after, .owsbig-btn::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, var(--tap)); height: max(100%, var(--tap)); transform: translate(-50%, -50%); }
 .owsglobe-ic { display: block; flex: none; }
-.owsglobe[aria-expanded="true"] { background: var(--ink); color: var(--sheet); }
-/* the language menu: a list of the languages, each in its own language, under the globe; the current one filled with ink */
+.owsglobe[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+/* the language menu: a list of the languages, each in its own language, under the globe; the current one checked */
 .owslang-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; list-style: none; margin: 0; padding: 4px; min-width: 11em;
-  background: var(--sheet); border: 2px solid var(--ink); border-radius: var(--r-md); box-shadow: 0 6px 20px var(--ows-shadow); }
+  background: var(--sheet); border: 1px solid var(--ink); border-radius: var(--r-ctl); box-shadow: 0 6px 20px var(--ows-shadow); }
 .owslang-menu[hidden] { display: none; }
 .owslang-menu:not([hidden]) { animation: ows-rise var(--motion-fast) ease both; }
 .owslang-btn { display: flex; align-items: center; width: 100%; min-height: var(--tap); padding: 0 var(--sp-3); margin: 0; border: 0; border-radius: var(--r-sm);
-  font: 600 15px/1.2 var(--font-ui); color: var(--ink); background: transparent; cursor: pointer; text-align: start; }
+  font: 600 15px/1.2 var(--body); color: var(--ink); background: transparent; cursor: pointer; text-align: start; }
 .owslang-btn[lang="ja"] { font-family: var(--ja-sans); }
 .owslang-btn[lang="zh"] { font-family: var(--zh-sans); }
 .owslang-btn[aria-pressed="true"]::after { content: "\\2713"; margin-left: auto; padding-left: var(--sp-3); }
 @media (prefers-reduced-motion: reduce) { .owslang-menu:not([hidden]) { animation: none; } }
-.owsbig-btn { border-radius: var(--r-pill); }
-.owslang-btn:hover, .owsglobe:hover, .owsbig-btn:hover { background: var(--paper); }
+.owslang-btn:hover, .owsglobe:hover, .owsbig-btn:hover { background: var(--accent-soft); }
 .owsglobe[aria-expanded="true"]:hover { background: var(--ink); }
 .owslang-btn[aria-pressed="true"] { background: var(--paper); }
-.owsbig-btn[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+.owsbig-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
 .owslang-btn:focus-visible, .owsglobe:focus-visible, .owsbig-btn:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); position: relative; z-index: 1; }
 .a2bar .owsctl span { color: inherit; }
 .owsbig-glyph { font-weight: 700; }
 .owsbig-btn[aria-pressed="true"] .owsbig-glyph::after { content: "−"; margin-left: 2px; }
 .owsbig-btn[aria-pressed="false"] .owsbig-glyph::after { content: "+"; margin-left: 2px; }
-@media (max-width: 599px) {
+@media (max-width: 1023px) {
   .owsbig-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  html.owsbig .a2bar { grid-template-columns: minmax(0, 1fr); }
-  html.owsbig .owsctl { grid-column: 1; }
 }
-@media (max-width: 479px) { .a2bar { grid-template-columns: minmax(0, 1fr); } .owsctl { grid-column: 1; } }
-.a2links { grid-row: 1; }
-@media (max-width: 479px) { .a2links { grid-row: 2; } }
-@media (max-width: 599px) { html.owsbig .a2links { grid-row: 2; } }
 </style>
 """
 # The draft line of a language (design/components.md): its lines and the Draft label's, read from design/components.css
@@ -275,10 +270,68 @@ LANGDRAFT_STYLE = ('<!-- ows-langdraft: design/components.css -->\n<style>\n' + 
 if any(c in DRAFT_LANGS for c in CODES):
     CONTROLS_CSS += LANGDRAFT_STYLE
 
-HOME_BTN = ('<style>.a2home{{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 8px;border:1px solid currentColor;border-radius:999px;font-weight:600;text-decoration:none}}'
+# The site header (design/components.md, "Site header"): the ring and the group's name lead home, then the four places
+# of the site, then the controls. The same on every page; the page it is on is marked with aria-current by site_bar().
+NAV_LINKS = (('#glance', 'Beta products', None), ('tools/', 'Tools', 'tools'), ('projects/', 'Projects', 'projects'), ('join/', 'Join us', 'join'))
+
+
+def site_bar(home, folder=''):
+    """The site header for a page that is `home` below the site root; `folder` marks the current place."""
+    links = ''.join('<a href="%s%s"%s>%s</a>' % (home, href, ' aria-current="page"' if here is not None and here == folder else '', name)
+                    for href, name, here in NAV_LINKS)
+    return ('<nav class="a2bar" aria-label="Site"><a class="brandname" href="%s">%s<span>Open Scripture Systems</span></a>'
+            '<div class="a2links">%s</div>%s</nav>\n' % (home, brand_mark(home, 30), links, CONTROLS))
+
+
+def site_foot(home, by, with_ws=True):
+    """The site footer (design/components.md, "Site footer"): who signs the page, where else to find the group, three
+    short lists of places, then the credit to the open sources and the lines every page carries."""
+    def col(title, rows):
+        return ('<div><p class="ows-foot-h">%s</p><ul>%s</ul></div>' % (title, ''.join('<li><a href="%s%s">%s</a></li>' % (home, h, n) for h, n in rows)))
+    nav = (col('What we make', (('learn/', learn_pack.NAME), ('workspace/' if with_ws else 'workshop/', 'Open Word'), ('tools/', 'Tools'), ('projects/', 'Projects')))
+           + col('The group', (('join/', 'Join us'), ('read/', 'Read the whole story'), ('why/', 'Why we build each project')))
+           + col('In the open', (('sources/', 'Sources and licences'), ('updates/', 'Updates'), ('design/', 'Design system'))))
+    return ('<footer><div class="ows-foot"><div class="ows-foot-who"><p class="a2foot a2by">' + brand_mark(home, 40) + '<span>' + by + '</span></p>'
+            '<p class="a2foot">A volunteer group, not a company. Not affiliated with any Bible publisher or Bible software company.</p>'
+            + social(home) + '</div><nav class="ows-foot-nav" aria-label="More of the site">' + nav + '</nav>'
+            '<div class="ows-foot-legal">' + CREDIT.format(home=home)
+            + '<p class="a2foot">We are always open to correction and feedback on everything here.</p>' + NO_DATA_P.strip() + '</div></div></footer>\n')
+
+
+# The older home button, still used by the Freedom Bible review page (scripts/build_public_review.py), which has its own header.
+HOME_BTN = ('<style>.a2home{{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 8px;border:1px solid currentColor;border-radius:var(--r-ctl);font-weight:600;text-decoration:none}}'
             '.a2home .a2ico{{flex:none}}.brandname{{font-weight:600}}</style><a class="a2home" href="{home}">' + HOUSE + '<span>Home</span></a>')
 WS_LINK = '<a class="a2ws" href="{home}workspace/">Open Word</a>'
 WS_LINK_CSS = '<style>.a2bar .a2ws { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }</style>\n'
+
+
+# One verse on the home page for a visitor to try (design/components.md, "Interlinear"): John 1:1 from the Interlinear
+# Reader's own data (frontends/reader/data, made by scripts/export_reader.py): the Greek in its own order, the reading,
+# and the English of the Berean Standard Bible under each word. The Japanese under each word is a plain gloss of the
+# Greek word written for this page, not the text of any Japanese Bible.
+IL_GLOSS_JA = {'G1722': '〜に', 'G0746': '初め', 'G1510': 'あった', 'G3588': '（冠詞）', 'G3056': 'ことば', 'G2532': 'そして', 'G4314': '〜と共に', 'G2316': '神'}
+IL_PARSE_JA = {'Preposition': '前置詞', 'Conjunction': '接続詞',
+               'Noun - Dative Feminine Singular': '名詞、与格・女性・単数', 'Noun - Nominative Masculine Singular': '名詞、主格・男性・単数',
+               'Noun - Accusative Masculine Singular': '名詞、対格・男性・単数',
+               'Verb - Imperfect Indicative Active - 3rd Person Singular': '動詞、未完了過去・直説法・能動態・三人称単数',
+               'Article - Nominative Masculine Singular': '冠詞、主格・男性・単数', 'Article - Accusative Masculine Singular': '冠詞、対格・男性・単数'}
+
+
+def home_interlinear():
+    with open(os.path.join(F, 'reader', 'data', 'Jhn.1.json'), encoding='utf8') as f:
+        d = json.load(f)
+    num, english, greek = d['v'][0][0], d['v'][0][1], d['v'][0][2]
+    assert num == 1
+    rows = []
+    for i, w in enumerate(greek):
+        en, g, t, pi, strong = english[w] if isinstance(w, int) else [''] + list(w)
+        parse = d['p'][pi]
+        rows.append('<li><button type="button" class="ows-il-w" aria-pressed="false" style="--i:%d" data-s="%s" data-p="%s" data-pj="%s">'
+                    '<span class="g" lang="grc">%s</span><span class="t">%s</span>'
+                    '<span class="e ows-en">%s</span><span class="e ows-ja" lang="ja">%s</span></button></li>'
+                    % (i, strong, html.escape(parse), IL_PARSE_JA[parse], html.escape(g), html.escape(t),
+                       html.escape(en.rstrip('.,')) or '(no word of its own)', IL_GLOSS_JA[strong]))
+    return '<ol class="ows-il-words" translate="no">\n      ' + '\n      '.join(rows) + '\n    </ol>'
 
 
 def links():
@@ -301,20 +354,20 @@ def feedback_config():
 FEEDBACK = """<!-- ows-feedback -->
 <style>
 .owsfb-btn { position: fixed; z-index: 50; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  font: 600 14px system-ui, -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif; color: var(--ows-fab-ink); background: var(--ows-fab-bg); border: 2px solid var(--ows-fab-ink);
-  border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer; box-shadow: 0 2px 10px var(--ows-shadow); }
+  font: 600 14px system-ui, -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif; color: var(--ows-fab-ink); background: var(--ows-fab-bg); border: 1px solid var(--ows-fab-ink);
+  border-radius: var(--r-ctl, 4px); padding: 8px 14px; min-height: 40px; cursor: pointer; box-shadow: 0 2px 10px var(--ows-shadow); }
 .owsfb-btn:focus-visible, .owsfb button:focus-visible, .owsfb textarea:focus-visible, .owsfb input:focus-visible { outline: 3px solid var(--ows-fab-focus); outline-offset: 2px; }
 .owsfb { position: fixed; z-index: 51; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   width: min(380px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; box-sizing: border-box; padding: 16px;
   font: 15px/1.6 system-ui, -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif; color: var(--ows-panel-ink); background: var(--ows-panel-bg); border: 1px solid var(--ows-panel-line);
-  border-radius: 14px; box-shadow: 0 8px 30px var(--ows-shadow-strong); }
+  border-radius: var(--r-md, 6px); box-shadow: 0 8px 30px var(--ows-shadow-strong); }
 .owsfb h2 { font: 650 17px/1.3 system-ui, -apple-system, "Hiragino Sans", sans-serif !important; margin: 0 0 6px; letter-spacing: 0; }
 .owsfb p { margin: 0 0 10px; font-size: 14px; color: var(--ows-panel-muted); }
 .owsfb label { display: block; font-size: 14px; font-weight: 600; margin: 8px 0 4px; }
-.owsfb textarea, .owsfb input { width: 100%; box-sizing: border-box; font: inherit; color: inherit; background: var(--ows-field-bg); border: 1px solid var(--ows-field-line); border-radius: 8px; padding: 8px; }
+.owsfb textarea, .owsfb input { width: 100%; box-sizing: border-box; font: inherit; color: inherit; background: var(--ows-field-bg); border: 1px solid var(--ows-field-line); border-radius: var(--r-ctl, 4px); padding: 8px; }
 .owsfb textarea { min-height: 110px; resize: vertical; }
 .owsfb .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
-.owsfb button { font: 600 15px system-ui, sans-serif; min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 2px solid var(--ows-panel-ink); background: var(--ows-panel-bg); color: var(--ows-panel-ink); cursor: pointer; }
+.owsfb button { font: 600 15px system-ui, sans-serif; min-height: 44px; padding: 8px 16px; border-radius: var(--r-ctl, 4px); border: 1px solid var(--ows-panel-ink); background: var(--ows-panel-bg); color: var(--ows-panel-ink); cursor: pointer; }
 .owsfb button.send { background: var(--ows-panel-ink); color: var(--ows-panel-bg); }
 .owsfb .msg { font-weight: 600; color: var(--ows-panel-ink); }
 /* dark mode: the --ows-* tokens change with the theme (design/tokens.css) */
@@ -665,6 +718,8 @@ DESCRIBE_JA = {
 NO_DATA = 'This site collects no data about you: no accounts, no cookies, no analytics.'
 NO_DATA_JA = 'このサイトは利用者のデータを集めません。アカウントも、クッキーも、アクセス解析もありません。'
 NO_DATA_P = '<p class="a2foot ows-nodata">' + NO_DATA + '</p>\n'
+# Who the site is built on, text links only, no logos and no partner wording (private outreach note, 2026-12-10)
+CREDIT = ('<p class="a2foot a2credit">Built with open data from <a href="https://www.stepbible.org/">STEP Bible</a>, <a href="https://www.unfoldingword.org/">unfoldingWord</a>, <a href="https://www.biblica.com/">Biblica</a>, <a href="https://www.openbible.info/">OpenBible.info</a>, <a href="https://ebible.org/">eBible.org</a>, the <a href="https://github.com/openscriptures/HebrewLexicon">Open Scriptures Hebrew Bible Project</a>, <a href="https://github.com/ubsicap/ubs-open-license">United Bible Societies</a> and the <a href="https://berean.bible/">Berean Bible</a>. None of them made or endorse this site. <a href="{home}sources/">Every source and its licence</a>.</p>')
 
 
 def titles(folder, page_title):
@@ -894,7 +949,7 @@ UPDATES_JS = """<!-- ows-updates -->
   padding: 6px max(12px, env(safe-area-inset-right, 0px)) 6px max(12px, env(safe-area-inset-left, 0px));
   font: 500 14px/1.4 system-ui, -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif; background: var(--ows-notice-bg); color: var(--ows-notice-ink); border-bottom: 1px solid var(--ows-notice-line); }
 .owsup a { color: inherit; font-weight: 700; }
-.owsup button { font: inherit; line-height: 1; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 999px;
+.owsup button { font: inherit; line-height: 1; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: var(--r-ctl, 4px);
   min-width: 32px; min-height: 32px; padding: 0 8px; cursor: pointer; }
 .owsup a:focus-visible, .owsup button:focus-visible { outline: 3px solid var(--ows-notice-focus); outline-offset: 2px; }
 </style>

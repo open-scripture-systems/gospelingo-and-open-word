@@ -31,22 +31,30 @@ class SiteTests(unittest.TestCase):
         # 2026-12-07: the home page is Glance, told with pictures and few words; the long text is read/
         home, read = page(), page('read')
         body = home.split('<div class="wrap"', 1)[1].split('<footer', 1)[0]
-        self.assertIn('<a class="ows-btn ows-btn-main" href="#glance">Glance: one minute</a><a class="ows-btn" href="./read/">Read: the whole story</a>', body)
+        # 2026-12-14 redesign (the group's owner: "bubbly, weak, and unprofessional", "turn it into a professional digital
+        # ministry group"): the home page is a stack of bands. It opens with the one sentence that says what the group
+        # is, one main button (Join us) and a text link down to the products; the marks, the "What is inside" details and
+        # the three drawings left the page, so the assertions about them left this test.
+        self.assertIn('<h1 class="ows-statement-h">A digital software and language ministry group, building open source tools '
+                      'to equip the body of Christ to connect across language barriers.</h1>', body)
+        self.assertIn('<a class="ows-btn ows-btn-main" href="./join/">Join us</a><a class="ows-go" href="#glance">See what we are building</a>', body)
         self.assertLess(body.index('href="#glance"'), body.index('id="glance"'))  # the choice comes first
-        self.assertEqual(body.count('<li class="ows-card">'), 2)  # two projects only
+        self.assertEqual(body.count('<li class="ows-product">'), 2)  # two beta products only
+        self.assertEqual(body.count('class="ows-btn ows-btn-main"'), 2)  # one main action: Join us at the top, the form on the signal band
         self.assertIn('id="projects"', body)
         for href in ('./learn/', './workspace/', './join/#form', './join/#propose', './join/#roles', './sources/'):
             self.assertIn('href="%s"' % href, body, href)
         self.assertGreater(body.rindex('href="./read/"'), body.index('id="find"'))  # at its end it offers Read
-        # each project is shown by its mark (the ring with a G, the ring with an O), large, and the mark is a way into the same link
-        for letter, href, name in (('g', './learn/', 'Gospelingo'), ('o', './workspace/', 'Open Word')):  # Open Word opens the study space (2026-12-14)
-            self.assertIn('<a class="plogo" href="%s" tabindex="-1" aria-hidden="true">' % href, body)
-            # 2026-12-14: the mark is two layers (ows-ringmark), the plain ring that turns and the letter that stays upright
-            self.assertIn('<a class="plogo" href="%s" tabindex="-1" aria-hidden="true"><span class="ows-ringmark"><picture class="ows-ring">' % href, body)
-            self.assertIn('<img src="./brand/letter-%s.svg" width="128" height="128" alt=""' % letter, body)
+        # each product is shown by a real picture of its own screen, taken from the built site, in the page's language
+        for shot, href, name in (('gospelingo', './learn/', 'Gospelingo'), ('openword', './workspace/', 'Open Word')):
+            for lang in ('en', 'ja'):
+                self.assertIn('src="./shots/%s-%s.webp" width="1200" height="750"' % (shot, lang), body)
+                self.assertGreater(os.path.getsize(os.path.join(SITE, 'shots', '%s-%s.webp' % (shot, lang))), 10000)
             self.assertIn('<h3><a href="%s">%s</a>' % (href, name), body)
-        self.assertEqual(body.count('<details class="ows-more"><summary>What is inside</summary>'), 2)  # the detail is one step away, not gone
-        self.assertEqual(body.count('<svg class="ows-pic"'), 3)  # the three steps are drawings with one word each
+        # the call the owner asked for, over the ring, and one verse to try in place
+        for line in ('Break down the Jericho walls.', 'Break down the language barriers.', 'Connect the body of Christ.'):
+            self.assertIn('<span>%s</span>' % line, body)
+        self.assertEqual(body.count('<button type="button" class="ows-il-w"'), 17)  # John 1:1, one button per Greek word
         for s in (body, read):  # the groups we work beside, and where else to find us
             self.assertIn('<a href="https://faithtech.com">FaithTech</a> and <a href="https://un-dark.io/">Un-dark</a>', s)  # Kentaro, 2026-12-07: "keep Undark on the site"
             # the other sites' own marks, each with its name as text and a name for screen readers
@@ -58,9 +66,9 @@ class SiteTests(unittest.TestCase):
         for folder in ('join', 'workshop', 'reader', 'sources'):  # and in the footer of every page
             self.assertIn('aria-label="Open Scripture Systems on LinkedIn"', page(folder).split('<footer', 1)[1], folder)
         self.assertIn('href="../#glance"', read)
-        seen = re.sub(r'<details.*?</details>|<svg.*?</svg>', ' ', body, flags=re.S)  # what a visitor reads without opening anything
+        seen = re.sub(r'<svg.*?</svg>|<script.*?</script>|<ol class="ows-il-words".*?</ol>', ' ', body, flags=re.S)  # what a visitor reads, without the verse's words
         words = len(re.sub(r'<[^>]+>', ' ', seen).split())
-        self.assertLess(words, 175, words)  # it was 250 before the pictures; 2026-12-14 the three designations each say what they are in one line
+        self.assertLess(words, 600, words)  # 2026-12-14 redesign: the page now carries how we work and the ways to join, each in a line or two
         for name in ('mark-g.svg', 'mark-g-dark.svg', 'mark-o.svg', 'mark-o-dark.svg'):
             self.assertTrue(os.path.exists(os.path.join(SITE, 'brand', name)), name)
         # someone who arrives on Join us (the printed QR codes lead there) is offered the same two paths first
@@ -112,15 +120,20 @@ class SiteTests(unittest.TestCase):
         self.assertIn('href="../sources/"', pbody)
 
     def test_the_ring_turns_once_and_not_at_all_with_less_motion(self):
+        # 2026-12-14 redesign (the group's owner: "a big wheel ... Just the top half of it is like Earth, slowly rotating"):
+        # the home page ring is now the horizon. It is the only thing on the site that loops, so it has a pause button
+        # (WCAG 2.2.2), and with less motion asked for it does not turn. The small header mark still makes one turn only.
         home = page()
-        self.assertEqual(home.count('ows-ring-open"'), 1)  # only the home page's large ring turns by itself, once
-        self.assertNotIn('ows-ring-open"', page('read') + page('workshop') + page('reader') + page('workspace'))
-        self.assertIn('<p class="homelogo ows-ring ows-ring-open">', home)
+        self.assertIn('<div class="ows-orbit" aria-hidden="true"><div class="ows-orbit-turn">', home)
+        self.assertIn('<button type="button" class="ows-orbit-pause" aria-pressed="false" hidden>Pause the ring</button>', home)
         css = open(os.path.join(ROOT, 'design', 'motion.css'), encoding='utf8').read()
-        self.assertIn('.ows-ring.ows-ring-open img { animation: ows-turn var(--motion-turn) ease-in-out 1; }', css)  # one turn, never a loop
-        self.assertNotIn('infinite', css)
-        less = css.split('prefers-reduced-motion: reduce', 1)[1]
-        self.assertIn('.ows-ring img, .ows-ring.ows-ring-open img { animation: none; transition: none; }', less)
+        self.assertIn('.ows-orbit-turn { animation: ows-turn var(--motion-orbit) linear infinite;', css)
+        self.assertEqual(css.count('infinite'), 1)  # nothing else loops
+        self.assertIn('.ows-orbit.is-paused .ows-orbit-turn, .ows-orbit.is-away .ows-orbit-turn { animation-play-state: paused; }', css)
+        self.assertRegex(css.split('prefers-reduced-motion: reduce', 1)[1], r'\.ows-orbit-turn,[^{]*\{ animation: none; \}')
+        # every other ring carries ows-ring and makes one turn under a pointer; no page opens with a turn now
+        self.assertNotIn('ows-ring-open"', home + page('read') + page('workshop') + page('reader') + page('workspace'))
+        self.assertIn('.ows-ring img, .ows-ring.ows-ring-open img { animation: none; transition: none; }', css.split('prefers-reduced-motion: reduce', 1)[1])
         tokens = open(os.path.join(ROOT, 'design', 'tokens.css'), encoding='utf8').read()
         self.assertRegex(tokens, r'--motion-turn:\s*4s')  # under the five seconds of WCAG 2.2.2
         self.assertRegex(tokens, r'prefers-reduced-motion:\s*reduce\)\s*\{[^}]*--motion-turn:\s*0')
@@ -152,13 +165,16 @@ class SiteTests(unittest.TestCase):
             self.assertNotRegex(s, r'<img [^>]*brand/mark-[go]\.svg', folder)  # no page shows a mark whose letter would turn or whose ring would not
             if folder != 'workspace':  # the Study Workspace has its own bar and no footer
                 self.assertRegex(s.split('<footer', 1)[1], r'<p class="a2foot a2by"><picture class="osslogo ows-ring"', folder)  # the footer mark
-            if folder not in ('', 'workspace'):  # the home page has no bar: its large ring is its mark
+            if folder != 'workspace':  # 2026-12-14 redesign: the home page carries the site header like every page
                 self.assertRegex(s.split('<nav class="a2bar"', 1)[1].split('</nav>', 1)[0], r'class="brandname"[^>]*><picture class="osslogo ows-ring"', folder)  # the header mark
         self.assertIn('class="wsbrand"', page('workspace'))
         self.assertRegex(page('workspace'), r'class="wsbrand"[^>]*><picture class="osslogo osslogo-ws ows-ring"')
-        self.assertIn('<p class="homelogo ows-ring">', page('read'))
-        # the marks with a letter: both beta products on the home page and the large mark of the Open Word page
-        self.assertEqual(home.count('<span class="ows-ringmark"><picture class="ows-ring">'), 2)
+        # 2026-12-14 redesign: the long page has no large ring of its own any more (the header carries the mark), and the
+        # home page shows the two beta products by pictures of their screens, so the marks with a letter are on the
+        # Open Word page and in the gallery; the home page's large ring is the horizon (the test above)
+        self.assertNotIn('homelogo', page('read'))
+        self.assertEqual(home.count('<span class="ows-ringmark">'), 0)
+        self.assertEqual(page('design').count('<span class="ows-ringmark"><picture class="ows-ring">'), 2)
         self.assertIn('<p class="homelogo"><span class="ows-ringmark"><picture class="ows-ring"><source srcset="../brand/oss-mark-sm-dark.svg"', shelf)
         self.assertIn('<picture class="ows-ringmark-letter"><source srcset="../brand/letter-o-dark.svg" media="(prefers-color-scheme: dark)"><img src="../brand/letter-o.svg" width="112" height="112" alt="">', shelf)
         for s in (home, shelf):  # the layer rules reach both pages; the letter is never inside the part that turns
@@ -198,8 +214,9 @@ class SiteTests(unittest.TestCase):
         self.assertEqual('The form is not open yet' in join, not (en and ja))
         if en and ja:  # one link per language, and the page shows the one that matches the language it is read in
             self.assertNotEqual(en, ja)
-            self.assertIn('<a class="formgo form-en" href="%s">Open the form</a>' % en, join)
-            self.assertIn('<a class="formgo form-ja" lang="ja" href="%s">フォームを開く</a>' % ja, join)
+            # 2026-12-14 redesign: the form link is the design system's main button, not a page-only pill
+            self.assertIn('<a class="ows-btn ows-btn-main form-en" href="%s">Open the form</a>' % en, join)
+            self.assertIn('<a class="ows-btn ows-btn-main form-ja" lang="ja" href="%s">フォームを開く</a>' % ja, join)
             self.assertIn('html.owsja a.form-en, html:not(.owsja) a.form-ja { display: none; }', join)
 
     def test_group_home_starts_with_the_statement_and_cards_say_what_they_are(self):

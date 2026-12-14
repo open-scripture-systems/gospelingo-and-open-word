@@ -43,31 +43,13 @@ def fonts(home):
 ICON = site_parts.BRAND_HEAD
 # The design system (design/README.md): the tokens, inline in every page, then the shared rules for the bar and footer.
 # They come after each page's own styles, so the tokens win over any older palette a page still carries.
-CHROME_CSS = site_parts.TOKENS_STYLE + """
+CHROME_CSS = site_parts.TOKENS_STYLE + site_parts.CHROME_STYLE + """
 <style>
 body { font-family: var(--body); }
 h1, h2 { font-family: var(--display) !important; font-weight: 650 !important; letter-spacing: -0.01em; }
 h1 { font-size: clamp(30px, 5vw, 46px) !important; line-height: 1.05 !important; }
-.panel, .box, .text, .words, .card, .cond { border-radius: 24px !important; }
+.panel, .box, .text, .words, .card, .cond { border-radius: var(--r-md) !important; }
 .label, .eyebrow, th { font-family: var(--a2-ui) !important; }
-.a2bar { gap: 8px 16px; align-items: start; max-width: var(--page-max); margin: 12px auto 0;
-  padding-block: 10px; padding-left: var(--gutter); padding-right: var(--gutter-r); font: 500 14px var(--font-ui); }
-.a2links { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; flex: 1 1 auto; min-width: 0; min-height: var(--tap); }
-.a2links .a2ws { display: inline-flex; align-items: center; min-height: 24px; }  /* a target of 24 px or more, also when the links wrap */
-@media (max-width: 600px) { .a2bar { margin-top: 0; padding-block: var(--gap-ctl); gap: var(--gap-ctl) 12px; } }  /* phones: the bar takes less of the first screen */
-.a2home .a2ico { width: 18px; height: 18px; }
-.a2bar a { color: var(--ink); text-decoration: none; font-weight: 600; }
-.a2bar a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.a2bar span { color: var(--ink-2); }
-.a2foot { max-width: 1180px; margin: 0 auto 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  font: 13px/1.5 var(--a2-ui); color: var(--ink-2); }
-.osslogo { display: inline-flex; flex: none; } .osslogo img { display: block; }
-.brandname { display: inline-flex; align-items: center; gap: 8px; }
-.a2by { display: flex; align-items: center; gap: 10px; }
-.ows-page footer { max-width: var(--col-max); margin: var(--sp-7) auto 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.ows-page footer::before { content: ""; display: block; border-top: 1px solid var(--rule); margin-bottom: var(--sp-4); }  /* reading pages: the footer sits in the same column as the text */
-.ows-page .a2foot { max-width: none; margin: 0 0 var(--sp-2); padding: 0; font-size: var(--fs-sm); }
-.ows-page .a2foot.a2by { margin: var(--sp-4) 0 var(--sp-6); }
 /* The loading line sits over the top padding of the page instead of in the flow, so the page does not jump up when it
    goes away (layout shift); a failure puts it back in the flow so the message never covers the page. */
 .owsload { position: absolute; left: 0; right: 0; max-width: 1180px; margin: 2px auto 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); font: 14px/1.5 var(--a2-ui); color: var(--ink-2); background: var(--paper); }
@@ -75,25 +57,19 @@ h1 { font-size: clamp(30px, 5vw, 46px) !important; line-height: 1.05 !important;
 .owsload a { color: inherit; }
 </style>
 """
+# A tool page is a little narrower than the site grid and has 16 pixel gutters: the header and footer line up with it.
+TOOL_BAR_CSS = '<style>:root { --bar-max: var(--page-max); --bar-gutter: max(16px, env(safe-area-inset-left, 0px)); }</style>\n'
 # The header controls (design/components.md): English, Japanese and larger text, in the top right corner of every page.
 # make check fails a page without them (scripts/check_design.py looks for data-ows-controls and the two data-ows-control).
 CONTROLS = site_parts.CONTROLS
 TEXT_BUTTON = CONTROLS
-# One navigation: every tool page links home and to the Study Workspace, and the workspace lists every tool in its rail.
-BAR = ('<nav class="a2bar" aria-label="Site"><div class="a2links">' + site_parts.HOME_BTN + '<a class="brandname" href="{home}tools/">' + site_parts.brand_mark('{home}', 28) + 'Tools</a>' + site_parts.WS_LINK +
-       '<span>Free multilingual Bible tools from open data</span></div>' + TEXT_BUTTON + '</nav>\n')
-HOME_BAR = '<div class="a2bar a2bar-home">' + TEXT_BUTTON + '</div>\n'
-# The group's own pages (the home page is the site root, Join us is join/): the group's name, not the workshop's
-GROUP_BAR = ('<nav class="a2bar" aria-label="Site"><div class="a2links">' + site_parts.HOME_BTN + '<span class="brandname">' + site_parts.brand_mark('{home}', 28) +
-             'Open Scripture Systems</span><a class="a2ws" href="{home}languages/">Local languages</a></div>' + TEXT_BUTTON + '</nav>\n')
-
+# One navigation (design/components.md, "Site header"): every page carries the same header, site_parts.site_bar().
 # Larger text: one button at the top right of every page, for readers who find small print hard. The choice is kept
 # in localStorage on this device only; ?text=large opens a page in the mode without storing it (a link to share).
 # Text under 14px is raised to 14px in both modes (SVG chart labels included), so the mode is a boost, not a repair.
 TEXT_EARLY = ("<script>try{if(/[?&]text=large\\b/.test(location.search)||localStorage.getItem('ows-text')==='large')"
               "document.documentElement.classList.add('owsbig')}catch(e){}</script>\n")
 TEXT_CSS = site_parts.CONTROLS_CSS + """<style>
-.a2bar-home { justify-content: flex-end; }
 html.owsbig body { zoom: 1.25; }
 html.owsbig { --ink-2: var(--ink); --muted: var(--fg, var(--ink)); }
 html.owsbig :is(p, li, td, dd, blockquote) { line-height: 1.7; }
@@ -400,15 +376,6 @@ TEXT_JS = """<script>
 })();
 </script>
 """
-CREDIT = ('<p class="a2foot a2credit">Built with open data from <a href="https://www.stepbible.org/">STEP Bible</a>, <a href="https://www.unfoldingword.org/">unfoldingWord</a>, <a href="https://www.biblica.com/">Biblica</a>, <a href="https://www.openbible.info/">OpenBible.info</a>, <a href="https://ebible.org/">eBible.org</a>, the <a href="https://github.com/openscriptures/HebrewLexicon">Open Scriptures Hebrew Bible Project</a>, <a href="https://github.com/ubsicap/ubs-open-license">United Bible Societies</a> and the <a href="https://berean.bible/">Berean Bible</a>. None of them made or endorse this site. <a href="{home}sources/">Every source and its licence</a>.</p>')
-# Who the site is built on, text links only, no logos and no partner wording (private outreach note, 2026-12-10)
-FOOT = ('<footer>' + CREDIT + '<p class="a2foot">Every source and its licence: see <a href="{home}sources/">sources and licences</a>.</p>'
-        + '<p class="a2foot">We are always open to correction and feedback on everything here.</p>'
-        + site_parts.NO_DATA_P.strip() + '<p class="a2foot"><a href="{home}updates/">Updates</a></p>'
-        + '<div class="a2foot">' + site_parts.SOCIAL + '</div>'  # where else to find the group: the two marks, on every page
-        + '<p class="a2foot a2by">' + site_parts.brand_mark('{home}', 40) + '<span>{by}</span></p></footer>\n')
-
-
 def by_line(folder):
     """Who signs the footer: the project the page belongs to. The learning app signs as itself, the group's own pages as
     the group, and the study tools as Open Word (the same split as the page titles, site_parts.TITLE)."""
@@ -551,7 +518,6 @@ def main():
     ja = sys.argv[sys.argv.index('--ja') + 1] if '--ja' in sys.argv else 'kougo'  # the workspace's Japanese text
     ws_text = site_parts.variant(draft, ja)
     with_ws = '--no-workspace' not in sys.argv  # a release of fixes only leaves the workspace, and every link to it, out
-    bar = BAR if with_ws else BAR.replace(site_parts.WS_LINK, '')
     if os.path.exists(SITE):
         shutil.rmtree(SITE)
     os.makedirs(SITE)
@@ -585,9 +551,9 @@ def main():
         loading = (f'<p class="owsload" id="ows-load" role="status">Loading the data for this tool.{weight}</p>\n'
                    '<noscript><p class="owsload">This tool needs JavaScript turned on. このツールには JavaScript が必要です。</p></noscript>\n')
         # Styles go before any content so the page never flashes the wrong colors while the data downloads
-        s = (HEAD + TEXT_EARLY + LANG_EARLY + meta(folder, title) + ICON + fonts(home) + head + CHROME_CSS + (site_parts.RINGMARK_STYLE if folder == 'workshop' else '') + site_parts.MOTION_STYLE + TEXT_CSS +
-             (bar.format(home=home) if folder == 'workshop' else ERROR + bar.format(home=home) + loading) +
-             landmark(s[i:]) + FOOT.format(home=home, by=by_line(folder)) + ('' if folder == 'workshop' else FAILSAFE) + TEXT_JS + site_parts.MOTION_JS + LANG_JS.replace('__HOME__', home) +
+        s = (HEAD + TEXT_EARLY + LANG_EARLY + meta(folder, title) + ICON + fonts(home) + head + CHROME_CSS + TOOL_BAR_CSS + (site_parts.RINGMARK_STYLE if folder == 'workshop' else '') + site_parts.MOTION_STYLE + TEXT_CSS +
+             (site_parts.site_bar(home, folder) if folder == 'workshop' else ERROR + site_parts.site_bar(home, folder) + loading) +
+             landmark(s[i:]) + site_parts.site_foot(home, by_line(folder), with_ws) + ('' if folder == 'workshop' else FAILSAFE) + TEXT_JS + site_parts.MOTION_JS + LANG_JS.replace('__HOME__', home) +
              site_parts.feedback(folder, preview) + site_parts.updates_banner(home) + '\n</html>\n')
         out = os.path.join(SITE, folder, 'index.html')
         os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -631,7 +597,7 @@ def main():
         title = re.search(r'<title>(.*?)</title>', s).group(1)
         s = s.replace('<title>%s</title>' % title, '<title>%s</title>' % site_parts.titles(folder, title)[0])
         if folder == 'design':  # the gallery shows a copy of the header controls next to its description
-            s = s.replace('__CONTROLS__', CONTROLS.replace('owslang-menu"', 'owslang-menu-demo"'))  # a second copy needs its own id
+            s = s.replace('__CONTROLS__', CONTROLS.replace('owslang-menu"', 'owslang-menu-demo"').replace('class="owslang-menu-demo"', 'class="owslang-menu"'))  # a second copy needs its own id; the class stays, the language script finds the menu by it
         elif folder == 'gospel-japanese':  # lessons and the checked verse cards go in the page; romaji for the cards comes from WanaKana
             s = gospel_japanese(s, ja == 'kougo')
         elif folder in ('learn', 'learn/check'):  # the app's data: the Gospel Japanese pack, the Freedom Bible cards (the Kougo-yaku cards when learn_pack.SHOW_KOUGO is on), the two measures
@@ -648,8 +614,9 @@ def main():
                 s = bench_section.apply(s)
             if folder == 'lab/translation-system':
                 s = mts_preview.insert(s)
-        elif plain == 'group':  # the short front door (Glance): nothing to fill in; the long page is read/
-            pass
+        elif plain == 'group':  # the home page: one verse of the Interlinear Reader's own data, to try in place
+            assert s.count('__INTERLINEAR__') == 1
+            s = s.replace('__INTERLINEAR__', site_parts.home_interlinear())
         elif folder == 'read':  # the Strong's draft is shown in the workspace; a build without it sends the reader to Join us
             assert s.count('__STRONGS__') == 1 and s.count('__LATEST__\n') == 1
             s = s.replace('__LATEST__\n', site_parts.latest_updates().replace('href="./updates/"', 'href="../updates/"'))
@@ -657,15 +624,15 @@ def main():
         else:  # the form's address is in frontends/join.json; until it is there the page says the form is not open yet
             assert s.count('__FORM__') == 1
             # two forms, one per language: the page shows the one that matches the language it is read in (html.owsja)
-            s = s.replace('__FORM__', ('<a class="formgo form-en" href="%s">Open the form</a>'
-                                       '<a class="formgo form-ja" lang="ja" href="%s">フォームを開く</a>' % tuple(html.escape(u) for u in form)) if all(form) else
+            s = s.replace('__FORM__', ('<a class="ows-btn ows-btn-main form-en" href="%s">Open the form</a>'
+                                       '<a class="ows-btn ows-btn-main form-ja" lang="ja" href="%s">フォームを開く</a>' % tuple(html.escape(u) for u in form)) if all(form) else
                           '<p class="soon">The form is not open yet. Please come back soon.</p>')
         home = '../' * (folder.count('/') + 1) if folder else './'  # the Lab's project pages are two folders down
         s = s.replace('__SOCIAL__', site_parts.social(home))  # the Find us buttons of the home page and read/ (LinkedIn's files by path)
         i = s.index('<div class="wrap">')
         s = (HEAD + TEXT_EARLY + LANG_EARLY + meta(folder, title) + ICON + fonts(home) + s[:i] + CHROME_CSS + site_parts.COMPONENTS_STYLE + site_parts.MOTION_STYLE + TEXT_CSS +
-             (GROUP_BAR.format(home=home) if folder else HOME_BAR) + landmark(s[i:]) +
-             FOOT.format(home=home, by=by_line(folder)) + TEXT_JS + site_parts.MOTION_JS + LANG_JS.replace('__HOME__', home) + site_parts.feedback(folder or 'home', preview) +
+             site_parts.site_bar(home, folder) + landmark(s[i:]) +
+             site_parts.site_foot(home, by_line(folder), with_ws) + TEXT_JS + site_parts.MOTION_JS + LANG_JS.replace('__HOME__', home) + site_parts.feedback(folder or 'home', preview) +
              site_parts.updates_banner(home) + '\n</html>\n')
         os.makedirs(os.path.join(SITE, folder), exist_ok=True)
         open(os.path.join(SITE, folder, 'index.html'), 'w', encoding='utf8').write(s)
@@ -696,8 +663,8 @@ def main():
         title = re.search(r'<title>(.*?)</title>', s).group(1)
         s = s.replace('<title>%s</title>' % title, '<title>%s</title>' % site_parts.titles(plain, title)[0])
         i = s.index('<div class="wrap">')
-        s = (HEAD + TEXT_EARLY + LANG_EARLY + meta(plain, title) + ICON + fonts('../') + s[:i] + CHROME_CSS + site_parts.COMPONENTS_STYLE + site_parts.MOTION_STYLE + TEXT_CSS + bar.format(home='../') + landmark(s[i:]) +
-             FOOT.format(home='../', by=by_line(plain)) + TEXT_JS + site_parts.MOTION_JS + LANG_JS.replace('__HOME__', '../') + site_parts.feedback(plain, preview) +
+        s = (HEAD + TEXT_EARLY + LANG_EARLY + meta(plain, title) + ICON + fonts('../') + s[:i] + CHROME_CSS + TOOL_BAR_CSS + site_parts.COMPONENTS_STYLE + site_parts.MOTION_STYLE + TEXT_CSS + site_parts.site_bar('../', plain) + landmark(s[i:]) +
+             site_parts.site_foot('../', by_line(plain), with_ws) + TEXT_JS + site_parts.MOTION_JS + LANG_JS.replace('__HOME__', '../') + site_parts.feedback(plain, preview) +
              site_parts.updates_banner('../') + '\n</html>\n')
         os.makedirs(os.path.join(SITE, plain), exist_ok=True)
         open(os.path.join(SITE, plain, 'index.html'), 'w', encoding='utf8').write(s)
@@ -754,6 +721,8 @@ def main():
     with open(os.path.join(SITE, 'learn', 'sw.js'), 'w', encoding='utf8') as f:
         f.write(learn_pack.worker(os.path.join(SITE, 'learn')))
     site_parts.copy_brand(SITE)
+    # the pictures of the two beta products on the home page: screenshots of the built pages (frontends/home/shots/README.md)
+    shutil.copytree(os.path.join(F, 'home', 'shots'), os.path.join(SITE, 'shots'))
     site_parts.copy_fonts(SITE)
     site_parts.write_crawl_files(SITE, dict(DESCRIBE, workspace=site_parts.WS_DESCRIBE), with_ws, draft, ja)
     shutil.copy(os.path.join(ROOT, 'NOTICE.md'), os.path.join(SITE, 'NOTICE.md'))

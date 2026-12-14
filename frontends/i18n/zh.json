@@ -130,7 +130,9 @@
   "2026-12-10 In Word Study and Hebrew Word Study, each sense in the Senses box now opens the list of verses where the word carries that meaning, from the UBS dictionaries.": "<1>2026-12-10</1> 在字词研究和希伯来文字词研究中，“义项”框里的每个义项现在都可以展开经节列表，列出这个词带有该词义的经节，取自 UBS 词典。",
   "2026-12-09 Word Study and Hebrew Word Study now have a Senses box: each meaning of the word with its domain, a definition, glosses and how many times it occurs, from the open dictionaries of the United Bible Societies (CC BY-SA 4.0).": "<1>2026-12-09</1> 字词研究和希伯来文字词研究现在有了“义项”框：这个词的每个词义，附语义域、定义、释义和出现次数，取自联合圣经公会的开放词典（CC BY-SA 4.0）。",
   "The type chart comes from the open PokeAPI type table (BSD 3-Clause licence). The multipliers (1.6, 0.625 and 0.39) are the ones the mobile game uses; they are facts about the game, written into our code.": "属性表来自开放的 <1>PokeAPI</1> 属性表（BSD 3-Clause 许可）。倍率（1.6、0.625 和 0.39）是这款手机游戏所用的数值；它们是关于游戏的事实，写在我们的代码里。",
-  "The Bible verses on the card are quoted unaltered: the 口語訳 (Kougo-yaku, 1954/1955) in Japanese and the Berean Standard Bible in English. See sources.": "卡片上的圣经经文都是原样引用，未作改动：日语用口語訳（口语译本，1954/1955），英语用 Berean Standard Bible。见<1>来源</1>。"
+  "The Bible verses on the card are quoted unaltered: the 口語訳 (Kougo-yaku, 1954/1955) in Japanese and the Berean Standard Bible in English. See sources.": "卡片上的圣经经文都是原样引用，未作改动：日语用口語訳（口语译本，1954/1955），英语用 Berean Standard Bible。见<1>来源</1>。",
+  "The code is open source, and every text and data set is listed with its licence on the sources page. Nothing is called checked until a person has checked it.": "代码是开源的，每份文本和数据集都连同许可列在<1>来源页面</1>上。没有人核对过的内容，不会称为已核对。",
+  "Greek and English: the Berean interlinear tables and the Berean Standard Bible, public domain. Read the whole chapter this way.": "希腊文和英文：Berean 逐词对照表和 Berean Standard Bible，属于公有领域。<1>用这种方式阅读整章</1>。"
  },
  "text": {
   "The home page now shows more and says less: our two projects as large marks you can press, a three-step picture, and LinkedIn and GitHub as buttons with their own marks, here and at the foot of every page. Nothing was removed: the detail is behind “What is inside” and on the Read page. The mark of Open Logos is now the ring with an O in it (it was a W for a few hours).": "首页现在多展示、少说话：两个项目以可以点按的大标志呈现，三个步骤画成一幅图，LinkedIn 和 GitHub 做成带各自标志的按钮，在这里和每一页的页脚都有。没有删去任何内容：细节放在“里面有什么”后面和“细读”页上。Open Logos 的标志现在是里面有一个 O 的圆环（有几个小时曾经是 W）。",
@@ -1147,7 +1149,48 @@
   "Free to print and give away. Please do not sell it.": "可以免费打印和赠送。请不要出售。",
   "Where the facts come from": "这些事实的来源",
   "The card uses no game name, logo, character, official icon or official colors. It is not affiliated with any game company.": "卡片没有使用任何游戏名称、标志、角色、官方图标或官方配色。它与任何游戏公司都没有隶属关系。",
-  "Font: BIZ UDPGothic (SIL Open Font License). Japanese line breaks: BudouX (Google, Apache 2.0).": "字体：BIZ UDPGothic（SIL Open Font License）。日语换行：BudouX（Google，Apache 2.0）。"
+  "Font: BIZ UDPGothic (SIL Open Font License). Japanese line breaks: BudouX (Google, Apache 2.0).": "字体：BIZ UDPGothic（SIL Open Font License）。日语换行：BudouX（Google，Apache 2.0）。",
+  "A digital software and language ministry group, building open source tools to equip the body of Christ to connect across language barriers.": "一个数字化的软件与语言事工团体，开发开源工具，装备基督的身体跨越语言障碍彼此连结。",
+  "We are volunteers who work together online. Everything we make is free and open. We began with Japanese.": "我们是在线上一起同工的志愿者。我们做的一切都免费、开放。我们从日语开始。",
+  "See what we are building": "看看我们在做什么",
+  "Break down the Jericho walls.": "推倒耶利哥的城墙。",
+  "Break down the language barriers.": "推倒语言的隔墙。",
+  "Connect the body of Christ.": "连结基督的身体。",
+  "One verse, word by word": "一节经文，逐词细读",
+  "This is what the tools do. John 1:1 in Greek, with its English under each word. Press a word.": "这些工具做的就是这件事。希腊文的约翰福音 1:1，每个词下面是对应的英文。请按其中一个词。",
+  "Open Gospelingo": "打开 Gospelingo",
+  "Open the study space": "打开研经工作区",
+  "Interlinear Reader, Compare Translations, Passage Companion": "逐词对照阅读器、译本比较、经文伴读",
+  "Word Study, Hebrew Word Study, Word Wheel": "字词研究、希伯来文字词研究、字词轮",
+  "Passage Workbench, Grammar Lens, Verse Finder, People and Places": "经文工作台、语法透镜、经节查找、人物与地点",
+  "Gospel Japanese, a card for a new friend, lessons in your language": "福音日语、送给新朋友的卡片、用你的语言写的课程",
+  "Translation System, Translation Benchmark, Freedom Bible Review": "翻译系统、翻译评测基准、Freedom Bible 校阅",
+  "Local languages and dialects, Japanese Strong's concordance": "本地语言和方言、日语斯特朗经文汇编",
+  "How we work": "我们怎样同工",
+  "Together, online": "一起，在线上",
+  "This is volunteer work, done from home, when you have time. There is no minimum, and you can stop whenever you need to.": "这是志愿服事，在家里、有空的时候做。没有最低要求，需要的时候随时可以停下。",
+  "Volunteers suggest, editors decide": "志愿者提出建议，编辑作决定",
+  "Volunteers check and suggest. They do not change any translation. The final decision stays with the editors of each translation.": "志愿者核对并提出建议，不改动任何译本。最后的决定权在各译本的编辑手中。",
+  "In the open": "公开透明",
+  "Help open up Scripture for a language.": "帮助一种语言的人打开圣经。",
+  "Christians from any denomination who agree with our short statement of faith are welcome.": "欢迎任何宗派中认同我们简短信仰告白的基督徒。",
+  "Check the links from Japanese words to the Greek, one verse at a time.": "核对日语词与希腊文的对应，一次一节。",
+  "Read a draft translation beside the Greek New Testament.": "对照希腊文新约，阅读一份译文草稿。",
+  "Make the tools and these pages easier to read and use.": "让这些工具和网页更容易阅读和使用。",
+  "I write software": "我会写软件",
+  "Own a project and carry it week to week.": "负责一个项目，一周一周地推进。",
+  "I have a project to propose": "我想提议一个项目",
+  "A language, a study tool, lessons, art, a website.": "一种语言、一个研经工具、课程、美术、一个网站。",
+  "A volunteer group, not a company. Not affiliated with any Bible publisher or Bible software company.": "志愿者团体，不是公司。与任何圣经出版机构或圣经软件公司都没有隶属关系。",
+  "What we make": "我们做的东西",
+  "The group": "这个团体",
+  "Open Scripture Systems on LinkedIn": "Open Scripture Systems 的 LinkedIn 页面",
+  "Open Scripture Systems on GitHub": "Open Scripture Systems 的 GitHub 页面",
+  "More of the site": "网站的更多页面",
+  "Press a Greek word to see what it is and where else it stands in this verse.": "按一个希腊文词，看看它是什么词，以及它在这节经文里还出现在哪里。",
+  "Pause the ring": "暂停圆环",
+  "Turn the ring": "转动圆环",
+  "This word stands once in this verse.": "这个词在这节经文里出现一次。"
  },
  "patterns": [
   [
@@ -1341,6 +1384,14 @@
   [
    "^Rings, outside to inside: (.+)\\.$",
    "圆环由外到内：{l:$1}。"
+  ],
+  [
+   "^Strong's (G\\d+)\\.$",
+   "斯特朗编号 $1。"
+  ],
+  [
+   "^This word stands (\\d+) times in this verse\\.$",
+   "这个词在这节经文里出现 $1 次。"
   ]
  ],
  "books": {
