@@ -17,6 +17,12 @@ BUILT = os.path.exists(os.path.join(SITE, 'index.html'))  # site/ is a gitignore
 
 
 @unittest.skipUnless(BUILT, 'site/ not built; run scripts/build_site.py')
+
+def no_example(s):
+    """A page without the one example the Join page may give of a way of life (tests/test_no_church_names.py, Kentaro
+    2026-12-14): the paragraph that links to acts2.network/way-of-life. Every other mention is still refused."""
+    return re.sub(r'<p>[^<]*<a href="https://acts2\.network/way-of-life">[^<]*</a>[^<]*</p>', '', s)
+
 class SiteTests(unittest.TestCase):
     def test_home_says_free_and_open_before_the_tools(self):
         s = page('workshop')
@@ -72,7 +78,7 @@ class SiteTests(unittest.TestCase):
         for name in ('mark-g.svg', 'mark-g-dark.svg', 'mark-o.svg', 'mark-o-dark.svg'):
             self.assertTrue(os.path.exists(os.path.join(SITE, 'brand', name)), name)
         # someone who arrives on Join us (the printed QR codes lead there) is offered the same two paths first
-        join = page('join').split('<div class="wrap"', 1)[1]
+        join = no_example(page('join')).split('<div class="wrap"', 1)[1]
         self.assertLess(join.index('href="../#glance"'), join.index('id="short"'))
         self.assertLess(join.index('href="../read/"'), join.index('id="short"'))
         for word in ('consult', 'Kentaro', 'Vadney', 'Acts 2', 'Acts2', 'Gracepoint', '@gmail', 'mailto:', '\u2014', '\u2013'):
@@ -198,7 +204,7 @@ class SiteTests(unittest.TestCase):
                 self.assertFalse(os.path.exists(os.path.join(ROOT, 'frontends', 'brand', name)), name)  # never a file to edit by hand
 
     def test_group_home_and_join_page_say_who_decides_and_name_no_person_or_church(self):
-        home, join = page('read'), page('join')  # the long page; the home page is the short one
+        home, join = page('read'), no_example(page('join'))  # the long page; the home page is the short one
         self.assertIn('href="../join/"', home)
         self.assertIn('href="../workshop/"', home)
         for s in (home, join):
@@ -670,7 +676,7 @@ class SiteTests(unittest.TestCase):
 
     def test_every_page_has_the_larger_text_button_and_no_maker_credit(self):
         for folder in GROUP + TOOLS + ['sources']:
-            s = page(folder)
+            s = no_example(page(folder))
             self.assertEqual(s.count('class="owsbig-btn" data-ows-control="big" aria-pressed="false">'), 1, folder)  # design/components.md
             self.assertIn("localStorage.getItem('ows-text')", s, folder)
             for credit in ('Made by', 'Acts 2 Network', 'Acts2 Network', 'Compiled by', 'Kentaro'):
@@ -875,7 +881,7 @@ class LatinSearchTests(unittest.TestCase):
         self.assertEqual('href="../workspace/"' in page('workshop'), has_ws)
         self.assertEqual('href="../workspace/?word=G746#kougo-draft"' in page('read'), has_ws)
         for church in ('Acts 2', 'Acts2', 'Gracepoint'):
-            self.assertNotIn(church, ll + page() + page('workshop') + page('join'))
+            self.assertNotIn(church, ll + page() + page('workshop') + no_example(page('join')))
         if has_ws:
             with open(os.path.join(SITE, 'workspace', 'data', 'manifest.json'), encoding='utf8') as f:
                 m = json.load(f)
