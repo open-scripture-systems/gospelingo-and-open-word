@@ -28,17 +28,69 @@ HUB_FILES = [('chosen/scenes.json', 'the-chosen-s1.json')] + \
 WORKS = {'the-chosen': {'planned_seasons': 6}, 'testament': {'planned_seasons': 1}}
 
 
-TEXTS = os.path.join(ROOT, 'data', 'bench-texts')  # bsb.jsonl and jpnm.jsonl (scripts in bench/text/engine/importers.py)
+TEXTS = os.path.join(ROOT, 'data', 'bench-texts')  # jpnm.jsonl (bench/text/engine/importers.py); the BSB is read from its tables, see bsb_verses
 MAX_VERSES = 3  # a longer passage shows its first verses and "..."
 
 
-def verse_texts(texts):
-    """{'bsb': {ref: text}, 'jpnm': {ref: text}} from the benchmark's JSONL copies of the two public domain texts."""
+BSB_TABLES = os.path.join(ROOT, 'data', 'raw', 'bsb.tsv')  # the Berean interlinear tables (public domain), one row a word
+
+
+def bsb_verses(path=BSB_TABLES):
+    """{ref: text} of the Berean Standard Bible from its interlinear tables, with every mark of the text. A row gives
+    the opening mark, the English, its punctuation, the closing mark, a footnote, and the end text; the end text holds
+    the closing quotation mark whenever it follows a comma or a period (Matthew 9:9, "Follow Me,"). The database table
+    bsb (src/ows/passage.py) leaves the end text out, so sayings taken from it lost about two thousand closing marks:
+    that is why the sayings are read from the tables here (2026-12-14)."""
+    sys.path.insert(0, ROOT)
+    sys.path.insert(0, os.path.join(ROOT, 'src'))
+    from bench.text.engine import refs
+    from ows.passage import BSB_NAMES  # the book names the tables use, in Bible order
+    code = dict(zip(BSB_NAMES, refs.BOOKS))
+    code['Psalms'] = 'Psa'
+    verses, ref = {}, None
+    with open(path, encoding='utf8') as f:
+        f.readline()
+        for line in f:
+            p = line.rstrip('\n').split('\t')
+            p += [''] * (23 - len(p))
+            if p[12].strip():
+                m = re.match(r'(.+) (\d+):(\d+)$', p[12].strip())
+                b = code.get(m.group(1)) if m else None
+                ref = refs.fmt(b, int(m.group(2)), int(m.group(3))) if b else None
+            if not ref or not p[2].strip().isdigit():
+                continue
+            eng = p[18].strip()
+            if eng in ('-', 'vvv', '. . .'):
+                eng = ''
+            # [\u2019\u2019] in the end text marks a chapter that ends inside a speech: the BSB prints no mark there
+            end = re.sub(r'\[\u2019+\]', '', p[22])
+            piece = (p[17].strip() + eng + p[19].strip() + p[20].strip() + end.strip()).strip()
+            if piece:
+                verses.setdefault(ref, []).append((int(p[2]), piece))
     out = {}
-    for name in ('bsb', 'jpnm'):
-        with open(os.path.join(texts, name + '.jsonl'), encoding='utf8') as f:
-            # punctuation only: this site uses no long dash, so the BSB's dash becomes a comma (the words are unchanged)
-            out[name] = {r['ref']: re.sub(r'\s*\u2014\s*', ', ', r['text']) for r in map(json.loads, f)}
+    for ref, parts in verses.items():
+        t = ' '.join(x for _, x in sorted(parts))
+        t = re.sub(r'<span class=\|reftext\|>.*?</span>|<[^>]*>', '', t)  # the tables carry display markup
+        t = re.sub(r'[\[\]{}]', '', t)  # brackets mark words the translation supplies; the words stay
+        t = re.sub(r'\s+([,.;:!?\u2019\u201d)])', r'\1', t)
+        t = re.sub(r'([\u2018\u201c(])\s+', r'\1', t)
+        out[ref] = re.sub(r'\s+', ' ', t).strip()
+    return out
+
+
+def no_dash(text):
+    """Punctuation only: this site uses no long dash, so a dash in the text becomes a comma (the words are unchanged)."""
+    return re.sub(r'\s*\u2014\s*', ', ', text).strip()
+
+
+def verse_texts(texts, only=None):
+    """{'bsb': {ref: text}, 'jpnm': {ref: text}}: the Berean Standard Bible from its tables (bsb_verses) and the Freedom
+    Bible from the benchmark's JSONL copy (bench/text/engine/importers.py). Both are public domain."""
+    out = {'bsb': {r: no_dash(t) for r, t in bsb_verses().items()}}
+    if only == 'bsb':
+        return out
+    with open(os.path.join(texts, 'jpnm.jsonl'), encoding='utf8') as f:
+        out['jpnm'] = {r['ref']: no_dash(r['text']) for r in map(json.loads, f)}
     return out
 
 

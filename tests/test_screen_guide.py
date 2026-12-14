@@ -46,6 +46,53 @@ class ScreenGuide(unittest.TestCase):
                                 self.assertEqual(j['kind'], 'invented', sc['id'])
                                 self.assertLess(len(j['saying'].split()), 25, sc['id'])  # a short summary of an added line
 
+    def sayings(self):
+        for w in self.idx['works']:
+            for s in w['seasons']:
+                for e in self.season(w['id'], s['season'])['episodes']:
+                    for sc in e['scenes']:
+                        for j in sc.get('jesus') or []:
+                            if j.get('ref'):
+                                yield sc['id'], j
+
+    @staticmethod
+    def opened_twice(text, pairs):
+        """The opening marks that come again while the same mark is still open: a closing mark was dropped between."""
+        bad = []
+        for opening, closing in pairs:
+            is_open = False
+            for ch in text:
+                if ch == opening:
+                    if is_open:
+                        bad.append(opening)
+                    is_open = True
+                elif ch == closing:
+                    is_open = False
+        return bad
+
+    def test_no_saying_has_lost_a_closing_quotation_mark(self):
+        """2026-12-14: 115 sayings showed "\u201cDo not be afraid, Jesus said to Simon. \u201cFrom now on ..." (Luke 5:10),
+        because the text came from a table without the closing marks. Marks are balanced as far as a passage can be:
+        a passage cut after three verses, or taken from the middle of a speech, may open or close one mark alone, so
+        the rule is that no mark opens again while it is still open. Japanese: \u300c\u300d and \u300e\u300f."""
+        en, ja = [('\u201c', '\u201d')], [('\u300c', '\u300d'), ('\u300e', '\u300f')]
+        self.assertEqual(self.opened_twice('\u201cDo not be afraid, Jesus said. \u201cFrom now on', en), ['\u201c'])
+        n = 0
+        for sid, j in self.sayings():
+            n += 1
+            self.assertEqual(self.opened_twice(j['saying'], en), [], (sid, j['ref']))
+            self.assertEqual(self.opened_twice(j['saying_ja'], ja), [], (sid, j['ref']))
+            self.assertEqual(j['saying'], j['saying'].strip(), (sid, j['ref']))
+        self.assertGreater(n, 200)
+
+    @unittest.skipUnless(os.path.exists(export_screen_guide.BSB_TABLES), 'the Berean tables (data/raw/bsb.tsv) are not on this machine')
+    def test_english_sayings_are_the_berean_text_mark_for_mark(self):
+        verses = export_screen_guide.verse_texts(None, only='bsb')['bsb']
+        self.assertEqual(verses['Mat.9.9'], 'As Jesus went on from there, He saw a man named Matthew sitting at the tax '
+                         'booth. \u201cFollow Me,\u201d He told him, and Matthew got up and followed Him.')
+        for sid, j in self.sayings():
+            self.assertEqual(j['saying'], export_screen_guide.passage(j['ref'], verses), (sid, j['ref']))
+
     def test_nothing_private_or_unfit(self):
         text = ''.join(open(os.path.join(self.dir.name, n), encoding='utf8').read() for n in os.listdir(self.dir.name))
         for bad in ('\u2014', 'K20', 'K5', 'built_by', 'drafter_suggests', 'claude-master-index'):
