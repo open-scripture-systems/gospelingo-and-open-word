@@ -331,7 +331,7 @@ def home_interlinear():
                     '<span class="e ows-en">%s</span><span class="e ows-ja" lang="ja">%s</span></button></li>'
                     % (i, strong, html.escape(parse), IL_PARSE_JA[parse], html.escape(g), html.escape(t),
                        html.escape(en.rstrip('.,')) or '(no word of its own)', IL_GLOSS_JA[strong]))
-    return '<ol class="ows-il-words">\n      ' + '\n      '.join(rows) + '\n    </ol>'
+    return '<ol class="ows-il-words" translate="no">\n      ' + '\n      '.join(rows) + '\n    </ol>'
 
 
 def links():

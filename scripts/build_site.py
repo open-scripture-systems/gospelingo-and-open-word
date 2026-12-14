@@ -597,7 +597,7 @@ def main():
         title = re.search(r'<title>(.*?)</title>', s).group(1)
         s = s.replace('<title>%s</title>' % title, '<title>%s</title>' % site_parts.titles(folder, title)[0])
         if folder == 'design':  # the gallery shows a copy of the header controls next to its description
-            s = s.replace('__CONTROLS__', CONTROLS.replace('owslang-menu"', 'owslang-menu-demo"'))  # a second copy needs its own id
+            s = s.replace('__CONTROLS__', CONTROLS.replace('owslang-menu"', 'owslang-menu-demo"').replace('class="owslang-menu-demo"', 'class="owslang-menu"'))  # a second copy needs its own id; the class stays, the language script finds the menu by it
         elif folder == 'gospel-japanese':  # lessons and the checked verse cards go in the page; romaji for the cards comes from WanaKana
             s = gospel_japanese(s, ja == 'kougo')
         elif folder in ('learn', 'learn/check'):  # the app's data: the Gospel Japanese pack, the Freedom Bible cards (the Kougo-yaku cards when learn_pack.SHOW_KOUGO is on), the two measures

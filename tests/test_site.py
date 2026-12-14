@@ -165,13 +165,16 @@ class SiteTests(unittest.TestCase):
             self.assertNotRegex(s, r'<img [^>]*brand/mark-[go]\.svg', folder)  # no page shows a mark whose letter would turn or whose ring would not
             if folder != 'workspace':  # the Study Workspace has its own bar and no footer
                 self.assertRegex(s.split('<footer', 1)[1], r'<p class="a2foot a2by"><picture class="osslogo ows-ring"', folder)  # the footer mark
-            if folder not in ('', 'workspace'):  # the home page has no bar: its large ring is its mark
+            if folder != 'workspace':  # 2026-12-14 redesign: the home page carries the site header like every page
                 self.assertRegex(s.split('<nav class="a2bar"', 1)[1].split('</nav>', 1)[0], r'class="brandname"[^>]*><picture class="osslogo ows-ring"', folder)  # the header mark
         self.assertIn('class="wsbrand"', page('workspace'))
         self.assertRegex(page('workspace'), r'class="wsbrand"[^>]*><picture class="osslogo osslogo-ws ows-ring"')
-        self.assertIn('<p class="homelogo ows-ring">', page('read'))
-        # the marks with a letter: both beta products on the home page and the large mark of the Open Word page
-        self.assertEqual(home.count('<span class="ows-ringmark"><picture class="ows-ring">'), 2)
+        # 2026-12-14 redesign: the long page has no large ring of its own any more (the header carries the mark), and the
+        # home page shows the two beta products by pictures of their screens, so the marks with a letter are on the
+        # Open Word page and in the gallery; the home page's large ring is the horizon (the test above)
+        self.assertNotIn('homelogo', page('read'))
+        self.assertEqual(home.count('<span class="ows-ringmark">'), 0)
+        self.assertEqual(page('design').count('<span class="ows-ringmark"><picture class="ows-ring">'), 2)
         self.assertIn('<p class="homelogo"><span class="ows-ringmark"><picture class="ows-ring"><source srcset="../brand/oss-mark-sm-dark.svg"', shelf)
         self.assertIn('<picture class="ows-ringmark-letter"><source srcset="../brand/letter-o-dark.svg" media="(prefers-color-scheme: dark)"><img src="../brand/letter-o.svg" width="112" height="112" alt="">', shelf)
         for s in (home, shelf):  # the layer rules reach both pages; the letter is never inside the part that turns

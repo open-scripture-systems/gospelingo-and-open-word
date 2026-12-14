@@ -253,9 +253,9 @@ most one a page.
 ## Interlinear (one verse to try)
 
 ```html
-<div class="ows-il" data-ows-il translate="no">
+<div class="ows-il" data-ows-il>
   <p class="ows-il-ref">John 1:1</p>
-  <ol class="ows-il-words">
+  <ol class="ows-il-words" translate="no">
     <li><button type="button" class="ows-il-w" aria-pressed="false" style="--i:0" data-s="G1722" data-p="Preposition">
       <span class="g" lang="grc">Ἐν</span><span class="t">En</span><span class="e">In</span></button></li>
   </ol>
@@ -271,6 +271,10 @@ most one a page.
   `role="status"` reads the answer out. Color is never the only sign.
 - Every word is at least 44 pixels to the touch, and the keyboard reaches each one.
 - Always a source line (`ows-il-src`): the texts and their licence. Only texts the sources page lists.
+- Languages: only the list of words carries `translate="no"` (the Greek, and the English under it, stay as they are).
+  The reference, the answer and the source line are written in English and Japanese and translated for every other
+  language by the language script: the grammar terms through the class `parse`, the sentences through the strings
+  file (`text`, `blocks`, `patterns`). A new sentence in the page's script needs its entry in every strings file.
 - The words arrive one after another as the verse comes into view (`--i`); with less motion they are just there.
 
 ## Verse block

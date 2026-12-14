@@ -130,7 +130,9 @@
   "2026-12-10 In Word Study and Hebrew Word Study, each sense in the Senses box now opens the list of verses where the word carries that meaning, from the UBS dictionaries.": "<1>2026-12-10</1> En Estudio de palabras y en Estudio de palabras hebreas, cada sentido del cuadro Sentidos ahora abre la lista de versículos donde la palabra tiene ese significado, de los diccionarios de UBS.",
   "2026-12-09 Word Study and Hebrew Word Study now have a Senses box: each meaning of the word with its domain, a definition, glosses and how many times it occurs, from the open dictionaries of the United Bible Societies (CC BY-SA 4.0).": "<1>2026-12-09</1> Estudio de palabras y Estudio de palabras hebreas ahora tienen un cuadro Sentidos: cada significado de la palabra con su dominio, una definición, glosas y cuántas veces aparece, de los diccionarios abiertos de las Sociedades Bíblicas Unidas (CC BY-SA 4.0).",
   "The type chart comes from the open PokeAPI type table (BSD 3-Clause licence). The multipliers (1.6, 0.625 and 0.39) are the ones the mobile game uses; they are facts about the game, written into our code.": "La tabla de tipos viene de la tabla abierta de tipos de <1>PokeAPI</1> (licencia BSD 3-Clause). Los multiplicadores (1.6, 0.625 y 0.39) son los que usa el juego móvil; son datos sobre el juego, escritos en nuestro código.",
-  "The Bible verses on the card are quoted unaltered: the 口語訳 (Kougo-yaku, 1954/1955) in Japanese and the Berean Standard Bible in English. See sources.": "Los versículos bíblicos de la tarjeta se citan sin alteraciones: la 口語訳 (Kougo-yaku, 1954/1955) en japonés y la Berean Standard Bible en inglés. Consulta las <1>fuentes</1>."
+  "The Bible verses on the card are quoted unaltered: the 口語訳 (Kougo-yaku, 1954/1955) in Japanese and the Berean Standard Bible in English. See sources.": "Los versículos bíblicos de la tarjeta se citan sin alteraciones: la 口語訳 (Kougo-yaku, 1954/1955) en japonés y la Berean Standard Bible en inglés. Consulta las <1>fuentes</1>.",
+  "The code is open source, and every text and data set is listed with its licence on the sources page. Nothing is called checked until a person has checked it.": "El código es de código abierto, y cada texto y conjunto de datos aparece con su licencia en <1>la página de fuentes</1>. Nada se llama revisado hasta que una persona lo ha revisado.",
+  "Greek and English: the Berean interlinear tables and the Berean Standard Bible, public domain. Read the whole chapter this way.": "Griego e inglés: las tablas interlineales Berean y la Berean Standard Bible, de dominio público. <1>Lee todo el capítulo de esta manera</1>."
  },
  "text": {
   "The home page now shows more and says less: our two projects as large marks you can press, a three-step picture, and LinkedIn and GitHub as buttons with their own marks, here and at the foot of every page. Nothing was removed: the detail is behind “What is inside” and on the Read page. The mark of Open Logos is now the ring with an O in it (it was a W for a few hours).": "La página de inicio ahora muestra más y dice menos: nuestros dos proyectos como símbolos grandes que se pueden presionar, una imagen de tres pasos, y LinkedIn y GitHub como botones con sus propios símbolos, aquí y al pie de cada página. No se quitó nada: los detalles están en “Qué hay dentro” y en la página Leer. El símbolo de Open Logos ahora es el anillo con una O adentro (fue una W durante unas horas).",
@@ -1147,7 +1149,48 @@
   "Free to print and give away. Please do not sell it.": "Se puede imprimir y regalar libremente. Por favor, no la vendas.",
   "Where the facts come from": "De dónde vienen los datos",
   "The card uses no game name, logo, character, official icon or official colors. It is not affiliated with any game company.": "La tarjeta no usa ningún nombre, logotipo, personaje, ícono oficial ni colores oficiales de un juego. No está afiliada a ninguna empresa de juegos.",
-  "Font: BIZ UDPGothic (SIL Open Font License). Japanese line breaks: BudouX (Google, Apache 2.0).": "Fuente tipográfica: BIZ UDPGothic (SIL Open Font License). Saltos de línea en japonés: BudouX (Google, Apache 2.0)."
+  "Font: BIZ UDPGothic (SIL Open Font License). Japanese line breaks: BudouX (Google, Apache 2.0).": "Fuente tipográfica: BIZ UDPGothic (SIL Open Font License). Saltos de línea en japonés: BudouX (Google, Apache 2.0).",
+  "A digital software and language ministry group, building open source tools to equip the body of Christ to connect across language barriers.": "Un grupo de ministerio digital de software e idiomas que construye herramientas de código abierto para equipar al cuerpo de Cristo a conectarse a través de las barreras del idioma.",
+  "We are volunteers who work together online. Everything we make is free and open. We began with Japanese.": "Somos voluntarios que trabajamos juntos en línea. Todo lo que hacemos es gratuito y abierto. Empezamos con el japonés.",
+  "See what we are building": "Mira lo que estamos construyendo",
+  "Break down the Jericho walls.": "Derribar los muros de Jericó.",
+  "Break down the language barriers.": "Derribar las barreras del idioma.",
+  "Connect the body of Christ.": "Conectar el cuerpo de Cristo.",
+  "One verse, word by word": "Un versículo, palabra por palabra",
+  "This is what the tools do. John 1:1 in Greek, with its English under each word. Press a word.": "Esto es lo que hacen las herramientas. Juan 1:1 en griego, con su inglés debajo de cada palabra. Presiona una palabra.",
+  "Open Gospelingo": "Abrir Gospelingo",
+  "Open the study space": "Abrir el espacio de estudio",
+  "Interlinear Reader, Compare Translations, Passage Companion": "Lector interlineal, Comparar traducciones, Compañero del pasaje",
+  "Word Study, Hebrew Word Study, Word Wheel": "Estudio de palabras, Estudio de palabras hebreas, Rueda de palabras",
+  "Passage Workbench, Grammar Lens, Verse Finder, People and Places": "Mesa de trabajo del pasaje, Lente gramatical, Buscador de versículos, Personas y lugares",
+  "Gospel Japanese, a card for a new friend, lessons in your language": "Japonés para el Evangelio, una tarjeta para un nuevo amigo, lecciones en tu idioma",
+  "Translation System, Translation Benchmark, Freedom Bible Review": "Sistema de traducción, Evaluación de traducciones, Revisión de la Freedom Bible",
+  "Local languages and dialects, Japanese Strong's concordance": "Lenguas y dialectos locales, Concordancia de Strong en japonés",
+  "How we work": "Cómo trabajamos",
+  "Together, online": "Juntos, en línea",
+  "This is volunteer work, done from home, when you have time. There is no minimum, and you can stop whenever you need to.": "Es trabajo voluntario, hecho desde casa, cuando tienes tiempo. No hay un mínimo, y puedes parar cuando lo necesites.",
+  "Volunteers suggest, editors decide": "Los voluntarios sugieren, los editores deciden",
+  "Volunteers check and suggest. They do not change any translation. The final decision stays with the editors of each translation.": "Los voluntarios revisan y sugieren. No cambian ninguna traducción. La decisión final queda en manos de los editores de cada traducción.",
+  "In the open": "A la vista de todos",
+  "Help open up Scripture for a language.": "Ayuda a abrir las Escrituras para un idioma.",
+  "Christians from any denomination who agree with our short statement of faith are welcome.": "Son bienvenidos los cristianos de cualquier denominación que estén de acuerdo con nuestra breve declaración de fe.",
+  "Check the links from Japanese words to the Greek, one verse at a time.": "Revisa los enlaces de las palabras japonesas al griego, un versículo a la vez.",
+  "Read a draft translation beside the Greek New Testament.": "Lee un borrador de traducción junto al Nuevo Testamento griego.",
+  "Make the tools and these pages easier to read and use.": "Haz que las herramientas y estas páginas sean más fáciles de leer y usar.",
+  "I write software": "Escribo software",
+  "Own a project and carry it week to week.": "Hazte cargo de un proyecto y llévalo adelante semana a semana.",
+  "I have a project to propose": "Tengo un proyecto que proponer",
+  "A language, a study tool, lessons, art, a website.": "Un idioma, una herramienta de estudio, lecciones, arte, un sitio web.",
+  "A volunteer group, not a company. Not affiliated with any Bible publisher or Bible software company.": "Un grupo de voluntarios, no una empresa. No está afiliado a ninguna editorial bíblica ni a ninguna empresa de software bíblico.",
+  "What we make": "Lo que hacemos",
+  "The group": "El grupo",
+  "Open Scripture Systems on LinkedIn": "Open Scripture Systems en LinkedIn",
+  "Open Scripture Systems on GitHub": "Open Scripture Systems en GitHub",
+  "More of the site": "Más del sitio",
+  "Press a Greek word to see what it is and where else it stands in this verse.": "Presiona una palabra griega para ver qué es y en qué otro lugar de este versículo aparece.",
+  "Pause the ring": "Detener el anillo",
+  "Turn the ring": "Girar el anillo",
+  "This word stands once in this verse.": "Esta palabra aparece una vez en este versículo."
  },
  "patterns": [
   [
@@ -1341,6 +1384,14 @@
   [
    "^Rings, outside to inside: (.+)\\.$",
    "Anillos, de afuera hacia adentro: {l:$1}."
+  ],
+  [
+   "^Strong's (G\\d+)\\.$",
+   "Número de Strong $1."
+  ],
+  [
+   "^This word stands (\\d+) times in this verse\\.$",
+   "Esta palabra aparece $1 veces en este versículo."
   ]
  ],
  "books": {
