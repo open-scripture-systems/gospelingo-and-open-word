@@ -213,7 +213,7 @@ class TestPages(unittest.TestCase):
         self.assertIn('./check/?item=', APP)    # and the way to the verifier page at that item
         for word in ('MediaRecorder', 'getUserMedia', 'download'):
             self.assertIn(word, COMMON)
-        for needle in ('../languages/nagoya/', '../languages/mikawa/', '../workshop/', 'sRomaji', 'sKana', 'sKanji', '<ruby>', 'localStorage', 'serviceWorker'):
+        for needle in ('../languages/nagoya/', '../languages/mikawa/', '../workspace/', 'sRomaji', 'sKana', 'sKanji', '<ruby>', 'localStorage', 'serviceWorker'):
             self.assertIn(needle, APP, needle)
         for needle in ('natural', 'stiff', 'wrong', 'C.recorder({ save: true', 'cannot receive audio', 'not open yet', 'No name is asked', 'will record your address'):
             self.assertIn(needle, CHECK, needle)

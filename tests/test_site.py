@@ -20,8 +20,12 @@ BUILT = os.path.exists(os.path.join(SITE, 'index.html'))  # site/ is a gitignore
 class SiteTests(unittest.TestCase):
     def test_home_says_free_and_open_before_the_tools(self):
         s = page('workshop')
-        self.assertLess(s.index('Every source and its licence'), s.index('class="tool"'))
-        self.assertLess(s.index('Free tools'), s.index('class="tool"'))
+        # 2026-12-14: Open Word is the study space; the single tools left this page for tools/
+        self.assertLess(s.index('<strong>A free study space'), s.index('Looking for a single tool?'))
+        self.assertIn('Every source and its licence', s.split('<strong>A free study space', 1)[1].split('</p>', 1)[0])
+        self.assertNotIn('class="tool"', s)
+        self.assertNotIn('Single tools', s)
+        self.assertIn('are multilingual tools of Open Scripture Systems. They are on the <a href="../tools/">Tools page</a>.', s)
 
     def test_home_is_the_short_walk_and_offers_the_long_page(self):
         # 2026-12-07: the home page is Glance, told with pictures and few words; the long text is read/
@@ -31,11 +35,11 @@ class SiteTests(unittest.TestCase):
         self.assertLess(body.index('href="#glance"'), body.index('id="glance"'))  # the choice comes first
         self.assertEqual(body.count('<li class="ows-card">'), 2)  # two projects only
         self.assertIn('id="projects"', body)
-        for href in ('./learn/', './workshop/', './join/#form', './join/#propose', './join/#roles', './sources/'):
+        for href in ('./learn/', './workspace/', './join/#form', './join/#propose', './join/#roles', './sources/'):
             self.assertIn('href="%s"' % href, body, href)
         self.assertGreater(body.rindex('href="./read/"'), body.index('id="find"'))  # at its end it offers Read
         # each project is shown by its mark (the ring with a G, the ring with an O), large, and the mark is a way into the same link
-        for letter, href, name in (('g', './learn/', 'Gospelingo'), ('o', './workshop/', 'Open Word')):
+        for letter, href, name in (('g', './learn/', 'Gospelingo'), ('o', './workspace/', 'Open Word')):  # Open Word opens the study space (2026-12-14)
             self.assertIn('<a class="plogo" href="%s" tabindex="-1" aria-hidden="true">' % href, body)
             self.assertIn('<img src="./brand/mark-%s.svg" width="128" height="128" alt=""' % letter, body)
             self.assertIn('<h3><a href="%s">%s</a>' % (href, name), body)
@@ -321,10 +325,10 @@ class SiteTests(unittest.TestCase):
     def test_ja_paths_carry_a_japanese_link_preview(self):
         # link previews (LINE, X) do not run scripts, so the /ja/ path itself names the page in Japanese
         s = open(os.path.join(SITE, 'ja', 'reader', 'index.html'), encoding='utf8').read()
-        self.assertIn('<title>逐語対訳リーダー | みんなのみことば</title>', s)
+        self.assertIn('<title>逐語対訳リーダー | みことば工房</title>', s)
         self.assertIn('<meta property="og:locale" content="ja_JP">', s)
         self.assertIn('<meta property="og:url" content="https://open-scripture-systems.github.io/ja/reader/">', s)
-        self.assertIn('<meta property="og:image" content="https://open-scripture-systems.github.io/og/openword-ja.png">', s)
+        self.assertIn('<meta property="og:image" content="https://open-scripture-systems.github.io/og/oss-ja.png">', s)  # a single tool carries the group's card
         self.assertIn('<meta name="twitter:card" content="summary_large_image">', s)
         home = open(os.path.join(SITE, 'ja', 'index.html'), encoding='utf8').read()
         self.assertIn('<title>みことば工房 | どの言語の人にも、聖書を開く</title>', home)
@@ -342,9 +346,11 @@ class SiteTests(unittest.TestCase):
         for f in ('learn', 'gospel-japanese'):
             self.assertEqual(img(f), base + 'og/gospelingo-en.png', f)
             self.assertEqual(img(f, True), base + 'og/gospelingo-ja.png', f)
-        for f in ('workshop', 'reader', 'word-study', 'sources'):
+        for f in ('workshop',):  # Open Word is the study space and the page about it; the single tools carry the group's card
             self.assertEqual(img(f), base + 'og/openword-en.png', f)
             self.assertEqual(img(f, True), base + 'og/openword-ja.png', f)
+        for f in ('reader', 'word-study', 'sources', 'tools'):
+            self.assertEqual(img(f), base + 'og-image.png', f)
         for name in ('gospelingo-en', 'gospelingo-ja', 'gospelingo-es', 'openword-en', 'openword-ja', 'openword-es', 'oss-ja', 'oss-es'):
             with Image.open(os.path.join(SITE, 'og', name + '.png')) as im:
                 self.assertEqual(im.size, (1200, 630), name)
@@ -449,10 +455,9 @@ class SiteTests(unittest.TestCase):
     def test_the_footer_signs_as_the_project_the_page_belongs_to(self):
         by = lambda folder: re.search(r'<p class="a2foot a2by">.*?<span>([^<]*)</span>', page(folder), re.S).group(1)
         self.assertEqual(by('learn'), 'Gospelingo, by Open Scripture Systems')
-        for folder in ('', 'join', 'why', 'languages'):
+        for folder in ('', 'join', 'why', 'languages', 'reader', 'word-study', 'sources', 'tools'):  # the single tools are the group's multilingual tools
             self.assertEqual(by(folder), 'Open Scripture Systems', folder)
-        for folder in ('reader', 'word-study', 'workshop', 'sources'):
-            self.assertEqual(by(folder), 'Open Word, by Open Scripture Systems', folder)
+        self.assertEqual(by('workshop'), 'Open Word, by Open Scripture Systems')
 
     def test_footer_links_to_the_html_sources_page(self):
         for t in TOOLS:
@@ -543,8 +548,7 @@ class SiteTests(unittest.TestCase):
     def test_wheel_and_word_study_point_to_each_other(self):
         self.assertIn('href="../word-study/"', page('wheel'))
         self.assertIn('../wheel/#', page('word-study'))
-        self.assertIn('Three ways to start', page('workshop'))
-        self.assertRegex(page('workshop'), r'"hesed", use <a href="\.\./hebrew/"')
+        self.assertIn('href="../tools/"', page('workshop'))  # the single tools are listed on tools/ (2026-12-14)
 
     def test_verse_references_open_the_reader(self):
         for t in ['word-study', 'hebrew', 'wheel', 'factbook', 'finder', 'companion', 'workbench', 'lens']:
@@ -752,7 +756,7 @@ class LatinSearchTests(unittest.TestCase):
             self.assertEqual(s.count('<link rel="canonical" href="%s">' % url), 1, folder)
             self.assertIn('hreflang="ja" href="%s?lang=ja"' % url, s, folder)
             self.assertIn('application/ld+json', s, folder)
-            self.assertIn({'': 'Open Scripture Systems | ', 'workshop': 'Open Word | ', 'join': ' | Open Scripture Systems'}.get(folder, ' | Open Word'), re.search(r'<title>(.*?)</title>', s).group(1), folder)
+            self.assertIn({'': 'Open Scripture Systems | ', 'workshop': 'Open Word | ', 'workspace': ' | Open Word', 'join': ' | Open Scripture Systems'}.get(folder, ' | Open Scripture Systems'), re.search(r'<title>(.*?)</title>', s).group(1), folder)
             if folder != 'workspace':  # its description depends on the build (which Japanese text, draft links or not)
                 self.assertIn(site_parts.DESCRIBE_JA[folder], s, folder)
             self.assertNotIn('noindex', s, folder)

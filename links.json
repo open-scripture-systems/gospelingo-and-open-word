@@ -91,9 +91,7 @@
   "og/openword-ja.png",
   "og/openword-es.png",
   "og/oss-ja.png",
-  "og/oss-es.png",
-  "tools/",
-  "ja/tools/"
+  "og/oss-es.png"
  ],
  "artifacts": [
   {

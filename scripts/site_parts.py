@@ -174,7 +174,7 @@ CONTROLS_CSS = """<style>
 
 HOME_BTN = ('<style>.a2home{{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 8px;border:1px solid currentColor;border-radius:999px;font-weight:600;text-decoration:none}}'
             '.a2home .a2ico{{flex:none}}.brandname{{font-weight:600}}</style><a class="a2home" href="{home}">' + HOUSE + '<span>Home</span></a>')
-WS_LINK = '<a class="a2ws" href="{home}workspace/">Study Workspace</a>'
+WS_LINK = '<a class="a2ws" href="{home}workspace/">Open Word</a>'
 WS_LINK_CSS = '<style>.a2bar .a2ws { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }</style>\n'
 
 
@@ -352,7 +352,7 @@ def variant(draft, ja):
           % (('口語訳と文語訳（ふりがな付き）' if both else '文語訳（大正改訳 1917、ふりがな付き）') + ('、現代語の電網聖書（13書の草稿）' if 'denmo' not in HELD_TEXTS else '') + ('、eBible.org のフリーダム・バイブル（パブリックドメインの草案）' if 'jpnm' not in HELD_TEXTS else '')))
     # The quoted tagline says what kind of tool this is by comparison only (Kentaro, 2026-11-28); the line under the card says so.
     section = ('  <section class="allin" aria-labelledby="allin-h"><div><p class="kicker">All-in-one study</p>'
-               '<h2 id="allin-h">Study Workspace</h2><p class="allin-lead">Everything in one screen. To use one thing at a time, the single tools are below.</p><p>%s</p><a class="allin-go" href="./workspace/">Open the Study Workspace</a>'
+               '<h2 id="allin-h">Study Workspace</h2><p class="allin-lead">Everything in one screen. To use one thing at a time, see the Tools page.</p><p>%s</p><a class="allin-go" href="./workspace/">Open the Study Workspace</a>'
                '</div>'
                '<div class="allin-pic" aria-hidden="true"><i></i><i></i><i></i></div></section>\n' % en)
     return {'en': en, 'ja': jp, 'section': section}
@@ -492,7 +492,7 @@ NAME_JA.update({'': 'みことば工房', 'workshop': 'みんなのみことば'
                 'lab': 'ラボ', 'lab/translation-benchmark': '翻訳ベンチマーク', 'lab/translation-system': '翻訳システム'})
 TITLE = {  # folder -> (English title, Japanese title); the brand comes last so the tool name is read first
     '': ('Open Scripture Systems | Opening up Scripture, for any language', 'みことば工房 | どの言語の人にも、聖書を開く'),
-    'workshop': ('Open Word | Free Greek and Hebrew Bible study tools', 'みんなのみことば | 無料の聖書原語スタディ'),
+    'workshop': ('Open Word | A free study space for the Bible in Greek and Hebrew', 'みんなのみことば | 無料の聖書原語スタディ'),
     'join': ('Join us | Open Scripture Systems', '参加する | みことば工房'),
     'design': ('Design system | Open Scripture Systems', 'デザインシステム | みことば工房'),
     'lab': ('Lab (beta) | Open Scripture Systems', 'ラボ（ベータ） | みことば工房'),
@@ -516,7 +516,7 @@ TITLE = {  # folder -> (English title, Japanese title); the brand comes last so 
 DESCRIBE_JA = {
     'learn': learn_pack.NAME_JA + '：聖書と福音の語学レッスン（無料）。イエス・キリストを指し示す語学コース。ほかの国の言葉で聖書を読み、その言葉を話す友だちと福音について話し、公開されている聖書翻訳の確認を手伝えるように学びます。アカウント不要。下書き。',
     'learn/check': '日本語がよく読める方へ。レッスンのフレーズ、聖句の区切り、ことばを一つずつ確かめ、どう聞こえるかを知らせるページです。お名前は不要です。',
-    '': 'どの言語の人にも、聖書を開く。普通のクリスチャンが、言語、文化、教会、一人ひとりの働きのために聖書を開いていくのを手伝います。無料でオープンです。日本語から始めました。',
+    '': 'どの言語の人にも、聖書を開く。みことば工房は、キリストのからだがことばの壁をこえてつながれるように、オープンソースのツールを作る、デジタルの言語ミニストリーのグループです。無料でオープンです。日本語から始めました。',
     'gospel-japanese': '日本語をまだ知らない英語話者のための毎日の短いレッスン。日本人の友だちとイエスさまについて初めて話すときのフレーズ、聖句、質問を学びます。無料、アカウント不要。下書き。',
     'languages': '家で話すことばで聖書を。地域のことばや方言のいまの段階、本文の作り方と確かめ方、提案のしかたをまとめました。始まったばかりで、あるのは二つの方言による一か所の最初の下書きです。',
     'languages/nagoya': 'ヨハネによる福音書3章14節から21節の、名古屋弁の最初の下書きです。聖書本文ではありません。',
@@ -528,7 +528,7 @@ DESCRIBE_JA = {
     'why': 'みことば工房のそれぞれの取り組みの理由、必要とされている公開の根拠、これまでの歩み、役立つ可能性のある人の数、懸念をまとめました。',
     'revival': '韓国、中国、ベトナムで教会が急に成長した歴史から、信徒が聖書を学ぶことについて言えること、言えないこと、日本のために作るものへの生かし方をまとめました。どの主張にも出典へのリンクがあります。',
     'design': 'みことば工房のデザインシステム。色、文字、ヘッダーの切り替えボタン、すべてのページに使う部品をまとめています。',
-    'workshop': 'ギリシア語とヘブライ語で聖書のことばを学ぶための無料ツール集です。公開データだけで作っています。アカウント不要、無料、日本語で使えます。',
+    'workshop': '聖書をギリシア語・ヘブライ語と並べて読むための、無料のスタディ画面です。公開データだけで作っています。アカウント不要、無料、日本語で使えます。',
     'join': '日本語が読める方、ギリシア語が読める方、デザイナーの方を探しています。自由に使える聖書の翻訳と学びの道具を、信頼でき、使いやすいものにする手伝いです。ボランティアは提案し、各翻訳の編集者が決めます。',
     'lab': 'みことば工房の下書き段階の取り組みは、ホームのほかの取り組みと一緒に、「下書き」と表示して載せています。',
     'lab/translation-benchmark': '準備中：聖書の翻訳と、聖書を題材にした映画・テレビ作品を、読みやすさ、文脈、忠実さ、教理の面から、公開された確かめられる方法で評価し、それぞれの翻訳の得失を見えるようにする提案です。',
@@ -554,7 +554,7 @@ NO_DATA_P = '<p class="a2foot ows-nodata">' + NO_DATA + '</p>\n'
 
 
 def titles(folder, page_title):
-    en, ja = TITLE.get(folder, (page_title + ' | Open Word', NAME_JA.get(folder, page_title) + ' | みんなのみことば'))
+    en, ja = TITLE.get(folder, (page_title + ' | Open Scripture Systems', NAME_JA.get(folder, page_title) + ' | みことば工房'))
     return en, ja
 
 
@@ -563,7 +563,7 @@ PUBLISHER = {'@type': 'Organization', 'name': 'Open Scripture Systems', 'url': S
 # Which product a page belongs to, for its link preview (Kentaro, 2026-12-10: a shared Gospelingo or Open Word link shows
 # that product's own mark and tagline; the group's pages keep the group's card). The cards: scripts/build_og.py.
 GOSPELINGO_PAGES = ('learn', 'learn/check', 'gospel-japanese')
-OPEN_WORD_PAGES = ('workshop', 'workspace') + tuple(f for f, _, _ in TOOLS)
+OPEN_WORD_PAGES = ('workshop', 'workspace')  # Open Word is the study space; the single tools are the group's multilingual tools (2026-12-14)
 OG_ALT = {
     'gospelingo': {'en': 'Gospelingo: Kingdom work in any language', 'ja': 'ゴスペリンゴ：どの言語でも、神の国の働きを'},
     'openword': {'en': 'Open Word: Seminary-level Bible study, open to every language', 'ja': 'みんなのみことば：神学校レベルの聖書研究を、すべての言語に'},
@@ -648,8 +648,8 @@ def write_crawl_files(site, describe_en, with_workspace=True, draft=False, ja='k
     open(os.path.join(site, 'sitemap.xml'), 'w', encoding='utf8').write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + ''.join(rows) + '</urlset>\n')
     en = {f: e for f, e, _ in TOOLS}
-    en['workspace'] = 'Study Workspace'
-    en['workshop'], en['join'] = 'Open Word, the list of tools', 'Join us, for volunteers'
+    en['workspace'] = 'Open Word: the Study Workspace'
+    en['workshop'], en['join'] = 'About Open Word, with a demo video', 'Join us, for volunteers'
     en['languages'] = 'Local languages and dialects: where each one stands, and how to propose one'
     en['languages/nagoya'], en['languages/mikawa'] = 'First draft in the Nagoya dialect', 'First draft in the West Mikawa dialect'
     en['lessons'] = 'Gospel lessons in your language: how to write and propose them'
@@ -662,9 +662,9 @@ def write_crawl_files(site, describe_en, with_workspace=True, draft=False, ja='k
     en['learn'] = learn_pack.NAME + ' (beta): a free language course that points to Jesus Christ'
     name_ja = dict(NAME_JA, learn=learn_pack.NAME_JA)
     en['lab'], en['lab/translation-benchmark'], en['lab/translation-system'] = 'Lab (beta, under construction)', 'Translation Benchmark (beta, under construction)', 'Translation System (beta, under construction)'
-    lines = ['# Open Scripture Systems (みことば工房): Open Word (みんなのみことば) and ' + learn_pack.NAME, '', 'By Open Scripture Systems, a group of Christian volunteers who help open Bible translations and study tools become carefully checked and easy to use, beginning with Japanese. Volunteers check and suggest; the editors of each translation decide. Formerly Open Word Study (now the name of its word study tool only). Earlier addresses, https://vadneyk.github.io/open-word-study-site/ and https://vadneyk.github.io/open-scripture-systems/ , redirect here. The name comes from 2 Timothy 2:15, a workman who handles the word of truth rightly.', '',
+    lines = ['# Open Scripture Systems (みことば工房): Open Word (みんなのみことば) and ' + learn_pack.NAME, '', 'Open Scripture Systems is a digital software language ministry group building open source tools to equip the body of Christ to connect across language barriers. Open Word is its study space; the other tools are multilingual tools, listed on the Tools page. Volunteers check and suggest; the editors of each translation decide. Formerly Open Word Study (now the name of its word study tool only). Earlier addresses, https://vadneyk.github.io/open-word-study-site/ and https://vadneyk.github.io/open-scripture-systems/ , redirect here. The name comes from 2 Timothy 2:15, a workman who handles the word of truth rightly.', '',
              '> Free Bible study tools for the Greek New Testament and the Hebrew Old Testament, in English and Japanese. Every source and its licence is listed on the sources page. No account, no cost, no ads, and no data collected. Made for serious study by seminary students, teachers and pastors, including readers in Japan.', '',
-             'みんなのみことば（Open Word、旧名 Open Logos、その前は Word of God Workshop と Open Word Study）は、ギリシア語の新約聖書とヘブライ語の旧約聖書を学ぶための無料ツール集です。日本語と英語で使えます。使っている資料とライセンスはすべて出典ページに載せています。アカウントも費用も広告もなく、利用者のデータを集めません。神学生、教師、牧師など、聖書を原語から丁寧に学びたい人のためのものです。', '',
+             'みんなのみことば（Open Word、旧名 Open Logos、その前は Word of God Workshop と Open Word Study）は、ギリシア語の新約聖書とヘブライ語の旧約聖書を学ぶための無料のスタディ・ワークスペースです。ほかのツールは、みことば工房の多言語ツールとしてツールのページにまとめています。日本語と英語で使えます。使っている資料とライセンスはすべて出典ページに載せています。アカウントも費用も広告もなく、利用者のデータを集めません。神学生、教師、牧師など、聖書を原語から丁寧に学びたい人のためのものです。', '',
              'Every page opens in Japanese with ?lang=ja added to its address. Greek, Hebrew and Strong\'s numbers are data and stay as they are.', '',
              '## Tools and projects', '']
     for f in folders[1:]:

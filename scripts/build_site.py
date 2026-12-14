@@ -80,8 +80,8 @@ h1 { font-size: clamp(30px, 5vw, 46px) !important; line-height: 1.05 !important;
 CONTROLS = site_parts.CONTROLS
 TEXT_BUTTON = CONTROLS
 # One navigation: every tool page links home and to the Study Workspace, and the workspace lists every tool in its rail.
-BAR = ('<nav class="a2bar" aria-label="Site"><div class="a2links">' + site_parts.HOME_BTN + '<span class="brandname">' + site_parts.brand_mark('{home}', 28) + 'Open Word</span>' + site_parts.WS_LINK +
-       '<span>Free Bible study tools from open data</span></div>' + TEXT_BUTTON + '</nav>\n')
+BAR = ('<nav class="a2bar" aria-label="Site"><div class="a2links">' + site_parts.HOME_BTN + '<a class="brandname" href="{home}tools/">' + site_parts.brand_mark('{home}', 28) + 'Tools</a>' + site_parts.WS_LINK +
+       '<span>Free multilingual Bible tools from open data</span></div>' + TEXT_BUTTON + '</nav>\n')
 HOME_BAR = '<div class="a2bar a2bar-home">' + TEXT_BUTTON + '</div>\n'
 # The group's own pages (the home page is the site root, Join us is join/): the group's name, not the workshop's
 GROUP_BAR = ('<nav class="a2bar" aria-label="Site"><div class="a2links">' + site_parts.HOME_BTN + '<span class="brandname">' + site_parts.brand_mark('{home}', 28) +
@@ -361,9 +361,9 @@ def by_line(folder):
     the group, and the study tools as Open Word (the same split as the page titles, site_parts.TITLE)."""
     if folder in ('learn', 'learn/check'):
         return learn_pack.NAME + ', by Open Scripture Systems'
-    if site_parts.titles(folder, '')[0].endswith('| Open Scripture Systems') or folder == '':
-        return 'Open Scripture Systems'
-    return 'Open Word, by Open Scripture Systems'
+    if folder in ('workshop', 'workspace'):  # Open Word is the study space (2026-12-14); every other tool is the group's own
+        return 'Open Word, by Open Scripture Systems'
+    return 'Open Scripture Systems'
 
 
 def gospel_japanese(s, kougo=True):
@@ -387,8 +387,8 @@ OTHER_PAGES = (('design/gallery.html', 'design'), ('frontends/gospel-japanese/in
                ('frontends/home/lessons.html', 'lessons'), ('frontends/home/read.html', 'read'), ('frontends/home/tract.html', 'tract'), ('frontends/home/tools.html', 'tools'),
                ('frontends/learn/index.html', 'learn'), ('frontends/learn/check.html', 'learn/check')) + tuple((None, f) for f in dialect_pages.PAGES)  # made from the runs' hand-over files
 DESCRIBE = {  # folder -> what the page says when the link is shared
-    '': 'Opening up Scripture, for any language. We help everyday Christians open it up for a language, a culture, a church or one person\'s ministry, beside the translations that churches trust. Free and open. We began with Japanese.',
-    'workshop': 'Free Bible word study tools for Greek and Hebrew. No account, no cost. Every source and its licence is listed on the sources page.',
+    '': 'Opening up Scripture, for any language. Open Scripture Systems is a digital software language ministry group building open source tools to equip the body of Christ to connect across language barriers. Free and open. We began with Japanese.',
+    'workshop': 'Open Word is a free study space for the Bible beside its Greek and Hebrew. No account, no cost. Every source and its licence is listed on the sources page.',
     'join': 'For people who read Japanese, people who read Greek, and designers: help make open Bible translations and study tools trustworthy and easy to use. Volunteers suggest; the editors of each translation decide.',
     'design': 'The design system of Open Scripture Systems: colors, type, header controls and the parts every page is built from.',
     'gospel-japanese': 'Short daily lessons for English speakers with no Japanese: the phrases, Bible verses and questions of a first conversation about Jesus with a Japanese friend. Free, no account. Open to correction.',
@@ -416,8 +416,8 @@ DESCRIBE = {  # folder -> what the page says when the link is shared
     'reader': 'Read the Bible in English with the Greek or Hebrew word under each English word. No Greek or Hebrew needed.',
     'compare': 'See how three open English translations say the same New Testament verse, and trace differences back to the Greek.',
     'factbook': 'The people, places and things the New Testament names, with every mention.',
-    'updates': 'What has been added or changed on Open Word, newest first.',
-    'sources': 'Every dataset behind Open Word, with its licence and how it was changed.',
+    'updates': 'What has been added or changed on the site, newest first.',
+    'sources': 'Every dataset behind Open Word and the tools, with its licence and how it was changed.',
 }
 ERROR = """<script>
 addEventListener('error', function (e) {
