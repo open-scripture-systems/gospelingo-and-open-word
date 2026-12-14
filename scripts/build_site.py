@@ -102,31 +102,45 @@ html.owsbig :is(button, select, input, [role="button"], [role="tab"], [role="opt
 html.owsbig :is([lang="grc"], [lang="el"], [lang="he"], [lang="hbo"], .gk, .grk, .greek, .heb, .hebrew, .orig) { font-size: 112%; }
 </style>
 """
-# Japanese interface (phase 1): the same pages, with every interface string swapped from one strings file,
-# frontends/i18n/ja.json, when the reader picks 日本語. English stays the default. The choice is kept in localStorage;
-# ?lang=ja (or the /ja/ paths, which redirect to it) opens a page in Japanese. Greek, Hebrew, Strong's numbers and the
-# English translations and glosses are data and stay as they are.
-LANG_EARLY = ("<script>try{var m=/[?&]lang=(ja|en)\\b/.exec(location.search),l=m?m[1]:localStorage.getItem('ows-lang');"
-              "if(m)localStorage.setItem('ows-lang',l);if(l==='ja'){document.documentElement.classList.add('owsja');"
-              "document.documentElement.lang='ja';setTimeout(function(){document.documentElement.classList.add('owsja-ready')},2500)}}"
-              "catch(e){}</script>\n"
-              "<style>html.owsja:not(.owsja-ready) body{visibility:hidden}"
+# The languages of the interface: the same pages, with every interface string swapped from one strings file per language,
+# frontends/i18n/<code>.json, when the reader picks that language in the globe menu. English stays the default. The choice
+# is kept in localStorage; ?lang=<code> (or the /<code>/ paths, which redirect to it) opens a page in that language.
+# Greek, Hebrew, Strong's numbers and the English translations and glosses are data and stay as they are.
+# The early script knows the codes of this build (site_parts.LANGS): it sets lang and the class ows-lang-<code> on <html>
+# (and owsja for Japanese, which older styles and scripts read), and hides the page until the strings are in (owstr).
+# It runs inside a function: its names must not meet a tool page's own (Word Study has a top-level L).
+_OTHER = [c for c in site_parts.CODES if c != 'en']
+LANG_EARLY = ("<script>(function(){try{var L=" + json.dumps(_OTHER, separators=(',', ':')) + ",H=" + json.dumps(site_parts.HTML_LANG, separators=(',', ':')) +
+              ",r=document.documentElement,m=/[?&]lang=([a-z-]+)\\b/.exec(location.search),l=m&&(m[1]==='en'||L.indexOf(m[1])>=0)?m[1]:null;"
+              "if(l)localStorage.setItem('ows-lang',l);else l=localStorage.getItem('ows-lang');"
+              "if(L.indexOf(l)>=0){r.classList.add('owstr','ows-lang-'+l);if(l==='ja')r.classList.add('owsja');r.lang=H[l]||l;"
+              "setTimeout(function(){r.classList.add('owstr-ready','owsja-ready')},2500)}}"
+              "catch(e){}})()</script>\n"
+              "<style>html.owstr:not(.owstr-ready) body{visibility:hidden}"
               ".owsja-note{max-width:1180px;margin:6px auto 0;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));"
               "font:14px/1.6 var(--a2-ui,system-ui,sans-serif);color:var(--ink-2,#473c39)}"
-              "html.owsja body{font-family:var(--body,system-ui),\"Hiragino Sans\",\"Yu Gothic\",\"Noto Sans JP\",sans-serif;line-break:strict}</style>\n")
+              "html.owsja body{font-family:var(--body,system-ui),\"Hiragino Sans\",\"Yu Gothic\",\"Noto Sans JP\",sans-serif;line-break:strict}"
+              "html.ows-lang-zh body{font-family:var(--body);line-break:strict}</style>\n")
 LANG_JS = """<script data-home="__HOME__">
 (function () {
-  var root = document.documentElement, home = document.currentScript.getAttribute('data-home'), ja = root.classList.contains('owsja');
-  var cur = ja ? 'ja' : 'en';
+  var root = document.documentElement, home = document.currentScript.getAttribute('data-home');
+  /* The languages of this build (site_parts.LANGS): code -> [its name in its own language, the short label on the globe] */
+  var LANGS = __LANGS__, DRAFT = __DRAFT__;
+  var cls = /(?:^| )ows-lang-([a-z-]+)/.exec(root.className), cur = cls && LANGS[cls[1]] ? cls[1] : 'en', ja = cur === 'ja';
+  /* What the globe is called: the words it shows first (WCAG 2.5.3, label in name), then what it opens, in the reader's
+     language once its strings are in and in English */
+  function globeName(word, comma) {
+    var n = LANGS[cur];
+    return (n[0] === n[1] ? n[1] : n[1] + ' (' + n[0] + ')') + (cur === 'en' ? ', Language / 言語' : (word ? comma + word + ' / ' : ', ') + 'Language');
+  }
   [].forEach.call(document.querySelectorAll('.owslang-btn[data-lang]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === cur)); });
   /* The globe button opens the list of languages (design/components.md, Header controls): a disclosure, so Tab, Enter and
      Space work as for any button; the arrow keys move in the list, Escape or a click elsewhere closes it. */
   [].forEach.call(document.querySelectorAll('.owslang'), function (box) {
     var g = box.querySelector('.owsglobe'), menu = box.querySelector('.owslang-menu'), opts = [].slice.call(menu.querySelectorAll('.owslang-btn')),
         now = opts.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0] || opts[0];
-    g.querySelector('.owsglobe-cur').textContent = cur === 'ja' ? '日本語' : 'EN';
-    /* the name starts with the words the button shows (WCAG 2.5.3, label in name), then says what it opens */
-    g.setAttribute('aria-label', cur === 'ja' ? '日本語、言語 / Language' : 'EN (English), Language / 言語');
+    g.querySelector('.owsglobe-cur').textContent = LANGS[cur][1];
+    g.setAttribute('aria-label', ja ? '日本語、言語 / Language' : globeName());
     function show(open, back) {
       menu.hidden = !open; g.setAttribute('aria-expanded', String(open));
       if (open) now.focus(); else if (back) g.focus();
@@ -147,16 +161,46 @@ LANG_JS = """<script data-home="__HOME__">
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.owslang-btn');
     if (!b) return;
-    var to = b.getAttribute('data-lang') || (ja ? 'en' : 'ja'), u = new URL(location.href);
+    var to = b.getAttribute('data-lang') || (cur === 'en' ? 'ja' : 'en'), u = new URL(location.href);
     if (to === cur) { var m = b.closest('.owslang-menu'); if (m) { m.hidden = true; m.parentNode.querySelector('.owsglobe').setAttribute('aria-expanded', 'false'); } return; }
     try { localStorage.setItem('ows-lang', to); } catch (err) {}
     u.searchParams.set('lang', to);
     location.href = u.toString();
   });
-  if (!ja) return;
-  function ready() { root.classList.add('owsja-ready'); }
-  fetch(home + 'i18n/ja.json').then(function (r) { return r.json(); }).then(start).catch(function (e) { window.owsLangError = String(e && e.stack || e); ready(); });
+  if (cur === 'en') return;
+  function ready() { root.classList.add('owstr-ready', 'owsja-ready'); }
+  /* The draft line of a language whose speakers have not yet reviewed the site's text (design/components.md): the Draft
+     label, one sentence, and a link that opens the Feedback panel with the page and the language already written. */
+  function draftLine(D) {
+    var bar = document.querySelector('.a2bar');
+    if (DRAFT.codes.indexOf(cur) < 0 || !bar || document.querySelector('.ows-langdraft')) return;
+    var own = D && D.ui && D.ui.draft || {}, s = function (k) { return own[k] || DRAFT.en[k]; };
+    var line = document.createElement('div'), label = document.createElement('span'), words = document.createElement('span'), go = document.createElement('button');
+    line.className = 'ows-langdraft'; line.setAttribute('translate', 'no'); line.setAttribute('role', 'note');
+    label.className = 'ows-label ows-label-draft'; label.textContent = s('label');
+    words.textContent = s('text');
+    go.type = 'button'; go.className = 'ows-langdraft-report'; go.textContent = s('report');
+    go.addEventListener('click', function () {
+      if (window.owsFeedback) window.owsFeedback('[' + cur + '] ' + location.pathname.replace(/index\\.html$/, '') + '\\n' + s('now') + '\\n\\n\\n' + s('better') + '\\n');
+    });
+    line.appendChild(label); line.appendChild(words); line.appendChild(go);
+    var after = document.querySelector('.owsja-note') || bar;
+    after.parentNode.insertBefore(line, after.nextSibling);
+    /* the link needs the Feedback panel: a build without it (no form connected) shows the line alone */
+    function panel() { if (!window.owsFeedback) go.remove(); }
+    if (document.readyState === 'complete') panel(); else addEventListener('load', panel);
+  }
+  fetch(home + 'i18n/' + cur + '.json').then(function (r) { return r.json(); }).then(start).catch(function (e) { window.owsLangError = String(e && e.stack || e); draftLine(null); ready(); });
   function start(D) {
+    ['text', 'blocks', 'books', 'bookAbbr', 'grammar'].forEach(function (k) { D[k] = D[k] || {}; });
+    ['patterns', 'grammarIn', 'abbrIn'].forEach(function (k) { D[k] = D[k] || []; });
+    /* the punctuation of a reference and of a list in this language (the strings file, "format"); English where it has none */
+    var F = D.format || {}, FE = __FORMAT_EN__;
+    Object.keys(FE).forEach(function (k) { if (typeof F[k] !== 'string') F[k] = FE[k]; });
+    /* What this script wrote, so that it never reads its own output as English to translate again (a Spanish or French
+       word can be spelled like an English key): text nodes and attribute values as it left them */
+    var wrote = new WeakMap();
+    [].forEach.call(document.querySelectorAll('.owsglobe'), function (g) { g.setAttribute('aria-label', globeName(D.ui && D.ui.language, F.comma)); });
     var norm = function (s) { return s.replace(/\\s+/g, ' ').trim(); };
     var pats = D.patterns.map(function (p) { return [new RegExp(p[0]), p[1]]; });
     var esc = function (s) { return s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&'); };
@@ -185,14 +229,14 @@ LANG_JS = """<script data-home="__HOME__">
     function tr(s) {
       if (D.text[s] !== undefined) return D.text[s];
       var m = refRe.exec(s);
-      if (m) return D.books[m[1]] + ' ' + m[2] + (m[3] ? ':' + m[3] : '章');
+      if (m) return D.books[m[1]] + ' ' + m[2] + (m[3] ? F.verseSep + m[3] : F.chapter);
       m = abbrRe.exec(s);
-      if (m) return D.bookAbbr[m[1]] + ' ' + m[2] + ':' + m[3];
+      if (m) return D.bookAbbr[m[1]] + ' ' + m[2] + F.verseSep + m[3];
       for (var i = 0; i < pats.length; i++) {
         m = pats[i][0].exec(s);
         if (m) return pats[i][1].replace(/\\{g:\\$(\\d)\\}/g, function (_, n) { return gram(m[n]) || m[n]; })
-          .replace(/\\{l:\\$(\\d)\\}/g, function (_, n) {  // a list of names with notes in brackets, set in Japanese punctuation
-            var x = m[n].replace(/ \\(([^)]*)\\)/g, '（$1）').replace(/, /g, '、');
+          .replace(/\\{l:\\$(\\d)\\}/g, function (_, n) {  // a list of names with notes in brackets, set in the language's own punctuation
+            var x = m[n].replace(/ \\(([^)]*)\\)/g, function (_, note) { return F.parenOpen + note + F.parenClose; }).replace(/, /g, function () { return F.comma; });
             (D.listTerms || []).forEach(function (t) { x = x.split(t[0]).join(t[1]); });
             return x; })
           .replace(/\\{\\$(\\d)\\}/g, function (_, n) { return tr(m[n]) || D.books[m[n]] || m[n]; })
@@ -200,12 +244,12 @@ LANG_JS = """<script data-home="__HOME__">
       }
       return null;
     }
-    var oneWordIn = D.oneWordIn, gramIn = D.grammarIn.join(','), abbrIn = D.abbrIn.join(',');
+    var oneWordIn = D.oneWordIn || 'a', gramIn = D.grammarIn.join(',') || 'ows-none', abbrIn = D.abbrIn.join(',') || 'ows-none';
     function text(n) {
       var p = n.parentNode;
       if (!p || p.nodeType !== 1 || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(p.tagName) || p.closest('[translate="no"]')) return;  /* the language menu names each language in its own words */
       var raw = n.nodeValue, k = norm(raw);
-      if (!k || !/[A-Za-z]/.test(k)) return;
+      if (!k || !/[A-Za-z]/.test(k) || wrote.get(n) === raw) return;
       var r = null;
       if (k.indexOf(' ') < 0 && D.text[k] !== undefined && !p.matches(oneWordIn)) r = null;
       else r = tr(k);
@@ -213,8 +257,9 @@ LANG_JS = """<script data-home="__HOME__">
       if (r === null && p.matches(gramIn)) r = gram(k);
       if (r === null && p.closest(abbrIn) && D.bookAbbr[k]) r = D.bookAbbr[k];
       if (r === null && p.tagName === 'OPTION' && D.books[k]) r = D.books[k];
-      if (r !== null && r !== k) n.nodeValue = raw.replace(/\\S[\\s\\S]*\\S|\\S/, function () { return r; });
+      if (r !== null && r !== k) { n.nodeValue = raw.replace(/\\S[\\s\\S]*\\S|\\S/, function () { return r; }); wrote.set(n, n.nodeValue); }
     }
+    function mine(n) { wrote.set(n, n.nodeValue); return n; }
     function block(el) {
       if (!el.children.length || el.hasAttribute('data-ja')) return;
       var t = el.textContent;
@@ -223,11 +268,11 @@ LANG_JS = """<script data-home="__HOME__">
       if (j === undefined) return;
       var kids = [].slice.call(el.children), frag = document.createDocumentFragment(), re = /<(\\d+)>([\\s\\S]*?)<\\/\\1>/g, at = 0, m;
       while ((m = re.exec(j))) {
-        if (m.index > at) frag.appendChild(document.createTextNode(j.slice(at, m.index)));
+        if (m.index > at) frag.appendChild(mine(document.createTextNode(j.slice(at, m.index))));
         var c = kids[m[1] - 1] ? kids[m[1] - 1].cloneNode(false) : document.createElement('span');
-        c.textContent = m[2]; frag.appendChild(c); at = re.lastIndex;
+        c.textContent = m[2]; if (c.firstChild) mine(c.firstChild); frag.appendChild(c); at = re.lastIndex;
       }
-      if (at < j.length) frag.appendChild(document.createTextNode(j.slice(at)));
+      if (at < j.length) frag.appendChild(mine(document.createTextNode(j.slice(at))));
       el.textContent = ''; el.appendChild(frag); el.setAttribute('data-ja', '1');
     }
     var ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
@@ -240,12 +285,15 @@ LANG_JS = """<script data-home="__HOME__">
         if (!m || !D.books[b]) return null;
         out.push(D.books[b] + ' ' + m[2]);
       }
-      return out.length > 1 ? out.join('、') : null;
+      return out.length > 1 ? out.join(F.comma) : null;
     }
     function attrs(el) {
       for (var i = 0; i < ATTRS.length; i++) {
-        var v = el.getAttribute(ATTRS[i]);
-        if (v && /[A-Za-z]/.test(v)) { var r = tr(norm(v)); if (r === null) r = list(norm(v)); if (r !== null && r !== v) el.setAttribute(ATTRS[i], r); }
+        var v = el.getAttribute(ATTRS[i]), w = wrote.get(el);
+        if (v && /[A-Za-z]/.test(v) && !(w && w[ATTRS[i]] === v)) {
+          var r = tr(norm(v)); if (r === null) r = list(norm(v));
+          if (r !== null && r !== v) { el.setAttribute(ATTRS[i], r); if (!w) wrote.set(el, w = {}); w[ATTRS[i]] = r; }
+        }
       }
     }
     function sweep(top) {
@@ -267,8 +315,9 @@ LANG_JS = """<script data-home="__HOME__">
       note.textContent = D.note + (D.pageNote && D.pageNote[page] ? ' ' + D.pageNote[page] : '');
       bar.parentNode.insertBefore(note, bar.nextSibling);
     }
+    draftLine(D);
     sweep(document.body);
-    [].forEach.call(document.querySelectorAll('.owslang-btn:not([data-lang])'), function (b) { b.textContent = D.switch.toEn; b.lang = 'en'; });
+    [].forEach.call(document.querySelectorAll('.owslang-btn:not([data-lang])'), function (b) { b.textContent = D.switch && D.switch.toEn || 'English'; b.lang = 'en'; });
     new MutationObserver(function (ms) {
       ms.forEach(function (m) {
         if (m.type === 'attributes') attrs(m.target);
@@ -281,15 +330,19 @@ LANG_JS = """<script data-home="__HOME__">
 })();
 </script>
 """
-# The /ja/ paths are the links to share in Japanese: link previews (LINE, X, Facebook) do not run scripts, so the page's own
-# ?lang=ja title swap never reaches them. Each redirect carries the Japanese title, description and card image itself.
-JA_REDIRECT = ('<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<title>{title}</title>\n'
-               '<meta name="robots" content="noindex">\n<meta name="description" content="{desc}">\n<link rel="canonical" href="{url}?lang=ja">\n'
-               '<meta property="og:site_name" content="みことば工房">\n<meta property="og:locale" content="ja_JP">\n<meta property="og:type" content="website">\n'
-               '<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n<meta property="og:url" content="{self_url}">\n'
-               '{image}<meta name="twitter:card" content="summary_large_image">\n'
-               '<script>location.replace("{to}?lang=ja" + location.hash)</script>\n</head>\n'
-               '<body><p><a href="{to}?lang=ja">日本語で開く</a></p></body>\n</html>\n')
+LANG_JS = (LANG_JS.replace('__LANGS__', site_parts.js({c: [name, short] for c, name, short in site_parts.LANGS}))
+           .replace('__DRAFT__', site_parts.js({'codes': [c for c in site_parts.CODES if c in site_parts.DRAFT_LANGS], 'en': site_parts.DRAFT_EN}))
+           .replace('__FORMAT_EN__', site_parts.js(site_parts.FORMAT_EN)))
+# The /<code>/ paths are the links to share in a language (/ja/reader/, /es/reader/): link previews (LINE, X, Facebook,
+# WhatsApp) do not run scripts, so the page's own ?lang=<code> title swap never reaches them. Each redirect carries the
+# title, description and card image of its language itself.
+LANG_REDIRECT = ('<!doctype html>\n<html lang="{lang}">\n<head>\n<meta charset="utf-8">\n<title>{title}</title>\n'
+                 '<meta name="robots" content="noindex">\n<meta name="description" content="{desc}">\n<link rel="canonical" href="{url}?lang={code}">\n'
+                 '<meta property="og:site_name" content="{site}">\n<meta property="og:locale" content="{locale}">\n<meta property="og:type" content="website">\n'
+                 '<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n<meta property="og:url" content="{self_url}">\n'
+                 '{image}<meta name="twitter:card" content="summary_large_image">\n'
+                 '<script>location.replace("{to}?lang={code}" + location.hash)</script>\n</head>\n'
+                 '<body><p><a href="{to}?lang={code}">{open}</a></p></body>\n</html>\n')
 
 
 TEXT_JS = """<script>
@@ -659,26 +712,40 @@ def main():
     # The public Freedom Bible review page is built from its own source here, so every release carries the current header
     # controls (it used to be built once by hand and kept on the live site, and fell behind)
     subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'scripts', 'build_public_review.py'), SITE], check=True, stdout=subprocess.DEVNULL)
-    # Japanese: the strings file, and /ja/ paths that open each page in Japanese
+    # Each language but English: its strings file, and /<code>/ paths that open each page in that language
     os.makedirs(os.path.join(SITE, 'i18n'), exist_ok=True)
-    with open(os.path.join(F, 'i18n', 'ja.json'), encoding='utf8') as f:
-        strings = json.load(f)
-    strings['text'].update(bench_section.ja_strings())
-    if with_ws:
-        strings['text']['Study Workspace'] = 'スタディ・ワークスペース'
-        strings['text'][ws_text['en']] = ws_text['ja']
-    with open(os.path.join(SITE, 'i18n', 'ja.json'), 'w', encoding='utf8') as f:
-        json.dump(strings, f, ensure_ascii=False, indent=1)
-    # jpnm-review is built apart (build_public_review.py) and lives on the live site; its /ja/ path is made here
-    for folder in sorted({f for _, f in PAGES.values()} | {'', 'join', 'sources', 'updates', 'jpnm-review'} | {f for _, f in LAB + OTHER_PAGES} | ({'workspace'} if with_ws else set())):
-        out = os.path.join(SITE, 'ja', folder, 'index.html')
-        os.makedirs(os.path.dirname(out), exist_ok=True)
-        to = '../' * (folder.count('/') + 2) + folder + '/' if folder else '../'
-        ja_title = site_parts.titles(folder, site_parts.NAME_JA.get(folder, 'みんなのみことば'))[1]  # the same Japanese title the page itself shows
-        open(out, 'w', encoding='utf8').write(JA_REDIRECT.format(
-            to=to, url=SITE_URL + (folder + '/' if folder else ''), self_url=SITE_URL + 'ja/' + (folder + '/' if folder else ''),
-            image=site_parts.og_image_tags(folder, 'ja'),  # the product's own Japanese card (Gospelingo, Open Word or the group)
-            title=html.escape(ja_title), desc=html.escape(site_parts.DESCRIBE_JA.get(folder, 'みんなのみことば：無料の聖書原語スタディ（日本語と英語）。'))))
+    # jpnm-review is built apart (build_public_review.py) and lives on the live site; its /<code>/ path is made here
+    folders = sorted({f for _, f in PAGES.values()} | {'', 'join', 'sources', 'updates', 'jpnm-review'} | {f for _, f in LAB + OTHER_PAGES} | ({'workspace'} if with_ws else set()))
+    import build_public_review  # here, not at the top: it imports this module for the header parts
+    describe = dict(DESCRIBE, workspace=site_parts.WS_DESCRIBE, **{'jpnm-review': build_public_review.DESCRIBE_EN})
+    for code, own, _ in site_parts.LANGS:
+        if code == 'en':
+            continue
+        strings = json.loads(json.dumps(site_parts.strings(code)))  # a copy: the file as the pages read it (site_parts.tidy_strings)
+        if code == 'ja':
+            strings['text'].update(bench_section.ja_strings())
+            if with_ws:
+                strings['text']['Study Workspace'] = 'スタディ・ワークスペース'
+                strings['text'][ws_text['en']] = ws_text['ja']
+        with open(os.path.join(SITE, 'i18n', code + '.json'), 'w', encoding='utf8') as f:
+            json.dump(strings, f, ensure_ascii=False, indent=1)
+        for folder in folders:
+            out = os.path.join(SITE, code, folder, 'index.html')
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            to = '../' * (folder.count('/') + 2) + folder + '/' if folder else '../'
+            if code == 'ja':
+                title = site_parts.titles(folder, site_parts.NAME_JA.get(folder, 'みんなのみことば'))[1]  # the same Japanese title the page itself shows
+                desc = site_parts.DESCRIBE_JA.get(folder, 'みんなのみことば：無料の聖書原語スタディ（日本語と英語）。')
+                opens = '日本語で開く'
+            else:  # from the language's strings file (meta), English where it has none
+                title = site_parts.title_in(code, folder, site_parts.NAME_EN.get(folder, 'Open Word'))
+                desc = site_parts.describe_in(code, folder, describe[folder])
+                opens = site_parts.page_meta(code).get('open') or own
+            open(out, 'w', encoding='utf8').write(LANG_REDIRECT.format(
+                lang=site_parts.HTML_LANG.get(code, code), code=code, site=html.escape(site_parts.site_name(code)), locale=site_parts.OG_LOCALE[code],
+                to=to, url=SITE_URL + (folder + '/' if folder else ''), self_url=SITE_URL + code + '/' + (folder + '/' if folder else ''),
+                image=site_parts.og_image_tags(folder, code),  # the product's own card in this language (Gospelingo, Open Word or the group)
+                title=html.escape(title), desc=html.escape(desc), open=html.escape(opens)))
     open(os.path.join(SITE, '.nojekyll'), 'w').close()
     # The Study Workspace: the same site, one navigation. --draft puts the machine alignment in, labelled as a draft.
     if with_ws:

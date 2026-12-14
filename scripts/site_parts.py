@@ -140,8 +140,73 @@ MOTION_JS = """<script>
 # English, Japanese and larger text in the top right corner of every page (design/components.md, "Header controls").
 # The language buttons say where they go (data-lang); the build's language script and text-size script run them.
 # The languages of the site, in the order of the menu: (code, name in its own language, short label on the globe button).
-# A language is one more entry here, plus its strings file (frontends/i18n/<code>.json) and the build's language script.
-LANGS = [('en', 'English', 'EN'), ('ja', '日本語', '日本語')]
+# A language is one more entry here plus its strings file, frontends/i18n/<code>.json (scripts/i18n_tool.py says what the
+# file holds and checks one). LANGS, the languages a build carries, are those whose file is there: a language is on the
+# site from the release that has its strings.
+ALL_LANGS = [('en', 'English', 'EN'), ('ja', '日本語', '日本語'), ('es', 'Español', 'ES'), ('zh', '中文', '中文'), ('fr', 'Français', 'FR')]
+I18N = os.path.join(F, 'i18n')
+LANGS = [l for l in ALL_LANGS if l[0] == 'en' or os.path.exists(os.path.join(I18N, l[0] + '.json'))]
+CODES = [c for c, _, _ in LANGS]
+# What the page's lang attribute, hreflang and og:locale say for a code (Chinese here is the Simplified script; Spanish is
+# Latin American, a region og:locale can name and hreflang need not)
+HTML_LANG = {'zh': 'zh-Hans'}
+OG_LOCALE = {'en': 'en_US', 'ja': 'ja_JP', 'es': 'es_LA', 'zh': 'zh_CN', 'fr': 'fr_FR'}
+# Languages whose site text its speakers have not yet reviewed: every page says so in one line under the header, with the
+# design system's one status label, Draft, and a link that opens the Feedback panel to report a line (design/README.md,
+# principle 2; design/components.md, "Draft line of a language"). Take a code out when its reviewers have been through it.
+DRAFT_LANGS = ('es', 'zh', 'fr')
+# The English of the strings that live in each language's file under "format" and "ui" (scripts/i18n_tool.py template)
+FORMAT_EN = {'chapter': '', 'verseSep': ':', 'parenOpen': ' (', 'parenClose': ')', 'comma': ', '}
+FEEDBACK_EN = {
+    'btn': 'Feedback', 'title': 'Tell us what you think',
+    'lead': 'What helped, what did not, what is missing? A mistake in the data is useful too.',
+    'msg': 'Your note', 'contact': 'Email, only if you would like a reply (optional)',
+    'priv': 'Your note goes to a Google Form, so Google receives it, as it does any web request. Sent with it: the name of this page and its language, and your email only if you write one. No account and no tracking on this site. Your words are read privately and are not published.',
+    'send': 'Send', 'close': 'Close', 'empty': 'Please write a few words first.', 'ok': 'Sent. Thank you.',
+    'fail': 'Could not send. Your note is still here; please check your connection and try again.',
+    'preview': 'Preview only: the form is not connected yet, so nothing was sent.',
+}
+UPDATES_EN = {'label': 'Updates', 'new': 'New updates', 'close': 'Close'}
+DRAFT_EN = {'label': 'Draft', 'text': 'This translation is a draft: speakers of this language have not yet reviewed it.',
+            'report': 'Report a line', 'now': 'The line as it reads now:', 'better': 'How it should read:'}
+SECTIONS = ('_readme', 'switch', 'note', 'blocks', 'text', 'patterns', 'books', 'bookAbbr', 'grammar', 'grammarIn', 'abbrIn', 'oneWordIn',
+            'grammarPhrases', 'grammarGreek', 'grammarMenu', 'grammarTidy', 'pageNote', 'listTerms', 'meta', 'format', 'ui')
+
+
+def tidy_strings(d):
+    """A strings file as the pages read it: an entry written at the top level by mistake (English text as the key) is
+    moved into "text", where the language script looks; a file without a format section reads as English punctuation."""
+    for k in [k for k in d if k not in SECTIONS and isinstance(d[k], str)]:
+        d.setdefault('text', {})[k] = d.pop(k)
+    d['format'] = dict(FORMAT_EN, **d.get('format', {}))
+    return d
+
+
+_STRINGS = {}
+
+
+def strings(code):
+    """The strings file of a language (frontends/i18n/<code>.json); {} for English and for a language without a file."""
+    if code not in _STRINGS:
+        path = os.path.join(I18N, code + '.json')
+        _STRINGS[code] = {}
+        if code != 'en' and os.path.exists(path):
+            with open(path, encoding='utf8') as f:
+                _STRINGS[code] = tidy_strings(json.load(f))
+    return _STRINGS[code]
+
+
+def ui_table(section, english):
+    """One small table of interface strings for the scripts that are written into every page (the Feedback panel, the
+    updates notice): key -> {code: string}, English always there, a language only where its file has the string."""
+    return {k: dict({'en': en}, **{c: strings(c)['ui'][section][k] for c in CODES
+                                  if strings(c).get('ui', {}).get(section, {}).get(k)}) for k, en in english.items()}
+
+
+def js(x):
+    return json.dumps(x, ensure_ascii=False).replace('</', '<\\/')
+
+
 GLOBE = ('<svg class="owsglobe-ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" '
          'stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 '
          '2.8 3.9 6 3.9 9.5S14.6 18.7 12 21.5M12 2.5C9.4 5.3 8.1 8.5 8.1 12s1.3 6.7 3.9 9.5"/></g></svg>')
@@ -176,6 +241,7 @@ CONTROLS_CSS = """<style>
 .owslang-btn { display: flex; align-items: center; width: 100%; min-height: var(--tap); padding: 0 var(--sp-3); margin: 0; border: 0; border-radius: var(--r-sm);
   font: 600 15px/1.2 var(--font-ui); color: var(--ink); background: transparent; cursor: pointer; text-align: start; }
 .owslang-btn[lang="ja"] { font-family: var(--ja-sans); }
+.owslang-btn[lang="zh"] { font-family: var(--zh-sans); }
 .owslang-btn[aria-pressed="true"]::after { content: "\\2713"; margin-left: auto; padding-left: var(--sp-3); }
 @media (prefers-reduced-motion: reduce) { .owslang-menu:not([hidden]) { animation: none; } }
 .owsbig-btn { border-radius: var(--r-pill); }
@@ -199,6 +265,15 @@ CONTROLS_CSS = """<style>
 @media (max-width: 599px) { html.owsbig .a2links { grid-row: 2; } }
 </style>
 """
+# The draft line of a language (design/components.md): its lines and the Draft label's, read from design/components.css
+# so that the pages built without that file (the single tools) draw it the same. Only a build that carries a language
+# of DRAFT_LANGS needs it.
+LANGDRAFT_STYLE = ('<!-- ows-langdraft: design/components.css -->\n<style>\n' + ''.join(
+    re.search(pat, COMPONENTS_STYLE, flags=re.S).group(0) for pat in (
+        r'\.ows-label \{.*?\}\n', r'\.ows-label-draft \{.*?\}\n',
+        r'/\* ---- Draft line of a language.*?/\* ---- end of the draft line of a language ---- \*/\n')) + '</style>\n')
+if any(c in DRAFT_LANGS for c in CODES):
+    CONTROLS_CSS += LANGDRAFT_STYLE
 
 HOME_BTN = ('<style>.a2home{{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 8px;border:1px solid currentColor;border-radius:999px;font-weight:600;text-decoration:none}}'
             '.a2home .a2ico{{flex:none}}.brandname{{font-weight:600}}</style><a class="a2home" href="{home}">' + HOUSE + '<span>Home</span></a>')
@@ -247,19 +322,16 @@ FEEDBACK = """<!-- ows-feedback -->
 <script>
 (function () {
   var CFG = __CONFIG__, root = document.documentElement;
-  var S = {
-    btn: ['Feedback', 'ご意見'], title: ['Tell us what you think', 'ご意見をお聞かせください'],
-    lead: ['What helped, what did not, what is missing? A mistake in the data is useful too.', '役に立った点、使いにくい点、足りないもの。データの誤りの指摘も助かります。'],
-    msg: ['Your note', 'ご意見'], contact: ['Email, only if you would like a reply (optional)', 'メールアドレス（返信が必要な場合のみ・任意）'],
-    priv: ['Your note goes to a Google Form, so Google receives it, as it does any web request. Sent with it: the name of this page and its language, and your email only if you write one. No account and no tracking on this site. Your words are read privately and are not published.',
-           'ご意見は Google フォームに送られるため、通常のウェブの通信と同じく Google が受け取ります。一緒に送られるのは、このページの名前と表示言語だけです（メールアドレスは書いた場合のみ）。このサイトにはアカウントも追跡もありません。いただいた文面は非公開で読み、公開しません。'],
-    send: ['Send', '送信'], close: ['Close', '閉じる'], empty: ['Please write a few words first.', '先にひとことお書きください。'],
-    ok: ['Sent. Thank you.', '送信しました。ありがとうございます。'],
-    fail: ['Could not send. Your note is still here; please check your connection and try again.', '送信できませんでした。文面は残っています。接続を確認して、もう一度お試しください。'],
-    preview: ['Preview only: the form is not connected yet, so nothing was sent.', 'プレビューです。フォームがまだつながっていないため、送信されていません。']
-  };
-  function ja() { return window.WS && WS.state ? WS.state.lang !== 'en' : root.classList.contains('owsja'); }
-  function s(k) { return S[k][ja() ? 1 : 0]; }
+  /* The panel's words, by language: English from site_parts.FEEDBACK_EN, the others from each strings file (ui.feedback) */
+  var S = __S__, HTML_LANG = __HTML_LANG__;
+  /* The language the reader has: on the site the class the build's early script set (ows-lang-<code>); in the Study
+     Workspace its own choice, where anything but English that this panel has no words for reads as Japanese, as before */
+  function lang() {
+    if (window.WS && WS.state) { var w = WS.state.lang; return w === 'en' ? 'en' : S.btn[w] ? w : 'ja'; }
+    var m = /(?:^| )ows-lang-([a-z-]+)/.exec(root.className);
+    return m ? m[1] : root.classList.contains('owsja') ? 'ja' : 'en';
+  }
+  function s(k) { var v = S[k]; return v[lang()] || v.en; }
   var btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'owsfb-btn'; btn.setAttribute('aria-haspopup', 'dialog');
   function label() { btn.textContent = s('btn'); }
@@ -271,7 +343,7 @@ FEEDBACK = """<!-- ows-feedback -->
   btn.addEventListener('click', function () {
     label();
     box = document.createElement('div');
-    box.className = 'owsfb'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'owsfb-t'); box.lang = ja() ? 'ja' : 'en';
+    box.className = 'owsfb'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'owsfb-t'); box.lang = HTML_LANG[lang()] || lang();
     box.innerHTML = '<h2 id="owsfb-t">' + esc(s('title')) + '</h2><p>' + esc(s('lead')) + '</p>' +
       '<label for="owsfb-m">' + esc(s('msg')) + '</label><textarea id="owsfb-m" maxlength="4000"></textarea>' +
       '<label for="owsfb-c">' + esc(s('contact')) + '</label><input id="owsfb-c" type="email" autocomplete="off" maxlength="200">' +
@@ -287,7 +359,7 @@ FEEDBACK = """<!-- ows-feedback -->
       if (!text) { out.textContent = s('empty'); m.focus(); return; }
       if (!CFG.endpoint) { out.textContent = s('preview'); return; }
       var body = new URLSearchParams(), f = CFG.fields;
-      body.set(f.message, text); body.set(f.page, CFG.page); body.set(f.lang, ja() ? 'ja' : 'en');
+      body.set(f.message, text); body.set(f.page, CFG.page); body.set(f.lang, lang());
       if (c.value.trim()) body.set(f.contact, c.value.trim());
       // no-cors: the browser sends the note and tells the page nothing back, so "Sent" means the request left without a network error
       fetch(CFG.endpoint, { method: 'POST', mode: 'no-cors', body: body, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function () {
@@ -313,7 +385,8 @@ def feedback(page_name, preview=False):
     if not cfg['endpoint'] and not preview:
         return ''
     conf = {'endpoint': cfg['endpoint'], 'fields': cfg['fields'], 'page': page_name}
-    return FEEDBACK.replace('__CONFIG__', json.dumps(conf, ensure_ascii=False).replace('</', '<\\/'))
+    return (FEEDBACK.replace('__CONFIG__', json.dumps(conf, ensure_ascii=False).replace('</', '<\\/'))
+            .replace('__S__', js(ui_table('feedback', FEEDBACK_EN))).replace('__HTML_LANG__', js(HTML_LANG)))
 
 
 WS_LANG = ("<script>window.WS_SITE = {home: '../', tools: __TOOLS__, house: __HOUSE__};\n"
@@ -588,6 +661,65 @@ def titles(folder, page_title):
     return en, ja
 
 
+# ---------- A page's name, title and description in each language of the site ----------
+# English and Japanese are written above (TITLE, NAME_JA, DESCRIBE_JA; the English descriptions are build_site.DESCRIBE).
+# Every later language keeps them in its strings file under "meta" (names, titles, descriptions, by folder), and a page
+# the file does not name falls back to English. One lookup for all of them: name_in, title_in, describe_in.
+NAME_EN = dict({f: en for f, en, _ in TOOLS}, **{
+    '': 'Open Scripture Systems', 'workshop': 'Open Word', 'join': 'Join us', 'workspace': 'Study Workspace', 'jpnm-review': 'Freedom Bible Review',
+    'design': 'Design system', 'gospel-japanese': 'Gospel Japanese', 'revival': 'What history shows about revival', 'why': 'Why we build each project',
+    'read': 'Read: the whole story', 'languages': 'Local languages and dialects', 'lessons': 'Gospel lessons in your language',
+    'tract': 'A card for a new friend', 'tools': 'Tools', 'projects': 'Projects', 'languages/nagoya': 'Draft in the Nagoya dialect',
+    'languages/mikawa': 'Draft in the West Mikawa dialect', 'lab': 'Lab', 'lab/translation-benchmark': 'Translation Benchmark',
+    'lab/translation-system': 'Translation System', 'learn': learn_pack.NAME, 'learn/check': 'Help check the lessons'})
+
+
+def page_meta(code):
+    return strings(code).get('meta', {})
+
+
+def _named(s):
+    return s.replace('{gospelingo}', learn_pack.NAME)  # the app's name is written in one place (learn_pack.NAME)
+
+
+def site_name(code):
+    """The group's name as a page title ends with it."""
+    return {'en': 'Open Scripture Systems', 'ja': 'みことば工房'}.get(code) or page_meta(code).get('site') or 'Open Scripture Systems'
+
+
+def name_in(code, folder, en):
+    """The short name of the page in `folder`; `en` is its English name, returned when the language has none."""
+    if code == 'en':
+        return en
+    if code == 'ja':
+        return NAME_JA.get(folder, en)
+    return _named(page_meta(code).get('names', {}).get(folder) or strings(code).get('text', {}).get(en) or en)
+
+
+def title_in(code, folder, page_title):
+    """The whole <title> of a page: its own title in the language, or its name and the group's, or the English title."""
+    if code in ('en', 'ja'):
+        return titles(folder, page_title)[code == 'ja']
+    t = page_meta(code).get('titles', {}).get(folder)
+    if t:
+        return _named(t)
+    en = NAME_EN.get(folder, page_title)
+    name = name_in(code, folder, en)
+    return name + ' | ' + site_name(code) if name != en else titles(folder, page_title)[0]
+
+
+def describe_in(code, folder, describe_en):
+    if code == 'en':
+        return describe_en
+    if code == 'ja':
+        return DESCRIBE_JA[folder]
+    return _named(page_meta(code).get('descriptions', {}).get(folder) or describe_en)
+
+
+def no_data(code):
+    return {'en': NO_DATA, 'ja': NO_DATA_JA}.get(code) or page_meta(code).get('noData') or NO_DATA
+
+
 PUBLISHER = {'@type': 'Organization', 'name': 'Open Scripture Systems', 'url': SITE_URL, 'logo': SITE_URL + 'icon-512.png'}
 
 # Which product a page belongs to, for its link preview (Kentaro, 2026-12-10: a shared Gospelingo or Open Word link shows
@@ -606,12 +738,20 @@ def product(folder):
     return 'gospelingo' if folder in GOSPELINGO_PAGES else 'openword' if folder in OPEN_WORD_PAGES else 'oss'
 
 
+def og_alt(p, lang):
+    """The words of a product's card in a language: written above for English and Japanese, in the strings file under
+    meta.ogAlt for a later language, English where it has none. Escaped for an attribute."""
+    return OG_ALT[p].get(lang) or html.escape(page_meta(lang).get('ogAlt', {}).get(p) or '') or OG_ALT[p]['en']
+
+
 def og_image(folder, lang='en'):
     """(absolute address, alt text) of the link-preview card of the page in `folder`, in `lang`. The group's English card
-    stays og-image.png at the site root."""
+    stays og-image.png at the site root. A language whose card is not drawn yet (scripts/build_og.py) shows the English one."""
     p = product(folder)
+    if lang != 'en' and not os.path.exists(os.path.join(F, 'brand', 'og', '%s-%s.png' % (p, lang))):
+        return og_image(folder, 'en')[0], og_alt(p, lang)
     url = SITE_URL + ('og-image.png' if (p, lang) == ('oss', 'en') else 'og/%s-%s.png' % (p, lang))
-    return url, OG_ALT[p][lang]
+    return url, og_alt(p, lang)
 
 
 def og_image_tags(folder, lang='en'):
@@ -621,17 +761,18 @@ def og_image_tags(folder, lang='en'):
 
 
 def seo(folder, page_title, describe_en):
-    """Canonical address, the two language versions, structured data, and the Japanese title and description for ?lang=ja.
+    """Canonical address, the language versions, structured data, and each language's title and description for ?lang=<code>.
 
-    The Japanese view is the same page with ?lang=ja, so the canonical address of each view is itself: the static tag
-    names the plain address and the script swaps it, the title and the description when the page opens in Japanese.
+    A language's view is the same page with ?lang=<code>, so the canonical address of each view is itself: the static tag
+    names the plain address and the script swaps it, the title and the description when the page opens in that language
+    (the class ows-lang-<code> the early script set; owsja alone on a page that sets only that).
     """
     url = SITE_URL + (folder + '/' if folder else '')
     en, ja = titles(folder, page_title)
     kind = 'WebSite' if folder == '' else 'WebPage' if folder in ('sources', 'updates', 'workshop', 'join', 'design', 'jpnm-review') or folder.startswith('lab') or folder in ('languages', 'lessons', 'read', 'tract', 'tools', 'projects') or folder.startswith('languages/') else 'WebApplication'
     ld = {'@context': 'https://schema.org', '@type': kind, 'name': page_title if folder else 'Open Scripture Systems',
           'alternateName': (['みことば工房'] if folder == '' else NAME_JA.get(folder, page_title)), 'url': url, 'description': describe_en,
-          'inLanguage': ['en', 'ja'], 'isAccessibleForFree': True,
+          'inLanguage': [HTML_LANG.get(c, c) for c in CODES], 'isAccessibleForFree': True,
           'publisher': PUBLISHER}
     if kind == 'WebApplication':
         ld.update({'applicationCategory': 'EducationalApplication', 'operatingSystem': 'Any (web browser)',
@@ -639,7 +780,9 @@ def seo(folder, page_title, describe_en):
                    'audience': {'@type': 'EducationalAudience', 'educationalRole': 'student, teacher, pastor'},
                    'isPartOf': {'@type': 'WebSite', 'name': 'Open Scripture Systems', 'alternateName': ['みことば工房'], 'url': SITE_URL}})
     ld['disambiguatingDescription'] = DESCRIBE_JA[folder]  # the Japanese description, for readers and engines that do not run scripts
-    swap = {'t': ja, 'd': DESCRIBE_JA[folder], 'u': url + '?lang=ja', 's': 'みことば工房', 'i': og_image(folder, 'ja')[0]}
+    swap = {c: {'t': title_in(c, folder, page_title), 'd': describe_in(c, folder, describe_en), 'u': url + '?lang=' + c, 's': site_name(c),
+                'i': og_image(folder, c)[0]} for c in CODES if c != 'en'}
+    more = [c for c in CODES if c not in ('en', 'ja')]
     videos = ''
     if folder == 'workshop' and SHOW_DEMO:  # the two demo videos on the Open Word page (2026-11-20), for engines that read structured data
         vids = [{'@context': 'https://schema.org', '@type': 'VideoObject', 'name': n, 'description': d, 'inLanguage': l, 'duration': dur,
@@ -650,14 +793,16 @@ def seo(folder, page_title, describe_en):
         videos = ''.join('<script type="application/ld+json">' + json.dumps(v, ensure_ascii=False).replace('</', '<\\/') + '</script>\n' for v in vids)
     return ('<!-- ows-seo -->\n<link rel="canonical" href="%s">\n' % url +
             '<link rel="alternate" hreflang="en" href="%s">\n<link rel="alternate" hreflang="ja" href="%s?lang=ja">\n' % (url, url) +
+            ''.join('<link rel="alternate" hreflang="%s" href="%s?lang=%s">\n' % (HTML_LANG.get(c, c), url, c) for c in more) +
             '<link rel="alternate" hreflang="x-default" href="%s">\n' % url +
             '<meta property="og:site_name" content="Open Scripture Systems">\n<meta property="og:locale" content="en_US">\n'
             '<meta property="og:locale:alternate" content="ja_JP">\n' +
+            ''.join('<meta property="og:locale:alternate" content="%s">\n' % OG_LOCALE[c] for c in more) +
             og_image_tags(folder) +
             '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('</', '<\\/') + '</script>\n' + videos +
-            '<script>(function(){if(!document.documentElement.classList.contains("owsja"))return;var J=' +
+            '<script>(function(){var r=document.documentElement,m=/(?:^| )ows-lang-([a-z-]+)/.exec(r.className),J=' +
             json.dumps(swap, ensure_ascii=False).replace('</', '<\\/') +
-            ';function A(){document.title=J.t;var q=function(s){return document.querySelector(s)},c=q(\'link[rel="canonical"]\');if(c)c.href=J.u;'
+            ';J=J[m?m[1]:r.classList.contains("owsja")?"ja":""];if(!J)return;function A(){document.title=J.t;var q=function(s){return document.querySelector(s)},c=q(\'link[rel="canonical"]\');if(c)c.href=J.u;'
             '["meta[name=\\"description\\"]","meta[property=\\"og:description\\"]"].forEach(function(s){var m=q(s);if(m)m.content=J.d});'
             'var o=q(\'meta[property="og:title"]\');if(o)o.content=J.t;o=q(\'meta[property="og:url"]\');if(o)o.content=J.u;o=q(\'meta[property="og:site_name"]\');if(o)o.content=J.s;o=q(\'meta[property="og:image"]\');if(o)o.content=J.i;'
             '}A();addEventListener("DOMContentLoaded",A)})();</script>\n<!-- /ows-seo -->\n')
@@ -672,9 +817,12 @@ def write_crawl_files(site, describe_en, with_workspace=True, draft=False, ja='k
     rows = []
     for f in folders:
         u = SITE_URL + (f + '/' if f else '')
-        alts = ''.join('    <xhtml:link rel="alternate" hreflang="%s" href="%s"/>\n' % (h, u + q) for h, q in (('en', ''), ('ja', '?lang=ja'), ('x-default', '')))
+        others = [c for c in CODES if c != 'en']
+        alts = ''.join('    <xhtml:link rel="alternate" hreflang="%s" href="%s"/>\n' % (h, u + q)
+                       for h, q in [('en', '')] + [(HTML_LANG.get(c, c), '?lang=' + c) for c in others] + [('x-default', '')])
         rows.append('  <url>\n    <loc>%s</loc>\n%s  </url>\n' % (u, alts))
-        rows.append('  <url>\n    <loc>%s?lang=ja</loc>\n%s  </url>\n' % (u, alts))
+        for c in others:
+            rows.append('  <url>\n    <loc>%s?lang=%s</loc>\n%s  </url>\n' % (u, c, alts))
     open(os.path.join(site, 'sitemap.xml'), 'w', encoding='utf8').write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + ''.join(rows) + '</urlset>\n')
     en = {f: e for f, e, _ in TOOLS}
@@ -702,6 +850,17 @@ def write_crawl_files(site, describe_en, with_workspace=True, draft=False, ja='k
         if f in ('sources', 'updates'):
             continue
         lines.append('- [%s](%s%s/): %s 日本語（%s）：%s' % (en[f], SITE_URL, f, describe_en[f], name_ja[f], DESCRIBE_JA[f]))
+    # Each later language of the site: the same pages, named and described in that language (its strings file, "meta")
+    for c, own, _ in LANGS:
+        if c in ('en', 'ja'):
+            continue
+        lines += ['', '## %s (?lang=%s)' % (own, c), '',
+                  'Every page opens in %s with ?lang=%s added to its address, or at %s%s/<page>/.%s' % (
+                      own, c, SITE_URL, c, ' A draft: speakers of the language have not yet reviewed it.' if c in DRAFT_LANGS else ''), '']
+        for f in folders[1:]:
+            if f in ('sources', 'updates'):
+                continue
+            lines.append('- [%s](%s%s/?lang=%s): %s' % (name_in(c, f, NAME_EN.get(f, en[f])), SITE_URL, f, c, describe_in(c, f, describe_en[f])))
     lines += ['', '## What to know before citing it', '',
               '- Texts and data: SBLGNT and STEPBible TAGNT, TAHOT and TIPNR (CC BY 4.0), Berean Standard Bible, World English Bible, King James Version' + (', 口語訳 (1954)' if ja == 'kougo' and with_workspace else '') + ' and 文語訳 (1917) (public domain), unfoldingWord ULT, UST and Translation Notes (CC BY-SA 4.0), OpenBible.info cross references (CC BY 4.0), Abbott-Smith lexicon (1922).',
               '- No copyrighted translation is used (no ESV, NIV, 新改訳, 新共同訳 or 聖書協会共同訳).']
@@ -738,13 +897,19 @@ UPDATES_JS = """<!-- ows-updates -->
    * newer entry is added after this visit. */
   if (!seen) { try { localStorage.setItem(KEY, LATEST); } catch (e) {} return; }
   if (seen >= LATEST) return;
-  function ja() { return window.WS && WS.state ? WS.state.lang !== 'en' : root.classList.contains('owsja'); }
+  /* by language: English from site_parts.UPDATES_EN, the others from each strings file (ui.updates) */
+  var S = __S__, HTML_LANG = __HTML_LANG__;
+  function lang() {
+    if (window.WS && WS.state) { var w = WS.state.lang; return w === 'en' ? 'en' : S.label[w] ? w : 'ja'; }
+    var m = /(?:^| )ows-lang-([a-z-]+)/.exec(root.className);
+    return m ? m[1] : root.classList.contains('owsja') ? 'ja' : 'en';
+  }
   function put() {
-    var bar = document.createElement('div'), j = ja();
-    bar.className = 'owsup'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', j ? '更新情報' : 'Updates');
-    bar.setAttribute('data-ja', '1'); bar.lang = j ? 'ja' : 'en';
-    var a = document.createElement('a'); a.href = HOME + 'updates/' + (j ? '?lang=ja' : ''); a.textContent = j ? '更新情報があります' : 'New updates';
-    var x = document.createElement('button'); x.type = 'button'; x.textContent = '\\u00d7'; x.setAttribute('aria-label', j ? '閉じる' : 'Close');
+    var bar = document.createElement('div'), l = lang(), s = function (k) { return S[k][l] || S[k].en; };
+    bar.className = 'owsup'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', s('label'));
+    bar.setAttribute('data-ja', '1'); bar.lang = HTML_LANG[l] || l;
+    var a = document.createElement('a'); a.href = HOME + 'updates/' + (l === 'en' ? '' : '?lang=' + l); a.textContent = s('new');
+    var x = document.createElement('button'); x.type = 'button'; x.textContent = '\\u00d7'; x.setAttribute('aria-label', s('close'));
     x.addEventListener('click', function () { try { localStorage.setItem(KEY, LATEST); } catch (e) {} bar.remove(); });
     bar.appendChild(a); bar.appendChild(x);
     var spot = document.getElementById('notices');
@@ -769,5 +934,6 @@ def latest_updates(n=3):
 def updates_banner(home):
     u = updates()
     latest = u[0]['date'] + '#' + str(len(u))  # a new entry, even on the same day, shows the banner again
-    return UPDATES_JS.replace('__LATEST__', json.dumps(latest)).replace('<script>\n(function', '<script data-home="%s">\n(function' % home, 1)
+    return (UPDATES_JS.replace('__LATEST__', json.dumps(latest)).replace('<script>\n(function', '<script data-home="%s">\n(function' % home, 1)
+            .replace('__S__', js(ui_table('updates', UPDATES_EN))).replace('__HTML_LANG__', js(HTML_LANG)))
 
