@@ -56,7 +56,9 @@ fonts, sizes or controls. If something is missing, add it here first (token, com
   screen. The touch area never shrinks: `--tap` (44) through `.ows-hit` (components.md, Buttons).
 - **Motion:** only `--motion-fast` (150 ms), `--motion-slow` (300 ms) and `--motion-turn` (4 s, the ring mark only), all 0
   when the reader asks for less motion, and only the parts in `motion.css` (components.md, Motion). Nothing loops,
-  bounces or hides content, and nothing plays by itself except the one turn of the ring on the home page.
+  bounces or hides content, and nothing plays by itself except the one turn of the ring on the home page. Every ring
+  mark turns once under a pointer or on keyboard focus of its link: put `ows-ring` on the element around the ring image
+  and nothing else; a mark with a letter is `ows-ringmark`, so its letter stays upright (components.md, Motion).
 - **Shape:** `--r-md` 12 for cards, `--r-lg` 16 for boxes, `--r-xl` 24 for tool panels, `--r-pill` for buttons and chips.
 
 ## The header controls

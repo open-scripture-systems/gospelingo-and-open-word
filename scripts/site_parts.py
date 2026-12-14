@@ -55,10 +55,26 @@ def social(home):
 SOCIAL = social('{home}')  # for FOOT, which build_site.py formats with each page's own home
 
 def brand_mark(home, size, cls='osslogo', alt=''):
-    """The ring logo as a picture that follows the reader's light or dark mode."""
-    return ('<picture class="%s" style="display:inline-flex;flex:none;vertical-align:middle">'
+    """The ring logo as a picture that follows the reader's light or dark mode. It carries ows-ring, so it turns under a
+    pointer and on keyboard focus of the link that holds it, like every ring on the site (design/motion.css)."""
+    return ('<picture class="%s ows-ring" style="display:inline-flex;flex:none;vertical-align:middle">'
             '<source srcset="%sbrand/oss-mark-sm-dark.svg" media="(prefers-color-scheme: dark)">'
             '<img src="%sbrand/oss-mark-sm.svg" width="%d" height="%d" alt="%s" style="display:block"></picture>' % (cls, home, home, size, size, alt))
+
+
+LETTERS = ('g', 'o')  # the marks with a letter: mark-g.svg (Gospelingo) and mark-o.svg (Open Word)
+
+
+def letter_svg(mark, ring):
+    """The letter of a mark with a letter (mark-g.svg, mark-o.svg), alone on the same 1000 by 1000 drawing, so a page
+    can lay it over the plain ring and turn only the ring (.ows-ringmark, design/components.css). `ring` is the plain
+    ring file of the same colours: the mark must be that ring plus one last group holding the letter, or the two
+    layers would not look like the mark."""
+    groups = re.findall(r'<g fill="[^"]+">.*?</g>', mark, flags=re.S)
+    assert groups[:-1] == re.findall(r'<g fill="[^"]+">.*?</g>', ring, flags=re.S), 'the mark is no longer the plain ring plus a letter'
+    letter = groups[-1]
+    assert letter.count('<path ') == 1 and '<circle' not in letter, letter[:200]
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">\n' + letter + '\n</svg>\n'
 
 
 def copy_brand(site):
@@ -71,6 +87,14 @@ def copy_brand(site):
     # mark-g and mark-o: the ring with one letter, the marks of the two groups of work on the home page (2026-12-07)
     for name in ('oss-mark.svg', 'oss-mark-dark.svg', 'oss-mark-sm.svg', 'oss-mark-sm-dark.svg', 'mark-g.svg', 'mark-g-dark.svg', 'mark-o.svg', 'mark-o-dark.svg'):
         shutil.copyfile(os.path.join(src, name), os.path.join(site, 'brand', name))
+    # letter-g and letter-o (and -dark): the letter of each mark alone, made here from the mark files and never edited by
+    # hand; the pages lay it over the plain ring so that the ring turns and the letter stays upright (2026-12-14)
+    for letter in LETTERS:
+        for dark in ('', '-dark'):
+            with open(os.path.join(src, 'mark-%s%s.svg' % (letter, dark)), encoding='utf8') as f, open(os.path.join(src, 'oss-mark-sm%s.svg' % dark), encoding='utf8') as r:
+                svg = letter_svg(f.read(), r.read())
+            with open(os.path.join(site, 'brand', 'letter-%s%s.svg' % (letter, dark)), 'w', encoding='utf8') as f:
+                f.write(svg)
     # the link-preview cards of each product and language (scripts/build_og.py), at /og/; English, Japanese and Spanish
     # (Chinese once its font is in), kept at the same addresses even where no page in that language names them yet
     os.makedirs(os.path.join(site, 'og'), exist_ok=True)
@@ -89,6 +113,10 @@ with open(os.path.join(DESIGN, 'tokens.css'), encoding='utf8') as _f:
     TOKENS_STYLE = '<!-- ows-tokens: design/tokens.css -->\n<style>\n' + _f.read() + '</style>\n'
 with open(os.path.join(DESIGN, 'components.css'), encoding='utf8') as _f:
     COMPONENTS_STYLE = '<!-- ows-components: design/components.css -->\n<style>\n' + _f.read() + '</style>\n'
+# The ring mark with a letter alone, for the pages built without components.css (the single tools and the Open Word
+# page, whose large mark is the ring with an O): the same lines, read from the same file.
+RINGMARK_STYLE = ('<!-- ows-ringmark: design/components.css -->\n<style>\n' +
+                  re.search(r'/\* ---- Ring mark with a letter.*?/\* ---- end of the ring mark with a letter ---- \*/\n', COMPONENTS_STYLE, flags=re.S).group(0) + '</style>\n')
 with open(os.path.join(DESIGN, 'motion.css'), encoding='utf8') as _f:
     # after the tokens and the components, so its transitions win; every page and the Study Workspace carry it
     MOTION_STYLE = '<!-- ows-motion: design/motion.css -->\n<style>\n' + _f.read() + '</style>\n'

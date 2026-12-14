@@ -351,11 +351,22 @@ Duolingo, while it stays a static site. `design/motion.css` holds every motion; 
 - **Lessons:** each step rises in, a tile rises where it lands, the progress bar grows (`--motion-slow`), the right answer
   grows once and its word rises in; a wrong answer is shown by its dashed border and word, never by a shake.
 
-- **The ring turns (2026-12-14):** the group's owner asked that the wheel logo turn. On the home page the ring mark
-  (`<p class="homelogo ows-ring">`) makes one slow turn when the page opens (`ows-turn`, `--motion-turn`, 4 seconds) and
-  then rests. It turns once more while a pointer is on it or it is pressed, and turns back after; the small mark in the
-  header (`.osslogo`) does the same under a pointer. It never loops, and one turn is under the five seconds after which
-  WCAG 2.2.2 asks for a pause control. The marks with a letter (`mark-g`, `mark-o`) do not turn.
+- **The ring turns (2026-12-14):** the group's owner asked that the wheel logo turn, and the same day that every ring
+  turn under a pointer, "all of them everywhere wherever they are". One class does it: `ows-ring` on the element that
+  wraps the ring image (`site_parts.brand_mark()` writes it for the header, the footer and the Study Workspace; the
+  large marks on the home pages and the marks of the two beta products carry it in their pages). The ring makes one turn
+  (`--motion-turn`, 4 seconds) while a pointer is on it or it is pressed, while a link or button that holds it is under
+  a pointer or has keyboard focus, while the name beside it in the header (`.brandname`) is under a pointer, and while
+  the title link of its card is under a pointer or has keyboard focus; it turns back after. On a touch screen one tap turns it once. Only the home page's large ring also carries
+  `ows-ring-open`: one slow turn when the page opens (`ows-turn`), then rest. It never loops, and one turn is under the
+  five seconds after which WCAG 2.2.2 asks for a pause control. With less motion asked for, no ring moves at all.
+- **A mark with a letter (`ows-ringmark`):** the ring with a G (Gospelingo) or an O (Open Word) is two pictures of the
+  same size, one on the other, so that the ring turns and the letter stays upright:
+  `<span class="ows-ringmark"><picture class="ows-ring">` the plain ring (`brand/oss-mark-sm.svg` and `-dark`)
+  `</picture><picture class="ows-ringmark-letter">` the letter alone (`brand/letter-g.svg`, `letter-o.svg` and
+  `-dark`, `alt=""`) `</picture></span>`. The build makes the letter files from `mark-g.svg` and `mark-o.svg`
+  (`site_parts.letter_svg`) and stops if a mark is no longer the plain ring plus one letter; never edit them by hand.
+  At rest the two layers look the same as the mark file. `mark-g.svg` and `mark-o.svg` stay for the link-preview cards.
 
 Rules: durations only from `--motion-fast`, `--motion-slow` and, for the ring alone, `--motion-turn`, which are 0 when
 the reader asks for less motion (and the reveals, cross-fades and the turn do not run at all then); only `transform` and

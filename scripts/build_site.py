@@ -532,7 +532,7 @@ def main():
         loading = (f'<p class="owsload" id="ows-load" role="status">Loading the data for this tool.{weight}</p>\n'
                    '<noscript><p class="owsload">This tool needs JavaScript turned on. このツールには JavaScript が必要です。</p></noscript>\n')
         # Styles go before any content so the page never flashes the wrong colors while the data downloads
-        s = (HEAD + TEXT_EARLY + LANG_EARLY + meta(folder, title) + ICON + fonts(home) + head + CHROME_CSS + site_parts.MOTION_STYLE + TEXT_CSS +
+        s = (HEAD + TEXT_EARLY + LANG_EARLY + meta(folder, title) + ICON + fonts(home) + head + CHROME_CSS + (site_parts.RINGMARK_STYLE if folder == 'workshop' else '') + site_parts.MOTION_STYLE + TEXT_CSS +
              (bar.format(home=home) if folder == 'workshop' else ERROR + bar.format(home=home) + loading) +
              landmark(s[i:]) + FOOT.format(home=home, by=by_line(folder)) + ('' if folder == 'workshop' else FAILSAFE) + TEXT_JS + site_parts.MOTION_JS + LANG_JS.replace('__HOME__', home) +
              site_parts.feedback(folder, preview) + site_parts.updates_banner(home) + '\n</html>\n')
