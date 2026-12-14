@@ -52,7 +52,7 @@ ui-check:
 # Staging: the same build and overlay as a release, pushed to https://open-scripture-systems.github.io/staging/,
 # then every permanent link and the layout check (nine widths, English and Japanese) against it. Needs no approval.
 stage: inputs pages check
-	$(PY) scripts/ship_site.py --stage
+	OWS_CHECKED=1 $(PY) scripts/ship_site.py --stage
 	$(PY) scripts/stage_layout.py
 
 stage-layout:
@@ -61,4 +61,4 @@ stage-layout:
 # The only way to release the site. Refuses without OWS_SHIP=yes, which is set only after Kentaro approved what is new
 # on staging, and refuses unless this commit, with these flags, is what make stage last put on staging.
 ship: inputs pages check
-	$(PY) scripts/ship_site.py
+	OWS_CHECKED=1 $(PY) scripts/ship_site.py

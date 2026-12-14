@@ -315,6 +315,14 @@ def wait_for_pages(sha, minutes=25, slug=LIVE_SLUG):
     return False
 
 
+T0 = time.time()
+
+
+def mark(what):
+    """One line per finished step with the minutes since the start, so a slow step shows in the log."""
+    print('[%4.1f min] %s' % ((time.time() - T0) / 60, what), flush=True)
+
+
 def main():
     dry = '--dry-run' in sys.argv
     stage = '--stage' in sys.argv
@@ -334,8 +342,13 @@ def main():
     elif os.environ.get('OWS_JA'):  # the workspace's Japanese text, for example OWS_JA=bungo to leave the Kougo-yaku out
         draft += ['--ja', os.environ['OWS_JA']]
     run(sys.executable, 'scripts/build_site.py', *draft)
-    run(sys.executable, '-m', 'unittest', 'discover', '-s', 'tests')
+    if os.environ.get('OWS_CHECKED') == '1' and draft == ['--draft']:
+        # make stage and make ship have just run the same tests on the same build (make pages builds with --draft too)
+        print('tests: passed a moment ago in make check on the same build, not run twice')
+    else:
+        run(sys.executable, '-m', 'unittest', 'discover', '-s', 'tests')
     run(sys.executable, 'scripts/check_design.py', '--require-site')  # every page built for release has the EN / JA / larger text controls
+    mark('built and tested')
     tmp = tempfile.mkdtemp(prefix='ows-ship-')
     live = os.path.join(tmp, 'site')
     clone_live(live)
@@ -348,18 +361,26 @@ def main():
     for p in removed:
         if os.path.exists(os.path.join(live, p)):
             run('git', 'rm', '-r', '-q', p, cwd=live)
+    mark('live site copied and overlaid')
     msg = os.environ.get('OWS_MESSAGE') or 'Study Workspace on the site, one navigation'
     run('git', 'add', '-A', cwd=live)
     run('git', '--no-pager', 'diff', '--cached', '--shortstat', cwd=live)
     deleted = subprocess.run(['git', 'diff', '--cached', '--name-only', '--diff-filter=D'], cwd=live, capture_output=True, text=True).stdout.split()
     deleted = [d for d in deleted if not any(d == p or d.startswith(p.rstrip('/') + '/') for p in removed)]
     assert not deleted, ('a release never deletes a page', deleted[:5])
+    # the files that differ from the live site: stage_layout.py looks only at the pages these touch
+    names = subprocess.run(['git', '-c', 'core.quotepath=off', 'diff', '--cached', '--name-only'], cwd=live, capture_output=True, text=True).stdout
+    os.makedirs(os.path.join(ROOT, 'preview'), exist_ok=True)
+    with open(os.path.join(ROOT, 'preview', 'changed.txt'), 'w', encoding='utf8') as f:
+        f.write(names)
     if dry:
         print('dry run: nothing pushed. Checkout with the changes staged:', live)
         return
     if stage:
         pushed = push_stage(live, src)
+        mark('pushed to staging')
         ok = wait_for_pages(pushed, slug=STAGE_SLUG)
+        mark('staging pages built')
         for _ in range(20 if ok else 0):
             time.sleep(15)
             ok = subprocess.run([sys.executable, 'scripts/check_links.py', '--site', STAGE_SITE, '--all', '--after', msg],
@@ -368,6 +389,7 @@ def main():
                 break
         if not ok:
             sys.exit('staging check failed (staging is not live, nothing to roll back): ' + STAGE_SITE)
+        mark('staging links checked')
         with open(record_path(), 'w') as f:
             json.dump({'sha': src, 'flags': flags(), 'time': time.strftime('%Y-%m-%d %H:%M %Z'), 'site': STAGE_SITE}, f)
         print('staged %s at %s and every permanent link answers there' % (src[:7], STAGE_SITE))
@@ -377,12 +399,14 @@ def main():
         msg, cwd=live)
     run('git', *CRED, 'push', '-q', 'origin', 'main', cwd=live)
     pushed = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=live, capture_output=True, text=True).stdout.strip()
+    mark('pushed to the live site')
     ok = wait_for_pages(pushed)  # the live check must run against the new version, not the one still being served
     for _ in range(20 if ok else 0):
         time.sleep(15)
         if subprocess.run([sys.executable, 'scripts/check_links.py'] + ([] if os.environ.get('OWS_WORKSPACE') == 'no' else ['--all']) + ['--after', msg], cwd=ROOT).returncode == 0:
             ok = True
             break
+    mark('live pages built and links checked')
     if not ok:
         print('live check failed: rolling back to', head)
         run('git', 'revert', '--no-edit', 'HEAD', cwd=live)
