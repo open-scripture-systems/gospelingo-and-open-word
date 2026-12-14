@@ -16,12 +16,14 @@ fonts, sizes or controls. If something is missing, add it here first (token, com
 
 1. **The reader first, in every language of the site.** Every page works in English and Japanese, and in larger text,
    from the same two controls in the same place, the top right corner: the globe language menu and larger text.
+   Spanish, Chinese and French use the same menu and the same pages (see "Languages" below).
 2. **Say what a text is, not how it was made.** Bible text, words a translation added and places where sources disagree are
    labelled with a word, never by color alone. Pages do not say whether a computer or AI helped make something: no
    "machine-made", "AI", "not checked" or "unverified" notes, banners, badges or tooltips (Kentaro, 2026-12-10: "it just
    makes it look bad"). The one status label is Draft, and only on a whole course or text in another language or a
-   dialect that its speakers have not yet reviewed (the dialect drafts; the Urdu, Spanish and Chinese courses), in the
-   course picker or on that text, never on a project card. Credits and licence lines stay as each licence asks. Never
+   dialect that its speakers have not yet reviewed (the dialect drafts; the Urdu, Spanish and Chinese courses; the
+   site's own text in Spanish, Chinese and French), in the course picker or on that text (for the site's text: one
+   line under the header, components.md, "Draft line of a language"), never on a project card. Credits and licence lines stay as each licence asks. Never
    say "reviewed" or "human translated" where it is not true: say nothing instead. `tests/test_no_ai_labels.py` checks.
 3. **Quiet and readable.** Paper and ink, one accent color, lines no longer than about 62 characters, text never smaller
    than 14 pixels.
@@ -42,13 +44,22 @@ fonts, sizes or controls. If something is missing, add it here first (token, com
 - **Japanese:** write the page in English and put each Japanese string in `frontends/i18n/ja.json` (the language
   script swaps them). A page written first in Japanese, or text the strings file cannot hold, puts both languages in the
   page: `<div class="ows-en">...</div><div class="ows-ja" lang="ja">...</div>`; the switch shows one.
+- **Languages:** the site's languages are `site_parts.ALL_LANGS` (English, 日本語, Español, 中文, Français). A language
+  is on the site when its strings file `frontends/i18n/<code>.json` is there: the same sections and keys as `ja.json`,
+  plus `meta` (page names, titles and descriptions for link previews and search), `format` (its punctuation for
+  references and lists) and `ui` (header, Feedback panel, updates notice, Draft line).
+  `python3 scripts/i18n_tool.py template` prints the English of those three sections, `check FILE` says what a file
+  still lacks, `links` adds the `/<code>/` paths to `links.json`. The language script sets `lang` and the class
+  `ows-lang-<code>` on `<html>` (`owsja` too for Japanese); style a language only through those, and only with tokens.
+  Never write a language's name or a `ja`/`en` choice into a page script: read the class.
 - **Color:** only `var(--token)`. Meaning colors: `--scripture`, `--added`, `--conflict`, `--draft-*`. Main buttons: `--brand`.
   Study marks (the verse in view, the word picked, differences, note highlights): `--mark-*`, `--hl-*`, `--accent-soft`;
   checked by a person: `--ok`; the border of an input, select or button: `--field-line`.
 - **Many choices:** show the current one and keep the rest one step away: `ows-select` for one choice from a list,
   `ows-more` for a named group that opens in place (see `components.md`). Search first, then one level of menus.
 - **Type:** `--body` for text, `--display` for headings, `--font-ui` for controls and labels, `--greek`, `--hebrew`, `--urdu` (Urdu Bible text, right to left; `--urdu-naskh` is its flatter "clearer letters" face),
-  `--ja-serif` (Japanese Bible text), `--ja-sans` (Japanese interface), `--mono` (Strong's numbers, codes).
+  `--ja-serif` (Japanese Bible text), `--ja-sans` (Japanese interface), `--zh-sans` (Chinese interface, Simplified),
+  `--mono` (Strong's numbers, codes).
   Sizes: `--fs-sm` 14 (the floor), `--fs-base` 16, `--fs-md` 18, `--fs-lg` 22, `--fs-xl` 28, `--fs-display` 30 to 46.
 - **Space:** `--sp-1` to `--sp-8` (4, 8, 12, 16, 24, 32, 40, 56). Widths: `--col-max` 760 for reading, `--page-max` 1180 for tools.
 - **Controls:** `--ctl` (drawn height of a button), `--ctl-pad` (its side padding), `--gap-ctl` (space between controls

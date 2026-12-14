@@ -15,6 +15,9 @@ The build adds the header to every page; never copy it by hand. Markup (`site_pa
     <ul class="owslang-menu" id="owslang-menu" hidden>
       <li><button type="button" class="owslang-btn" data-lang="en" lang="en" aria-pressed="true">English</button></li>
       <li><button type="button" class="owslang-btn" data-lang="ja" lang="ja" aria-pressed="false">日本語</button></li>
+      <li><button type="button" class="owslang-btn" data-lang="es" lang="es" aria-pressed="false">Español</button></li>
+      <li><button type="button" class="owslang-btn" data-lang="zh" lang="zh" aria-pressed="false">中文</button></li>
+      <li><button type="button" class="owslang-btn" data-lang="fr" lang="fr" aria-pressed="false">Français</button></li>
     </ul></div>
   <button type="button" class="owsbig-btn" data-ows-control="big" aria-pressed="false">
     <span class="owsbig-glyph" aria-hidden="true">Aa</span><span class="owsbig-lbl">Larger text</span></button>
@@ -25,7 +28,14 @@ The build adds the header to every page; never copy it by hand. Markup (`site_pa
 - Each button is at least 44 pixels square, has a visible 3 pixel focus ring, and states its state with `aria-pressed`.
 - The globe opens the list of languages (`site_parts.LANGS`), each in its own language; the language script marks the
   current one, names the globe for screen readers, and moves focus into the list and back. The text-size script sets
-  the label (Larger text, Normal text) and the Japanese layer translates it. `translate="no"` keeps the language names.
+  the label (Larger text, Normal text) and the language layer translates it. `translate="no"` keeps the language names.
+- The menu is a column, one language per row of 44 pixels, right edge on the globe's right edge, so five languages
+  (or fifteen) fit a 320 pixel screen; the globe shows the short label of the current one (EN, 日本語, ES, 中文, FR).
+- A language is in the menu when its strings file is in `frontends/i18n/` (`site_parts.ALL_LANGS` lists the languages
+  the site knows; `scripts/i18n_tool.py` checks a file). Each page then also answers at `?lang=<code>` and
+  `/<code>/<page>/`, and its head names every language (`hreflang`).
+- Faces: Japanese `--ja-sans`, Chinese `--zh-sans` (Simplified; the page gets `lang="zh-Hans"` and the Latin faces stay
+  first), Spanish and French the same Archivo and Inter as English. Nothing is downloaded for a language.
 
 ## Reading page
 
@@ -157,6 +167,24 @@ section (when it was last checked, a licence).
 Only at the top of a dialect draft or a course in another language that its speakers have not reviewed (principle 2).
 Say what the text is and how to help; never how it was made, and promise nothing about when.
 
+## Draft line of a language
+
+```html
+<div class="ows-langdraft" lang="es"><span class="ows-label ows-label-draft">Borrador</span>
+  <span>Esta traducción es un borrador: todavía no la han revisado hablantes del idioma.</span>
+  <button type="button" class="ows-langdraft-report">Avisar de una línea</button></div>
+```
+
+- The whole site read in a language whose speakers have not yet reviewed its text (`site_parts.DRAFT_LANGS`: Spanish,
+  Chinese, French) is a "text in another language" of principle 2, so every page says Draft once: this one line under
+  the header, never a banner per section and never a badge on a card. Never write it by hand: the language script adds
+  it on every page, tool pages too, and the words come from the language's strings file (`ui.draft`).
+- The link opens the Feedback panel with the page, the language code and two prompts already in it ("The line as it
+  reads now", "How it should read"). Nothing is sent until the reader presses Send. The panel sends the language code.
+- When a language's reviewers have been through the text, take its code out of `DRAFT_LANGS`; the line goes.
+- The same wording rule as every label: Draft, and "not yet reviewed by speakers of the language". Never "machine",
+  "AI", "automatic", "unverified" or "not checked", in any language (`tests/test_no_ai_labels.py` holds the lists).
+
 ## Statement box
 
 ```html
@@ -189,7 +217,10 @@ card on the tool shelf). At most one per page.
 ## Both languages in the page
 
 `<div class="ows-en">...</div><div class="ows-ja" lang="ja">...</div>`: the language switch shows one. Use only when the
-strings file (`frontends/i18n/ja.json`) cannot hold the text, such as a page written first in Japanese.
+strings file (`frontends/i18n/ja.json`) cannot hold the text, such as a page written first in Japanese. A reader in any
+other language of the site is shown the English block, translated from that language's strings file like the rest of
+the page: after changing such a block, run `python3 scripts/i18n_tool.py extra` to list the English that the other
+strings files now need.
 
 ## Learning parts (the learn page)
 

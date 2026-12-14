@@ -13,9 +13,12 @@
 .ows-lede { font-size: var(--fs-md); }
 .ows-muted { color: var(--ink-2); }
 html:lang(ja) .ows-page, html.owsja .ows-page { font-family: var(--body), var(--ja-sans); line-break: strict; }
+html:lang(zh) .ows-page, html.ows-lang-zh .ows-page { line-break: strict; }  /* its faces: tokens.css, --zh-sans */
 
 /* ---- Both languages written in the page (for a page written first in Japanese, or text the strings file cannot hold):
-        the build's language switch sets html.owsja; the other language's block is hidden ---- */
+        the build's language switch sets html.owsja; the other language's block is hidden. Every other language of the
+        site (html.ows-lang-<code>) is shown the English block, and the language script translates it from that
+        language's strings file like any other text, so its English must be in the file (scripts/i18n_tool.py extra). ---- */
 html.owsja .ows-en, html:not(.owsja) .ows-ja { display: none !important; }
 
 /* ---- Touch area: a control drawn smaller than --tap (on phones, --ctl is 36) keeps a 44 by 44 target through an
@@ -305,3 +308,15 @@ html.owsbig .ows-page p, html.owsbig .ows-page li, html.owsbig .ows-page td { li
 .ows-li { display: block; flex: none; margin-inline-end: calc(23px - var(--sp-2)); }
 .ows-li img { display: block; height: 21px; width: auto; }
 .a2foot .ows-social { margin: 0; } .a2foot .ows-social a.ows-btn { min-height: var(--tap); padding: 0 var(--sp-2); border-color: transparent; background: none; color: inherit; }
+/* ---- Draft line of a language (2026-12-14) ---- */
+/* One line under the header of every page read in a language whose speakers have not yet reviewed the site's text
+   (site_parts.DRAFT_LANGS): the Draft label, one sentence, and a link that opens the Feedback panel so a reader can
+   report a line. The language script adds it; its words are in that language's strings file (ui.draft). */
+.ows-langdraft { box-sizing: border-box; max-width: var(--page-max); margin: var(--sp-2) auto 0; padding: 0 var(--gutter-r) 0 var(--gutter);
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); font: var(--fs-sm)/1.5 var(--font-ui); color: var(--ink-2); }
+.ows-langdraft .ows-label { flex: none; }
+.ows-langdraft-report { position: relative; font: inherit; font-weight: 650; color: var(--accent); background: none; border: 0; padding: 0; margin: 0;
+  cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ows-langdraft-report::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, var(--tap)); height: max(100%, var(--tap)); transform: translate(-50%, -50%); }
+.ows-langdraft-report:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
+/* ---- end of the draft line of a language ---- */

@@ -76,6 +76,7 @@
   --urdu-naskh: "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, serif;  /* the flatter Naskh style, for the "clearer letters" switch of the Urdu lessons. Noto Naskh Arabic: SIL Open Font License */
   --ja-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
   --ja-serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  --zh-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;  /* Chinese interface, Simplified script: the faces each system ships, so nothing is downloaded and Chinese is never drawn with Japanese letter shapes */
   --a2-ui: var(--font-ui);   /* older name, still used by tool pages */
   --fs-sm: 14px;             /* the floor: nothing on the site is drawn smaller (the text-size script raises it) */
   --fs-base: 16px;
@@ -107,6 +108,15 @@
 }
 @media (prefers-reduced-motion: reduce) {
   :root { --motion-fast: 0ms; --motion-slow: 0ms; --motion-turn: 0ms; }
+}
+
+/* Chinese (the site's language script sets the class; a page that sets lang="zh" itself gets the same): the Latin faces
+   stay first for names and numbers, then the Simplified Chinese faces, before any system fallback that could pick a
+   Japanese face for the same characters. Spanish and French need nothing: Archivo and Inter hold their letters. */
+html.ows-lang-zh, html:lang(zh) {
+  --font-ui: "Inter", var(--zh-sans);
+  --body: "Archivo", "Inter", var(--zh-sans);
+  --display: "Archivo", var(--zh-sans);
 }
 
 /* Phones: thinner controls, the same touch area. A button is drawn 36 pixels high with less padding and less space
