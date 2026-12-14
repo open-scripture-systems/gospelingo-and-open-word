@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import i18n_tool, site_parts  # noqa: E402
 SITE = os.path.join(ROOT, 'site')
-PAGES = ['', 'join', 'why', 'read', 'revival', 'languages', 'languages/nagoya', 'languages/mikawa', 'lessons', 'tract', 'tools', 'projects',
+PAGES = ['', 'join', 'why', 'read', 'revival', 'languages', 'languages/nagoya', 'languages/mikawa', 'lessons', 'tract', 'tools', 'projects', 'screen-guide',
          'lab', 'lab/translation-benchmark', 'lab/translation-system', 'design', 'sources', 'updates', 'workshop',
          'gospel-japanese', 'learn', 'learn/check', 'workspace', 'word-study', 'hebrew', 'reader', 'compare', 'jpnm-review']
 EN = re.compile(r'made by a computer|(?:a|the) computer made|computer[- ](?:made|written|generated)|machine[- ](?:draft|work|made|translat)'

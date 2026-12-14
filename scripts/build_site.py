@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bench_section
 import dialect_pages
 import site_parts
+import export_screen_guide
 import lesson_pack
 import learn_pack  # the learning app (/learn/) and its verifier page (/learn/check/)
 import mts_preview  # one MTS passage on the Translation System page; off unless mts_preview.SHOW
@@ -438,6 +439,7 @@ LAB = (('lab', 'lab'), ('lab-benchmark', 'lab/translation-benchmark'), ('lab-sys
 OTHER_PAGES = (('design/gallery.html', 'design'), ('frontends/gospel-japanese/index.html', 'gospel-japanese'),
                ('frontends/home/revival.html', 'revival'), ('frontends/home/why.html', 'why'), ('frontends/home/languages.html', 'languages'),
                ('frontends/home/lessons.html', 'lessons'), ('frontends/home/read.html', 'read'), ('frontends/home/tract.html', 'tract'), ('frontends/home/tools.html', 'tools'), ('frontends/home/projects.html', 'projects'),
+               ('frontends/home/screen-guide.html', 'screen-guide'),  # a tool (2026-12-14): its scenes are data, written by export_screen_guide.build() below
                ('frontends/learn/index.html', 'learn'), ('frontends/learn/check.html', 'learn/check')) + tuple((None, f) for f in dialect_pages.PAGES)  # made from the runs' hand-over files
 DESCRIBE = {  # folder -> what the page says when the link is shared
     '': 'Opening up Scripture, for any language. Open Scripture Systems is a digital software language ministry group building open source tools to equip the body of Christ to connect across language barriers. Free and open. We began with Japanese.',
@@ -450,6 +452,7 @@ DESCRIBE = {  # folder -> what the page says when the link is shared
     'languages': 'Scripture in the words people speak at home: local languages and dialects, where each one stands, how a text is made and checked, and how to propose one. A beginning: first drafts of one passage in two dialects.',
     'tract': 'A free card to give a new friend: the good news of Jesus with Bible verses on the front, a type matchup chart for a mobile creature-battle game on the back. Japanese and English, business card and postcard sizes. Not for sale.',
     'tools': 'The simple, easy to use multilingual tools of Open Scripture Systems on one page, grouped by what you want to do: read and compare, study a word, study a passage, share the Gospel. Free, no account.',
+    'screen-guide': 'A scene by scene guide to The Chosen and Testament for viewers: what comes from the Bible, what history supports and what was invented, with the Bible passage and sources for each scene. Not affiliated with the makers of either series.',
     'projects': 'The in-depth work of Open Scripture Systems that is still in progress: the Translation System, the Translation Benchmark, the Freedom Bible Review, local languages and dialects, and a Japanese Strong\'s concordance.',
     'lessons': 'How to write short gospel lessons in your language for English speakers: what to write, where Bible verses come from, who checks them, and how to propose them. No programming.',
     'languages/nagoya': 'A first draft of John 3:14-21 in the Nagoya dialect of Japanese. It is not Scripture. Please tell us what is wrong.',
@@ -602,6 +605,7 @@ def main():
     shutil.copytree(os.path.join(F, 'guide', 'data'), os.path.join(SITE, 'workbench', 'data'))
     shutil.copytree(os.path.join(F, 'passage', 'data'), os.path.join(SITE, 'companion', 'data'))
     shutil.copy(os.path.join(F, 'vendor', 'jsdiff', 'diff.min.js'), os.path.join(SITE, 'compare', 'diff.min.js'))
+    export_screen_guide.build(os.path.join(SITE, 'screen-guide', 'data'))  # the Screen Guide's scenes, one file per series and season
     # UBS dictionary senses (scripts/export_ubs.py): CC BY-SA 4.0 data in its own folder beside each Word Study page
     for lang, folder in (('g', 'word-study'), ('h', 'hebrew')):
         src = os.path.join(F, 'study', 'ubs', lang)
@@ -640,7 +644,7 @@ def main():
                 mark = '<script id="l%s-data" type="application/json">' % ('c' if folder == 'learn/check' else 'r')
                 assert s.count(mark) == 1, folder  # kept in the page (inert, before its data) and loaded by it only when Urdu is shown; the site audit of 2026-12-09 found it loading for every learner
                 s = s.replace(mark, '<template id="ows-urdu-fonts">' + site_parts.urdu_fonts('../' * (folder.count('/') + 1)) + '</template>\n' + mark)
-        elif folder in ('revival', 'why', 'languages', 'lessons', 'tract', 'tools', 'projects') or folder in dialect_pages.PAGES:  # plain text with links to its sources; nothing to fill in
+        elif folder in ('revival', 'why', 'languages', 'lessons', 'tract', 'tools', 'projects', 'screen-guide') or folder in dialect_pages.PAGES:  # plain text with links to its sources; nothing to fill in
             pass
         elif folder.startswith('lab'):  # the Lab: beta projects, each page marked "under construction" (tests check it)
             assert 'Under construction, beta' in s, plain

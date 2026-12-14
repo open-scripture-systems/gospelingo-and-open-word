@@ -600,7 +600,7 @@ def check_permanent(site):
 # ---------- Search and AI answer engines (no tracking involved) ----------
 SITE_URL = 'https://open-scripture-systems.github.io/'
 NAME_JA = {f: ja for f, _, ja in TOOLS}
-NAME_JA.update({'projects': 'プロジェクト', '': 'みことば工房', 'workshop': 'みんなのみことば', 'join': '参加する', 'workspace': 'スタディ・ワークスペース', 'jpnm-review': 'フリーダム・バイブルの訂正案', 'design': 'デザインシステム', 'gospel-japanese': '福音を伝える日本語', 'revival': 'リバイバルの歴史から言えること', 'why': 'それぞれの取り組みの理由', 'read': '全体を読む', 'languages': '地域のことば', 'lessons': 'あなたのことばで福音のレッスンを', 'tract': '新しい友だちに渡すカード', 'tools': 'ツール', 'languages/nagoya': '名古屋弁の下書き', 'languages/mikawa': '西三河弁の下書き',
+NAME_JA.update({'projects': 'プロジェクト', 'screen-guide': '聖書ドラマ視聴ガイド', '': 'みことば工房', 'workshop': 'みんなのみことば', 'join': '参加する', 'workspace': 'スタディ・ワークスペース', 'jpnm-review': 'フリーダム・バイブルの訂正案', 'design': 'デザインシステム', 'gospel-japanese': '福音を伝える日本語', 'revival': 'リバイバルの歴史から言えること', 'why': 'それぞれの取り組みの理由', 'read': '全体を読む', 'languages': '地域のことば', 'lessons': 'あなたのことばで福音のレッスンを', 'tract': '新しい友だちに渡すカード', 'tools': 'ツール', 'languages/nagoya': '名古屋弁の下書き', 'languages/mikawa': '西三河弁の下書き',
                 'lab': 'ラボ', 'lab/translation-benchmark': '翻訳ベンチマーク', 'lab/translation-system': '翻訳システム'})
 TITLE = {  # folder -> (English title, Japanese title); the brand comes last so the tool name is read first
     '': ('Open Scripture Systems | Opening up Scripture, for any language', 'みことば工房 | どの言語の人にも、聖書を開く'),
@@ -621,6 +621,7 @@ TITLE = {  # folder -> (English title, Japanese title); the brand comes last so 
     'tract': ('A card for a new friend | Open Scripture Systems', '新しい友だちに渡すカード | みことば工房'),
     'tools': ('Tools | Open Scripture Systems', 'ツール | みことば工房'),
     'projects': ('Projects | Open Scripture Systems', 'プロジェクト | みことば工房'),
+    'screen-guide': ('Screen Guide: The Chosen and Testament, scene by scene | Open Scripture Systems', '聖書ドラマ視聴ガイド：「チョーズン」と「テスタメント」を場面ごとに | みことば工房'),
     'why': ('Why we build each project | Open Scripture Systems', 'それぞれの取り組みの理由 | みことば工房'),
     'revival': ('What history shows about revival | Open Scripture Systems', 'リバイバルの歴史から言えること | みことば工房'),
     'jpnm-review': ('Freedom Bible Review | Open Scripture Systems', 'フリーダム・バイブルの訂正案 | みことば工房'),
@@ -637,6 +638,7 @@ DESCRIBE_JA = {
     'lessons': '英語を話す人のために、あなたのことばで福音を伝える短いレッスンを書く方法。書くもの、聖句の選び方、確かめる人、提案のしかたをまとめました。プログラミングの知識はいりません。',
     'read': 'みことば工房の全体を一ページにまとめました。ビジョンとミッション、一緒に作れるもの、なぜ行うのか、すべての取り組み、新着、だれが決めるのか。ホームは短い案内です。',
     'tools': 'みことば工房のツールを一ページにまとめました。読む・比べる、語を調べる、箇所を調べる、福音を伝える、翻訳を確かめる。無料で、アカウントは要りません。',
+    'screen-guide': '「チョーズン」と「テスタメント」を見る人のための、場面ごとのガイドです。聖書に書かれていること、歴史の裏付けがあること、創作されたことを、聖書の箇所と出典とともに示します。どちらの作品の制作者とも関係はありません。',
     'projects': 'みことば工房がじっくり取り組んでいる、進行中のプロジェクトです。翻訳システム、翻訳ベンチマーク、フリーダム・バイブルの確認、地域のことばと方言、日本語ストロング・コンコルダンス。',
     'tract': '新しい友だちに渡す無料のカード。表にはイエスさまの「よい知らせ」と聖句、裏にはモンスター対戦のスマホゲームで使えるタイプ相性表です。日本語と英語、名刺とはがきのサイズ。非売品。',
     'why': 'みことば工房のそれぞれの取り組みの理由、必要とされている公開の根拠、これまでの歩み、役立つ可能性のある人の数、懸念をまとめました。',
@@ -680,7 +682,7 @@ NAME_EN = dict({f: en for f, en, _ in TOOLS}, **{
     '': 'Open Scripture Systems', 'workshop': 'Open Word', 'join': 'Join us', 'workspace': 'Study Workspace', 'jpnm-review': 'Freedom Bible Review',
     'design': 'Design system', 'gospel-japanese': 'Gospel Japanese', 'revival': 'What history shows about revival', 'why': 'Why we build each project',
     'read': 'Read: the whole story', 'languages': 'Local languages and dialects', 'lessons': 'Gospel lessons in your language',
-    'tract': 'A card for a new friend', 'tools': 'Tools', 'projects': 'Projects', 'languages/nagoya': 'Draft in the Nagoya dialect',
+    'tract': 'A card for a new friend', 'tools': 'Tools', 'projects': 'Projects', 'screen-guide': 'Screen Guide', 'languages/nagoya': 'Draft in the Nagoya dialect',
     'languages/mikawa': 'Draft in the West Mikawa dialect', 'lab': 'Lab', 'lab/translation-benchmark': 'Translation Benchmark',
     'lab/translation-system': 'Translation System', 'learn': learn_pack.NAME, 'learn/check': 'Help check the lessons'})
 
@@ -824,7 +826,7 @@ def write_crawl_files(site, describe_en, with_workspace=True, draft=False, ja='k
     root of its host, so crawlers do read robots.txt here (before, it was a project path under another owner's host)."""
     open(os.path.join(site, 'robots.txt'), 'w', encoding='utf8').write('User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n' % SITE_URL)
     # /lab/ itself only redirects to the home page, so it is not listed; the learning app is
-    folders = ['', 'languages', 'languages/nagoya', 'languages/mikawa', 'workshop', 'join', 'read', 'revival', 'why', 'gospel-japanese', 'learn', 'lessons', 'tract', 'tools', 'projects', 'lab/translation-benchmark', 'lab/translation-system'] + (['workspace'] if with_workspace else []) + [f for f, _, _ in TOOLS]
+    folders = ['', 'languages', 'languages/nagoya', 'languages/mikawa', 'workshop', 'join', 'read', 'revival', 'why', 'gospel-japanese', 'learn', 'lessons', 'tract', 'tools', 'projects', 'screen-guide', 'lab/translation-benchmark', 'lab/translation-system'] + (['workspace'] if with_workspace else []) + [f for f, _, _ in TOOLS]
     rows = []
     for f in folders:
         u = SITE_URL + (f + '/' if f else '')
@@ -845,6 +847,7 @@ def write_crawl_files(site, describe_en, with_workspace=True, draft=False, ja='k
     en['read'] = 'Read: the whole story on one page (vision, mission, every project, who decides)'
     en['tools'] = 'Tools: the simple multilingual tools on one page, grouped by what you want to do'
     en['projects'] = 'Projects: in-depth work that is still in progress'
+    en['screen-guide'] = 'Screen Guide: The Chosen and Testament scene by scene, what is from the Bible and what was invented (not affiliated with the makers)'
     en['tract'] = 'A free card for a new friend: the good news of Jesus on the front, a type matchup chart on the back'
     en['why'] = 'Why we build each project: evidence, progress and what speaks against it'
     en['revival'] = 'What history shows about revival, with sources'

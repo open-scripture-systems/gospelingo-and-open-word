@@ -1,0 +1,238 @@
+"""The Screen Guide (screen-guide/): scene-by-scene data for screen adaptations of the Bible.
+
+Two steps:
+
+  python3 scripts/export_screen_guide.py --sync <hub>/docs/research/oss-bb [<texts dir>]
+      Copies the scene files from the private hub (written by the BB-Screen sessions) into bench/screen/data/,
+      one file per work and season, with Jesus's words set in BSB and Freedom Bible text (needs data/bench-texts/
+      bsb.jsonl and jpnm.jsonl, from bench/text/engine/importers.py). Run it again after the hub data changes.
+
+  python3 scripts/export_screen_guide.py <out dir>
+      Writes what the page fetches: index.json (works, seasons, episodes, counts, credits) and one file per work
+      and season with only the fields the page shows. build_site.py calls build() for site/screen-guide/data/.
+
+Scene descriptions are OSS's own words. Nothing here is a transcript; Jesus's lines are Gospel references or a short
+summary of a line the show added, credited to the review that reports it. A change made to a scene here, in
+bench/screen/data/, has to be made in the hub copy too, or the next --sync puts the old words back.
+"""
+import json, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, 'bench', 'screen', 'data')
+LABELS = ('scripture', 'transposed', 'historical', 'plausible', 'invented', 'conflicts')
+# hub file -> repo file (work id, season)
+HUB_FILES = [('chosen/scenes.json', 'the-chosen-s1.json')] + \
+    [('chosen/scenes-s%d.json' % n, 'the-chosen-s%d.json' % n) for n in range(2, 7)] + \
+    [('testament/scenes.json', 'testament-s1.json')]
+# How many seasons each work is planned to have (the sentences about each work are in the page, frontends/home/screen-guide.html)
+WORKS = {'the-chosen': {'planned_seasons': 6}, 'testament': {'planned_seasons': 1}}
+
+
+TEXTS = os.path.join(ROOT, 'data', 'bench-texts')  # bsb.jsonl and jpnm.jsonl (scripts in bench/text/engine/importers.py)
+MAX_VERSES = 3  # a longer passage shows its first verses and "..."
+
+
+def verse_texts(texts):
+    """{'bsb': {ref: text}, 'jpnm': {ref: text}} from the benchmark's JSONL copies of the two public domain texts."""
+    out = {}
+    for name in ('bsb', 'jpnm'):
+        with open(os.path.join(texts, name + '.jsonl'), encoding='utf8') as f:
+            # punctuation only: this site uses no long dash, so the BSB's dash becomes a comma (the words are unchanged)
+            out[name] = {r['ref']: re.sub(r'\s*\u2014\s*', ', ', r['text']) for r in map(json.loads, f)}
+    return out
+
+
+def passage(ref, verses):
+    """The text of a reference such as Jhn.14.16 or Jhn.14.16-17 (Mrk.11.27-12.12 across chapters), or None."""
+    m = re.match(r'^(\w+)\.(\d+)\.(\d+)(?:-(?:(\d+)\.)?(\d+))?$', ref or '')
+    if not m:
+        return None
+    b, c1, v1 = m.group(1), int(m.group(2)), int(m.group(3))
+    c2, v2 = (int(m.group(4) or c1), int(m.group(5))) if m.group(5) else (c1, v1)
+    refs, c, v = [], c1, v1
+    while (c, v) <= (c2, v2) and len(refs) <= MAX_VERSES:
+        r = '%s.%d.%d' % (b, c, v)
+        if r in verses:
+            refs.append(r); v += 1
+        elif c < c2:
+            c, v = c + 1, 1
+        else:
+            break
+    if not refs:
+        return None
+    text = ' '.join(verses[r] for r in refs[:MAX_VERSES])
+    return text + (' ...' if len(refs) > MAX_VERSES or (c, v) < (c2, v2) else '')
+
+
+def sync(hub, texts=TEXTS):
+    """Copy the hub files, leaving out the hub's own working notes (which machine built it, its private file paths).
+
+    Jesus's words with a Gospel reference are given in public domain text, so no copyrighted translation is copied:
+    the Berean Standard Bible in English and the Freedom Bible (jpnm) in Japanese, looked up by reference. A line the
+    show added (no reference) keeps the short summary the data gives, credited to the review that reports it."""
+    os.makedirs(DATA, exist_ok=True)
+    V = verse_texts(texts)
+    for src, dst in HUB_FILES:
+        with open(os.path.join(hub, src), encoding='utf8') as f:
+            raw = json.load(f)
+        raw.pop('built_by', None)
+        raw.pop('status', None)
+        # The hub's notes say no episode was watched for any of this data (scenes come from reviews and summaries).
+        # The page says so for every season; a later file that was checked on screen sets this to true in the hub.
+        raw.setdefault('watched_by_project', False)
+        raw['work'].pop('study', None)
+        for e in raw.get('episodes', []) + [{'scenes': raw.get('unplaced_scenes') or []}]:
+            for sc in e['scenes']:
+                for j in sc.get('jesus_words') or []:
+                    if not j.get('ref'):
+                        continue
+                    en, ja = passage(j['ref'], V['bsb']), passage(j['ref'], V['jpnm'])
+                    if not en or not ja:
+                        raise SystemExit('no BSB or jpnm text for %s in %s' % (j['ref'], sc['id']))
+                    j['saying'], j['saying_ja'], j['text'] = en, ja, 'bsb/jpnm'
+        text = json.dumps(raw, ensure_ascii=False, indent=1).replace(' on K5 M1 Air', '').replace(' on K5', '')
+        # Angel's episode pages carry a long id in the address; the series page lists the same episodes and synopses
+        text = re.sub(r'https://www\.angel\.com/watch/testament-series/episode/[0-9a-f-]+/[^"]*', 'https://www.angel.com/watch/testament-series', text)
+        with open(os.path.join(DATA, dst), 'w', encoding='utf8') as f:
+            f.write(text + '\n')
+        print('copied', src, '->', os.path.relpath(os.path.join(DATA, dst), ROOT))
+
+
+def load():
+    """[(work id, season, raw file dict)] for every file in bench/screen/data/."""
+    out = []
+    for _, name in HUB_FILES:
+        if not os.path.exists(os.path.join(DATA, name)):  # a season not copied yet is left out, not a failed build
+            print('screen guide: no', name, '(left out)')
+            continue
+        with open(os.path.join(DATA, name), encoding='utf8') as f:
+            raw = json.load(f)
+        work, season = name[:-5].rsplit('-s', 1)
+        out.append((work, int(season), raw))
+    return out
+
+
+def slim_scene(s):
+    keep = {k: s[k] for k in ('id', 'order', 'label', 'description', 'description_ja', 'note', 'note_ja', 'confidence',
+                              'closeness', 'transposition', 'timestamp') if s.get(k) not in (None, '', [])}
+    if s.get('title'):
+        keep['title'] = s['title']
+    if s.get('refs'):
+        keep['refs'] = s['refs']
+    if s.get('arranged'):
+        keep['arranged'] = True
+    if s.get('needs_viewer_check'):
+        keep['check'] = True
+    cb = s.get('confirmed_by')
+    if cb and not s.get('needs_viewer_check'):
+        keep['confirmed'] = {'source': cb.get('source', ''), 'url': cb.get('url', '')}
+    c = s.get('chronology')
+    if c and c.get('harmony_section') is not None:
+        keep['chrono'] = {k: c[k] for k in ('harmony_section', 'out_of_order', 'flashback') if c.get(k) not in (None, False)}
+    jw = [{k: j[k] for k in ('saying', 'saying_ja', 'ref', 'kind', 'text') if j.get(k)} for j in s.get('jesus_words') or []]
+    if jw:
+        keep['jesus'] = jw
+    keep['sources'] = [{'url': x['url'], 'note': x.get('note') or x['url']} for x in s.get('sources') or [] if x.get('url')]
+    return keep
+
+
+def known(s):
+    """A scene with a label the page does not know yet is left out (and named), not a failed build."""
+    if s.get('label') in LABELS:
+        return True
+    print('screen guide: scene', s.get('id'), 'has an unknown label', s.get('label'), '(left out)')
+    return False
+
+
+def counts(scenes):
+    c = {}
+    for s in scenes:
+        c[s['label']] = c.get(s['label'], 0) + 1
+    return c
+
+
+def mark_order(episodes):
+    """Set chronology.out_of_order across a season in viewing order, as the hub's tally.py (mark_order) does, so a stale
+    value in a data file never reaches the page. The scenes kept in harmony order are the longest non-decreasing run of
+    harmony sections; every other dated scene (flashbacks aside) is out of order."""
+    dated = []
+    for e in sorted(episodes, key=lambda e: e['episode']):
+        for s in sorted(e['scenes'], key=lambda s: s.get('order') or 0):
+            c = s.get('chronology')
+            if c and c.get('harmony_section') is not None:
+                c['out_of_order'] = False
+                if not c.get('flashback'):
+                    dated.append(c)
+    n = len(dated)
+    best, prev = [1] * n, [-1] * n
+    for i in range(n):
+        for j in range(i):
+            if dated[j]['harmony_section'] <= dated[i]['harmony_section'] and best[j] + 1 > best[i]:
+                best[i], prev[i] = best[j] + 1, j
+    keep, i = set(), (max(range(n), key=lambda k: best[k]) if n else -1)
+    while i != -1:
+        keep.add(i)
+        i = prev[i]
+    for k, c in enumerate(dated):
+        c['out_of_order'] = k not in keep
+
+
+def credits(raw):
+    """The sources a work's data actually used (entries that say they were not read or not used are left out)."""
+    out = []
+    h = raw.get('harmony')
+    if h and h.get('url'):
+        out.append({'what': h['title'], 'url': h['url']})
+    for p in raw.get('prior_work') or []:
+        used = (p.get('used_for') or '').lower()
+        if used.startswith('not read') or any(x in used for x in ('not used', 'not cited', 'none were')):
+            continue
+        out.append({'what': p['what'], 'url': p['url']})
+    return out
+
+
+def build(out):
+    os.makedirs(out, exist_ok=True)
+    works = {}
+    for work, season, raw in load():
+        w = works.setdefault(work, dict(id=work, title=raw['work']['title'], makers=raw['work'].get('makers', ''),
+                                        seasons=[], credits=[], **WORKS[work]))
+        for c in credits(raw):
+            if c['url'] not in {x['url'] for x in w['credits']}:
+                w['credits'].append(c)
+        mark_order(raw['episodes'])
+        eps = []
+        for e in raw['episodes']:
+            eps.append({'season': season, 'episode': e['episode'], 'title': e['title'], 'title_ja': e.get('title_ja', ''),
+                        'year': (e.get('release_date') or '')[:4], 'scenes': [slim_scene(s) for s in e['scenes'] if known(s)]})
+        if raw.get('unplaced_scenes'):  # scenes true of the whole season: shown as "the whole season"
+            eps.append({'season': season, 'episode': 0, 'title': 'The whole season', 'title_ja': 'シーズン全体',
+                        'scenes': [slim_scene(s) for s in raw['unplaced_scenes'] if known(s)]})
+        all_scenes = [s for e in eps for s in e['scenes']]
+        note = (raw.get('season_notes') or {}).get(str(season))
+        fname = '%s-s%d.json' % (work, season)
+        body = {'work': work, 'season': season, 'episodes': eps}
+        if note:
+            body['season_note'] = {k: note.get(k, '') for k in ('follows_en', 'adds_en', 'follows_ja', 'adds_ja')}
+        with open(os.path.join(out, fname), 'w', encoding='utf8') as f:
+            json.dump(body, f, ensure_ascii=False, separators=(',', ':'))
+        w['seasons'].append({'season': season, 'file': fname, 'scenes': len(all_scenes), 'to_check': sum(1 for s in all_scenes if s.get('check')),
+                             'confirmed': sum(1 for s in all_scenes if s.get('confirmed')), 'counts': counts(all_scenes),
+                             'episodes': [{'episode': e['episode'], 'title': e['title'], 'title_ja': e['title_ja'], 'scenes': len(e['scenes'])} for e in eps]})
+    index = {'labels': list(LABELS), 'works': list(works.values())}
+    with open(os.path.join(out, 'index.json'), 'w', encoding='utf8') as f:
+        json.dump(index, f, ensure_ascii=False, separators=(',', ':'))
+    text = ''.join(open(os.path.join(out, n), encoding='utf8').read() for n in os.listdir(out))
+    assert '\u2014' not in text, 'em dash in the Screen Guide data'
+    return index
+
+
+if __name__ == '__main__':
+    if sys.argv[1:2] == ['--sync']:
+        sync(sys.argv[2], *sys.argv[3:4])
+    else:  # with no folder (make pages runs every export script so): build into a temporary folder, to check the data
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            idx = build(sys.argv[1] if sys.argv[1:] else tmp)
+        for w in idx['works']:
+            print(w['id'], [(s['season'], s['scenes']) for s in w['seasons']])

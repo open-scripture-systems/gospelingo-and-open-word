@@ -72,6 +72,8 @@
   "ja/tools/",
   "projects/",
   "ja/projects/",
+  "screen-guide/",
+  "ja/screen-guide/",
   "learn/",
   "learn/check/",
   "ja/learn/",
@@ -188,11 +190,16 @@
   "fr/tools/",
   "fr/projects/",
   "fr/learn/",
-  "fr/learn/check/"
+  "fr/learn/check/",
+  "es/screen-guide/",
+  "zh/screen-guide/",
+  "fr/screen-guide/"
  ],
  "not_live_yet": [
   "projects/",
   "ja/projects/",
+  "screen-guide/",
+  "ja/screen-guide/",
   "og/gospelingo-en.png",
   "og/gospelingo-ja.png",
   "og/gospelingo-es.png",
@@ -305,7 +312,10 @@
   "fr/tools/",
   "fr/projects/",
   "fr/learn/",
-  "fr/learn/check/"
+  "fr/learn/check/",
+  "es/screen-guide/",
+  "zh/screen-guide/",
+  "fr/screen-guide/"
  ],
  "artifacts": [
   {
