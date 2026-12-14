@@ -15,6 +15,12 @@ dialogue is quoted (a line a series adds is told in our words); no stills, artwo
 only from the Berean Standard Bible and the Freedom Bible. On 2026-12-14, 23 descriptions that sat close to a published
 summary, two added lines and twelve notes were reworded here: make the same changes in the hub copy before the next `--sync`.
 
+Jesus's words with a reference are the Berean Standard Bible read from its interlinear tables (`data/raw/bsb.tsv`),
+with every quotation mark. Until 2026-12-14 they came from the database table `bsb`, which leaves out the tables'
+"End text" column, so 115 sayings had lost closing marks (and four a question mark); they were restored here by
+reference, and the sync now reads the tables itself. One Japanese saying (Mark 2:22, scene S3E5-03) differs in
+wording from the Freedom Bible file now in `data/raw/jpnm` and was left as it is.
+
 Measures named so far (Kentaro's decision, 2026-11-25): scripture share, invented share, conflicts with the text,
 chronology, and the share of Jesus's speech that is Gospel text.
 
