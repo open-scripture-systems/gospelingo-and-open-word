@@ -19,6 +19,9 @@ PAIRS = [
     ('--ows-notice-ink', '--ows-notice-bg', 4.5),
     ('--focus', '--paper', 3), ('--focus', '--sheet', 3), ('--ows-notice-focus', '--ows-notice-bg', 3), ('--ows-fab-focus', '--ows-fab-bg', 3),
     ('--sheet', '--ink', 4.5),  # a pressed header control: sheet-colored text on ink
+    # 2026-12-14 redesign: the deep band and the signal band of the home page, and the main button on each
+    ('--on-deep', '--deep', 4.5), ('--deep-muted', '--deep', 4.5), ('--on-signal', '--signal', 4.5), ('--signal', '--deep', 4.5),
+    ('--deep-rule', '--deep', 3),
     # study marks (the Study Workspace): full-ink text on each tint, the accent on its soft tint, control borders
     ('--ink', '--accent-soft', 4.5), ('--ink-2', '--accent-soft', 4.5), ('--accent', '--accent-soft', 4.5), ('--on-accent', '--accent', 4.5),
     ('--ink', '--mark-verse', 4.5), ('--ink-2', '--mark-verse', 4.5), ('--accent', '--mark-verse', 4.5), ('--ink', '--mark-same', 4.5),

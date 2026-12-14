@@ -2,33 +2,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tools</title>
 <style>
-/* Layout: the index of every tool that is not one of the two products (2026-12-14). One page, headed sections by what a
-   reader wants to do, a name and one line per tool, the licence stated once at the foot: the pattern of the unfoldingWord
-   tools list and the SIL software catalog, without filters at this size. Parts come from design/. */
+/* Layout: the index of every tool that is not one of the two products (2026-12-14). One page on the site grid, headed
+   sections by what a reader wants to do, each tool a ruled row (name on the left, one line on the right), the licence
+   stated once at the foot. Every part comes from design/ (reading page, .ows-cards). */
 * { box-sizing: border-box; }
-body { background: var(--paper); color: var(--ink); font: var(--fs-base)/var(--lh-body) var(--body); }
-.wrap { max-width: var(--col-max); margin: 0 auto; padding-block: var(--sp-6) var(--sp-8);
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1 { margin: 0; }
-h2 { font-size: var(--fs-lg); margin: var(--sp-7) 0 0; scroll-margin-top: var(--sp-4); }
-p { max-width: var(--measure); margin: var(--sp-3) 0 0; }
-a { color: var(--accent); }
-a:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
-.note { margin-top: var(--sp-6); font-size: var(--fs-sm); color: var(--ink-2); }
 </style>
 
+<body class="ows-page">
 <div class="wrap">
   <h1>Tools</h1>
   <p class="ows-lede">Simple, easy to use multilingual tools that we make and keep updating. Each page does one thing. All free, with no account.</p>
   <p>Looking for the two main apps? See <a href="../#projects">Beta products: Open Word and Gospelingo</a>. In-depth work that is still in progress is on the <a href="../projects/">Projects page</a>.</p>
-  <ul class="ows-chips">
-    <li><a class="ows-chip" href="#read">Read and compare</a></li>
-    <li><a class="ows-chip" href="#word">Study a word</a></li>
-    <li><a class="ows-chip" href="#passage">Study a passage</a></li>
-    <li><a class="ows-chip" href="#share">Share the Gospel</a></li>
-    <li><a class="ows-chip" href="#check">Help check</a></li>
-  </ul>
-
   <h2 id="read">Read and compare</h2>
   <ul class="ows-cards">
     <li><a class="ows-card" href="../reader/"><b>Interlinear Reader</b><span>Read the English with the Greek or Hebrew word under each word. Start here if you do not read the original languages.</span></a></li>

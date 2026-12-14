@@ -20,6 +20,12 @@
   --bar: #0069a8;            /* charts: the one-series bar */
   --brand: #1f3a5f;          /* the group's navy: main call-to-action buttons, theme-color */
   --on-brand: #ffffff;
+  /* ---- Bands (2026-12-14 redesign): a page is a stack of full-width bands. Paper and sheet are the two light ones;
+         the deep band and the signal band keep their colors in both themes, like the feature panel. The signal color
+         (amber) is the one accent of the site: one band a page at most (the way in to join), and the mark under a link
+         or a word in view on the deep band. It is never text on paper. ---- */
+  --deep: #13263d; --on-deep: #eef4fb; --deep-muted: #d6e2ef; --deep-rule: #5f88b3;
+  --signal: #ffb800; --on-signal: #1c1917;
 
   /* ---- Meaning: labels on scripture, added words, conflicts, drafts ---- */
   --scripture: #047857;      /* text of the Bible itself */
@@ -83,31 +89,49 @@
   --fs-md: 18px;             /* lede paragraphs */
   --fs-lg: 22px;             /* h2 */
   --fs-xl: 28px;
-  --fs-display: clamp(30px, 5vw, 46px); /* h1 */
-  --lh-body: 1.6; --lh-tight: 1.1;
+  --fs-display: clamp(30px, 5vw, 46px); /* h1 of a tool page */
+  /* Reading and group pages (2026-12-14 redesign): size carries the hierarchy, so the steps are large. Body 18, lede
+     up to 24, section headings up to 44, a page title up to 60, and the one statement on the home page up to 76. */
+  --fs-body: 18px;
+  --fs-lede: clamp(20px, 1.9vw, 24px);
+  --fs-h3: clamp(20px, 1.8vw, 24px);
+  --fs-h2: clamp(28px, 3.6vw, 44px);
+  --fs-h1: clamp(36px, 5vw, 60px);
+  --fs-statement: clamp(32px, 5.4vw, 76px);
+  --lh-body: 1.6; --lh-tight: 1.1; --lh-display: 1.04;
+  --track-display: -0.025em; /* large Archivo is set a little tight */
   --measure: 62ch;           /* longest comfortable line */
 
   /* ---- Space, size, shape ---- */
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 40px; --sp-8: 56px;
   --page-max: 1180px;        /* tool pages */
-  --col-max: 760px;          /* reading pages: group home, Join us, Lab, sources, updates */
-  --gutter: max(16px, env(safe-area-inset-left, 0px));
-  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+  --grid-max: 1200px;        /* the site grid: header, bands, footer and every group page line up on it */
+  --col-max: 760px;          /* a column of running text inside the grid */
+  --gutter: max(clamp(16px, 4vw, 48px), env(safe-area-inset-left, 0px));
+  --gutter-r: max(clamp(16px, 4vw, 48px), env(safe-area-inset-right, 0px));
+  --band: clamp(56px, 9vw, 128px);   /* space above and below the content of a band */
+  --sp-9: 80px; --sp-10: 120px;
   --tap: 44px;               /* smallest touch target */
   --ctl: 44px;               /* the drawn height of a button in a bar; its touch area is never under --tap (.ows-hit) */
   --ctl-pad: 14px;           /* side padding inside a button */
   --gap-ctl: 8px;            /* space between controls in a bar, and between the rows of a bar */
-  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 24px; --r-pill: 999px;
+  /* Shape (2026-12-14 redesign): corners are nearly square. --r-ctl is every button, field, label and menu; --r-md a
+     picture or a panel; --r-round only what is a circle (a step mark, a progress bar). The older names stay so the
+     tools and the Study Workspace follow without edits: --r-pill is no longer a pill. */
+  --r-ctl: 4px; --r-round: 999px;
+  --r-sm: 3px; --r-md: 6px; --r-lg: 6px; --r-xl: 8px; --r-pill: var(--r-ctl);
   --focus-width: 3px; --focus-offset: 2px;
 
   /* ---- Motion: two speeds, both zero when the reader asks for less motion. Fast: a note that appears, a pressed
           state. Slow: a progress bar that grows. Nothing bounces. ---- */
   --motion-fast: 150ms;
   --motion-slow: 300ms;
+  --motion-reveal: 500ms; /* a large part of a band arriving as it comes into view */
+  --motion-orbit: 240s;   /* one turn of the horizon ring on the home page; it has a pause button (motion.css) */
   --motion-turn: 4s;  /* one turn of the ring mark (motion.css, "The ring turns"); under five seconds, so it needs no pause control */
 }
 @media (prefers-reduced-motion: reduce) {
-  :root { --motion-fast: 0ms; --motion-slow: 0ms; --motion-turn: 0ms; }
+  :root { --motion-fast: 0ms; --motion-slow: 0ms; --motion-turn: 0ms; --motion-reveal: 0ms; --motion-orbit: 0ms; }
 }
 
 /* Chinese (the site's language script sets the class; a page that sets lang="zh" itself gets the same): the Latin faces

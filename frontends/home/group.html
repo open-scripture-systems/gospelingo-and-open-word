@@ -2,81 +2,173 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Open Scripture Systems</title>
 <style>
-/* Layout: the group's front door, told with pictures and few words (2026-12-07). The ring and one line, the choice of two
-   paths (Glance below, Read on its own page), the two products as large marks you can press, the tools as four chips and one button (the list is on tools/), a three-step picture of how
-   they fit, three ways to help as chips, the groups we work beside, and where to find us as logo buttons. Detail sits
-   behind "What is inside" and on read/. Parts come from design/. */
+/* Layout: the group's front door as a stack of bands (2026-12-14 redesign). The statement of what the group is, on
+   paper; as the page scrolls the paper turns to the deep navy and the ring rises like a horizon under the call; one
+   verse to try word by word; the three designations (beta products with real pictures of their screens, tools,
+   projects); how the group works; the way in to join on the signal band; the groups we work beside and where to find
+   us. Every part comes from design/ (components.css: bands, statement, horizon, product, index, columns, interlinear). */
 * { box-sizing: border-box; }
-body { background: var(--paper); color: var(--ink); font: var(--fs-base)/var(--lh-body) var(--body); }
-.wrap { max-width: var(--col-max); margin: 0 auto; padding-block: var(--sp-6) var(--sp-8);
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.homelogo { margin: 0 0 var(--sp-3); } .homelogo img { display: block; }
-h1 { margin: 0; }
-h2 { font-size: var(--fs-lg); margin: var(--sp-7) 0 0; scroll-margin-top: var(--sp-4); }
-p { max-width: var(--measure); margin: var(--sp-3) 0 0; }
-a { color: var(--accent); }
-a:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
-.note { margin-top: var(--sp-6); font-size: var(--fs-sm); color: var(--ink-2); }
 </style>
 
+<body class="ows-page ows-bands ows-home">
 <div class="wrap">
-  <p class="homelogo ows-ring ows-ring-open"><picture><source srcset="./brand/oss-mark-sm-dark.svg" media="(prefers-color-scheme: dark)"><img src="./brand/oss-mark-sm.svg" width="112" height="112" alt="Open Scripture Systems logo"></picture></p>
-  <h1>Open Scripture Systems</h1>
-  <p class="ows-lede">Opening up Scripture, for any language.</p>
-  <p class="ows-row"><a class="ows-btn ows-btn-main" href="#glance">Glance: one minute</a><a class="ows-btn" href="./read/">Read: the whole story</a></p>
+  <div class="ows-dawn" data-ows-dawn>
+  <section class="ows-band ows-hero"><div class="ows-in">
+    <h1 class="ows-statement-h">A digital software and language ministry group, building open source tools to equip the body of Christ to connect across language barriers.</h1>
+    <p class="ows-lede">We are volunteers who work together online. Everything we make is free and open. We began with Japanese.</p>
+    <p class="ows-row"><a class="ows-btn ows-btn-main" href="./join/">Join us</a><a class="ows-go" href="#glance">See what we are building</a></p>
+  </div></section>
+  <section class="ows-horizon" aria-labelledby="call">
+    <div class="ows-in"><h2 class="ows-call" id="call"><span>Break down the Jericho walls.</span> <span>Break down the language barriers.</span> <span>Connect the body of Christ.</span></h2></div>
+    <div class="ows-orbit" aria-hidden="true"><div class="ows-orbit-turn"><picture><source srcset="./brand/oss-mark-dark.svg" media="(prefers-color-scheme: dark)"><img class="ows-orbit-day" src="./brand/oss-mark.svg" width="1500" height="1500" alt="" decoding="async"></picture><img class="ows-orbit-night" src="./brand/oss-mark-dark.svg" width="1500" height="1500" alt="" decoding="async"></div></div>
+    <button type="button" class="ows-orbit-pause" aria-pressed="false" hidden>Pause the ring</button>
+  </section>
+  </div>
 
-  <h2 id="glance">Beta products</h2>
-  <p>Our most established work. Still in beta: we have no finished products yet.</p>
-  <ul class="ows-duo" id="projects">
-    <li class="ows-card"><a class="plogo" href="./learn/" tabindex="-1" aria-hidden="true"><span class="ows-ringmark"><picture class="ows-ring"><source srcset="./brand/oss-mark-sm-dark.svg" media="(prefers-color-scheme: dark)"><img src="./brand/oss-mark-sm.svg" width="128" height="128" alt="" loading="lazy"></picture><picture class="ows-ringmark-letter"><source srcset="./brand/letter-g-dark.svg" media="(prefers-color-scheme: dark)"><img src="./brand/letter-g.svg" width="128" height="128" alt="" loading="lazy"></picture></span></a><h3><a href="./learn/">Gospelingo</a> <span class="ows-label ows-label-beta">Beta</span></h3>
-      <p class="ows-tag">Learn a language with the Gospel.</p>
-      <details class="ows-more"><summary>What is inside</summary>
-        <p>For Christians who want to help reach people in another language. Today, for Japanese: reading Scripture, and a first conversation about Jesus.</p></details></li>
-    <li class="ows-card"><a class="plogo" href="./workspace/" tabindex="-1" aria-hidden="true"><span class="ows-ringmark"><picture class="ows-ring"><source srcset="./brand/oss-mark-sm-dark.svg" media="(prefers-color-scheme: dark)"><img src="./brand/oss-mark-sm.svg" width="128" height="128" alt="" loading="lazy"></picture><picture class="ows-ringmark-letter"><source srcset="./brand/letter-o-dark.svg" media="(prefers-color-scheme: dark)"><img src="./brand/letter-o.svg" width="128" height="128" alt="" loading="lazy"></picture></span></a><h3><a href="./workspace/">Open Word</a> <span class="ows-label ows-label-beta">Beta</span></h3>
-      <p class="ows-tag">Study the Bible beside its original words.</p>
-      <details class="ows-more"><summary>What is inside</summary>
-        <p>For seminaries among unreached people groups whose language has no scholarly study tools yet: seminary-level tools like Logos Bible Software, built on open scholarly resources, and free. It starts with Japan; Urdu or any other language could be next. Today, in one study space: the Japanese text beside the Greek and Hebrew, with a lexicon and word study in tiles side by side. In Japanese it is みんなのみことば.</p></details></li>
-  </ul>
+  <section class="ows-band ows-band-deep" aria-labelledby="try"><div class="ows-in ows-split ows-split-wide">
+    <div>
+      <h2 id="try">One verse, word by word</h2>
+      <p>This is what the tools do. John 1:1 in Greek, with its English under each word. Press a word.</p>
+    </div>
+    <div class="ows-il" data-ows-il translate="no">
+      <p class="ows-il-ref"><span class="ows-en">John 1:1</span><span class="ows-ja" lang="ja">ヨハネ 1:1</span></p>
+    __INTERLINEAR__
+      <div class="ows-il-out" role="status" aria-live="polite"><p class="ows-en">Press a Greek word to see what it is and where else it stands in this verse.</p><p class="ows-ja" lang="ja">ギリシア語の語を押すと、その語の説明と、この節のほかの箇所が分かります。</p></div>
+      <p class="ows-il-src"><span class="ows-en">Greek and English: the Berean interlinear tables and the Berean Standard Bible, public domain. <a href="./reader/#Jhn.1">Read the whole chapter this way</a>.</span><span class="ows-ja" lang="ja">ギリシア語と英語：Berean の逐語対訳表と Berean Standard Bible（パブリックドメイン）。日本語は語の意味を添えたもので、聖書本文ではありません。<a href="./reader/?lang=ja#Jhn.1">この章全体を同じように読む</a>。</span></p>
+    </div>
+  </div></section>
 
-  <h2 id="tools">Tools</h2>
-  <p>Simple, easy to use multilingual tools that we make and keep updating.</p>
-  <ul class="ows-chips">
-    <li><a class="ows-chip" href="./tools/#read">Read and compare</a></li>
-    <li><a class="ows-chip" href="./tools/#word">Study a word</a></li>
-    <li><a class="ows-chip" href="./tools/#share">Share the Gospel</a></li>
-  </ul>
-  <p class="ows-row"><a class="ows-btn" href="./tools/">All tools</a></p>
+  <section class="ows-band ows-band-sheet"><div class="ows-in">
+    <h2 id="glance">Beta products</h2>
+    <p>Our most established work. Still in beta: we have no finished products yet.</p>
+    <ul class="ows-products" id="projects">
+      <li class="ows-product"><a class="ows-shot" href="./learn/" tabindex="-1" aria-hidden="true"><img class="ows-en" src="./shots/gospelingo-en.webp" width="1200" height="750" alt="" loading="lazy" decoding="async"><img class="ows-ja" src="./shots/gospelingo-ja.webp" width="1200" height="750" alt="" loading="lazy" decoding="async"></a>
+        <div><h3><a href="./learn/">Gospelingo</a> <span class="ows-label ows-label-beta">Beta</span></h3>
+        <p class="ows-tag">Learn a language with the Gospel.</p>
+        <p>For Christians who want to help reach people in another language. Today, for Japanese: reading Scripture, and a first conversation about Jesus.</p>
+        <p class="ows-row"><a class="ows-btn" href="./learn/">Open Gospelingo</a></p></div></li>
+      <li class="ows-product"><a class="ows-shot" href="./workspace/" tabindex="-1" aria-hidden="true"><img class="ows-en" src="./shots/openword-en.webp" width="1200" height="750" alt="" loading="lazy" decoding="async"><img class="ows-ja" src="./shots/openword-ja.webp" width="1200" height="750" alt="" loading="lazy" decoding="async"></a>
+        <div><h3><a href="./workspace/">Open Word</a> <span class="ows-label ows-label-beta">Beta</span></h3>
+        <p class="ows-tag">Study the Bible beside its original words.</p>
+        <p>For seminaries among unreached people groups whose language has no scholarly study tools yet: seminary-level tools like Logos Bible Software, built on open scholarly resources, and free. It starts with Japan; Urdu or any other language could be next. Today, in one study space: the Japanese text beside the Greek and Hebrew, with a lexicon and word study in tiles side by side. In Japanese it is みんなのみことば.</p>
+        <p class="ows-row"><a class="ows-btn" href="./workspace/">Open the study space</a></p></div></li>
+    </ul>
+  </div></section>
 
-  <h2 id="work">Projects</h2>
-  <p>In-depth work that is still in progress.</p>
-  <ul class="ows-chips">
-    <li><a class="ows-chip" href="./projects/#translation">Translation</a></li>
-    <li><a class="ows-chip" href="./projects/#languages">Languages</a></li>
-  </ul>
-  <p class="ows-row"><a class="ows-btn" href="./projects/">All projects</a></p>
+  <section class="ows-band"><div class="ows-in ows-split">
+    <div>
+      <h2 id="tools">Tools</h2>
+      <p>Simple, easy to use multilingual tools that we make and keep updating.</p>
+      <ul class="ows-index">
+        <li><a href="./tools/#read"><b>Read and compare</b><span>Interlinear Reader, Compare Translations, Passage Companion</span></a></li>
+        <li><a href="./tools/#word"><b>Study a word</b><span>Word Study, Hebrew Word Study, Word Wheel</span></a></li>
+        <li><a href="./tools/#passage"><b>Study a passage</b><span>Passage Workbench, Grammar Lens, Verse Finder, People and Places</span></a></li>
+        <li><a href="./tools/#share"><b>Share the Gospel</b><span>Gospel Japanese, a card for a new friend, lessons in your language</span></a></li>
+      </ul>
+      <p class="ows-row"><a class="ows-btn" href="./tools/">All tools</a></p>
+    </div>
+    <div>
+      <h2 id="work">Projects</h2>
+      <p>In-depth work that is still in progress.</p>
+      <ul class="ows-index">
+        <li><a href="./projects/#translation"><b>Translation</b><span>Translation System, Translation Benchmark, Freedom Bible Review</span></a></li>
+        <li><a href="./projects/#languages"><b>Languages</b><span>Local languages and dialects, Japanese Strong's concordance</span></a></li>
+      </ul>
+      <p class="ows-row"><a class="ows-btn" href="./projects/">All projects</a></p>
+    </div>
+  </div></section>
 
-  <h2 id="path">How they fit</h2>
-  <ol class="ows-path">
-    <li><svg class="ows-pic" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M6 12c6-3 12-3 18 1 6-4 12-4 18-1v24c-6-3-12-3-18 1-6-4-12-4-18-1zM24 13v24"/></svg><b>Learn</b><span>with Scripture</span></li>
-    <li><svg class="ows-pic" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="21" cy="21" r="12"/><path d="M30 30l11 11M15 21h12M21 15v12"/></g></svg><b>Study</b><span>word by word</span></li>
-    <li><svg class="ows-pic" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17"/><path d="M15 25l6 6 12-14"/></g></svg><b>Check</b><span>translations, together</span></li>
-  </ol>
+  <section class="ows-band ows-band-sheet"><div class="ows-in">
+    <h2 id="path">How we work</h2>
+    <ul class="ows-cols">
+      <li><h3>Together, online</h3><p>This is volunteer work, done from home, when you have time. There is no minimum, and you can stop whenever you need to.</p></li>
+      <li><h3>Volunteers suggest, editors decide</h3><p>Volunteers check and suggest. They do not change any translation. The final decision stays with the editors of each translation.</p></li>
+      <li><h3>In the open</h3><p>The code is open source, and every text and data set is listed with its licence on the <a href="./sources/">sources page</a>. Nothing is called checked until a person has checked it.</p></li>
+    </ul>
+  </div></section>
 
-  <h2 id="contribute">Contribute</h2>
-  <ul class="ows-chips">
-    <li><a class="ows-chip" href="./join/#roles"><span class="w" lang="ja" aria-hidden="true">あ</span> I read Japanese</a></li>
-    <li><a class="ows-chip" href="./join/#roles"><span class="w" lang="grc" aria-hidden="true">α</span> I read Greek</a></li>
-    <li><a class="ows-chip" href="./join/#roles"><span class="w" aria-hidden="true">✎</span> I design</a></li>
-  </ul>
-  <p class="ows-row"><a class="ows-btn ows-btn-main" href="./join/#form">Join us: the form</a><a class="ows-btn" href="./join/#propose">Propose a project</a></p>
+  <section class="ows-band ows-band-signal"><div class="ows-in ows-split">
+    <div>
+      <h2 id="contribute">Help open up Scripture for a language.</h2>
+      <p>Christians from any denomination who agree with our short statement of faith are welcome.</p>
+      <p class="ows-row"><a class="ows-btn ows-btn-main" href="./join/#form">Go to the form</a></p>
+    </div>
+    <ul class="ows-index">
+      <li><a href="./join/#roles"><b>I read Japanese</b><span>Check the links from Japanese words to the Greek, one verse at a time.</span></a></li>
+      <li><a href="./join/#roles"><b>I read Greek</b><span>Read a draft translation beside the Greek New Testament.</span></a></li>
+      <li><a href="./join/#roles"><b>I design</b><span>Make the tools and these pages easier to read and use.</span></a></li>
+      <li><a href="./join/#ways"><b>I write software</b><span>Own a project and carry it week to week.</span></a></li>
+      <li><a href="./join/#propose"><b>I have a project to propose</b><span>A language, a study tool, lessons, art, a website.</span></a></li>
+    </ul>
+  </div></section>
 
-  <h2 id="together">In missions together</h2>
-  <p>We work beside groups like <a href="https://faithtech.com">FaithTech</a> and <a href="https://un-dark.io/">Un-dark</a>.</p>
-
-  <h2 id="find">Find us</h2>
-  __SOCIAL__
-
-  <p class="ows-row"><a class="ows-btn" href="./read/">Read the whole story</a></p>
-
-  <p class="note">A volunteer group, not a company. Not affiliated with any Bible publisher or Bible software company. <a href="./sources/">Sources and licences</a>.</p>
+  <section class="ows-band"><div class="ows-in ows-split">
+    <div>
+      <h2 id="together">In missions together</h2>
+      <p>We work beside groups like <a href="https://faithtech.com">FaithTech</a> and <a href="https://un-dark.io/">Un-dark</a>.</p>
+    </div>
+    <div>
+      <h2 id="find">Find us</h2>
+      __SOCIAL__
+      <p class="ows-row"><a class="ows-go" href="./read/">Read the whole story</a></p>
+    </div>
+  </div></section>
 </div>
+<script>
+/* The home page's two live parts (design/components.md, "Horizon" and "Interlinear"). Without this script the page is
+   whole: the horizon is the deep band with its ring at rest, and the verse is read as it stands. */
+(function () {
+  var root = document.documentElement, calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Horizon: the paper turns to the deep navy as the page scrolls toward the call, and the ring turns slowly. */
+  var dawn = document.querySelector('[data-ows-dawn]'), hz = dawn && dawn.querySelector('.ows-horizon');
+  if (dawn && hz && window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in srgb, red 50%, blue)')) {
+    var tick = false;
+    function set() {
+      tick = false;
+      var top = hz.getBoundingClientRect().top + window.scrollY, zoom = parseFloat(getComputedStyle(document.body).zoom) || 1;
+      var end = Math.max(1, top * zoom - window.innerHeight * 0.3), p = Math.max(0, Math.min(1, window.scrollY / end));
+      dawn.style.setProperty('--dawn', p.toFixed(3));
+      dawn.classList.toggle('is-night', p > 0.55);
+    }
+    dawn.classList.add('is-live'); set();
+    addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(set); } }, { passive: true });
+    addEventListener('resize', set);
+  }
+  var orbit = document.querySelector('.ows-orbit'), pause = document.querySelector('.ows-orbit-pause');
+  if (orbit && pause && !calm) {
+    pause.hidden = false;
+    function label() {
+      var on = pause.getAttribute('aria-pressed') === 'true', ja = root.classList.contains('owsja');
+      pause.textContent = ja ? (on ? '輪を回す' : '輪を止める') : (on ? 'Turn the ring' : 'Pause the ring');
+    }
+    pause.addEventListener('click', function () {
+      var on = pause.getAttribute('aria-pressed') !== 'true';
+      pause.setAttribute('aria-pressed', String(on)); orbit.classList.toggle('is-paused', on); label();
+    });
+    label(); setTimeout(label, 3000);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { orbit.classList.toggle('is-away', !es[0].isIntersecting); }).observe(orbit);
+  }
+  /* Interlinear: a pressed word is marked, with every other place of the same word in the verse, and described. */
+  var il = document.querySelector('[data-ows-il]');
+  if (!il) return;
+  var out = il.querySelector('.ows-il-out'), words = [].slice.call(il.querySelectorAll('.ows-il-w'));
+  function esc(x) { return x.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  il.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.ows-il-w');
+    if (!b) return;
+    var ja = root.classList.contains('owsja'), s = b.getAttribute('data-s'), n = 0;
+    words.forEach(function (w) {
+      var same = w.getAttribute('data-s') === s;
+      if (same) n++;
+      w.setAttribute('aria-pressed', String(w === b)); w.classList.toggle('is-same', same && w !== b);
+    });
+    var g = b.querySelector('.g').textContent, t = b.querySelector('.t').textContent, num = s.replace(/^G0+/, 'G');
+    var parse = ja ? b.getAttribute('data-pj') : b.getAttribute('data-p').replace(/ - /g, ', ');
+    out.innerHTML = '<p class="ows-il-head"><span lang="grc">' + esc(g) + '</span> (' + esc(t) + ')</p>' +
+      '<p>' + esc(parse) + (ja ? '。ストロング番号 ' + esc(num) + '。' : ". Strong's " + esc(num) + '.') + ' ' +
+      (n > 1 ? (ja ? 'この語は、この節に ' + n + ' 回出てきます。' : 'This word stands ' + n + ' times in this verse.') : (ja ? 'この語は、この節に 1 回だけ出てきます。' : 'This word stands once in this verse.')) + '</p>' +
+      '<p><a href="./word-study/' + (ja ? '?lang=ja' : '') + '#' + esc(s) + '">' + (ja ? 'この語が出てくるすべての箇所を調べる' : 'Study this word: every place it appears') + '</a></p>';
+    if (ja) out.lang = 'ja'; else out.removeAttribute('lang');
+  });
+})();
+</script>

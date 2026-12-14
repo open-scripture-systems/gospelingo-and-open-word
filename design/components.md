@@ -1,7 +1,28 @@
 # Components
 
 Live examples: `/design/` on the site (source `design/gallery.html`). Styles: `design/components.css`, which the build
-puts on every hand-written page. Every class starts with `ows-`. Colors and sizes come only from `design/tokens.css`.
+puts on every hand-written page, and `design/chrome.css` (the site header and footer), which it puts on every page.
+Every class starts with `ows-`. Colors and sizes come only from `design/tokens.css`.
+
+## Site header (every page, built in)
+
+`site_parts.site_bar(home, folder)` builds it and `design/chrome.css` draws it; never copy it by hand.
+
+```html
+<nav class="a2bar" aria-label="Site">
+  <a class="brandname" href="./"><span class="osslogo">...</span><span>Open Scripture Systems</span></a>
+  <div class="a2links"><a href="./#glance">Beta products</a><a href="./tools/" aria-current="page">Tools</a>
+    <a href="./projects/">Projects</a><a href="./join/">Join us</a></div>
+  <div class="owsctl" data-ows-controls>...</div>
+</nav>
+```
+
+- The ring and the group's name are the way home. Then the four places of the site, then the controls at the top right.
+- The place a reader is in carries `aria-current="page"` (heavier, underlined). A pointer draws the marker stroke under
+  a place (`--mark-hit`).
+- It sits on the site grid (`--grid-max`, `--gutter`). A tool page sets `--bar-max` and `--bar-gutter` so the bar lines
+  up with the tool under it.
+- Under 860 pixels the places move to a second row under a hairline, and the name and the controls keep the first.
 
 ## Header controls (every page, built in)
 
@@ -25,7 +46,8 @@ The build adds the header to every page; never copy it by hand. Markup (`site_pa
 ```
 
 - Top right of the header on every page and every width. The lint fails a page without it.
-- Each button is at least 44 pixels square, has a visible 3 pixel focus ring, and states its state with `aria-pressed`.
+- Each button is a rectangle with a 1 pixel outline (`--r-ctl`), at least 44 pixels square to the touch, with a
+  visible 3 pixel focus ring, and states its state with `aria-pressed`.
 - The globe opens the list of languages (`site_parts.LANGS`), each in its own language; the language script marks the
   current one, names the globe for screen readers, and moves focus into the list and back. The text-size script sets
   the label (Larger text, Normal text) and the language layer translates it. `translate="no"` keeps the language names.
@@ -39,8 +61,76 @@ The build adds the header to every page; never copy it by hand. Markup (`site_pa
 
 ## Reading page
 
-`<body class="ows-page">` and `<div class="wrap">`: paper background, ink text, 760 pixel column, 62 character lines.
-`.ows-lede` for the opening sentence, `.ows-muted` for secondary text.
+`<body class="ows-page">` and `<div class="wrap">`: paper background, ink text, the site grid (`--grid-max`, 1200
+pixels, with `--gutter` at the sides), everything left aligned. Running text keeps to `--measure` (62 characters) inside
+the grid. Size carries the hierarchy: `h1` at `--fs-h1`, `.ows-lede` for the opening sentence at `--fs-lede`, each `h2`
+at `--fs-h2` under an ink rule, `h3` at `--fs-h3`, text at `--fs-body` (18). `.ows-muted` for secondary text.
+
+## Bands (the home page)
+
+```html
+<body class="ows-page ows-bands">
+<div class="wrap">
+  <section class="ows-band"><div class="ows-in">...</div></section>
+  <section class="ows-band ows-band-sheet"><div class="ows-in">...</div></section>
+  <section class="ows-band ows-band-deep"><div class="ows-in ows-split ows-split-wide">...</div></section>
+  <section class="ows-band ows-band-signal"><div class="ows-in ows-split">...</div></section>
+</div>
+```
+
+- A page of bands is a stack of full-width bands, each holding one idea. The content of a band sits in `.ows-in`, on
+  the site grid. `--band` is the space above and below it.
+- Four grounds: paper (`ows-band`), sheet (`ows-band-sheet`), deep (`ows-band-deep`: navy, `--on-deep` text,
+  `--deep-muted` paragraphs, the same in both themes) and signal (`ows-band-signal`: amber, `--on-signal` text). One
+  signal band a page at most: the way in to join.
+- The heading of a band is its `h2`, without the rule a reading page gives it; the paragraph right after it is a lede.
+- On the deep band the main button is the signal color and the focus ring is the signal color; on the signal band the
+  main button is ink and the focus ring is ink.
+- `.ows-split` puts two columns on the grid (a statement and what follows from it, or two lists side by side);
+  `.ows-split-wide` makes them 5 to 7. One column under 900 pixels.
+
+## The statement (the home page)
+
+```html
+<section class="ows-band ows-hero"><div class="ows-in">
+  <h1 class="ows-statement-h">The one sentence that says what the group is.</h1>
+  <p class="ows-lede">Two or three short sentences.</p>
+  <p class="ows-row"><a class="ows-btn ows-btn-main" href="./join/">Join us</a><a class="ows-go" href="#glance">See what we are building</a></p>
+</div></section>
+```
+
+The title of the home page is the sentence that says what the group is, at `--fs-statement` (up to 76 pixels), in at
+most 21 characters a line. One main button and one marker link under it. Only the home page has it.
+
+## Horizon (the home page)
+
+```html
+<div class="ows-dawn" data-ows-dawn>
+  <section class="ows-band ows-hero">...the statement...</section>
+  <section class="ows-horizon" aria-labelledby="call">
+    <div class="ows-in"><h2 class="ows-call" id="call"><span>First line.</span> <span>Second line.</span> <span>Third line.</span></h2></div>
+    <div class="ows-orbit" aria-hidden="true"><div class="ows-orbit-turn">
+      <img class="ows-orbit-day" src="./brand/oss-mark.svg" alt=""><img class="ows-orbit-night" src="./brand/oss-mark-dark.svg" alt=""></div></div>
+    <button type="button" class="ows-orbit-pause" aria-pressed="false" hidden>Pause the ring</button>
+  </section>
+</div>
+```
+
+The group's owner described it (2026-12-14): the page "changes color from gray to dark blue", there is "a big wheel" of
+the ring logo, "just the top half of it is like Earth, slowly rotating", and "really big text".
+
+- **The ground.** The statement and the horizon sit in `.ows-dawn`. As the page scrolls toward the call, the page's
+  script sets `--dawn` from 0 to 1 and the paper turns to the deep navy (`.is-live`). The text turns light once the
+  ground is dark enough to carry it (`.is-night`), and buttons take the signal color then. Without the script, or with
+  less motion asked for, the statement stays on paper and the horizon is the deep band: both readable as they are.
+- **The call** (`h2.ows-call`): up to three short lines, each a `<span>`, at 34 to 112 pixels.
+- **The ring** (`.ows-orbit`): the ring mark at up to 1500 pixels, with only its top half in view, like a horizon. It
+  is decoration (`aria-hidden`); the day and night drawings cross-fade with the ground.
+- **It turns** once in `--motion-orbit` (four minutes). It moves for longer than five seconds, so it has a pause button
+  beside it (WCAG 2.2.2): a real button with `aria-pressed`, shown by the script, that sets `.is-paused`. The script
+  also stops it while it is off screen (`.is-away`). With less motion asked for it does not turn at all and the button
+  stays hidden.
+- One horizon on the site: the home page.
 
 ## Buttons
 
@@ -49,7 +139,11 @@ The build adds the header to every page; never copy it by hand. Markup (`site_pa
 <a class="ows-btn" href="...">Open the study tools</a>
 ```
 
-- One `ows-btn-main` per screen at most. A link that goes somewhere is an `<a>`; an action on the page is a `<button>`.
+- A button is a rectangle (`--r-ctl`): the main one filled with the group's navy, any other an ink outline that fills
+  with ink under a pointer.
+- One `ows-btn-main` per section at most: the one action of that section. A link that goes somewhere is an `<a>`; an
+  action on the page is a `<button>`.
+- A button says what happens ("Open Gospelingo", "Go to the form"). No arrow after the words, no "Label: explanation".
 - Disabled: the `disabled` attribute (or `aria-disabled="true"` on a link), and say why nearby.
 - Group buttons in `<div class="ows-row">`.
 - Size: a button is drawn `--ctl` high (44, and 36 on phones up to 600 pixels) with `--ctl-pad` at its sides; its touch
@@ -57,16 +151,127 @@ The build adds the header to every page; never copy it by hand. Markup (`site_pa
   difference; any other control drawn smaller than `--tap` adds the class `ows-hit`. Fields and selects stay `--tap` high,
   because a native control cannot take the edge.
 
-## Cards
+## Marker link
+
+```html
+<a class="ows-go" href="./read/">Read the whole story</a>
+```
+
+A way on to another place of the site, set as text: semibold, underlined. A pointer or the keyboard draws a marker
+stroke behind it (`--mark-hit`), the same mark a reader puts on a word in the study tools. The names in ruled rows, the
+names of products and the places in the header take the same stroke. Use it beside the one main button of a section
+instead of a second button.
+
+## Ruled rows (lists of things to open)
 
 ```html
 <ul class="ows-cards">
   <li><a class="ows-card" href="..."><b>Word Study</b><span>What it helps you do.</span></a></li>
-  <li class="ows-card"><b>Title</b><p class="ows-muted">Facts that belong together.</p></li>
 </ul>
 ```
 
-A link card puts the name first and one sentence on what it does; on phones the two stack.
+- A list of things to open is ruled rows, not boxes: an ink rule above the list, a hairline under each row, the name
+  large on the left and one sentence about it on the right (5 to 7). On phones the two stack.
+- The whole row is the link; the marker stroke grows behind its name.
+- The class names keep the word "card" from the older design; nothing here is a bordered card.
+
+A row that says more than one line (a role, a way to help) is not a link. Add `ows-cards-split`: the heading on the
+left, its paragraphs on the right. `<p class="ows-need">` is the line that says what a person needs for it.
+
+```html
+<ul class="ows-cards ows-cards-split">
+  <li class="ows-card"><h3>If you read Japanese</h3>
+    <p>What the work is.</p>
+    <p class="ows-need">You do not need Greek.</p></li>
+</ul>
+```
+
+## Index
+
+```html
+<ul class="ows-index">
+  <li><a href="./tools/#word"><b>Study a word</b><span>Word Study, Hebrew Word Study, Word Wheel</span></a></li>
+</ul>
+```
+
+Ruled rows in a narrow column: a name and what is under it, one above the other. For the groups of tools, the kinds of
+projects and the ways to help on the home page, two lists side by side in `.ows-split`. On the deep and signal bands
+the rules take the band's ink.
+
+## Columns
+
+```html
+<ul class="ows-cols">
+  <li><h3>Together, online</h3><p>One paragraph.</p></li>
+  <li><h3>In the open</h3><p>One paragraph.</p></li>
+</ul>
+```
+
+A few things that are true at once (how the group works): three columns, each a short heading over one paragraph,
+under an ink rule. They are not steps and carry no numbers, because there is no order. One column under 800 pixels.
+
+## Short answers
+
+```html
+<dl class="ows-defs">
+  <dt>Who can join</dt><dd>One or two sentences.</dd>
+</dl>
+```
+
+A question on the left and its answer on the right, a hairline between rows (the 30-second summary of Join us). One
+column on phones.
+
+## Panel
+
+```html
+<div class="ows-panel"><p>Fill in a short form.</p> ...the one main button... </div>
+```
+
+The one block of a page a reader acts in (the form of Join us): a sheet with the signal color as a rule above it. At
+most one a page.
+
+## Product
+
+```html
+<ul class="ows-products">
+  <li class="ows-product">
+    <a class="ows-shot" href="./learn/" tabindex="-1" aria-hidden="true"><img src="./shots/gospelingo-en.webp" width="1440" height="900" alt="" loading="lazy"></a>
+    <div><h3><a href="./learn/">Gospelingo</a> <span class="ows-label ows-label-beta">Beta</span></h3>
+      <p class="ows-tag">One line.</p>
+      <p>Who it is for and what is in it today.</p>
+      <p class="ows-row"><a class="ows-btn" href="./learn/">Open Gospelingo</a></p></div></li>
+</ul>
+```
+
+- A product is shown by a real picture of its own screen (`ows-shot`), taken from the built site, in each language of
+  the page (`ows-en`, `ows-ja`), with `width` and `height` so nothing shifts as it loads. Never a drawing or a mock-up.
+- The picture is a second way into the same link as the name, so it is hidden from assistive technology and from the
+  tab order.
+- The name at `--fs-h2` with its label as a word, one line (`ows-tag`), a short paragraph, one button.
+- The second product is mirrored on wide screens; under 900 pixels the picture comes first for both.
+
+## Interlinear (one verse to try)
+
+```html
+<div class="ows-il" data-ows-il translate="no">
+  <p class="ows-il-ref">John 1:1</p>
+  <ol class="ows-il-words">
+    <li><button type="button" class="ows-il-w" aria-pressed="false" style="--i:0" data-s="G1722" data-p="Preposition">
+      <span class="g" lang="grc">Ἐν</span><span class="t">En</span><span class="e">In</span></button></li>
+  </ol>
+  <div class="ows-il-out" role="status" aria-live="polite"><p>Press a Greek word.</p></div>
+  <p class="ows-il-src">Where the text comes from, and a way to the whole chapter.</p>
+</div>
+```
+
+- The live example of the home page, on the deep band: one verse in Greek, each word a button with its reading and the
+  English under it. `site_parts.home_interlinear()` builds the words from the Interlinear Reader's own data.
+- Pressing a word marks it with the signal color and `aria-pressed="true"`, marks the other places of the same word in
+  the verse with an underline (`.is-same`), and says what it is in `ows-il-out`, with a link to its word study.
+  `role="status"` reads the answer out. Color is never the only sign.
+- Every word is at least 44 pixels to the touch, and the keyboard reaches each one.
+- Always a source line (`ows-il-src`): the texts and their licence. Only texts the sources page lists.
+- The words arrive one after another as the verse comes into view (`--i`); with less motion they are just there.
 
 ## Verse block
 
@@ -194,10 +399,11 @@ Say what the text is and how to help; never how it was made, and promise nothing
 </div>
 ```
 
-The one sentence a page or the group is for, first on the page, before any button. At most one per page, one main
-sentence, and no more than two supporting sentences. It is text, not a link.
+The one sentence a reading page is for, first on the page, before any button, set beside an ink rule on its left. At
+most one per page, one main sentence, and no more than two supporting sentences. It is text, not a link. (The home page
+says its sentence as its title instead: The statement, above.)
 
-## A card with a label
+## A row with a label
 
 ```html
 <li class="ows-card"><h3><a href="...">Translation Benchmark</a> <span class="ows-label ows-label-draft">Draft</span></h3>
@@ -205,14 +411,14 @@ sentence, and no more than two supporting sentences. It is text, not a link.
   <p class="ows-card-src"><a href="...">Source: where the text comes from</a></p></li>
 ```
 
-When a card needs a label (Draft, Being built) or a second link (a source), the card is not itself a link: the name in
+When a row needs a label (Draft, Being built) or a second link (a source), the row is not itself a link: the name in
 the heading is the link, the label sits beside it as a word, and the rest is text. Use it for a whole list, not for one
-card among link cards.
+row among link rows.
 
 ## Feature panel
 
 `<div class="ows-feature">` with a heading, a sentence and one `ows-btn`: one thing shown as an app (the Study Workspace
-card on the tool shelf). At most one per page.
+on the tool shelf), on the deep navy in both themes. At most one per page.
 
 ## Both languages in the page
 
@@ -319,11 +525,19 @@ Two measures side by side, each a heading, one sentence, and a short list of mea
 one score, never a bar, never the two added together, and never the word "accurate". A number that is missing says
 "not measured" (`is-none`). The foot line says who measured it. The columns stack on a phone.
 
-## Footer, feedback button, updates notice (built in)
+## Site footer, feedback button, updates notice (built in)
 
-The build adds the footer (sources and licences, no data collected, updates, the group's name), the feedback button
-(bottom right) and the updates notice (top, shown only to a returning visitor when an entry was added since
-their last visit, until read; a first visit only remembers the latest entry). They use the `--ows-*` tokens. Do not add another footer.
+`site_parts.site_foot(home, by)` builds the footer and `design/chrome.css` draws it, under an ink rule, on the site grid:
+
+- on the left, who signs the page (the ring and the name), one line that the group is volunteers and not a company, and
+  Find us (`ows-social`);
+- on the right, three short lists of places: What we make, The group, In the open;
+- below, in small text, the credit to the open sources, that we are open to correction, and that the site collects no
+  data.
+
+One column under 800 pixels. Do not add another footer. The build also adds the feedback button (bottom right) and the
+updates notice (top, shown only to a returning visitor when an entry was added since their last visit, until read; a
+first visit only remembers the latest entry). They use the `--ows-*` tokens and the same small corners.
 
 ## Notes for maintainers
 
@@ -346,16 +560,13 @@ their last visit, until read; a first visit only remembers the latest entry). Th
 - The close button is drawn `--ctl` and touches as `--tap`; focus moves to the chip on close and back to the close
   button on reopen.
 
-## Pictures before words (2026-12-07)
+## Pictures before words (2026-12-07, redrawn 2026-12-14)
 
 The owner of the group asked (2026-12-07) that the site be "a lot more image-based and visual ... less wordy but still have the same amount of good
-content". Three parts carry that on the home page; use them before writing a paragraph.
+content". Since the 2026-12-14 redesign these parts carry that on the home page; use them before writing a paragraph.
 
-- **Two products** (`ows-duo`): a list of two `ows-card` items, each with its mark (the ring with one letter) at 128
-  pixels, its name as the link, one line (`ows-tag`), and the detail inside `ows-more` ("What is inside"). The mark is a
-  second way into the same link, hidden from assistive technology so the link is not read twice.
-- **Path** (`ows-path`; `ows-steps` is the lesson list of the learning app): an ordered list of at most four steps, each a small one-colour drawing (`ows-pic`, drawn for
-  this site, `aria-hidden`), one bold word and a few more words. Use it only when the order is real.
+- **Product** (`ows-products`, above): each of the two beta products with a real picture of its screen.
+- **One verse to try** (`ows-il`, above): the tools shown by using them, not by describing them.
 - **Find us** (`ows-social`, built by `site_parts.social`): a list of buttons, each the other site's own mark
   (`aria-hidden`) and its name as text, with an `aria-label` that says whose page opens. The marks are LinkedIn's and
   GitHub's, black on the light theme and white on the dark one, never tinted or altered, and smaller than our own ring.
@@ -363,7 +574,9 @@ content". Three parts carry that on the home page; use them before writing a par
   (`ows-li`, `frontends/brand/linkedin`, a `<picture>` that swaps InBug-Black for InBug-White in dark mode), 21 pixels
   tall (LinkedIn's minimum on screen) with one [in] width of clear space before its name. A mark is never shown without its name beside it or an accessible name.
 
-Words that explain stay one step away (`ows-more`, or the Read page), never deleted.
+The two-product list with letter marks (`ows-duo`), the path of small drawings (`ows-path`, `ows-pic`) and the icon
+tiles of the older home page are gone; do not bring them back. Words that explain stay one step away (`ows-more`, or
+the Read page), never deleted.
 
 ## Motion (2026-12-10)
 
@@ -373,24 +586,29 @@ Duolingo, while it stays a static site. `design/motion.css` holds every motion; 
 - **Page to page:** the browser's View Transitions cross-fade one page into the next (`@view-transition`), and the header
   bar (`.a2bar`) keeps its place. A browser without them opens the next page as before. In the learning app, moving
   between screens (home, a track, a lesson) cross-fades the same way (`document.startViewTransition`).
-- **Into view:** below the first screen, a section, a card or a list row rises once (`ows-rise`, `--motion-slow`) as it
-  comes into view (`site_parts.MOTION_JS` adds `.ows-rise-in`). Nothing is hidden before: without the script the page is
-  all there, and the first screen never moves.
-- **Pressed:** buttons, choices, tiles, lesson rows, link cards and the header controls give a little (`scale(0.97)`)
+- **Into view:** below the first screen, a section, a row or a list item rises once (`ows-rise`, `--motion-slow`) as it
+  comes into view (`site_parts.MOTION_JS` adds `.ows-rise-in`). The larger parts of a band (a product with its picture,
+  a column) come a little further and slower (`ows-lift`, `--motion-reveal`), and the words of the verse to try arrive
+  one after another. Nothing is hidden before: without the script the page is all there, and the first screen never moves.
+- **The marker:** the stroke behind a marker link, the name of a row or a product, or a place in the header grows from
+  the left under a pointer or the keyboard (`--motion-fast`). Only the background's size moves.
+- **Pressed:** buttons, choices, tiles, lesson rows, link rows and the header controls give a little (`scale(0.97)`)
   while pressed, in `--motion-fast`. The Study Workspace does the same for its rail, switches, chips and tile tabs, and
   a tile it opens rises in (`frontends/workspace/app.css`).
 - **Lessons:** each step rises in, a tile rises where it lands, the progress bar grows (`--motion-slow`), the right answer
   grows once and its word rises in; a wrong answer is shown by its dashed border and word, never by a shake.
 
 - **The ring turns (2026-12-14):** the group's owner asked that the wheel logo turn, and the same day that every ring
-  turn under a pointer, "all of them everywhere wherever they are". One class does it: `ows-ring` on the element that
-  wraps the ring image (`site_parts.brand_mark()` writes it for the header, the footer and the Study Workspace; the
-  large marks on the home pages and the marks of the two beta products carry it in their pages). The ring makes one turn
+  turn under a pointer, "all of them everywhere wherever they are". On the home page the large ring is the horizon
+  (Horizon, above): it turns once in `--motion-orbit` (four minutes) for as long as it is on screen, with a pause
+  button beside it because it moves for longer than five seconds (WCAG 2.2.2). Every other ring carries one class:
+  `ows-ring` on the element that wraps the ring image (`site_parts.brand_mark()` writes it for the header, the footer
+  and the Study Workspace; the Open Word page's large mark carries it in its page). Such a ring makes one turn
   (`--motion-turn`, 4 seconds) while a pointer is on it or it is pressed, while a link or button that holds it is under
   a pointer or has keyboard focus, while the name beside it in the header (`.brandname`) is under a pointer, and while
-  the title link of its card is under a pointer or has keyboard focus; it turns back after. On a touch screen one tap turns it once. Only the home page's large ring also carries
-  `ows-ring-open`: one slow turn when the page opens (`ows-turn`), then rest. It never loops, and one turn is under the
-  five seconds after which WCAG 2.2.2 asks for a pause control. With less motion asked for, no ring moves at all.
+  the title link of its card is under a pointer or has keyboard focus; it turns back after. On a touch screen one tap
+  turns it once. `ows-ring-open` adds one slow turn when a page opens (`ows-turn`), then rest; no page uses it now
+  that the home page has the horizon. With less motion asked for, no ring moves at all.
 - **A mark with a letter (`ows-ringmark`):** the ring with a G (Gospelingo) or an O (Open Word) is two pictures of the
   same size, one on the other, so that the ring turns and the letter stays upright:
   `<span class="ows-ringmark"><picture class="ows-ring">` the plain ring (`brand/oss-mark-sm.svg` and `-dark`)
@@ -399,7 +617,8 @@ Duolingo, while it stays a static site. `design/motion.css` holds every motion; 
   (`site_parts.letter_svg`) and stops if a mark is no longer the plain ring plus one letter; never edit them by hand.
   At rest the two layers look the same as the mark file. `mark-g.svg` and `mark-o.svg` stay for the link-preview cards.
 
-Rules: durations only from `--motion-fast`, `--motion-slow` and, for the ring alone, `--motion-turn`, which are 0 when
-the reader asks for less motion (and the reveals, cross-fades and the turn do not run at all then); only `transform` and
-`opacity` move, so the layout never shifts; nothing loops, nothing bounces, and nothing plays by itself except the one
-turn of the ring on the home page; larger text and both languages work the same with or without it.
+Rules: durations only from the motion tokens (`--motion-fast`, `--motion-slow`, `--motion-reveal`, and for the ring
+`--motion-turn` and `--motion-orbit`), which are 0 when the reader asks for less motion (and the reveals, cross-fades
+and turns do not run at all then); only `transform`, `opacity` and the size of the marker's background move, so the
+layout never shifts; nothing bounces; the one thing that plays by itself and loops is the horizon ring, which can be
+paused and stops off screen; larger text and both languages work the same with or without it.
