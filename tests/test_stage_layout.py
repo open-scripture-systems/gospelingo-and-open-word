@@ -31,6 +31,11 @@ class SelectViews(unittest.TestCase):
             self.assertEqual(views, stage_layout.all_views(), f)
             self.assertEqual(why, {'all': f})
 
+    def test_a_page_folder_outside_the_checked_pages_is_not_a_shared_file(self):
+        if not os.path.isfile(os.path.join('site', 'jpnm-review', 'index.html')):
+            self.skipTest('needs a built site/')
+        self.assertEqual(stage_layout.select_views(['jpnm-review/index.html', 'tools/index.html'])[0], [('tools/', 'en'), ('tools/', 'ja')])
+
     def test_a_strings_file_checks_the_views_of_its_language(self):
         views, _ = stage_layout.select_views(['i18n/ja.json'])
         self.assertEqual(views, [v for v in stage_layout.all_views() if v[1] == 'ja'])

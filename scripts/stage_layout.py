@@ -66,6 +66,8 @@ def select_views(changed):
                     add(v, f)
             continue
         page = '' if '/' not in f and f == 'index.html' else next((p for p in folders if f.startswith(p)), None)
+        if page is None and '/' in f and os.path.isfile(os.path.join('site', f.split('/')[0], 'index.html')):
+            continue  # a page of its own that is not in PAGES (jpnm-review, review-send): no layout check is kept for it
         if page is None:
             return every, {'all': f}
         m = re.search(r'ui-([a-z-]+)\.json$', f)
