@@ -277,6 +277,16 @@ html.owsbig .ows-page p, html.owsbig .ows-page li, html.owsbig .ows-page td { li
 .ows-duo .ows-more { justify-self: stretch; text-align: left; } .ows-duo .ows-more > summary { justify-content: center; }
 .ows-duo .ows-more > p { margin: var(--sp-2) 0 0; font-size: var(--fs-sm); color: var(--ink-2); max-width: none; }
 @media (max-width: 600px) { .ows-duo { grid-template-columns: minmax(0, 1fr); } .ows-duo .plogo img { width: 96px; height: 96px; } }
+/* ---- Ring mark with a letter (2026-12-14) ---- */
+/* The mark of a product is the ring with one letter in its centre (G: Gospelingo, O: Open Word). It is drawn as two
+   pictures of the same size, one on the other: the ring (.ows-ring, which turns: motion.css) and the letter alone
+   (brand/letter-g.svg, letter-o.svg, made by the build from mark-g.svg and mark-o.svg), which stays upright. The letter
+   takes no pointer, so the ring under it still feels one. The box is the ring's own, so nothing shifts. */
+.ows-ringmark { position: relative; display: block; width: fit-content; }
+.ows-ringmark > picture, .ows-ringmark img { display: block; }
+.ows-ringmark > .ows-ringmark-letter { position: absolute; inset: 0; pointer-events: none; }
+.ows-ringmark > .ows-ringmark-letter img { width: 100%; height: 100%; }
+/* ---- end of the ring mark with a letter ---- */
 /* A short path of steps, each a small drawing, one word and a few more; the order is real, so it is an ordered list. */
 .ows-path { list-style: none; padding: 0; margin: var(--sp-4) 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); counter-reset: step; }
 .ows-path > li { display: grid; justify-items: center; text-align: center; gap: 2px; padding: var(--sp-3); border-top: 3px solid var(--brand); background: var(--sheet); border-radius: 0 0 var(--r-md) var(--r-md); }

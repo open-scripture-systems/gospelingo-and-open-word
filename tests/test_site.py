@@ -41,7 +41,9 @@ class SiteTests(unittest.TestCase):
         # each project is shown by its mark (the ring with a G, the ring with an O), large, and the mark is a way into the same link
         for letter, href, name in (('g', './learn/', 'Gospelingo'), ('o', './workspace/', 'Open Word')):  # Open Word opens the study space (2026-12-14)
             self.assertIn('<a class="plogo" href="%s" tabindex="-1" aria-hidden="true">' % href, body)
-            self.assertIn('<img src="./brand/mark-%s.svg" width="128" height="128" alt=""' % letter, body)
+            # 2026-12-14: the mark is two layers (ows-ringmark), the plain ring that turns and the letter that stays upright
+            self.assertIn('<a class="plogo" href="%s" tabindex="-1" aria-hidden="true"><span class="ows-ringmark"><picture class="ows-ring">' % href, body)
+            self.assertIn('<img src="./brand/letter-%s.svg" width="128" height="128" alt=""' % letter, body)
             self.assertIn('<h3><a href="%s">%s</a>' % (href, name), body)
         self.assertEqual(body.count('<details class="ows-more"><summary>What is inside</summary>'), 2)  # the detail is one step away, not gone
         self.assertEqual(body.count('<svg class="ows-pic"'), 3)  # the three steps are drawings with one word each
@@ -111,14 +113,69 @@ class SiteTests(unittest.TestCase):
 
     def test_the_ring_turns_once_and_not_at_all_with_less_motion(self):
         home = page()
-        self.assertIn('<p class="homelogo ows-ring">', home)
+        self.assertEqual(home.count('ows-ring-open"'), 1)  # only the home page's large ring turns by itself, once
+        self.assertNotIn('ows-ring-open"', page('read') + page('workshop') + page('reader') + page('workspace'))
+        self.assertIn('<p class="homelogo ows-ring ows-ring-open">', home)
         css = open(os.path.join(ROOT, 'design', 'motion.css'), encoding='utf8').read()
-        self.assertIn('animation: ows-turn var(--motion-turn) ease-in-out 1;', css)  # one turn, never a loop
+        self.assertIn('.ows-ring.ows-ring-open img { animation: ows-turn var(--motion-turn) ease-in-out 1; }', css)  # one turn, never a loop
         self.assertNotIn('infinite', css)
-        self.assertRegex(css.split('prefers-reduced-motion: reduce', 1)[1], r'\.homelogo\.ows-ring img \{ animation: none; \}')
+        less = css.split('prefers-reduced-motion: reduce', 1)[1]
+        self.assertIn('.ows-ring img, .ows-ring.ows-ring-open img { animation: none; transition: none; }', less)
         tokens = open(os.path.join(ROOT, 'design', 'tokens.css'), encoding='utf8').read()
         self.assertRegex(tokens, r'--motion-turn:\s*4s')  # under the five seconds of WCAG 2.2.2
         self.assertRegex(tokens, r'prefers-reduced-motion:\s*reduce\)\s*\{[^}]*--motion-turn:\s*0')
+
+    def test_every_ring_turns_under_a_pointer_and_its_letter_stays_upright(self):
+        # 2026-12-14, the group's owner: "make all the rings rotate on hover too ... all of them everywhere wherever
+        # they are". One class, ows-ring, on the element around every ring image; the rules are in motion.css only.
+        css = open(os.path.join(ROOT, 'design', 'motion.css'), encoding='utf8').read()
+        move, less = css.split('prefers-reduced-motion: reduce', 1)
+        self.assertIn('.ows-ring img { transition: transform var(--motion-turn) ease-in-out; }', move)
+        turn = re.search(r'\n(\.ows-ring:hover img,[^{]*)\{ transform: rotate\(360deg\); \}', move).group(1)
+        for sel in ('.ows-ring:hover img', '.ows-ring:active img', '.ows-ring:focus-visible img', 'a:hover .ows-ring img',
+                    'a:focus-visible .ows-ring img', 'button:hover .ows-ring img', 'button:focus-visible .ows-ring img',
+                    '.brandname:hover .ows-ring img', '.ows-card:has(h3 a:focus-visible) .ows-ring img'):
+            self.assertIn(sel, turn, sel)
+        # with less motion asked for, the very same selectors are told not to move
+        still = re.search(r'\n\s*(\.ows-ring:hover img,[^{]*)\{ transform: none; \}', less).group(1)
+        self.assertEqual(re.sub(r'\s+', ' ', still).strip(), re.sub(r'\s+', ' ', turn).strip())
+        self.assertNotIn('rotate(', less)
+        for other in ('components.css', 'tokens.css'):  # the turn is written once
+            self.assertNotIn('rotate(360deg)', open(os.path.join(ROOT, 'design', other), encoding='utf8').read(), other)
+        home, shelf = page(), page('workshop')
+        for folder in ('', 'read', 'join', 'workshop', 'reader', 'sources', 'tools', 'design', 'learn', 'workspace'):
+            s = page(folder)
+            imgs = re.findall(r'<img [^>]*brand/oss-mark-sm\.svg[^>]*>', s)
+            self.assertTrue(imgs, folder)
+            # every ring image on the page sits in an element that carries ows-ring: none is left that does not turn
+            self.assertEqual(len(re.findall(r'<(?:p|picture) class="[^"]*\bows-ring\b[^"]*"[^>]*>(?:<picture>)?<source srcset="[^"]*brand/oss-mark-sm-dark\.svg"[^>]*><img [^>]*brand/oss-mark-sm\.svg', s)), len(imgs), folder)
+            self.assertNotRegex(s, r'<img [^>]*brand/mark-[go]\.svg', folder)  # no page shows a mark whose letter would turn or whose ring would not
+            if folder != 'workspace':  # the Study Workspace has its own bar and no footer
+                self.assertRegex(s.split('<footer', 1)[1], r'<p class="a2foot a2by"><picture class="osslogo ows-ring"', folder)  # the footer mark
+            if folder not in ('', 'workspace'):  # the home page has no bar: its large ring is its mark
+                self.assertRegex(s.split('<nav class="a2bar"', 1)[1].split('</nav>', 1)[0], r'class="brandname"[^>]*><picture class="osslogo ows-ring"', folder)  # the header mark
+        self.assertIn('class="wsbrand"', page('workspace'))
+        self.assertRegex(page('workspace'), r'class="wsbrand"[^>]*><picture class="osslogo osslogo-ws ows-ring"')
+        self.assertIn('<p class="homelogo ows-ring">', page('read'))
+        # the marks with a letter: both beta products on the home page and the large mark of the Open Word page
+        self.assertEqual(home.count('<span class="ows-ringmark"><picture class="ows-ring">'), 2)
+        self.assertIn('<p class="homelogo"><span class="ows-ringmark"><picture class="ows-ring"><source srcset="../brand/oss-mark-sm-dark.svg"', shelf)
+        self.assertIn('<picture class="ows-ringmark-letter"><source srcset="../brand/letter-o-dark.svg" media="(prefers-color-scheme: dark)"><img src="../brand/letter-o.svg" width="112" height="112" alt="">', shelf)
+        for s in (home, shelf):  # the layer rules reach both pages; the letter is never inside the part that turns
+            self.assertIn('.ows-ringmark > .ows-ringmark-letter { position: absolute; inset: 0; pointer-events: none; }', s)
+            self.assertNotRegex(s, r'class="[^"]*\bows-ring\b[^"]*"[^>]*>(?:<picture>)?<source srcset="[^"]*letter-')
+        # the letter files are made by the build from the marks: one path each, on the mark's own drawing
+        for letter in ('g', 'o'):
+            for dark in ('', '-dark'):
+                name = 'letter-%s%s.svg' % (letter, dark)
+                with open(os.path.join(SITE, 'brand', name), encoding='utf8') as f:
+                    svg = f.read()
+                with open(os.path.join(ROOT, 'frontends', 'brand', 'mark-%s%s.svg' % (letter, dark)), encoding='utf8') as f:
+                    mark = f.read()
+                self.assertIn('viewBox="0 0 1000 1000"', svg, name)
+                self.assertEqual(svg.count('<path '), 1, name)
+                self.assertIn(re.search(r'<g fill="[^"]+"><path [^>]*/></g>', svg).group(0), mark, name)
+                self.assertFalse(os.path.exists(os.path.join(ROOT, 'frontends', 'brand', name)), name)  # never a file to edit by hand
 
     def test_group_home_and_join_page_say_who_decides_and_name_no_person_or_church(self):
         home, join = page('read'), page('join')  # the long page; the home page is the short one

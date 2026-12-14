@@ -13,6 +13,11 @@ The pages show `oss-mark-sm.svg` and `oss-mark-sm-dark.svg`: the same drawing ex
 sizes (whole-unit coordinates, merged paths), 36 KB instead of 99 KB. `oss-mark.svg` and `oss-mark-dark.svg` stay for
 anyone who links to them and for large use.
 
+`mark-g.svg` and `mark-o.svg` (and `-dark`) are that ring plus one letter. The pages do not show them: they lay the
+letter alone (`brand/letter-g.svg`, `letter-o.svg` and `-dark`, made by `site_parts.copy_brand` at each build, not kept
+here) over the plain ring, so the ring can turn while the letter stays upright (`ows-ringmark`, design/components.md).
+The mark files stay for the link-preview cards.
+
 ## Link-preview cards (`og/`)
 
 One 1200 by 630 card per product and language (Kentaro, 2026-12-10): `gospelingo-<lang>`, `openword-<lang>` and
