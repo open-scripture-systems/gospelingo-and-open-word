@@ -21,7 +21,7 @@ import site_parts
 SITE = 'https://open-scripture-systems.github.io/staging/'
 CHECKER = os.environ.get('LAYOUT_CHECK') or os.path.expanduser('~/.claude/skills/layout-check/layout-check.mjs')
 # the pages people land on; the tool pages share one frame, so each is checked once per language
-PAGES = ['', 'tools/', 'projects/', 'workshop/', 'join/', 'updates/', 'sources/', 'lab/', 'lab/translation-benchmark/', 'lab/translation-system/',
+PAGES = ['', 'tools/', 'projects/', 'screen-guide/', 'workshop/', 'join/', 'updates/', 'sources/', 'lab/', 'lab/translation-benchmark/', 'lab/translation-system/',
          'reader/', 'compare/', 'word-study/', 'hebrew/', 'wheel/', 'workbench/', 'companion/', 'lens/', 'finder/',
          'factbook/', 'workspace/', 'design/', 'gospel-japanese/', 'revival/', 'why/', 'languages/', 'lessons/', 'languages/nagoya/', 'languages/mikawa/', 'learn/', 'learn/check/', 'tract/']
 # A later language (Spanish, Chinese, French) uses the same pages and the same frame, so two pages show what its words

@@ -1049,7 +1049,73 @@
   "The group": "グループ",
   "Open Scripture Systems on LinkedIn": "みことば工房の LinkedIn",
   "Open Scripture Systems on GitHub": "みことば工房の GitHub",
-  "More of the site": "サイト内のページ"
+  "More of the site": "サイト内のページ",
+  "Screen Guide": "聖書ドラマ視聴ガイド",
+  "The Chosen and Testament scene by scene: what comes from the Bible, what history supports and what was invented. Not affiliated with the makers of either series.": "「チョーズン」と「テスタメント」を場面ごとに。聖書に書かれていること、歴史の裏付けがあること、創作されたことを示します。どちらの作品の制作者とも関係はありません。",
+  "Series about Jesus and the apostles mix what the Bible says with what the makers imagined. This guide goes through The Chosen and Testament scene by scene and says which is which, with the Bible passage for each scene.": "イエスや使徒たちを描くドラマには、聖書に書かれていることと、作り手が想像したことが混ざっています。このガイドは「チョーズン」と「テスタメント」を場面ごとにたどり、どちらなのかを、その場面の聖書の箇所とともに示します。",
+  "Use it on your phone while you watch. It is built from published reviews, plot summaries and scripture indexes, not from the episodes themselves, so if the screen differs from this guide, the screen is right.": "見ながら、手元のスマートフォンで使ってください。このガイドは番組そのものからではなく、公開されているレビュー、あらすじ、聖書索引から作りました。画面とこのガイドが違うときは、画面の方が正しい情報です。",
+  "This guide is not affiliated with, endorsed by or sponsored by The Chosen, 5&2 Studios, the Come and See Foundation, Angel Studios, Roarlight, or anyone else who makes or distributes the series named here. The series names are used only to say which series a scene belongs to.": "このガイドは、The Chosen（チョーズン）、5&2 Studios、Come and See Foundation、Angel Studios、Roarlight、そのほかここに挙げた作品を制作・配給するどの団体や個人とも提携しておらず、その推薦や後援も受けていません。作品名は、どの作品の場面かを示すためだけに使っています。",
+  "Series": "作品",
+  "Season": "シーズン",
+  "Episode": "エピソード",
+  "The Chosen": "チョーズン",
+  "Testament": "テスタメント",
+  "The whole season": "シーズン全体",
+  "Made by:": "制作：",
+  "5&2 Studios (Dallas Jenkins); earlier seasons with VidAngel and Angel Studios": "5&2 Studios（ダラス・ジェンキンス）。初期のシーズンは VidAngel、Angel Studios と共同",
+  "Roarlight (Paul Syrstad, creator and director); distributed by Angel Studios": "Roarlight（ポール・サースタッド、原案・監督）。配給は Angel Studios",
+  "What the labels mean": "ラベルの意味",
+  "From the Bible": "聖書の場面",
+  "From the Bible, new setting": "聖書を置き換え",
+  "Supported by history": "史実の裏付けあり",
+  "Invented, fits the time": "創作・時代に合う",
+  "Invented": "創作",
+  "Differs from the Bible or history": "聖書・定説と違う",
+  "Shows a Bible passage.": "聖書の箇所を描いた場面です。",
+  "A Bible event moved to another time, language or place.": "聖書の出来事を、別の時代や言葉、場所に置き換えた場面です。",
+  "Not in the Bible, but supported by sources of the time or by research.": "聖書にはありませんが、当時の資料や研究で裏付けがあります。",
+  "Invented, but fits the period and the way the Bible tells it.": "創作ですが、時代や聖書の描き方に合っています。",
+  "Added by the makers; not in the Bible or in sources of the time.": "聖書にも当時の資料にもない、作り手の追加です。",
+  "Goes against what the Bible says or what historians hold.": "聖書の記述や、研究の定説と食い違います。",
+  "An invented scene is not a mistake. It is where the makers imagined what the Bible does not say.": "創作の場面は、間違いという意味ではありません。聖書に書かれていない部分を、作り手が想像で補ったところです。",
+  "Loading the scenes.": "場面を読み込んでいます。",
+  "What to look for while you watch": "見ながら確かめること",
+  "How Jesus's words are spoken here:": "ここでイエスの言葉がどう話されるか：",
+  "Close to the text": "ほぼ聖書どおり",
+  "A paraphrase of the text": "聖書の言い換え・まとめ",
+  "Loosely told": "大まかに",
+  "Order or place changed": "順序や場所を変更",
+  "Confidence: high": "確かさ：高",
+  "Confidence: medium": "確かさ：中",
+  "Confidence: low": "確かさ：低",
+  "Confirmed by a review": "レビューで確認済み",
+  "Told as a flashback": "回想として描かれます",
+  "The series tells it in a different order.": "ドラマでは順番が前後しています。",
+  "Jesus's words (Gospel text: Berean Standard Bible)": "イエスの言葉（聖書本文：フリーダム・バイブル）",
+  "As written": "聖書どおり",
+  "Paraphrased": "言い換え",
+  "Combined": "複数を合成",
+  "Added line": "創作の台詞",
+  "Sources": "出典",
+  "This episode is not ready yet.": "この話はまだ準備中です。",
+  "Not one episode: what is true across the season.": "特定の話ではなく、シーズンを通しての特徴です。",
+  "Scenes by label": "ラベルごとの場面の数",
+  "Scenes": "場面",
+  "The scenes could not be loaded.": "場面を読み込めませんでした。",
+  "Reload the page": "ページを再読み込み",
+  "The guide could not be loaded. Reload the page, or try a newer browser.": "ガイドを読み込めませんでした。ページを再読み込みするか、新しいブラウザでお試しください。",
+  "Jesus in this season: how close to the Gospels": "このシーズンのイエス像：どこまで福音書どおりか",
+  "Where it follows the Gospels": "福音書に沿うところ",
+  "What it adds": "加えられているところ",
+  "How this guide was made": "このガイドの作り方",
+  "Scenes follow the plot summaries on English Wikipedia, compared with the episode reviews of film critic Peter T. Chattaway, who watched each episode. A scene his review confirms is marked \"Confirmed by a review\".": "場面は英語版ウィキペディアのあらすじをもとにし、番組を見た映画評論家ピーター・チャタウェイの各話レビューと照らし合わせました。レビューで確かめられた場面には「レビューで確認済み」と付けています。",
+  "Which Bible passage a scene shows comes first from Chattaway's scripture index, compared with the text. The order of events is compared with A. T. Robertson's harmony of the Gospels (1922). \"Jesus's words\" lists the Gospel sayings for the scene.": "どの聖書箇所を描いているかは、チャタウェイの聖書索引を第一の手がかりにし、本文と照らし合わせました。出来事の順序は A. T. ロバートソンの福音書調和表（1922年）と比べています。「イエスの言葉」は、その場面にあたる福音書の言葉の一覧です。",
+  "Testament (made by Roarlight, distributed by Angel Studios, 2025, Season 1, eight episodes) sets the Book of Acts in Salem, an invented city that looks like modern Britain. The modern clothes and streets are the makers' deliberate choice. Here \"faithful\" means faithful to the events and teaching that Acts records. Scene order and Bible passages come from published reviews (Bible Films Blog by Matt Page, The Bible Artist by Kevin Keating), the Christianity Today review and the distributor's own episode summaries. The labels and the points to look for were added by this guide.": "「テスタメント」（制作 Roarlight、配給 Angel Studios、2025年、シーズン1全8話）は、聖書の「使徒の働き」を、現代のイギリスに似た架空の町「サレム」に移して描いたドラマです。服装や町並みが現代風なのは、制作者がわざと選んだ表現です。ここでいう「忠実」は、使徒の働きに書かれた出来事と教えに忠実かどうかという意味です。場面の順番と聖書の箇所は、公開されている解説（Bible Films Blog：Matt Page、The Bible Artist：Kevin Keating）、Christianity Today の批評、配給元の各話あらすじから取りました。ラベルと確かめる点は、このガイドで加えたものです。",
+  "\"Confidence\" is how sure the label is. Bible references open this site's Reader (Berean Standard Bible, public domain).": "「確かさ」は、ラベルを付けた時の自信の度合いです。聖書の箇所は、パブリックドメインの日本語訳「フリーダム・バイブル」（eBible.org）にリンクしています。",
+  "The scene descriptions are written in our own words. This page has no dialogue transcripts, images or video from the series. Jesus's words from the Gospels are given in the Berean Standard Bible (public domain), not in the words the series uses. A line Jesus says that the Gospels do not have is summarized in a few words, with the review that reports it in its sources.": "場面の説明は、私たちが自分の言葉で書いたものです。番組の台詞の書き起こし、画像、映像は載せていません。福音書のイエスの言葉は、番組の言い回しではなく、パブリックドメインの「フリーダム・バイブル」の本文で示しています。福音書にないイエスの台詞は短くまとめ、それを伝えるレビューを出典に挙げています。",
+  "If what you see on screen differs from this guide, please tell us with the Feedback button.": "見ていてこのガイドと違うところがあれば、「ご意見」のボタンから教えてください。",
+  "Sources and thanks": "出典と謝辞",
+  "Each scene's own historical sources (Josephus, the Mishnah, excavation reports and others) are listed under \"Sources\" on the scene.": "場面ごとの歴史の資料（ヨセフス、ミシュナ、発掘報告など）は、各場面の「出典」に載せています。"
  },
  "patterns": [
   [
@@ -1243,6 +1309,26 @@
   [
    "^Rings, outside to inside: (.+)\\.$",
    "輪は外側から内側へ：{l:$1}。"
+  ],
+  [
+   "^Scene (\\d+)$",
+   "場面 $1"
+  ],
+  [
+   "^about (\\d+:\\d+)$",
+   "約 $1"
+  ],
+  [
+   "^Season (\\d+), episode (\\d+)$",
+   "シーズン$1 第$2話"
+  ],
+  [
+   "^Section (\\d+) of Robertson's harmony of the Gospels$",
+   "ロバートソンの福音書調和表 §$1"
+  ],
+  [
+   "^(\\d+) of (\\d+) scenes of this season match a review by a critic who watched the episode\\.$",
+   "このシーズンの $2 場面のうち $1 場面は、番組を見た評論家のレビューと一致します。"
   ]
  ],
  "books": {

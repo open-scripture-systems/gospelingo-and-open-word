@@ -1,0 +1,3457 @@
+{
+ "schema": "bb-screen-scenes/0.1",
+ "work": {
+  "id": "the-chosen",
+  "title": "The Chosen",
+  "makers": "5&2 Studios (Dallas Jenkins); earlier seasons with VidAngel and Angel Studios",
+  "platform": "Prime Video (US), The Chosen app, Come and See app (translations)",
+  "source_books": [
+   "Matthew",
+   "Mark",
+   "Luke",
+   "John"
+  ],
+  "reference_text": "bsb",
+  "ja_reference": "jpnm"
+ },
+ "built": "2026-11-25",
+ "coverage": "Season 1, episodes 1 to 8. Seasons 2 to 6 not yet done.",
+ "labels": {
+  "scripture": "renders a specific passage (closeness: close, paraphrase or loose; arranged: true when the event is moved or merged in time or place)",
+  "transposed": "an event of the text recast in a modern or altered setting, with ref (not used for The Chosen so far)",
+  "historical": "not narrated in Scripture, but supported by first-century sources or scholarship",
+  "plausible": "invented, but fits the text, its setting and the Gospel portrait",
+  "invented": "artistic addition with no basis in the text or history",
+  "conflicts": "contradicts what a biblical text states, or the scholarly consensus"
+ },
+ "jesus_words_kinds": {
+  "verbatim": "a Gospel saying given as written (allowing for translation)",
+  "paraphrase": "a recognisable close paraphrase of one Gospel saying",
+  "merged": "combined from several Gospels or sayings",
+  "invented": "dialogue with no Gospel source",
+  "unknown": "expected from the passage; not yet checked on screen"
+ },
+ "harmony": {
+  "id": "robertson-1922",
+  "title": "A. T. Robertson, A Harmony of the Gospels for Students of the Life of Christ (1922, public domain)",
+  "url": "https://archive.org/details/harmonyofgospels00robe",
+  "note": "Section numbers and titles from the book's Analytical Outline as read on archive.org; the body text was not checked."
+ },
+ "prior_work": [
+  {
+   "what": "Peter T. Chattaway, The Chosen scripture index, seasons 1 to 6 (Substack, first posted 2022-08-26, updated 2026-11-21)",
+   "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+   "used_for": "first source for which passages each episode dramatizes, quotes or alludes to; every scripture scene cites it"
+  },
+  {
+   "what": "Peter T. Chattaway, FilmChat episode recaps (Patheos, 2020)",
+   "url": "https://www.patheos.com/blogs/filmchat/2020/07/the-chosen-season-one-scripture-index.html",
+   "used_for": "not read (HTTP 403); his Substack index supersedes it"
+  },
+  {
+   "what": "Bob Wilkin, Does The Chosen contradict Scripture at times? (Grace Evangelical Society, 2024-08-19)",
+   "url": "https://faithalone.org/blog/does-the-chosen-contradict-scripture-at-times/",
+   "used_for": "critical points with timestamps for S1E4 and S1E7; Wilkin relies partly on the SRN booklet The Chosen and the Bible, which was not read"
+  },
+  {
+   "what": "The Chosen official app and site (Bible Roundtables, study materials)",
+   "url": "https://www.thechosen.tv/",
+   "used_for": "searched first as asked; no per-episode scripture list was reachable on the public site (explore pages 404). Not used. A viewer with the app should add its references."
+  },
+  {
+   "what": "Wikipedia, List of The Chosen episodes",
+   "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+   "used_for": "scene order and content for every episode (paraphrased)"
+  },
+  {
+   "what": "Fandom wiki episode pages",
+   "url": "https://the-chosen.fandom.com/wiki/The_Chosen_Season_One",
+   "used_for": "not read (HTTP 402)"
+  }
+ ],
+ "season_notes": {
+  "1": {
+   "title": "How exact is Jesus in Season 1",
+   "follows_en": "Where it follows the Gospels' picture: he heals (Mary, a leper, a paralyzed man, Simon's mother-in-law), forgives sins with an authority his critics call God's alone, turns water into wine, calls fishermen and a tax collector, eats with outsiders, quotes Hosea 6:6, teaches Nicodemus about new birth and the lifted-up Son of Man, and tells a Samaritan woman he is the Messiah. These rest on Gospel passages (see the scripture scenes).",
+   "adds_en": "Where it adds: a warm, joking, approachable manner and everyday backstory (camping alone, carpentry, days with children) that the Gospels do not narrate; teaching moved into private settings (Isaiah 61 to children, the Lord's Prayer before the Sermon on the Mount); and short invented lines. Two invented lines in Episode 7 are criticised by Bob Wilkin (asking Nicodemus what his heart tells him; telling Peter to get used to different). Others defend the humanity as plausible (adviser Doug Huffman: faithfulness first, then plausibility). In the plot summaries, no scene was found that shows him sinning or denying his identity; viewers should still check the invented dialogue.",
+   "follows_ja": "福音書の姿に沿うところ：マリア、重い皮膚病の人、麻痺した人、シモンの姑をいやします。神にしかできないと批判される罪の赦しを宣言します。水をぶどう酒に変え、漁師と取税人を招き、のけ者にされた人と食事をします。ホセア6:6を引用し、ニコデモに新しく生まれることと人の子が上げられることを教え、サマリアの女性に自分がメシアだと告げます。どれも福音書の箇所に基づいています（聖書の場面を参照）。",
+   "adds_ja": "加えられているところ：冗談を言う親しみやすい人柄や、一人で野営する、大工仕事をする、子どもと過ごすといった日常の背景は、福音書には書かれていません。教えの場面も移されています（イザヤ61章を子どもたちに、主の祈りを山上の説教より前に）。短い創作の台詞もあります。第7話の二つの台詞（ニコデモに心が何と告げているかを尋ねる、ペテロに今までと違うことに慣れるよう言う）は、ボブ・ウィルキンが批判しています。一方で、この人間らしさは十分あり得る描き方だと擁護する人もいます（監修者ダグ・ハフマン：まず忠実さ、次にあり得るかどうか）。あらすじを見る限り、イエスが罪を犯す場面や自分の身分を否定する場面は見当たりません。ただ、創作の台詞は見ながら確かめてください。",
+   "sources": [
+    "https://faithalone.org/blog/does-the-chosen-contradict-scripture-at-times/",
+    "https://www.biola.edu/blogs/good-book-blog/2024/not-blasphemous-the-chosen-advisor-doug-huffman-tells-ed-stetzer-how-the-show-s-content-is-developed",
+    "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture"
+   ],
+   "status": "relayed from plot summaries and reviews; not checked on screen"
+  }
+ },
+ "episodes": [
+  {
+   "season": 1,
+   "episode": 1,
+   "title": "I Have Called You by Name",
+   "release_date": "2019-04-21",
+   "synopsis_source": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+   "scenes": [
+    {
+     "id": "S1E1-01",
+     "order": 1,
+     "description": "Mary of Magdala, whom her neighbours call Lilith, lives tormented by demons in Capernaum.",
+     "description_ja": "マグダラのマリア（近所の人からリリスと呼ばれる）が、カペナウムで悪霊に苦しめられて暮らしている。",
+     "label": "plausible",
+     "bb_label": "added",
+     "refs": [
+      "Luk.8.2",
+      "Mrk.16.9"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Magdala",
+       "note": "Magdala: first-century fishing town, excavated synagogue (Wikipedia)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-one",
+       "note": "Peter T. Chattaway, recap of S1E1 (2020-05-27)"
+      }
+     ],
+     "confidence": "medium",
+     "needs_viewer_check": false,
+     "note": "The Gospels say seven demons went out of Mary Magdalene, but tell no story of it. The name Lilith and her life in Capernaum are added. Magdala itself was a real fishing town on the lake.",
+     "note_ja": "福音書には、マリアから七つの悪霊が出て行ったとだけ書かれています。その場面の話はありません。リリスという名前やカペナウムでの暮らしは創作です。マグダラ自体は湖畔に実在した漁業の町です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-one",
+      "dated": "2020-05-27",
+      "note": "Recap: neighbours call her Lilith; haunted by demons in Capernaum."
+     }
+    },
+    {
+     "id": "S1E1-02",
+     "order": 2,
+     "description": "A Roman praetor presses Simon and Andrew over unpaid fishing taxes.",
+     "description_ja": "ローマの長官が、シモンとアンデレに未納の漁の税を迫る。",
+     "label": "conflicts",
+     "bb_label": "conflicts",
+     "refs": [
+      "Luk.3.1",
+      "Luk.7.1-10"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Herod_Antipas",
+       "note": "Herod Antipas, tetrarch of Galilee 4 BC to AD 39 (Wikipedia)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-one",
+       "note": "Peter T. Chattaway, recap of S1E1 (2020-05-27)"
+      }
+     ],
+     "confidence": "medium",
+     "needs_viewer_check": false,
+     "note": "In AD 26 Galilee was ruled by Herod Antipas as tetrarch, not by a Roman official; Pilate governed Judea, not Galilee. Roman soldiers and a centurion near Capernaum are possible (Luke 7:1-10), but a Roman magistrate running the town and its taxes goes against what historians know.",
+     "note_ja": "紀元26年のガリラヤは、ローマの役人ではなく領主ヘロデ・アンティパスが治めていました。ピラトが治めたのはユダヤで、ガリラヤではありません。カペナウムの近くに百人隊長がいたことはあり得ますが（ルカ7章）、ローマの長官が町と税を直接治める描写は、歴史家の理解と食い違います。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-one",
+      "dated": "2020-05-27",
+      "note": "Recap: a Roman praetor and the tax pressure on Simon and Andrew (Quintus is named from E6 on). The recap's 2026-06-19 update discusses whether Pilate was yet governor."
+     }
+    },
+    {
+     "id": "S1E1-03",
+     "order": 3,
+     "description": "The Romans ask Nicodemus, a Pharisee visiting from Jerusalem, to drive the demon out of Mary; he fails.",
+     "description_ja": "ローマ人に頼まれ、エルサレムから来たパリサイ人ニコデモがマリアの悪霊を追い出そうとするが、うまくいかない。",
+     "label": "plausible",
+     "bb_label": "added",
+     "refs": [
+      "Jhn.3.1",
+      "Mat.12.27",
+      "Act.19.13"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://penelope.uchicago.edu/josephus/ant-8.html",
+       "note": "Josephus, Antiquities 8.45-49 (Whiston), a Jewish exorcist named Eleazar"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-one",
+       "note": "Peter T. Chattaway, recap of S1E1 (2020-05-27)"
+      }
+     ],
+     "confidence": "medium",
+     "needs_viewer_check": false,
+     "note": "Nicodemus is real (John 3:1), but this encounter is added. Jewish exorcists did exist in this period: Jesus mentions them (Matt 12:27), Acts 19:13 names some, and Josephus describes one.",
+     "note_ja": "ニコデモは聖書に出てくる人物ですが（ヨハネ3:1）、この出来事は創作です。当時、ユダヤ人の悪霊払いをする人は実際にいました。イエス自身が触れており（マタイ12:27）、使徒19:13やヨセフスの記録にも出てきます。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-one",
+      "dated": "2020-05-27",
+      "note": "Recap: the Romans ask Nicodemus, a rabbi visiting from Jerusalem, to exorcise Mary; a demon tells him he has no power there."
+     }
+    },
+    {
+     "id": "S1E1-04",
+     "order": 4,
+     "description": "Matthew collects taxes for Rome and is scorned and mocked for it.",
+     "description_ja": "マタイはローマのために税を集め、そのことで軽蔑され、からかわれている。",
+     "label": "historical",
+     "bb_label": "added",
+     "refs": [
+      "Mat.9.11",
+      "Luk.19.7"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://www.sefaria.org/Mishnah_Nedarim.3.4",
+       "note": "Mishnah Nedarim 3:4, tax collectors grouped with robbers (Sefaria)"
+      },
+      {
+       "url": "https://www.sefaria.org/Mishnah_Bava_Kamma.10.2",
+       "note": "Mishnah Bava Kamma 10:2, money from tax collectors (Sefaria)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-one",
+       "note": "Peter T. Chattaway, recap of S1E1 (2020-05-27)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Tax collectors were despised: the Gospels pair them with sinners, and the Mishnah groups them with robbers. Matthew's personality and daily life in the show are added.",
+     "note_ja": "取税人は嫌われていました。福音書では取税人がしばしば罪人と並べて語られ、ユダヤ教の古い法典ミシュナでも強盗と同列に扱われています。マタイの性格や暮らしぶりはドラマの創作です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-one",
+      "dated": "2020-05-27",
+      "note": "Recap: a driver mocks him with a pun on publicanus; E2 adds that Romans and Jews both shun him and his father disowned him."
+     }
+    },
+    {
+     "id": "S1E1-05",
+     "order": 5,
+     "description": "Simon and his brother Andrew owe heavy taxes on their fishing.",
+     "description_ja": "シモンと弟アンデレは、漁の税で大きな借金を抱えている。",
+     "label": "plausible",
+     "bb_label": "added",
+     "refs": [
+      "Luk.5.10",
+      "Mrk.1.16-20"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://www.kchanson.com/ARTICLES/fishing.html",
+       "note": "K. C. Hanson, The Galilean Fishing Economy and the Jesus Tradition (BTB 27, 1997)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-one",
+       "note": "Peter T. Chattaway, recap of S1E1 (2020-05-27)"
+      }
+     ],
+     "confidence": "medium",
+     "needs_viewer_check": false,
+     "note": "Fishing in Galilee was licensed and taxed, and fishermen often worked in family partnerships, as the Gospels show for Simon, Andrew, James and John. Their debt is added.",
+     "note_ja": "ガリラヤの漁業には許可と税がかかり、家族の組合で営むことが多かったと研究されています。福音書のシモン、アンデレ、ヤコブ、ヨハネの姿とも合います。借金の話は創作です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-one",
+      "dated": "2020-05-27",
+      "note": "Recap: Simon and Andrew fear losing their boat because they cannot pay their taxes."
+     }
+    },
+    {
+     "id": "S1E1-06",
+     "order": 6,
+     "description": "Simon schemes to expose rival fishermen who fish on Shabbat; Andrew warns him not to fish on Shabbat himself.",
+     "description_ja": "シモンは安息日に漁をする仲間を密告しようとたくらみ、アンデレは自分が安息日に漁をしないよう忠告する。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://www.sefaria.org/Mishnah_Shabbat.7.2",
+       "note": "Mishnah Shabbat 7:2, the 39 kinds of work forbidden on Shabbat (Sefaria)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-one",
+       "note": "Peter T. Chattaway, recap of S1E1 (2020-05-27)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "No Gospel source. Fishing on Shabbat would have been forbidden work in Jewish law, which the scene uses as background.",
+     "note_ja": "聖書にはない創作です。安息日の漁がユダヤの律法で禁じられた労働にあたる、という背景は史実に合っています。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-one",
+      "dated": "2020-05-27",
+      "note": "Recap: Simon's scheme is to expose rivals fishing on the Sabbath; Andrew cautions him against fishing on the Sabbath himself."
+     }
+    },
+    {
+     "id": "S1E1-07",
+     "order": 7,
+     "description": "Jesus meets Mary, calls her by her birth name and recites Isaiah 43:1; from then on she is free.",
+     "description_ja": "イエスがマリアに出会い、本当の名前で呼び、イザヤ43:1を唱える。この時から彼女は解放される。",
+     "label": "plausible",
+     "bb_label": "added",
+     "refs": [
+      "Luk.8.2",
+      "Isa.43.1"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-one",
+       "note": "Peter T. Chattaway, recap of S1E1 (2020-05-27)"
+      }
+     ],
+     "confidence": "medium",
+     "needs_viewer_check": false,
+     "note": "The healing itself is stated in Scripture (Luke 8:2), but no Gospel describes the moment, so this scene is imagined. The episode title echoes Isaiah 43:1.",
+     "note_ja": "マリアがいやされたこと自体は聖書に書かれています（ルカ8:2）。ただ、その場面を描く福音書はないので、この場面は想像です。回のタイトルはイザヤ43:1の言葉です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-one",
+      "dated": "2020-05-27",
+      "note": "Recap: in the final scene Jesus calls her by her birth name with Isaiah 43:1; E2 has her newly exorcised."
+     }
+    }
+   ],
+   "tally": {
+    "scenes": 7,
+    "counts": {
+     "scripture": 0,
+     "transposed": 0,
+     "historical": 1,
+     "plausible": 4,
+     "invented": 1,
+     "conflicts": 1
+    },
+    "bb_labels": {
+     "scripture": 0,
+     "added": 6,
+     "conflicts": 1
+    },
+    "needs_viewer_check": 0,
+    "scripture_share": 0.0,
+    "faithfulness": 0.0,
+    "bible_index": 0,
+    "history_ok": 86,
+    "grounded": 71,
+    "invented_share": 0.143,
+    "conflicts": [
+     "S1E1-02"
+    ],
+    "arranged": [],
+    "out_of_order": [],
+    "jesus_words": {
+     "verbatim": 0,
+     "paraphrase": 0,
+     "merged": 0,
+     "invented": 0,
+     "unknown": 0
+    },
+    "jesus_gospel_share": null,
+    "high_confidence_share": 0.286
+   }
+  },
+  {
+   "season": 1,
+   "episode": 2,
+   "title": "Shabbat",
+   "release_date": "2019-04-21",
+   "synopsis_source": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+   "scenes": [
+    {
+     "id": "S1E2-01",
+     "order": 1,
+     "description": "Mary, newly freed, prepares to host her first Shabbat meal in years.",
+     "description_ja": "解放されたばかりのマリアが、何年ぶりかの安息日の食事の準備をする。",
+     "label": "historical",
+     "bb_label": "added",
+     "refs": [],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://www.sefaria.org/Mishnah_Shabbat.2.6",
+       "note": "Mishnah Shabbat 2:6-7, lighting the lamp before Shabbat (Sefaria)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-two",
+       "note": "Peter T. Chattaway, recap of S1E2 (2020-06-02)"
+      }
+     ],
+     "confidence": "medium",
+     "needs_viewer_check": false,
+     "note": "Lighting a lamp before Shabbat and a festive Friday evening meal are attested in early Jewish law. Some later Shabbat prayers shown on screen may be younger than the first century.",
+     "note_ja": "安息日の前に灯をともし、金曜の夕方に食事をする習慣は、初期のユダヤ教の文献で確かめられます。画面の祈りの言葉の一部は、1世紀より後のものかもしれません。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-two",
+      "dated": "2020-06-02",
+      "note": "Recap: newly exorcised, she prepares her first Shabbat dinner in a long time (lamps not mentioned)."
+     }
+    },
+    {
+     "id": "S1E2-02",
+     "order": 2,
+     "description": "Nicodemus learns that Mary is no longer possessed and asks who freed her.",
+     "description_ja": "ニコデモはマリアがもう悪霊につかれていないと知り、だれが追い出したのかと尋ねる。",
+     "label": "plausible",
+     "bb_label": "added",
+     "refs": [
+      "Mrk.3.22"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://www.sefaria.org/Mishnah_Chagigah.2.2",
+       "note": "Mishnah Chagigah 2:2, the pairs (Nasi and Av Beit Din) (Sefaria)"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Zugot",
+       "note": "Zugot, and the debate over when these offices existed (Wikipedia)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-two",
+       "note": "Peter T. Chattaway, recap of S1E2 (2020-06-02)"
+      }
+     ],
+     "confidence": "low",
+     "needs_viewer_check": false,
+     "note": "The Mishnah names a pair of leaders, the Nasi and the Av Beit Din. Historians debate whether those offices existed in this form in AD 26. Religious leaders did investigate Jesus (Mark 3:22).",
+     "note_ja": "ミシュナにはナスィとアヴ・ベイト・ディンという二人の指導者が出てきます。紀元26年に同じ形の役職があったかは、歴史家の間で意見が分かれます。宗教指導者がイエスを調べたこと自体は聖書にあります（マルコ3:22）。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-two",
+      "dated": "2020-06-02",
+      "note": "Recap: Nicodemus learns Mary is free and asks who cast out the demons. The Av Beit Din's approval comes from the Wikipedia summary only."
+     }
+    },
+    {
+     "id": "S1E2-03",
+     "order": 3,
+     "description": "Simon claims to be helping the Romans catch tax-dodging merchants; Matthew tells Quintus he may be lying.",
+     "description_ja": "シモンは脱税する商人をローマが捕まえる手助けをしていると言うが、マタイはクィントゥスに、彼はうそをついているかもしれないと告げる。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-two",
+       "note": "Peter T. Chattaway, recap of S1E2 (2020-06-02)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "James and John, the sons of Zebedee, are real fishermen (Mark 1:19), but this plot is added.",
+     "note_ja": "ゼベダイの子ヤコブとヨハネは聖書に出てくる漁師ですが（マルコ1:19）、この筋書きは創作です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-two",
+      "dated": "2020-06-02",
+      "note": "Recap synopsis: Matthew tells Quintus that Simon may be lying about helping catch merchants who dodge taxes."
+     }
+    },
+    {
+     "id": "S1E2-04",
+     "order": 4,
+     "description": "Simon slips away from the Shabbat dinner to the shore as Roman soldiers approach.",
+     "description_ja": "シモンは安息日の食事を途中で抜け出して岸へ向かい、そこへローマ兵が近づく。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [
+      "Mrk.1.30",
+      "1Co.9.5"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-two",
+       "note": "Peter T. Chattaway, recap of S1E2 (2020-06-02)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Simon Peter was married (his mother-in-law, Mark 1:30; his wife, 1 Cor 9:5), but her name and this night are added.",
+     "note_ja": "シモン・ペテロに妻がいたことは聖書からわかります（マルコ1:30の姑、第一コリント9:5）。ただ、名前とこの夜の出来事は創作です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-two",
+      "dated": "2020-06-02",
+      "note": "Recap: Simon leaves the Shabbat dinner early for something he should not be doing; the episode ends on the shore as soldiers approach."
+     }
+    },
+    {
+     "id": "S1E2-05",
+     "order": 5,
+     "description": "Jesus arrives unannounced with two students, Thaddaeus and James, asks to join Mary's Shabbat meal, and has her read the prayers.",
+     "description_ja": "イエスが弟子のタダイとヤコブを連れて突然現れ、マリアの安息日の食事に加わってよいかと尋ね、祈りを読むよう彼女に勧める。",
+     "label": "plausible",
+     "bb_label": "added",
+     "refs": [
+      "Luk.7.34",
+      "Luk.15.2"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-two",
+       "note": "Peter T. Chattaway, recap of S1E2 (2020-06-02)"
+      }
+     ],
+     "confidence": "medium",
+     "needs_viewer_check": false,
+     "note": "This meal is not in the Gospels. It fits how they describe Jesus: eating with people others avoided.",
+     "note_ja": "この食事は福音書にはありません。ただ、人々に避けられていた人たちと食事をするイエスの姿は、福音書の描き方と合っています。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-two",
+      "dated": "2020-06-02",
+      "note": "Recap: Jesus shows up unannounced with two disciples (Thaddaeus and James), asks to join, encourages Mary to read the prayers."
+     }
+    },
+    {
+     "id": "S1E2-06",
+     "order": 6,
+     "description": "Matthew, disowned by his father, eats alone with a stray dog.",
+     "description_ja": "父に勘当されたマタイが、野良犬と二人で食事をする。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [
+      "Mat.7.6"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-two",
+       "note": "Peter T. Chattaway, recap of S1E2 (2020-06-02)"
+      }
+     ],
+     "confidence": "medium",
+     "needs_viewer_check": false,
+     "note": "Added. Dogs were mostly seen as unclean scavengers in Jewish Palestine, so a pet dog is an unusual touch.",
+     "note_ja": "創作です。当時のユダヤでは犬はおもに汚れた野良の動物と見られていたので、ペットの犬は珍しい演出です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-two",
+      "dated": "2020-06-02",
+      "note": "Recap: Matthew eats alone with a stray dog; his father has disowned him."
+     }
+    }
+   ],
+   "tally": {
+    "scenes": 6,
+    "counts": {
+     "scripture": 0,
+     "transposed": 0,
+     "historical": 1,
+     "plausible": 2,
+     "invented": 3,
+     "conflicts": 0
+    },
+    "bb_labels": {
+     "scripture": 0,
+     "added": 6,
+     "conflicts": 0
+    },
+    "needs_viewer_check": 0,
+    "scripture_share": 0.0,
+    "faithfulness": 0.0,
+    "bible_index": 0,
+    "history_ok": 100,
+    "grounded": 50,
+    "invented_share": 0.5,
+    "conflicts": [],
+    "arranged": [],
+    "out_of_order": [],
+    "jesus_words": {
+     "verbatim": 0,
+     "paraphrase": 0,
+     "merged": 0,
+     "invented": 0,
+     "unknown": 0
+    },
+    "jesus_gospel_share": null,
+    "high_confidence_share": 0.333
+   }
+  },
+  {
+   "season": 1,
+   "episode": 3,
+   "title": "Jesus Loves the Little Children",
+   "release_date": "2019-04-21",
+   "synopsis_source": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+   "scenes": [
+    {
+     "id": "S1E3-01",
+     "order": 1,
+     "description": "Jesus camps alone outside Capernaum and works with wood as a craftsman.",
+     "description_ja": "イエスがカペナウムの外で一人野営し、職人として木を扱う仕事をしている。",
+     "label": "plausible",
+     "bb_label": "added",
+     "refs": [
+      "Mrk.6.3",
+      "Luk.5.16"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-three",
+       "note": "Peter T. Chattaway, recap of S1E3 (2020-06-09)"
+      }
+     ],
+     "confidence": "medium",
+     "needs_viewer_check": false,
+     "note": "Jesus is called a tekton, a builder or craftsman (Mark 6:3), and he often withdrew to lonely places (Luke 5:16). This stretch of time is not narrated in the Gospels.",
+     "note_ja": "イエスはテクトン（大工、職人）と呼ばれ（マルコ6:3）、よく寂しい所に退いて祈りました（ルカ5:16）。この期間のことは福音書には書かれていません。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-three",
+      "dated": "2020-06-09",
+      "note": "Recap: Jesus lives in a tent outside Capernaum and works as a craftsman."
+     }
+    },
+    {
+     "id": "S1E3-02",
+     "order": 2,
+     "description": "Local children, Abigail and Joshua, find him; over several days he teaches them about prayer and love.",
+     "description_ja": "近所の子どもアビゲイルとヨシュアが彼を見つけ、数日かけて祈りや愛について教わる。",
+     "label": "plausible",
+     "bb_label": "added",
+     "refs": [
+      "Mrk.10.13-16"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-three",
+       "note": "Peter T. Chattaway, recap of S1E3 (2020-06-09)"
+      }
+     ],
+     "confidence": "medium",
+     "needs_viewer_check": false,
+     "note": "The children are added characters. Jesus welcoming children is in the Gospels.",
+     "note_ja": "子どもたちは創作の人物です。イエスが子どもを歓迎したことは福音書に書かれています。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-three",
+      "dated": "2020-06-09",
+      "note": "Recap: Abigail finds the tent and returns with a boy; the group of children grows; he teaches stories and prayer."
+     }
+    },
+    {
+     "id": "S1E3-03",
+     "order": 3,
+     "label": "scripture",
+     "bb_label": "scripture",
+     "closeness": "loose",
+     "arranged": true,
+     "confidence": "medium",
+     "description": "Jesus teaches the children how to pray and not to pay back wrong with wrong.",
+     "description_ja": "イエスが子どもたちに、祈り方と、悪に悪で返さないことを教える。",
+     "refs": [
+      "Mat.6.9-13",
+      "Mat.5.38-42",
+      "Luk.11.2-4"
+     ],
+     "note": "Chattaway's index lists the Lord's Prayer and turning the other cheek as dramatized here; in the Gospels both belong to the Sermon on the Mount, given to adults later.",
+     "note_ja": "チャタウェイの索引によると、主の祈りと、仕返しをせずもう一方の頬も向けるという教えがここで描かれます。福音書ではどちらも、後に大人に語られた山上の説教の一部です。",
+     "chronology": {
+      "harmony": "robertson-1922",
+      "harmony_section": 54,
+      "harmony_title": "The Sermon on the Mount",
+      "out_of_order": true
+     },
+     "sources": [
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists Matthew 5:38-42, Matthew 6:9-13 as dramatized in S1E3"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-three",
+       "note": "Peter T. Chattaway, recap of S1E3 (2020-06-09)"
+      }
+     ],
+     "jesus_words": [
+      {
+       "saying": "So then, this is how you should pray: ‘Our Father in heaven, hallowed be Your name. Your kingdom come, Your will be done, on earth as it is in heaven. Give us this day our daily bread. ...",
+       "saying_ja": "だから、このように祈りなさい。『天におられる私たちの父よ、御名が聖なるものとされますように。 あなたの御国が来ますように。あなたの御心が、天で行われているように、地でも行われますように。 私たちの日ごとのパンを、今日もお与えください。 ...",
+       "ref": "Mat.6.9-13",
+       "kind": "verbatim",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-three",
+       "note": "Recap: the Lord's Prayer in King James-style English.",
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "You have heard that it was said, ‘Eye for eye and tooth for tooth.’ But I tell you not to resist an evil person. If someone slaps you on your right cheek, turn to him the other also; if someone wants to sue you and take your tunic, let him have your cloak as well; ...",
+       "saying_ja": "『目には目を、歯には歯を』と言われたのを、あなたがたは聞いている。 しかし、私はあなたがたに言う。悪い者に抵抗してはならない。だれかがあなたの右の頬を打つなら、もう一方の頬も向けなさい。 あなたの下着を取ろうとして訴える者には、上着も渡しなさい。 ...",
+       "ref": "Mat.5.38-42",
+       "kind": "paraphrase",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-three",
+       "text": "bsb/jpnm"
+      }
+     ],
+     "transposition": null,
+     "creed_checks": [],
+     "needs_viewer_check": false,
+     "timestamp": null,
+     "duration_min": null,
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-three",
+      "dated": "2020-06-09",
+      "note": "Recap: Jesus teaches the Lord's Prayer (in King James-style English) and, after a boy quotes 'an eye for an eye', cautions against revenge (Matt 5:38-42)."
+     }
+    },
+    {
+     "id": "S1E3-04",
+     "order": 4,
+     "description": "Asked why he has come, Jesus answers with words from Isaiah 61:1-2 and 58:6.",
+     "description_ja": "なぜ来たのかと聞かれ、イエスはイザヤ61:1-2と58:6の言葉で答える。",
+     "label": "scripture",
+     "bb_label": "scripture",
+     "refs": [
+      "Isa.61.1-2",
+      "Luk.4.16-21",
+      "Isa.58.6"
+     ],
+     "closeness": "close",
+     "transposition": null,
+     "arranged": true,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists Luke 4:16-21 as dramatized in S1E3"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-three",
+       "note": "Peter T. Chattaway, recap of S1E3 (2020-06-09)"
+      }
+     ],
+     "confidence": "medium",
+     "needs_viewer_check": false,
+     "note": "In Luke, Jesus reads Isaiah 61 in the Nazareth synagogue and says it is fulfilled. The show moves the words to a private talk with children.",
+     "note_ja": "ルカの福音書では、イエスはナザレの会堂でイザヤ61章を読み、それが実現したと言います。ドラマはその言葉を、子どもたちとの会話に移しています。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": {
+      "harmony": "robertson-1922",
+      "harmony_section": 39,
+      "harmony_title": "The first rejection at Nazareth (Luke 4:16-31)",
+      "out_of_order": false
+     },
+     "jesus_words": [
+      {
+       "saying": "“The Spirit of the Lord is on Me, because He has anointed Me to preach good news to the poor. He has sent Me to proclaim liberty to the captives and recovery of sight to the blind, to release the oppressed, to proclaim the year of the Lord’s favor.”",
+       "saying_ja": "「主の霊が私の上におられる。貧しい人々に福音を宣べ伝えるため、主が私に油を注がれたからである。主は、心の打ち砕かれた者を癒やし、捕らわれた者に解放を、目の見えない者に視力の回復を告げ、打ちひしがれた者を自由にし、 主の恵みの年を告げるために、私を遣わされた。」",
+       "ref": "Luk.4.18-19",
+       "kind": "merged",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-three",
+       "text": "bsb/jpnm"
+      }
+     ],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-three",
+      "dated": "2020-06-09",
+      "note": "Recap: a pastiche of Isaiah 61:1-2 and 58:6 explains why he is there; the recap reports no explicit Messiah claim to the children."
+     }
+    },
+    {
+     "id": "S1E3-05",
+     "order": 5,
+     "description": "When Jesus moves on, he leaves toys and a note for Abigail.",
+     "description_ja": "イエスは去る時、アビゲイルにおもちゃと手紙を残す。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-three",
+       "note": "Peter T. Chattaway, recap of S1E3 (2020-06-09)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Added.",
+     "note_ja": "創作です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-three",
+      "dated": "2020-06-09",
+      "note": "Recap: he leaves some toys and a note for Abigail saying he knows she can read."
+     }
+    }
+   ],
+   "tally": {
+    "scenes": 5,
+    "counts": {
+     "scripture": 2,
+     "transposed": 0,
+     "historical": 0,
+     "plausible": 2,
+     "invented": 1,
+     "conflicts": 0
+    },
+    "bb_labels": {
+     "scripture": 2,
+     "added": 3,
+     "conflicts": 0
+    },
+    "needs_viewer_check": 0,
+    "scripture_share": 0.4,
+    "faithfulness": 0.75,
+    "bible_index": 30,
+    "history_ok": 100,
+    "grounded": 67,
+    "invented_share": 0.2,
+    "conflicts": [],
+    "arranged": [
+     "S1E3-03",
+     "S1E3-04"
+    ],
+    "out_of_order": [
+     "S1E3-03"
+    ],
+    "jesus_words": {
+     "verbatim": 1,
+     "paraphrase": 1,
+     "merged": 1,
+     "invented": 0,
+     "unknown": 0
+    },
+    "jesus_gospel_share": 1.0,
+    "high_confidence_share": 0.2
+   }
+  },
+  {
+   "season": 1,
+   "episode": 4,
+   "title": "The Rock on Which It Is Built",
+   "release_date": "2019-04-21",
+   "synopsis_source": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+   "scenes": [
+    {
+     "id": "S1E4-01",
+     "order": 1,
+     "description": "Simon steers the Romans onto a sandbar to protect the Zebedees; Matthew tells him to pay his taxes now.",
+     "description_ja": "シモンはゼベダイ一家を守るためにローマの舟を浅瀬に乗り上げさせ、マタイは今すぐ税を払うよう彼に言う。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+       "note": "Peter T. Chattaway, recap of S1E4 (2020-06-17)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Added.",
+     "note_ja": "創作です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+      "dated": "2020-06-17",
+      "note": "Recap: Simon steers the Romans onto a sandbar; the Romans suspect a double-cross; Matthew tells Simon to pay his taxes."
+     }
+    },
+    {
+     "id": "S1E4-02",
+     "order": 2,
+     "description": "Pharisees debate John the Baptizer's preaching; Nicodemus has heard of him in Jerusalem. John himself is not shown until the last scene.",
+     "description_ja": "パリサイ人たちがバプテスマのヨハネの説教について議論し、ニコデモはエルサレムで彼のうわさを聞いている。ヨハネ本人は最後の場面まで出てこない。",
+     "label": "historical",
+     "bb_label": "added",
+     "refs": [
+      "Jhn.1.19-24",
+      "Luk.3.7-14",
+      "Mat.3.4-6"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://penelope.uchicago.edu/josephus/ant-18.html",
+       "note": "Josephus, Antiquities 18 (Whiston), incl. 18.116-119 on John the Baptist at Machaerus"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+       "note": "Peter T. Chattaway, recap of S1E4 (2020-06-17)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Leaders in Jerusalem sent people to question John (John 1:19-24), and Josephus describes John as a popular preacher. Nicodemus's part here is added.",
+     "note_ja": "エルサレムの指導者たちはヨハネに人を遣わして問いただしました（ヨハネ1:19-24）。ユダヤの歴史家ヨセフスも、ヨハネを人々に慕われた説教者として記録しています。ここでのニコデモの役割は創作です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+      "dated": "2020-06-17",
+      "note": "Recap: the Pharisees debate John; John is kept offscreen until the last scene, and the series never shows John or Jesus baptizing anyone."
+     }
+    },
+    {
+     "id": "S1E4-04",
+     "order": 3,
+     "description": "Andrew runs home from the Jordan calling Jesus the Lamb of God; Simon will not listen.",
+     "description_ja": "アンデレがヨルダン川から走って帰り、イエスこそヨハネが指し示した神の小羊だと語るが、シモンは聞こうとしない。",
+     "label": "scripture",
+     "bb_label": "scripture",
+     "refs": [
+      "Jhn.1.35-42"
+     ],
+     "closeness": "paraphrase",
+     "transposition": null,
+     "arranged": true,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists John 1:35-42 as dramatized in S1E4"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+       "note": "Peter T. Chattaway, recap of S1E4 (2020-06-17)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "John's Gospel says Andrew was a disciple of John the Baptizer, heard him call Jesus the Lamb of God, and told Simon they had found the Messiah. The show combines this with Luke's fishing story.",
+     "note_ja": "ヨハネの福音書によると、アンデレはバプテスマのヨハネの弟子で、ヨハネがイエスを神の小羊と呼ぶのを聞き、兄弟シモンにメシアを見つけたと知らせました。ドラマはこれをルカの漁の話とつなげています。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": {
+      "harmony": "robertson-1922",
+      "harmony_section": 28,
+      "harmony_title": "Jesus makes his first disciples (John 1:35-51)",
+      "out_of_order": true
+     },
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+      "dated": "2020-06-17",
+      "note": "Recap: Andrew runs home from by the Jordan and calls Jesus the Lamb of God; Simon does not want to hear about Andrew's messiah."
+     }
+    },
+    {
+     "id": "S1E4-05",
+     "order": 4,
+     "description": "The brothers and the Zebedee family fish all night and catch nothing.",
+     "description_ja": "兄弟とゼベダイの家族が夜通し漁をするが、何もとれない。",
+     "label": "scripture",
+     "bb_label": "scripture",
+     "refs": [
+      "Luk.5.5"
+     ],
+     "closeness": "close",
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists Luke 5:1-11 as dramatized in S1E4"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+       "note": "Peter T. Chattaway, recap of S1E4 (2020-06-17)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Simon says this in Luke 5:5. The debt that drives the night is added.",
+     "note_ja": "ルカ5:5でシモンが言う言葉の通りです。借金に追われて漁に出るという動機は創作です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": {
+      "harmony": "robertson-1922",
+      "harmony_section": 41,
+      "harmony_title": "Jesus finds four fishers of men (Luke 5:1-11)",
+      "out_of_order": false
+     },
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+      "dated": "2020-06-17",
+      "note": "Recap: Simon fishes at night with Andrew and the Zebedees and they catch nothing."
+     }
+    },
+    {
+     "id": "S1E4-06",
+     "order": 5,
+     "description": "In the morning Jesus teaches a crowd on the shore from Simon's boat.",
+     "description_ja": "朝、イエスがシモンの舟に乗り、岸の群衆に教える。",
+     "label": "scripture",
+     "bb_label": "scripture",
+     "refs": [
+      "Luk.5.1-3",
+      "Mat.13.1-23",
+      "Mat.13.47-52"
+     ],
+     "closeness": "close",
+     "transposition": null,
+     "arranged": true,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists Luke 5:1-11, Matthew 13:1-23, Matthew 13:47-52 as dramatized in S1E4"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+       "note": "Peter T. Chattaway, recap of S1E4 (2020-06-17)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Close to Luke's account. Per Chattaway's index the boat sermon draws on the parables of the sower and the net (Matt 13), which the Gospels place later.",
+     "note_ja": "ルカの記述に近い場面です。 チャタウェイの索引によると、舟の上の説教には種まきと網のたとえ（マタイ13章）が使われています。福音書ではもっと後の教えです。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": {
+      "harmony": "robertson-1922",
+      "harmony_section": 41,
+      "harmony_title": "Jesus finds four fishers of men (Luke 5:1-11)",
+      "out_of_order": false
+     },
+     "jesus_words": [
+      {
+       "saying": "And He told them many things in parables, saying, “A farmer went out to sow his seed. And as he was sowing, some seed fell along the path, and the birds came and devoured it. Some fell on rocky ground, where it did not have much soil. It sprang up quickly because the soil was shallow. ...",
+       "saying_ja": "イエスは、たとえによって多くのことを彼らに語られた。「見よ、種を蒔く人が種蒔きに出かけた。 蒔いていると、ある種は道端に落ち、鳥が来て食べてしまった。 ほかの種は、土の少ない岩地に落ちた。土が深くなかったので、すぐに芽を出した。 ...",
+       "ref": "Mat.13.3-9",
+       "kind": "unknown",
+       "needs_viewer_check": true,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "Once again, the kingdom of heaven is like a net that was cast into the sea and caught all kinds of fish. When it was full, the men pulled it ashore. Then they sat down and sorted the good fish into containers, but threw the bad away. So will it be at the end of the age: The angels will come and separate the wicked from the righteous ...",
+       "saying_ja": "また、天の御国は海に投げ入れられ、あらゆる種類の魚を集める引き網のようである。 網がいっぱいになると、漁師たちは岸に引き上げて座り、良いものは入れ物に集め、悪いものは捨てた。 この世の終わりにも同じようになる。御使いたちが来て、義人たちの中から悪人たちを分け、 ...",
+       "ref": "Mat.13.47-50",
+       "kind": "paraphrase",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+       "note": "Recap: told from Simon's boat.",
+       "text": "bsb/jpnm"
+      }
+     ],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+      "dated": "2020-06-17",
+      "note": "Recap: in the morning Jesus teaches a crowd on the shore and speaks from Simon's boat; the sower is heard at a distance, the net parable is told from the boat."
+     }
+    },
+    {
+     "id": "S1E4-07",
+     "order": 6,
+     "description": "At Jesus' word they let down the nets, in shallow water, and haul in a huge catch.",
+     "description_ja": "イエスの言葉で網を下ろすと、浅瀬なのに大量の魚がとれる。",
+     "label": "scripture",
+     "bb_label": "scripture",
+     "refs": [
+      "Luk.5.4-7"
+     ],
+     "closeness": "paraphrase",
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists Luke 5:1-11 as dramatized in S1E4"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+       "note": "Peter T. Chattaway, recap of S1E4 (2020-06-17)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Close to Luke. The show adds that the catch pays off their debt. Chattaway notes the catch happens in very shallow water, while Luke 5:4 says deep water.",
+     "note_ja": "ルカの記述に近い場面です。とれた魚で借金を返せる、という部分はドラマの追加です。 チャタウェイによると、ドラマでは浅瀬で魚がとれますが、ルカ5:4では深い所へこぎ出すよう言われています。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": {
+      "harmony": "robertson-1922",
+      "harmony_section": 41,
+      "harmony_title": "Jesus finds four fishers of men (Luke 5:1-11)",
+      "out_of_order": false
+     },
+     "jesus_words": [
+      {
+       "saying": "When Jesus had finished speaking, He said to Simon, “Put out into deep water and let down your nets for a catch.",
+       "saying_ja": "話し終えると、シモンに言った。「深みに漕ぎ出し、網を下ろして魚を捕りなさい。」",
+       "ref": "Luk.5.4",
+       "kind": "unknown",
+       "needs_viewer_check": true,
+       "text": "bsb/jpnm"
+      }
+     ],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+      "dated": "2020-06-17",
+      "note": "Recap: the miraculous catch is the climax; it happens in very shallow water, unlike Luke 5:4's deep water."
+     }
+    },
+    {
+     "id": "S1E4-08",
+     "order": 7,
+     "description": "Simon falls at Jesus' knees; Jesus calls him, Andrew, James and John to fish for people.",
+     "description_ja": "シモンがイエスの前にひれ伏し、イエスは彼とアンデレ、ヤコブ、ヨハネを人々を集める漁師になるようにと招く。",
+     "label": "scripture",
+     "bb_label": "scripture",
+     "refs": [
+      "Luk.5.8-11",
+      "Mrk.1.16-20",
+      "Mat.4.18-22"
+     ],
+     "closeness": "paraphrase",
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists Luke 5:1-11, Mark 1:16-20, Matthew 4:18-22 as dramatized in S1E4"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+       "note": "Peter T. Chattaway, recap of S1E4 (2020-06-17)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Combines Luke 5:8-11 (Simon's confession, the call) with Mark 1:16-20 (fishers of men, Andrew named).",
+     "note_ja": "ルカ5:8-11（シモンの告白と招き）と、マルコ1:16-20（人間をとる漁師、アンデレの名前）を合わせた場面です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": {
+      "harmony": "robertson-1922",
+      "harmony_section": 41,
+      "harmony_title": "Jesus finds four fishers of men (Luke 5:1-11)",
+      "out_of_order": false
+     },
+     "jesus_words": [
+      {
+       "saying": "and so were his partners James and John, the sons of Zebedee. “Do not be afraid, Jesus said to Simon. “From now on you will catch men.",
+       "saying_ja": "シモンの仲間であったゼベダイの子ヤコブとヨハネも同じだった。イエスはシモンに言った。「恐れることはない。今からあなたは、人を生け捕る者になる。」",
+       "ref": "Luk.5.10",
+       "kind": "unknown",
+       "needs_viewer_check": true,
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "“Come, follow Me, Jesus said, “and I will make you fishers of men.",
+       "saying_ja": "イエスは彼らに言われた。「私について来なさい。あなたがたを、人をとる漁師にしよう。」",
+       "ref": "Mrk.1.17",
+       "kind": "verbatim",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+       "note": "Recap quotes the line; Mark 1:17, Matt 4:19.",
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "Tells them to gather as many as possible, all kinds, and he will sort them out later",
+       "saying_ja": "できるだけ多く、あらゆる人を集めるように、分けるのは後で自分がすると言う",
+       "ref": null,
+       "kind": "invented",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+       "note": "Recap: the end-time edge is not in the Gospels and may be unique to the series (compare Matt 13:47-52, 25:31-46)."
+      }
+     ],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+      "dated": "2020-06-17",
+      "note": "Recap: Simon says 'Depart from me, I am a sinful man' (Luke 5:8); Jesus says 'I will make you fishers of men'; the four are called."
+     }
+    },
+    {
+     "id": "S1E4-09",
+     "order": 8,
+     "description": "Matthew, watching from the shore, is shaken by what he has seen.",
+     "description_ja": "岸から見ていたマタイは、目の前の出来事に動揺する。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": true,
+     "note": "Added. Matthew is not present in the Gospel accounts of this catch.",
+     "note_ja": "創作です。福音書のこの場面にマタイは出てきません。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": []
+    },
+    {
+     "id": "S1E4-10",
+     "order": 9,
+     "description": "Nicodemus visits John the Baptizer, now in prison, to ask about miracles.",
+     "description_ja": "ニコデモが、すでに牢に入れられたバプテスマのヨハネを訪ね、奇跡について尋ねる。",
+     "label": "conflicts",
+     "bb_label": "conflicts",
+     "refs": [
+      "Jhn.3.23-24",
+      "Mrk.1.14",
+      "Mrk.6.17"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://penelope.uchicago.edu/josephus/ant-18.html",
+       "note": "Josephus, Antiquities 18 (Whiston), incl. 18.116-119 on John the Baptist at Machaerus"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+       "note": "Peter T. Chattaway, recap of S1E4 (2020-06-17)"
+      }
+     ],
+     "confidence": "medium",
+     "needs_viewer_check": false,
+     "note": "The visit is added. The timing is the issue: Mark puts John's arrest before the fishermen are called, so this part follows Mark, but the show keeps John in prison through the wedding at Cana (Episode 5), while John 3:23-24 says he was still baptizing after Cana. Josephus says John was held at Machaerus, east of the Dead Sea. Chattaway adds that the Pharisees describe John as in Roman custody, while the Gospels say Herod held him (Mark 6:17).",
+     "note_ja": "訪問は創作です。問題は時期です。マルコはヨハネの逮捕を漁師たちの招きより前に置くので、ここはマルコに沿っています。ところがドラマは、カナの婚礼（第5話）の時もヨハネを牢の中に置きます。ヨハネ3:23-24では、カナの後もヨハネはまだバプテスマを授けていました。ヨセフスは、ヨハネが死海の東のマケラスに捕らわれたと記しています。 チャタウェイによると、ドラマではヨハネがローマに捕らわれていると語られますが、福音書ではヘロデが捕らえています（マルコ6:17）。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": {
+      "harmony": "robertson-1922",
+      "harmony_section": 34,
+      "harmony_title": "Christ's reasons for leaving Judea (lists Luke 3:19-20, John's imprisonment)",
+      "out_of_order": true
+     },
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-four",
+      "dated": "2020-06-17",
+      "note": "Recap: in the final scene Nicodemus visits the imprisoned John, who says he has questions about miracles. The Pharisees describe John as in Roman custody, while the Gospels say Herod held him."
+     }
+    }
+   ],
+   "tally": {
+    "scenes": 9,
+    "counts": {
+     "scripture": 5,
+     "transposed": 0,
+     "historical": 1,
+     "plausible": 0,
+     "invented": 2,
+     "conflicts": 1
+    },
+    "bb_labels": {
+     "scripture": 5,
+     "added": 3,
+     "conflicts": 1
+    },
+    "needs_viewer_check": 1,
+    "scripture_share": 0.556,
+    "faithfulness": 0.88,
+    "bible_index": 49,
+    "history_ok": 75,
+    "grounded": 25,
+    "invented_share": 0.222,
+    "conflicts": [
+     "S1E4-10"
+    ],
+    "arranged": [
+     "S1E4-04",
+     "S1E4-06"
+    ],
+    "out_of_order": [
+     "S1E4-04",
+     "S1E4-10"
+    ],
+    "jesus_words": {
+     "verbatim": 1,
+     "paraphrase": 1,
+     "merged": 0,
+     "invented": 1,
+     "unknown": 3
+    },
+    "jesus_gospel_share": 0.667,
+    "high_confidence_share": 0.889
+   }
+  },
+  {
+   "season": 1,
+   "episode": 5,
+   "title": "The Wedding Gift",
+   "release_date": "2019-11-26",
+   "synopsis_source": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+   "scenes": [
+    {
+     "id": "S1E5-01",
+     "order": 1,
+     "description": "Flashback: Mary searches Jerusalem's streets; Joseph finds the twelve-year-old Jesus in the Temple.",
+     "description_ja": "回想：マリアがエルサレムの通りを捜し回り、ヨセフが12歳のイエスを神殿で見つける。",
+     "label": "scripture",
+     "bb_label": "scripture",
+     "refs": [
+      "Luk.2.41-52"
+     ],
+     "closeness": "close",
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists Luke 2:41-52 as dramatized in S1E5"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-five",
+       "note": "Peter T. Chattaway, recap of S1E5 (2020-06-26)"
+      }
+     ],
+     "confidence": "medium",
+     "needs_viewer_check": false,
+     "note": "Luke's account. How closely the dialogue follows it is something to watch for.",
+     "note_ja": "ルカの福音書の場面です。会話がどこまで聖書に沿っているかは、見て確かめる必要があります。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": {
+      "harmony": "robertson-1922",
+      "harmony_section": 18,
+      "harmony_title": "The visit of the boy Jesus to Jerusalem (Luke 2:41-50)",
+      "flashback": true,
+      "out_of_order": false
+     },
+     "jesus_words": [
+      {
+       "saying": "“Why were you looking for Me? He asked. “Did you not know that I had to be in My Father’s house",
+       "saying_ja": "イエスは二人に言った。「どうして私を捜したのですか。私が父の家にいなければならないことを、知らなかったのですか。」",
+       "ref": "Luk.2.49",
+       "kind": "unknown",
+       "needs_viewer_check": true,
+       "text": "bsb/jpnm"
+      }
+     ],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-five",
+      "dated": "2020-06-26",
+      "note": "Recap synopsis: Mary looks for Jesus in Jerusalem's streets and Joseph finds him in the Temple."
+     }
+    },
+    {
+     "id": "S1E5-02",
+     "order": 2,
+     "description": "Mary, Jesus' mother, helps a friend prepare her son's wedding in Cana.",
+     "description_ja": "イエスの母マリアが、カナで友人の息子の婚礼の準備を手伝う。",
+     "label": "plausible",
+     "bb_label": "added",
+     "refs": [
+      "Jhn.2.1"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-five",
+       "note": "Peter T. Chattaway, recap of S1E5 (2020-06-26)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "John says the mother of Jesus was at the wedding; her role in preparing it is imagined but fits.",
+     "note_ja": "ヨハネの福音書には、イエスの母が婚礼にいたと書かれています。準備を手伝う役割は想像ですが、記述と合っています。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-five",
+      "dated": "2020-06-26",
+      "note": "Recap: Mary goes to Cana to help Dinah, an old family friend, prepare her son's wedding."
+     }
+    },
+    {
+     "id": "S1E5-03",
+     "order": 3,
+     "description": "Nicodemus questions John the Baptizer in prison again.",
+     "description_ja": "ニコデモが牢のバプテスマのヨハネを再び訪ねて問う。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [
+      "Jhn.3.23-24"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-five",
+       "note": "Peter T. Chattaway, recap of S1E5 (2020-06-26)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Added. See the timing note on Episode 4.",
+     "note_ja": "創作です。時期の問題は第4話の注を見てください。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-five",
+      "dated": "2020-06-26",
+      "note": "Recap: several scenes of Nicodemus speaking to John the Baptist in prison."
+     }
+    },
+    {
+     "id": "S1E5-04",
+     "order": 4,
+     "description": "Thomas, a wine merchant, supplies the wedding.",
+     "description_ja": "ぶどう酒商人のトマスが婚礼にぶどう酒を納める。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [
+      "Jhn.11.16"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-five",
+       "note": "Peter T. Chattaway, recap of S1E5 (2020-06-26)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Thomas is one of the Twelve (John 11:16), but his trade and Ramah are added.",
+     "note_ja": "トマスは十二弟子の一人ですが（ヨハネ11:16）、ぶどう酒の商売やラマという人物は創作です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-five",
+      "dated": "2020-06-26",
+      "note": "Recap: Thomas is the wine merchant who supplies the wedding (his partner Ramah is named in the Wikipedia summary only)."
+     }
+    },
+    {
+     "id": "S1E5-05",
+     "order": 5,
+     "description": "The wine runs out; Mary asks Jesus to act and, after some resistance, he agrees.",
+     "description_ja": "ぶどう酒が尽き、マリアがイエスに頼む。イエスは少しためらった後、引き受ける。",
+     "label": "scripture",
+     "bb_label": "scripture",
+     "refs": [
+      "Jhn.2.3-5"
+     ],
+     "closeness": "close",
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists John 2:1-12 as dramatized in S1E5"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-five",
+       "note": "Peter T. Chattaway, recap of S1E5 (2020-06-26)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Close to John 2:3-5. Mary recalling the Temple years earlier is added. Chattaway notes the show has Jesus call her 'mother' rather than 'woman' (John 2:4).",
+     "note_ja": "ヨハネ2:3-5に近い場面です。マリアが昔の神殿の出来事を思い出すところは追加です。 チャタウェイによると、ドラマのイエスはヨハネ2:4のような女性への呼びかけではなく、母として呼びかけます。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": {
+      "harmony": "robertson-1922",
+      "harmony_section": 29,
+      "harmony_title": "Jesus works his first miracle (John 2:1-11)",
+      "out_of_order": true
+     },
+     "jesus_words": [
+      {
+       "saying": "“Woman, what is that to you and to Me? Jesus replied. “My hour has not yet come.",
+       "saying_ja": "イエスは母に言われた。「婦人よ、それはあなたと私に何の関わりがありますか。私の時はまだ来ていません。」",
+       "ref": "Jhn.2.4",
+       "kind": "paraphrase",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-five",
+       "note": "Recap: initial resistance; the address is changed from John 2:4.",
+       "text": "bsb/jpnm"
+      }
+     ],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-five",
+      "dated": "2020-06-26",
+      "note": "Recap: Mary asks Jesus to intervene; after some initial resistance he does. The show has him call her 'mother', not 'woman' (John 2:4)."
+     }
+    },
+    {
+     "id": "S1E5-06",
+     "order": 6,
+     "description": "The stone purification jars are filled with water, and the water becomes wine.",
+     "description_ja": "清めのための石の水がめに水が満たされ、水がぶどう酒になる。",
+     "label": "scripture",
+     "bb_label": "scripture",
+     "refs": [
+      "Jhn.2.6-10"
+     ],
+     "closeness": "close",
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists John 2:1-12 as dramatized in S1E5"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-five",
+       "note": "Peter T. Chattaway, recap of S1E5 (2020-06-26)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Close to John 2:6-10. Stone jars for purification fit the period: stone vessels were used because stone was held not to become impure. Thomas watching is added.",
+     "note_ja": "ヨハネ2:6-10に近い場面です。清めのための石の水がめは時代に合っています。石は汚れを受けないと考えられていたからです。トマスが見ているのは追加です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": {
+      "harmony": "robertson-1922",
+      "harmony_section": 29,
+      "harmony_title": "Jesus works his first miracle (John 2:1-11)",
+      "out_of_order": true
+     },
+     "jesus_words": [
+      {
+       "saying": "Jesus told the servants, “Fill the jars with water. So they filled them to the brim.",
+       "saying_ja": "イエスが彼らに「水がめを水で満たしなさい」と言われると、彼らは縁までいっぱいにした。",
+       "ref": "Jhn.2.7",
+       "kind": "unknown",
+       "needs_viewer_check": true,
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "“Now draw some out, He said, “and take it to the master of the banquet. They did so,",
+       "saying_ja": "イエスは「さあ、くんで、宴会の世話役のところへ持って行きなさい」と言われた。そこで彼らは持って行った。",
+       "ref": "Jhn.2.8",
+       "kind": "unknown",
+       "needs_viewer_check": true,
+       "text": "bsb/jpnm"
+      }
+     ],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-five",
+      "dated": "2020-06-26",
+      "note": "Recap: the stone jars and the water becoming wine; Thomas explains why stone jars are used for purification."
+     }
+    },
+    {
+     "id": "S1E5-07",
+     "order": 7,
+     "description": "Thaddaeus tells how he met Jesus on a building job; Jesus tells Thomas to meet him in Samaria in twelve days.",
+     "description_ja": "タダイが建築現場でイエスに出会った話をし、イエスはトマスに12日後にサマリアで会おうと言う。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-five",
+       "note": "Peter T. Chattaway, recap of S1E5 (2020-06-26)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Added.",
+     "note_ja": "創作です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-five",
+      "dated": "2020-06-26",
+      "note": "Recap: Jesus tells Thomas to meet him in twelve days (in Samaria, per the synopsis); Thaddaeus met Jesus on a construction job in Bethsaida."
+     }
+    }
+   ],
+   "tally": {
+    "scenes": 7,
+    "counts": {
+     "scripture": 3,
+     "transposed": 0,
+     "historical": 0,
+     "plausible": 1,
+     "invented": 3,
+     "conflicts": 0
+    },
+    "bb_labels": {
+     "scripture": 3,
+     "added": 4,
+     "conflicts": 0
+    },
+    "needs_viewer_check": 0,
+    "scripture_share": 0.429,
+    "faithfulness": 1.0,
+    "bible_index": 43,
+    "history_ok": 100,
+    "grounded": 25,
+    "invented_share": 0.429,
+    "conflicts": [],
+    "arranged": [],
+    "out_of_order": [
+     "S1E5-05",
+     "S1E5-06"
+    ],
+    "jesus_words": {
+     "verbatim": 0,
+     "paraphrase": 1,
+     "merged": 0,
+     "invented": 0,
+     "unknown": 3
+    },
+    "jesus_gospel_share": null,
+    "high_confidence_share": 0.857
+   }
+  },
+  {
+   "season": 1,
+   "episode": 6,
+   "title": "Indescribable Compassion",
+   "release_date": "2019-11-26",
+   "synopsis_source": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+   "scenes": [
+    {
+     "id": "S1E6-01",
+     "order": 1,
+     "description": "Quintus and his officer Gaius talk over the taxes Simon and Andrew have paid.",
+     "description_ja": "クィントゥスと部下のガイウスが、シモンとアンデレの納めた税について話す。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+       "note": "Peter T. Chattaway, recap of S1E6 (2020-07-03)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Added.",
+     "note_ja": "創作です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+      "dated": "2020-07-03",
+      "note": "Recap: Quintus remarks on the taxes paid by Simon and Andrew; Gaius by the money chest."
+     }
+    },
+    {
+     "id": "S1E6-02",
+     "order": 2,
+     "description": "Nicodemus and another Pharisee, Shmuel, argue about John; Nicodemus says God may act in new ways.",
+     "description_ja": "ニコデモと別のパリサイ人シュムエルがヨハネについて議論し、ニコデモは神が新しいことをなさるかもしれないと言う。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+       "note": "Peter T. Chattaway, recap of S1E6 (2020-07-03)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Added. Shmuel is an added character.",
+     "note_ja": "創作です。シュムエルは創作の人物です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+      "dated": "2020-07-03",
+      "note": "Recap: a Nicodemus-Shmuel debate about John."
+     }
+    },
+    {
+     "id": "S1E6-03",
+     "order": 3,
+     "description": "On a path, a man with leprosy begs Jesus to heal him, and Jesus heals him.",
+     "description_ja": "道で、重い皮膚病の男がいやしを願い、イエスは彼をいやす。",
+     "label": "scripture",
+     "bb_label": "scripture",
+     "refs": [
+      "Mrk.1.40-45",
+      "Mat.8.1-4",
+      "Luk.5.12-16",
+      "Lev.13.45-46"
+     ],
+     "closeness": "close",
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists Mark 1:40-44, Matthew 8:1-4, Luke 5:12-26 as dramatized in S1E6"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+       "note": "Peter T. Chattaway, recap of S1E6 (2020-07-03)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Close to the Gospel accounts. The law kept people with skin disease outside the towns (Lev 13:45-46), which is why he meets Jesus on the road.",
+     "note_ja": "福音書の記述に近い場面です。律法では、重い皮膚病の人は町の外で暮らすよう定められていました（レビ記13:45-46）。だから道で出会うのです。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": {
+      "harmony": "robertson-1922",
+      "harmony_section": 45,
+      "harmony_title": "A leper healed (Mark 1:40-45)",
+      "out_of_order": false
+     },
+     "jesus_words": [
+      {
+       "saying": "Moved with compassion, Jesus reached out His hand and touched the man. “I am willing, He said. “Be clean!",
+       "saying_ja": "イエスは深くあわれみ、手を伸ばして彼に触れ、「そうしよう。清くなりなさい。」と言われた。",
+       "ref": "Mrk.1.41",
+       "kind": "unknown",
+       "needs_viewer_check": true,
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "“See that you don’t tell anyone. But go, show yourself to the priest and present the offering Moses prescribed for your cleansing, as a testimony to them.”",
+       "saying_ja": "こう言われた。「だれにも何も話さないように気をつけなさい。ただ行って、自分の体を祭司に見せ、清めのためにモーセが命じた物をささげ、彼らへのあかしとしなさい。」",
+       "ref": "Mrk.1.44",
+       "kind": "unknown",
+       "needs_viewer_check": true,
+       "note": "Not mentioned in the recap.",
+       "text": "bsb/jpnm"
+      }
+     ],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+      "dated": "2020-07-03",
+      "note": "Recap: the leper approaches on a path and is healed; Andrew later says miracles are kept under wraps for now."
+     }
+    },
+    {
+     "id": "S1E6-04",
+     "order": 4,
+     "description": "A crowd packs a house in Capernaum to hear Jesus; Pharisees and Romans watch.",
+     "description_ja": "カペナウムの家に群衆が押し寄せてイエスの話を聞き、パリサイ人とローマ兵が見ている。",
+     "label": "scripture",
+     "bb_label": "scripture",
+     "refs": [
+      "Mrk.2.1-2",
+      "Luk.5.17",
+      "Mrk.4.21-22",
+      "Mat.6.28-30",
+      "Luk.13.1-5",
+      "Luk.18.1-14",
+      "Luk.18.1-8",
+      "Luk.12.35-40",
+      "Mat.6.2-8"
+     ],
+     "closeness": "close",
+     "transposition": null,
+     "arranged": true,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists Matthew 5:14-16, Matthew 6:28-30, Luke 13:1-5, Luke 18:1-14 and others as dramatized in S1E6"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+       "note": "Peter T. Chattaway, recap of S1E6 (2020-07-03)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Mark says the house was so full no one could reach the door. Placing it in Zebedee's house and adding Roman onlookers is the show's choice. Per Chattaway's index Jesus' teaching to the crowd here draws on sayings the Gospels give elsewhere (the lamp under a basket, how God clothes the grass, the tower of Siloam, the Pharisee and the tax collector, the unjust judge, the watchful servants, praying and giving in secret).",
+     "note_ja": "マルコによると、家は戸口まで人でいっぱいでした。それをゼベダイの家とし、ローマ兵を加えたのはドラマの選択です。 チャタウェイの索引によると、ここでの教えには、福音書では別の場面で語られる言葉が集められています（升の下のともしび、神が草を装うこと、シロアムの塔、パリサイ人と取税人、不正な裁判官、目を覚ましている僕、隠れた所での祈りと施し）。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": {
+      "harmony": "robertson-1922",
+      "harmony_section": 46,
+      "harmony_title": "He heals a paralytic lowered through the roof (Mark 2:1-12)",
+      "out_of_order": false
+     },
+     "jesus_words": [
+      {
+       "saying": "Jesus also said to them, “Does anyone bring in a lamp to put it under a basket or under a bed? Doesn’t he set it on a stand? For there is nothing hidden that will not be disclosed, and nothing concealed that will not be brought to light.",
+       "saying_ja": "また彼らに言われた。「明かりを持って来るのは、升の下や寝床の下に置くためだろうか。燭台の上に置くためではないか。 隠されているものは、現されるためにあり、秘密にされているものは、明るみに出されるためにある。",
+       "ref": "Mrk.4.21-22",
+       "kind": "paraphrase",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+       "note": "Recap ties the line to this passage.",
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "And why do you worry about clothes? Consider how the lilies of the field grow: They do not labor or spin. Yet I tell you that not even Solomon in all his glory was adorned like one of these. If that is how God clothes the grass of the field, which is here today and tomorrow is thrown into the furnace, will He not much more clothe you, O you of little faith?",
+       "saying_ja": "なぜ衣服のことで思い悩むのか。野のゆりがどのように育つか、よく考えなさい。働くことも、糸を紡ぐこともしない。 しかし、あなたがたに言う。栄華を極めたソロモンでさえ、この花の一つほどにも着飾ってはいなかった。 今日生えていて、明日は炉に投げ込まれる野の草でさえ、神がこのように装ってくださるのなら、信仰の薄い者たちよ、あなたがたには、なおさら着せてくださるではないか。",
+       "ref": "Mat.6.28-30",
+       "kind": "paraphrase",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "At that time some of those present told Jesus about the Galileans whose blood Pilate had mixed with their sacrifices. To this He replied, “Do you think that these Galileans were worse sinners than all the other Galileans, because they suffered this way? No, I tell you. But unless you repent, you too will all perish. ...",
+       "saying_ja": "ちょうどその時、ピラトがガリラヤ人たちの血を彼らのいけにえに混ぜたことを、イエスに知らせた人々がいた。 イエスは答えた。「そのガリラヤ人たちはこのような目に遭ったから、ほかのすべてのガリラヤ人より罪深かったと思うのか。 そうではない。あなたがたに言う。悔い改めなければ、あなたがたも皆、同じように滅びる。 ...",
+       "ref": "Luk.13.1-5",
+       "kind": "paraphrase",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "To some who trusted in their own righteousness and viewed others with contempt, He also told this parable: “Two men went up to the temple to pray. One was a Pharisee and the other a tax collector. The Pharisee stood by himself and prayed, ‘God, I thank You that I am not like other men, swindlers, evildoers, adulterers, or even like this tax collector. ...",
+       "saying_ja": "また、自分は義であると確信し、ほかのすべての人を見下している者たちに、このたとえを語った。 「二人の人が祈るために神殿へ上った。一人はパリサイ人で、もう一人は徴税人であった。 パリサイ人は立って、自分だけでこのように祈った。『神よ、私はほかの人たちのように、ゆすり取る者、不正な者、姦淫する者ではなく、この徴税人のようでもないことを感謝します。 ...",
+       "ref": "Luk.18.9-14",
+       "kind": "paraphrase",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "Then Jesus told them a parable about their need to pray at all times and not lose heart: “In a certain town there was a judge who neither feared God nor respected men. And there was a widow in that town who kept appealing to him, ‘Give me justice against my adversary. ...",
+       "saying_ja": "イエスは、いつも祈り、あきらめてはならないことを教えるために、彼らにたとえを語った。 「ある町に、神を恐れず、人を人とも思わない裁判官がいた。 その町に一人のやもめがいて、たびたび彼のもとへ来ては、『私を訴える相手から守って、正しい裁きをしてください』と言っていた。 ...",
+       "ref": "Luk.18.1-8",
+       "kind": "paraphrase",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "Be dressed for service and keep your lamps burning. Then you will be like servants waiting for their master to return from the wedding banquet, so that when he comes and knocks, they can open the door for him at once. Blessed are those servants whom the master finds on watch when he returns. Truly I tell you, he will dress himself to serve and will have them recline at the table, and he himself will come and wait on them. ...",
+       "saying_ja": "「腰に帯を締め、明かりをともしていなさい。 婚礼の宴から帰る主人を待ち、帰って来て戸をたたいたらすぐに開けようとしている人々のようでありなさい。 主人が帰って来た時、目を覚ましているのを見られるしもべたちは幸いである。まことに、あなたがたに告げる。主人は帯を締め、彼らを食卓につかせ、そばに来て給仕する。 ...",
+       "ref": "Luk.12.35-40",
+       "kind": "merged",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+       "note": "Recap: the show replaces Luke's last line with Mark 13:32 / Matt 24:36.",
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "So when you give to the needy, do not sound a trumpet before you, as the hypocrites do in the synagogues and on the streets, to be honored by men. Truly I tell you, they already have their full reward. But when you give to the needy, do not let your left hand know what your right hand is doing, so that your giving may be in secret. And your Father, who sees what is done in secret, will reward you. ...",
+       "saying_ja": "だから、施しをするとき、偽善者たちが人々から称賛を受けようとして、会堂や通りでするように、自分の前でラッパを吹き鳴らしてはならない。まことに、あなたがたに言う。彼らはすでに自分の報いを受けている。 しかし、あなたが施しをするときは、右の手がしていることを左の手に知らせてはならない。 あなたの施しが隠れたところでなされるためである。そうすれば、隠れたところで見ておられるあなたの父が、公に報いてくださる。 ...",
+       "ref": "Mat.6.2-8",
+       "kind": "paraphrase",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+       "text": "bsb/jpnm"
+      }
+     ],
+     "cross_checks": [
+      {
+       "item": "x-luk-13-3",
+       "theme": "repentance",
+       "ref": "Luk.13.3",
+       "answer": null,
+       "drafter_suggests": null,
+       "note": "Verse rendered in this scene; check whether the hard word is kept."
+      }
+     ],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+      "dated": "2020-07-03",
+      "note": "Recap: the crowd fills Zebedee's house; Pharisees and Romans come to watch. Jesus' teaching draws on many Gospel sayings, listed below with the verses the recap gives."
+     }
+    },
+    {
+     "id": "S1E6-05",
+     "order": 5,
+     "description": "Friends of a paralyzed man open the roof and lower him; Jesus forgives his sins, then heals him.",
+     "description_ja": "体の麻痺した男の友人たちが屋根をはがしてつり下ろし、イエスは罪を赦してから、いやす。",
+     "label": "scripture",
+     "bb_label": "scripture",
+     "refs": [
+      "Mrk.2.1-12",
+      "Luk.5.17-26",
+      "Mat.9.1-8"
+     ],
+     "closeness": "close",
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [
+      {
+       "id": "ni2",
+       "answer": null,
+       "drafter_suggests": "yes",
+       "note": "Forgives sins; the objection that only God forgives is kept (per the plot summary)."
+      }
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Capernaum",
+       "note": "Capernaum: excavated basalt houses and the synagogue (Wikipedia)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists Mark 2:1-12, Matthew 9:1-8, Luke 5:12-26 as dramatized in S1E6"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+       "note": "Peter T. Chattaway, recap of S1E6 (2020-07-03)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Close to the Gospels, including the Pharisees' objection that only God forgives sins. The carriers in the show (an Ethiopian woman, Tamar, and friends) are added; Mark has four men. Houses excavated at Capernaum had light roofs of beams and packed earth.",
+     "note_ja": "福音書に近い場面です。罪を赦すことは神にしかできないはずだというパリサイ人の反発も描かれます。運ぶ人たち（エチオピア人の女性タマルと友人）は創作で、マルコでは四人の男です。カペナウムで発掘された家は、梁と土でできた軽い屋根でした。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": {
+      "harmony": "robertson-1922",
+      "harmony_section": 46,
+      "harmony_title": "He heals a paralytic lowered through the roof (Mark 2:1-12)",
+      "out_of_order": false
+     },
+     "jesus_words": [
+      {
+       "saying": "When Jesus saw their faith, He said to the paralytic, “Son, your sins are forgiven.",
+       "saying_ja": "イエスは彼らの信仰を見て、体の麻痺した人に言われた。「子よ、あなたの罪は赦されている。」",
+       "ref": "Mrk.2.5",
+       "kind": "paraphrase",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+       "note": "Recap synopsis: Jesus forgives his sins.",
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "At once Jesus knew in His spirit that they were thinking this way within themselves. “Why are you thinking these things in your hearts? He asked. “Which is easier: to say to a paralytic, ‘Your sins are forgiven, or to say, ‘Get up, pick up your mat, and walk",
+       "saying_ja": "イエスは、彼らが心の中でそのように考えていることを、ご自分の霊ですぐに見抜き、言われた。「なぜ心の中でそのようなことを考えているのか。 体の麻痺した人に、『あなたの罪は赦されている』と言うのと、『起きて、寝床を取り上げて歩きなさい』と言うのと、どちらが易しいか。",
+       "ref": "Mrk.2.8-9",
+       "kind": "unknown",
+       "needs_viewer_check": true,
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "“I tell you, get up, pick up your mat, and go home.",
+       "saying_ja": "「あなたに言う。起きて寝床を取り上げ、自分の家に帰りなさい。」",
+       "ref": "Mrk.2.11",
+       "kind": "verbatim",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+       "note": "Recap quotes the line.",
+       "text": "bsb/jpnm"
+      }
+     ],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+      "dated": "2020-07-03",
+      "note": "Recap: friends dig through the roof and lower him on a rope; Jesus forgives his sins, shocking the Pharisees, then tells him to rise and walk. The recap notes he was lowered without his mat, which makes 'pick up your bed' odd."
+     }
+    },
+    {
+     "id": "S1E6-06",
+     "order": 6,
+     "description": "Matthew writes down what he witnesses.",
+     "description_ja": "マタイが目撃したことを書き留める。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://uscatholic.org/?p=101015",
+       "note": "John Christman, U.S. Catholic, 2025-10-10 (critique of scenes of apostles writing verbatim)"
+      }
+     ],
+     "confidence": "medium",
+     "needs_viewer_check": true,
+     "note": "Added. Critics note that showing apostles taking verbatim notes gives a misleading picture of how the Gospels were written.",
+     "note_ja": "創作です。使徒がその場で言葉どおりに書き取る描写は、福音書の成り立ちについて誤解を招く、という批評があります。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": []
+    },
+    {
+     "id": "S1E6-07",
+     "order": 7,
+     "description": "Roman soldiers break up the crowd and Jesus leaves with his students; Nicodemus tells Mary Magdalene he must speak with Jesus.",
+     "description_ja": "ローマ兵が群衆を解散させ、イエスは弟子たちと去る。ニコデモはマグダラのマリアに、イエスと話さなければならないと告げる。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+       "note": "Peter T. Chattaway, recap of S1E6 (2020-07-03)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Added. It sets up the night meeting of John 3.",
+     "note_ja": "創作です。ヨハネ3章の夜の面会への伏線です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-six",
+      "dated": "2020-07-03",
+      "note": "Recap: the Romans disperse the crowd; Nicodemus tells Mary Magdalene he needs to speak to Jesus."
+     }
+    }
+   ],
+   "tally": {
+    "scenes": 7,
+    "counts": {
+     "scripture": 3,
+     "transposed": 0,
+     "historical": 0,
+     "plausible": 0,
+     "invented": 4,
+     "conflicts": 0
+    },
+    "bb_labels": {
+     "scripture": 3,
+     "added": 4,
+     "conflicts": 0
+    },
+    "needs_viewer_check": 1,
+    "scripture_share": 0.429,
+    "faithfulness": 1.0,
+    "bible_index": 43,
+    "history_ok": 100,
+    "grounded": 0,
+    "invented_share": 0.571,
+    "conflicts": [],
+    "arranged": [
+     "S1E6-04"
+    ],
+    "out_of_order": [],
+    "jesus_words": {
+     "verbatim": 1,
+     "paraphrase": 7,
+     "merged": 1,
+     "invented": 0,
+     "unknown": 3
+    },
+    "jesus_gospel_share": 1.0,
+    "high_confidence_share": 0.857
+   }
+  },
+  {
+   "season": 1,
+   "episode": 7,
+   "title": "Invitations",
+   "release_date": "2019-11-26",
+   "synopsis_source": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+   "scenes": [
+    {
+     "id": "S1E7-01",
+     "order": 1,
+     "description": "Prologue: in the wilderness, Moses makes a bronze serpent on a pole.",
+     "description_ja": "プロローグ：荒野で、モーセが青銅の蛇を作って竿に掛ける。",
+     "label": "scripture",
+     "bb_label": "scripture",
+     "refs": [
+      "Num.21.4-9"
+     ],
+     "closeness": "close",
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists Numbers 21:4-9 as dramatized in S1E7"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-seven",
+       "note": "Peter T. Chattaway, recap of S1E7 (2020-07-09)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Numbers 21. Jesus refers to this event in John 3:14, which the episode builds toward.",
+     "note_ja": "民数記21章の出来事です。イエスはヨハネ3:14でこの出来事に触れており、回全体がそこへ向かいます。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-seven",
+      "dated": "2020-07-09",
+      "note": "Recap: a 13th-century BC prologue where Moses makes the bronze serpent and Joshua objects (the recap notes the real site is east of the Dead Sea, not Sinai)."
+     }
+    },
+    {
+     "id": "S1E7-02",
+     "order": 2,
+     "description": "Gaius takes Matthew out to celebrate a promotion.",
+     "description_ja": "ガイウスが、昇進したマタイを祝って連れ出す。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": true,
+     "note": "Added.",
+     "note_ja": "創作です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": []
+    },
+    {
+     "id": "S1E7-03",
+     "order": 3,
+     "description": "Nicodemus advises Quintus not to go after Jesus, warning that persecution would only spread his movement.",
+     "description_ja": "ニコデモはクィントゥスに、イエスを追うのはやめたほうがよい、迫害すればかえって広まると助言する。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-seven",
+       "note": "Peter T. Chattaway, recap of S1E7 (2020-07-09)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Added.",
+     "note_ja": "創作です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-seven",
+      "dated": "2020-07-09",
+      "note": "Recap: Nicodemus advises Quintus against going after Jesus."
+     }
+    },
+    {
+     "id": "S1E7-04",
+     "order": 4,
+     "description": "Matthew makes an awkward visit to his estranged mother.",
+     "description_ja": "マタイが、疎遠になっていた母をぎこちなく訪ねる。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [
+      "Mrk.2.14"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-seven",
+       "note": "Peter T. Chattaway, recap of S1E7 (2020-07-09)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Added. Mark calls him Levi son of Alphaeus (Mark 2:14); his family story is imagined.",
+     "note_ja": "創作です。マルコは彼をアルパヨの子レビと呼んでいます（マルコ2:14）。家族の話は想像です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-seven",
+      "dated": "2020-07-09",
+      "note": "Recap: the awkward visit to his mother after his estrangement from his family."
+     }
+    },
+    {
+     "id": "S1E7-05",
+     "order": 5,
+     "description": "At night Jesus talks with Nicodemus: being born again, the wind, the bronze serpent, God so loved the world.",
+     "description_ja": "夜、イエスがニコデモと語る。新しく生まれること、風、青銅の蛇、そして神が世を愛してひとり子を与えたこと。",
+     "label": "scripture",
+     "bb_label": "scripture",
+     "refs": [
+      "Jhn.3.1-21",
+      "Jhn.2.23"
+     ],
+     "closeness": "close",
+     "transposition": null,
+     "arranged": true,
+     "creed_checks": [
+      {
+       "id": "ni5",
+       "answer": null,
+       "drafter_suggests": null,
+       "note": "Check that 'the Son of Man must be lifted up' (Jhn 3:14) is kept."
+      }
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists John 3:1-21 as dramatized in S1E7"
+      },
+      {
+       "url": "https://faithalone.org/blog/does-the-chosen-contradict-scripture-at-times/",
+       "note": "Bob Wilkin, Grace Evangelical Society, 2024-08-19: objects to an added line of Jesus at about 30:14"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-seven",
+       "note": "Peter T. Chattaway, recap of S1E7 (2020-07-09)"
+      }
+     ],
+     "confidence": "medium",
+     "needs_viewer_check": false,
+     "note": "John 3:1-21. Chattaway reports that the talk follows John 3:1-18 closely and skips verses 19-21. The show sets it in Capernaum, while John places it in Jerusalem at Passover (John 2:23).",
+     "note_ja": "ヨハネ3:1-21の場面です。チャタウェイによると、会話はヨハネ3:1-18にかなり忠実で、19-21節は省かれています。ドラマの舞台はカペナウムですが、ヨハネは過越の祭りのエルサレムでの出来事としています（ヨハネ2:23）。",
+     "timestamp": "about 30:14 (one line, per Wilkin)",
+     "duration_min": null,
+     "chronology": {
+      "harmony": "robertson-1922",
+      "harmony_section": 32,
+      "harmony_title": "The interview of Nicodemus with Jesus (John 2:23-3:21)",
+      "out_of_order": true
+     },
+     "jesus_words": [
+      {
+       "saying": "Jesus replied, “Truly, truly, I tell you, no one can see the kingdom of God unless he is born again.",
+       "saying_ja": "イエスは答えられた。「まことに、まことに、あなたに告げます。人は新しく生まれなければ、神の国を見ることはできません。」",
+       "ref": "Jhn.3.3",
+       "kind": "paraphrase",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-seven",
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "Jesus answered, “Truly, truly, I tell you, no one can enter the kingdom of God unless he is born of water and the Spirit. Flesh is born of flesh, but spirit is born of the Spirit. Do not be amazed that I said, ‘You must be born again. ...",
+       "saying_ja": "イエスは答えられた。「まことに、まことに、あなたに告げます。人は水と霊から生まれなければ、神の国に入ることはできません。 肉から生まれるものは肉であり、霊から生まれるものは霊です。 『あなたがたは新しく生まれなければならない』と私が言ったことを、不思議に思ってはなりません。 ...",
+       "ref": "Jhn.3.5-8",
+       "kind": "unknown",
+       "needs_viewer_check": true,
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "Just as Moses lifted up the snake in the wilderness, so the Son of Man must be lifted up, that everyone who believes in Him may have eternal life.",
+       "saying_ja": "モーセが荒野で蛇を上げたように、人の子も上げられなければなりません。 それは、この方を信じる者がだれも滅びることなく、永遠の命を持つためです。",
+       "ref": "Jhn.3.14-15",
+       "kind": "paraphrase",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-seven",
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "For God so loved the world that He gave His one and only Son, that everyone who believes in Him shall not perish but have eternal life. For God did not send His Son into the world to condemn the world, but to save the world through Him. Whoever believes in Him is not condemned, but whoever does not believe has already been condemned, because he has not believed in the name of God’s one and only Son.",
+       "saying_ja": "神は世をこれほどまでに愛し、そのひとり子をお与えになりました。それは、この方を信じる者がだれも滅びることなく、永遠の命を持つためです。 神が御子を世に遣わされたのは、世を裁くためではなく、御子を通して世が救われるためです。 御子を信じる者は裁かれません。信じない者はすでに裁かれています。神のひとり子の名を信じていないからです。",
+       "ref": "Jhn.3.16-18",
+       "kind": "paraphrase",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-seven",
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "Asks Nicodemus what his heart tells him",
+       "saying_ja": "ニコデモに、心が何と告げているかを尋ねる",
+       "ref": null,
+       "kind": "invented",
+       "needs_viewer_check": true,
+       "source": "https://faithalone.org/blog/does-the-chosen-contradict-scripture-at-times/",
+       "timestamp": "about 30:14"
+      }
+     ],
+     "cross_checks": [
+      {
+       "item": "x-jhn-3-18",
+       "theme": "judgment",
+       "ref": "Jhn.3.18",
+       "answer": null,
+       "drafter_suggests": "yes",
+       "note": "Chattaway reports the talk follows John 3:1-18 closely; check that 3:18 is kept."
+      }
+     ],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-seven",
+      "dated": "2020-07-09",
+      "note": "Recap: the night talk follows John 3:1-18 closely, including new birth and the bronze serpent, and skips 3:19-21. It is set in Capernaum, while John places it in Jerusalem. John is shown eavesdropping."
+     }
+    },
+    {
+     "id": "S1E7-06",
+     "order": 6,
+     "description": "Nicodemus kneels and kisses Jesus' hand, but declines his invitation to follow; Jesus answers with Psalm 2:12.",
+     "description_ja": "ニコデモはひざまずいてイエスの手に口づけするが、従うようにとの招きは断る。イエスは詩篇2:12の言葉で応える。",
+     "label": "plausible",
+     "bb_label": "added",
+     "refs": [
+      "Jhn.7.50-51",
+      "Jhn.19.39",
+      "Psa.2.12"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-seven",
+       "note": "Peter T. Chattaway, recap of S1E7 (2020-07-09)"
+      }
+     ],
+     "confidence": "medium",
+     "needs_viewer_check": false,
+     "note": "John does not record how Nicodemus responded that night; he appears later defending Jesus (John 7:50-51) and helping bury him (John 19:39). A Nicodemus who honours Jesus but does not yet follow fits that slow portrait. The Wikipedia summary, which says he worships Jesus, is corrected here from the recap.",
+     "note_ja": "ヨハネはその夜ニコデモがどう応えたかを書いていません。後でイエスを弁護し（ヨハネ7:50-51）、埋葬を手伝います（ヨハネ19:39）。イエスを敬いながらも、まだ従わないニコデモは、このゆっくりした変化の描き方に合っています。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-seven",
+      "dated": "2020-07-09",
+      "note": "Recap: Nicodemus kneels (on 'holy ground'), declines Jesus' call to follow, the first in the series to do so; at farewell he kisses Jesus' hand and Jesus replies with Psalm 2:12. No 'Son of God' declaration is reported."
+     }
+    },
+    {
+     "id": "S1E7-07",
+     "order": 7,
+     "description": "Next morning Jesus finds Matthew at his tax booth and says, Follow me; Matthew gets up and follows.",
+     "description_ja": "翌朝、イエスが収税所のマタイを見つけ自分について来るよう招き、マタイは立ち上がって従う。",
+     "label": "scripture",
+     "bb_label": "scripture",
+     "refs": [
+      "Mat.9.9",
+      "Mrk.2.14",
+      "Luk.5.27-28"
+     ],
+     "closeness": "close",
+     "transposition": null,
+     "arranged": true,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists Matthew 9:9, Mark 2:14, Luke 5:27-28 as dramatized in S1E7"
+      },
+      {
+       "url": "https://faithalone.org/blog/does-the-chosen-contradict-scripture-at-times/",
+       "note": "Wilkin notes Matthew stands when called while Matt 9:9 has him sitting, and objects to an added line of Jesus, both at about 33:01"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-seven",
+       "note": "Peter T. Chattaway, recap of S1E7 (2020-07-09)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Matthew 9:9. The Gospels do not tie it to the morning after Nicodemus; the two events are placed back to back by the show. Wilkin notes that Matthew is standing when called, while Matthew 9:9 says he was sitting (relayed; he calls it minor).",
+     "note_ja": "マタイ9:9の場面です。福音書はこれをニコデモとの夜の翌朝とは結びつけていません。二つの出来事を続けて置いたのはドラマです。 ウィルキンは、召される時マタイが立っているが、マタイ9:9では座っていたと指摘しています（本人も小さな点としています）。",
+     "timestamp": "about 33:01 (per Wilkin)",
+     "duration_min": null,
+     "chronology": {
+      "harmony": "robertson-1922",
+      "harmony_section": 47,
+      "harmony_title": "The call of Matthew (Levi) and his reception (Mark 2:13-17)",
+      "out_of_order": false
+     },
+     "jesus_words": [
+      {
+       "saying": "As Jesus went on from there, He saw a man named Matthew sitting at the tax booth. “Follow Me, He told him, and Matthew got up and followed Him.",
+       "saying_ja": "イエスはそこから進んで行き、マタイという人が収税所に座っているのをご覧になった。そして、「私について来なさい」と言われた。するとマタイは立ち上がり、イエスに従った。",
+       "ref": "Mat.9.9",
+       "kind": "unknown",
+       "needs_viewer_check": true,
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "Tells Peter, who objects, that things will now be different from what he is used to",
+       "saying_ja": "反対するペテロに、今までと違うことに慣れるよう言う",
+       "ref": null,
+       "kind": "invented",
+       "needs_viewer_check": false,
+       "source": "https://faithalone.org/blog/does-the-chosen-contradict-scripture-at-times/",
+       "timestamp": "about 33:01"
+      },
+      {
+       "saying": "Tells Matthew to host a dinner that night and to keep his tablet",
+       "saying_ja": "マタイに、今夜食事会を開き、書き板は手放さないようにと言う",
+       "ref": null,
+       "kind": "invented",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-seven",
+       "note": "Recap: added."
+      }
+     ],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-seven",
+      "dated": "2020-07-09",
+      "note": "Recap: the next morning Jesus calls 'Matthew son of Alphaeus' at his tax booth and Matthew follows at once; when Simon objects, Jesus says 'get used to different'."
+     }
+    }
+   ],
+   "tally": {
+    "scenes": 7,
+    "counts": {
+     "scripture": 3,
+     "transposed": 0,
+     "historical": 0,
+     "plausible": 1,
+     "invented": 3,
+     "conflicts": 0
+    },
+    "bb_labels": {
+     "scripture": 3,
+     "added": 4,
+     "conflicts": 0
+    },
+    "needs_viewer_check": 1,
+    "scripture_share": 0.429,
+    "faithfulness": 1.0,
+    "bible_index": 43,
+    "history_ok": 100,
+    "grounded": 25,
+    "invented_share": 0.429,
+    "conflicts": [],
+    "arranged": [
+     "S1E7-05",
+     "S1E7-07"
+    ],
+    "out_of_order": [
+     "S1E7-05"
+    ],
+    "jesus_words": {
+     "verbatim": 0,
+     "paraphrase": 3,
+     "merged": 0,
+     "invented": 3,
+     "unknown": 2
+    },
+    "jesus_gospel_share": 0.5,
+    "high_confidence_share": 0.714
+   }
+  },
+  {
+   "season": 1,
+   "episode": 8,
+   "title": "I Am He",
+   "release_date": "2019-11-26",
+   "synopsis_source": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+   "scenes": [
+    {
+     "id": "S1E8-01",
+     "order": 1,
+     "description": "Prologue: Jacob and his sons dig a well near Shechem.",
+     "description_ja": "プロローグ：ヤコブと息子たちが、シケムの近くで井戸を掘る。",
+     "label": "plausible",
+     "bb_label": "added",
+     "refs": [
+      "Gen.33.18-19",
+      "Jhn.4.5-6",
+      "Jhn.4.12"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Jacob%27s_Well",
+       "note": "Jacob's Well near Nablus (Wikipedia)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists Genesis 33:19 as dramatized in S1E8"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+       "note": "Peter T. Chattaway, recap of S1E8 (2020-07-17)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Genesis tells of Jacob buying land at Shechem; John 4 says Jacob gave the well. Genesis does not describe the digging. The traditional site near Nablus is still shown today.",
+     "note_ja": "創世記には、ヤコブがシケムで土地を買ったことが書かれています。ヨハネ4章には、ヤコブがこの井戸を与えたとあります。掘る場面は創世記にはありません。ナブルス近くに伝統的な場所が今も残っています。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+      "dated": "2020-07-17",
+      "note": "Recap: Jacob and his sons dig a well on land bought near Shechem (1952 BC in the show's timeline)."
+     }
+    },
+    {
+     "id": "S1E8-02",
+     "order": 2,
+     "description": "A Samaritan woman, Photina, carries water alone in the heat, worn down by her life.",
+     "description_ja": "サマリアの女性フォティナが、暑い中ひとりで水をくむ。人生に疲れ果てている。",
+     "label": "plausible",
+     "bb_label": "added",
+     "refs": [
+      "Jhn.4.6-7"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Photini",
+       "note": "Photini, the Orthodox tradition's name for the Samaritan woman (Wikipedia)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+       "note": "Peter T. Chattaway, recap of S1E8 (2020-07-17)"
+      }
+     ],
+     "confidence": "medium",
+     "needs_viewer_check": false,
+     "note": "John says she came at about noon (John 4:6-7). Her name comes from Orthodox tradition (Photini); her inner life is imagined.",
+     "note_ja": "ヨハネによると、彼女が来たのは昼ごろでした（ヨハネ4:6-7）。名前は正教会の伝承（フォティニ）からです。心の内の描写は想像です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+      "dated": "2020-07-17",
+      "note": "Recap: Photina goes to the well alone in the heat of the day; shunned, with troubled marriages."
+     }
+    },
+    {
+     "id": "S1E8-03",
+     "order": 3,
+     "description": "At a meal with tax collectors, Jesus answers the Pharisees with Hosea: mercy, not sacrifice.",
+     "description_ja": "取税人たちとの食事の席で、イエスが神が求めるのはいけにえよりもあわれみだというホセア書の言葉でパリサイ人に答える。",
+     "label": "scripture",
+     "bb_label": "scripture",
+     "refs": [
+      "Mat.9.10-13",
+      "Hos.6.6",
+      "Mrk.2.15-17",
+      "Luk.5.29-32"
+     ],
+     "closeness": "close",
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists Matthew 9:10-13, Mark 2:15-17, Luke 5:29-32 as dramatized in S1E8"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+       "note": "Peter T. Chattaway, recap of S1E8 (2020-07-17)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Matthew 9:10-13, quoting Hosea 6:6.",
+     "note_ja": "マタイ9:10-13の場面で、ホセア6:6が引用されます。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": {
+      "harmony": "robertson-1922",
+      "harmony_section": 47,
+      "harmony_title": "The call of Matthew (Levi) and his reception (Mark 2:13-17)",
+      "out_of_order": false
+     },
+     "jesus_words": [
+      {
+       "saying": "On hearing this, Jesus said, “It is not the healthy who need a doctor, but the sick.",
+       "saying_ja": "イエスはこれを聞いて、彼らに言われた。「健康な人に医者は必要ない。必要なのは病人である。",
+       "ref": "Mat.9.12",
+       "kind": "unknown",
+       "needs_viewer_check": true,
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "But go and learn what this means: ‘I desire mercy, not sacrifice.’ For I have not come to call the righteous, but sinners.",
+       "saying_ja": "『私が望むのはあわれみであって、いけにえではない』とはどういう意味か、行って学びなさい。私が来たのは義人を招くためではなく、罪人を悔い改めに招くためである。」",
+       "ref": "Mat.9.13",
+       "kind": "verbatim",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+       "note": "Recap quotes Hosea 6:6 as Jesus' answer.",
+       "text": "bsb/jpnm"
+      }
+     ],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+      "dated": "2020-07-17",
+      "note": "Recap: at the dinner at Matthew's house the Pharisees object to Jesus eating with tax collectors and sinners; Jesus answers with Hosea 6:6, following Matthew 9:13."
+     }
+    },
+    {
+     "id": "S1E8-04",
+     "order": 4,
+     "description": "Shmuel confronts Nicodemus for not condemning Jesus' blasphemy and quotes Daniel 7:13-14 on the Son of Man.",
+     "description_ja": "シュムエルが、イエスの冒涜を非難しないニコデモに詰め寄り、人の子についてのダニエル7:13-14を引用する。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [
+      "Dan.7.13-14"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+       "note": "Peter T. Chattaway, recap of S1E8 (2020-07-17)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Added scene. Shmuel's charge of blasphemy anticipates the Gospels' later charge (Mark 2:7, 14:62-64), and Daniel 7:13-14 is the Son of Man text Jesus himself applies to himself.",
+     "note_ja": "創作の場面です。シュムエルの冒涜という非難は、福音書で後に出てくる非難（マルコ2:7、14:62-64）を先取りしています。ダニエル7:13-14は、イエス自身が自分に当てはめた人の子の箇所です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+      "dated": "2020-07-17",
+      "note": "Recap: Shmuel confronts Nicodemus over failing to condemn blasphemy and quotes Daniel 7:13-14."
+     }
+    },
+    {
+     "id": "S1E8-05",
+     "order": 5,
+     "description": "Jesus heals Simon's mother-in-law at Simon's house.",
+     "description_ja": "イエスがシモンの家で、シモンの姑をいやす。",
+     "label": "scripture",
+     "bb_label": "scripture",
+     "refs": [
+      "Mrk.1.29-31",
+      "Mat.8.14-15",
+      "Luk.4.38-39"
+     ],
+     "closeness": "close",
+     "transposition": null,
+     "arranged": true,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists Mark 1:29-31, Matthew 8:14-15, Luke 4:38-39 as dramatized in S1E8"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+       "note": "Peter T. Chattaway, recap of S1E8 (2020-07-17)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "In Mark this comes early, before the leper, the paralytic and the call of Matthew. The show moves it later.",
+     "note_ja": "マルコではこの出来事はもっと前、重い皮膚病の人、麻痺した人、マタイの召しより前に起きます。ドラマはそれを後に移しています。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": {
+      "harmony": "robertson-1922",
+      "harmony_section": 43,
+      "harmony_title": "He heals Peter's mother-in-law and many others (Mark 1:29-34)",
+      "out_of_order": true
+     },
+     "jesus_words": [
+      {
+       "saying": "and He stood over her and rebuked the fever, and it left her. And she got up at once and began to serve them.",
+       "saying_ja": "イエスが彼女のそばに立って熱を叱ると、熱は去った。彼女はすぐに起き上がり、彼らをもてなした。",
+       "ref": "Luk.4.39",
+       "kind": "paraphrase",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+       "note": "Recap links the line to Luke 4:39.",
+       "text": "bsb/jpnm"
+      }
+     ],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+      "dated": "2020-07-17",
+      "note": "Recap: Jesus heals Simon's mother-in-law on his own initiative, after the dinner, unlike all three Synoptic Gospels."
+     }
+    },
+    {
+     "id": "S1E8-06",
+     "order": 6,
+     "description": "Matthew leaves his post; Quintus posts notices that Jesus is wanted for questioning.",
+     "description_ja": "マタイが職を去り、クィントゥスはイエスを取り調べのため手配する告知を出す。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [
+      "Luk.5.28"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+       "note": "Peter T. Chattaway, recap of S1E8 (2020-07-17)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Matthew leaving everything is in Luke 5:28; the notices are added.",
+     "note_ja": "マタイがすべてを捨てたことはルカ5:28にあります。手配の告知は創作です。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+      "dated": "2020-07-17",
+      "note": "Recap: Matthew leaves his post; Quintus posts signs that Jesus is wanted for questioning (the Wikipedia summary's ban on gatherings is not in the recap)."
+     }
+    },
+    {
+     "id": "S1E8-07",
+     "order": 7,
+     "description": "Nicodemus quietly leaves money for the travelers; Gaius passes Matthew's wealth to his father.",
+     "description_ja": "ニコデモがそっと一行に資金を残し、ガイウスはマタイの財産を父親に渡す。",
+     "label": "invented",
+     "bb_label": "added",
+     "refs": [
+      "Luk.8.3"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": true,
+     "note": "Added. Luke does say supporters funded Jesus' travels from their own means (Luke 8:3).",
+     "note_ja": "創作です。ただ、支援者たちが自分の財産でイエスの旅を支えたことはルカ8:3に書かれています。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": []
+    },
+    {
+     "id": "S1E8-08",
+     "order": 8,
+     "description": "Jesus decides to go through Samaria, and his students are shocked.",
+     "description_ja": "イエスがサマリアを通ると決め、弟子たちは驚く。",
+     "label": "historical",
+     "bb_label": "added",
+     "refs": [
+      "Jhn.4.4",
+      "Jhn.4.9"
+     ],
+     "closeness": null,
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://penelope.uchicago.edu/josephus/ant-20.html",
+       "note": "Josephus, Antiquities 20.118 (Whiston), Galileans attacked passing through Samaria"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+       "note": "Peter T. Chattaway, recap of S1E8 (2020-07-17)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "John says he had to pass through Samaria. Jews and Samaritans avoided each other (John 4:9), and Josephus records Galileans attacked on that road. The students' reaction is added but fits.",
+     "note_ja": "ヨハネは、イエスはサマリアを通らなければならなかったと書いています。ユダヤ人とサマリア人は互いを避けていました（ヨハネ4:9）。ヨセフスは、この道でガリラヤ人が襲われた事件を記録しています。弟子たちの反応は創作ですが、時代に合っています。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": null,
+     "jesus_words": [],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+      "dated": "2020-07-17",
+      "note": "Recap: the disciples protest going through Samaria (three days versus six going around)."
+     }
+    },
+    {
+     "id": "S1E8-09",
+     "order": 9,
+     "description": "At the well Jesus asks Photina for water, offers living water, speaks of true worship and says, I am he; she runs to tell the town.",
+     "description_ja": "井戸でイエスがフォティナに水を求め、生ける水を差し出し、まことの礼拝を語り、自分こそそのメシアだと明かす。彼女は町へ知らせに走る。",
+     "label": "scripture",
+     "bb_label": "scripture",
+     "refs": [
+      "Jhn.4.7-30"
+     ],
+     "closeness": "paraphrase",
+     "transposition": null,
+     "arranged": false,
+     "creed_checks": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/List_of_The_Chosen_episodes",
+       "note": "Wikipedia, List of The Chosen episodes (plot summary)"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Samaritans",
+       "note": "Samaritans and Mount Gerizim (Wikipedia)"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-seasons-one-and-two-scripture",
+       "note": "Peter T. Chattaway, The Chosen scripture index (Substack, updated 2026-11-21): lists John 4:1-42 as dramatized in S1E8"
+      },
+      {
+       "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+       "note": "Peter T. Chattaway, recap of S1E8 (2020-07-17)"
+      }
+     ],
+     "confidence": "high",
+     "needs_viewer_check": false,
+     "note": "Close to John 4:7-30, somewhat shortened. Samaritans worshipped on Mount Gerizim, which is the background to her question about where to worship.",
+     "note_ja": "ヨハネ4:7-30に近く、少し短くした場面です。サマリア人はゲリジム山で礼拝していました。どこで礼拝すべきかという彼女の質問は、その背景から来ています。",
+     "timestamp": null,
+     "duration_min": null,
+     "chronology": {
+      "harmony": "robertson-1922",
+      "harmony_section": 35,
+      "harmony_title": "Jesus in Samaria at Jacob's well and in Sychar (John 4:5-42)",
+      "out_of_order": true
+     },
+     "jesus_words": [
+      {
+       "saying": "When a Samaritan woman came to draw water, Jesus said to her, “Give Me a drink.",
+       "saying_ja": "一人のサマリア人の女が水をくみに来た。イエスは彼女に「水を飲ませてください」と言われた。",
+       "ref": "Jhn.4.7",
+       "kind": "unknown",
+       "needs_viewer_check": true,
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "Jesus answered, “If you knew the gift of God and who is asking you for a drink, you would have asked Him, and He would have given you living water.",
+       "saying_ja": "イエスは答えられた。「もしあなたが神の賜物を知り、また『水を飲ませてください』と言っているのがだれかを知っていたなら、あなたの方からその人に求め、その人はあなたに生ける水を与えたでしょう。」",
+       "ref": "Jhn.4.10",
+       "kind": "unknown",
+       "needs_viewer_check": true,
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "Jesus said to her, “Everyone who drinks this water will be thirsty again. But whoever drinks the water I give him will never thirst. Indeed, the water I give him will become in him a fount of water springing up to eternal life.",
+       "saying_ja": "イエスは答えられた。「この水を飲む者は皆、また渇きます。 しかし、私が与える水を飲む者は、決して再び渇きません。私が与える水は、その人の中で、永遠の命へと湧き上がる水の泉となります。」",
+       "ref": "Jhn.4.13-14",
+       "kind": "unknown",
+       "needs_viewer_check": true,
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "Jesus told her, “Go, call your husband and come back. “I have no husband, the woman replied. Jesus said to her, “You are correct to say that you have no husband. In fact, you have had five husbands, and the man you now have is not your husband. You have spoken truthfully.",
+       "saying_ja": "イエスは「行って、あなたの夫を呼び、ここへ戻って来なさい」と言われた。 女は「私には夫がいません」と答えた。イエスは言われた。「『夫はいません』とは、よく言いました。 あなたには五人の夫がいました。そして今一緒にいる人は、あなたの夫ではありません。あなたの言ったことは本当です。」",
+       "ref": "Jhn.4.16-18",
+       "kind": "paraphrase",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "“Believe Me, woman, Jesus replied, “a time is coming when you will worship the Father neither on this mountain nor in Jerusalem. You worship what you do not know; we worship what we do know, for salvation is from the Jews. But a time is coming and has now come when the true worshipers will worship the Father in spirit and in truth, for the Father is seeking such as these to worship Him. ...",
+       "saying_ja": "イエスは言われた。「婦人よ、私を信じなさい。この山でもエルサレムでもなく、あなたがたが父を礼拝する時が来ます。 あなたがたは知らないものを礼拝しています。私たちは知っているものを礼拝しています。救いはユダヤ人から来るからです。 しかし、まことの礼拝者たちが、霊と真理によって父を礼拝する時が来ます。今がその時です。父はそのような人々を、ご自分を礼拝する者として求めておられるからです。 ...",
+       "ref": "Jhn.4.21-24",
+       "kind": "unknown",
+       "needs_viewer_check": true,
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "Jesus answered, “I who speak to you am He.",
+       "saying_ja": "イエスは彼女に「あなたと話している私が、その者です」と言われた。",
+       "ref": "Jhn.4.26",
+       "kind": "paraphrase",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+       "text": "bsb/jpnm"
+      },
+      {
+       "saying": "Tells Photina she is the first he has told",
+       "saying_ja": "フォティナに、打ち明けたのはあなたが初めてだと言う",
+       "ref": null,
+       "kind": "invented",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+       "note": "Recap: added."
+      },
+      {
+       "saying": "Says that he knows Jacob",
+       "saying_ja": "自分はヤコブを知っていると言う",
+       "ref": null,
+       "kind": "invented",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+       "note": "Recap: an added line echoing John 8:58."
+      },
+      {
+       "saying": "Apologises for how he first spoke to her",
+       "saying_ja": "最初の話し方を彼女にわびる",
+       "ref": null,
+       "kind": "invented",
+       "needs_viewer_check": false,
+       "source": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+       "note": "Recap: added."
+      }
+     ],
+     "cross_checks": [],
+     "confirmed_by": {
+      "source": "Peter T. Chattaway, episode recap (watched the episode)",
+      "url": "https://petertchattaway.substack.com/p/the-chosen-season-one-episode-eight",
+      "dated": "2020-07-17",
+      "note": "Recap: Jesus tells Photina about her husbands, reveals that he is the Messiah and says she is the first he has told; she runs to tell the town. The recap notes the episode reverses the direction of travel (John 4:3) and adds an apology and 'I know Jacob'."
+     }
+    }
+   ],
+   "tally": {
+    "scenes": 9,
+    "counts": {
+     "scripture": 3,
+     "transposed": 0,
+     "historical": 1,
+     "plausible": 2,
+     "invented": 3,
+     "conflicts": 0
+    },
+    "bb_labels": {
+     "scripture": 3,
+     "added": 6,
+     "conflicts": 0
+    },
+    "needs_viewer_check": 1,
+    "scripture_share": 0.333,
+    "faithfulness": 0.933,
+    "bible_index": 31,
+    "history_ok": 100,
+    "grounded": 50,
+    "invented_share": 0.333,
+    "conflicts": [],
+    "arranged": [
+     "S1E8-05"
+    ],
+    "out_of_order": [
+     "S1E8-05",
+     "S1E8-09"
+    ],
+    "jesus_words": {
+     "verbatim": 1,
+     "paraphrase": 3,
+     "merged": 0,
+     "invented": 3,
+     "unknown": 5
+    },
+    "jesus_gospel_share": 0.571,
+    "high_confidence_share": 0.889
+   }
+  }
+ ],
+ "benchmark": "BB-Screen (Biblical Benchmark for screen adaptations); shares ground truth with BB-Text: open-word-study bench/groundtruth/ (creeds.json, cross.json, verse format in bench/FORMAT.md, labels scripture / added / conflicts, review answers yes / no / ambiguous / na)",
+ "bb_labels": {
+  "scripture": "labels scripture, transposed",
+  "added": "labels historical, plausible, invented (graded by support; all are additions to the text)",
+  "conflicts": "label conflicts"
+ },
+ "checks": {
+  "creed_checks": "ids from bench/groundtruth/creeds.json (ap1-ap12, ni1-ni8)",
+  "cross_checks": "themes from bench/groundtruth/cross.json (sin, repentance, cross, christ-alone, judgment)",
+  "answer": "yes | no | ambiguous | na, given by a person; null until then. drafter_suggests is the AI drafter's guess from the plot summary, never an answer. A no is a question for church discernment, never a verdict.",
+  "groundtruth_version": "2026-11-25.2",
+  "cross_item": "when a scene renders a verse that has an item in cross.json, the check carries that item id (e.g. x-jhn-3-18) so text and screen answers can be compared item by item",
+  "ap5": "creeds.json has no check for ap5 on purpose (no_check); a scene answer there is na or carries a note"
+ },
+ "removed_scenes": [
+  {
+   "id": "S1E4-03",
+   "reason": "Removed 2026-11-25: Chattaway's recap says John is kept offscreen until the last scene and the series never shows him baptizing; the preaching is only described by the Pharisees (now in S1E4-02).",
+   "description": "John the Baptizer preaches repentance and baptizes at the Jordan."
+  }
+ ],
+ "confirmation": "needs_viewer_check is false where an independent recap by a critic who watched the episode (Peter T. Chattaway, Substack, 2020, revised since) confirms the scene as described; confirmed_by names it. Descriptions were corrected to the recap where it differs from the Wikipedia summary. Scene ids are stable; a removed scene keeps its id in removed_scenes. Still true where nothing confirms the scene.",
+ "watched_by_project": false
+}

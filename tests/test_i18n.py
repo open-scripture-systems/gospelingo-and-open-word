@@ -168,7 +168,7 @@ class StringsFileTests(unittest.TestCase):
 
 @unittest.skipUnless(BUILT, 'site/ not built; run scripts/build_site.py')
 class BuiltLanguageTests(unittest.TestCase):
-    PAGES = ['', 'tools', 'projects', 'join', 'read', 'why', 'sources', 'updates', 'lab', 'lab/translation-benchmark', 'lab/translation-system',
+    PAGES = ['', 'tools', 'projects', 'screen-guide', 'join', 'read', 'why', 'sources', 'updates', 'lab', 'lab/translation-benchmark', 'lab/translation-system',
              'languages', 'lessons', 'tract', 'revival', 'reader', 'word-study', 'hebrew', 'wheel', 'compare', 'companion', 'workbench', 'lens',
              'finder', 'factbook', 'jpnm-review']
 

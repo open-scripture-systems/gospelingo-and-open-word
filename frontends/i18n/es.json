@@ -1190,7 +1190,73 @@
   "Press a Greek word to see what it is and where else it stands in this verse.": "Presiona una palabra griega para ver qué es y en qué otro lugar de este versículo aparece.",
   "Pause the ring": "Detener el anillo",
   "Turn the ring": "Girar el anillo",
-  "This word stands once in this verse.": "Esta palabra aparece una vez en este versículo."
+  "This word stands once in this verse.": "Esta palabra aparece una vez en este versículo.",
+  "Screen Guide": "Guía de pantalla",
+  "The Chosen and Testament scene by scene: what comes from the Bible, what history supports and what was invented. Not affiliated with the makers of either series.": "The Chosen y Testament escena por escena: qué viene de la Biblia, qué respalda la historia y qué fue inventado. Sin afiliación con los creadores de ninguna de las dos series.",
+  "Series about Jesus and the apostles mix what the Bible says with what the makers imagined. This guide goes through The Chosen and Testament scene by scene and says which is which, with the Bible passage for each scene.": "Las series sobre Jesús y los apóstoles mezclan lo que dice la Biblia con lo que imaginaron sus creadores. Esta guía recorre The Chosen y Testament escena por escena y dice qué es cada cosa, con el pasaje bíblico de cada escena.",
+  "Use it on your phone while you watch. It is built from published reviews, plot summaries and scripture indexes, not from the episodes themselves, so if the screen differs from this guide, the screen is right.": "Úsala en tu teléfono mientras ves la serie. Está hecha a partir de reseñas publicadas, resúmenes de la trama e índices de pasajes bíblicos, no de los episodios mismos; por eso, si la pantalla difiere de esta guía, la pantalla tiene la razón.",
+  "This guide is not affiliated with, endorsed by or sponsored by The Chosen, 5&2 Studios, the Come and See Foundation, Angel Studios, Roarlight, or anyone else who makes or distributes the series named here. The series names are used only to say which series a scene belongs to.": "Esta guía no está afiliada a The Chosen, 5&2 Studios, la Come and See Foundation, Angel Studios, Roarlight ni a ninguna otra persona u organización que produzca o distribuya las series mencionadas aquí, y ninguna de ellas la respalda ni la patrocina. Los nombres de las series se usan solo para indicar a qué serie pertenece cada escena.",
+  "Series": "Serie",
+  "Season": "Temporada",
+  "Episode": "Episodio",
+  "The Chosen": "The Chosen",
+  "Testament": "Testament",
+  "The whole season": "Toda la temporada",
+  "Made by:": "Producida por:",
+  "5&2 Studios (Dallas Jenkins); earlier seasons with VidAngel and Angel Studios": "5&2 Studios (Dallas Jenkins); las primeras temporadas, con VidAngel y Angel Studios",
+  "Roarlight (Paul Syrstad, creator and director); distributed by Angel Studios": "Roarlight (Paul Syrstad, creador y director); distribuida por Angel Studios",
+  "What the labels mean": "Qué significan las etiquetas",
+  "From the Bible": "De la Biblia",
+  "From the Bible, new setting": "De la Biblia, en otro contexto",
+  "Supported by history": "Respaldado por la historia",
+  "Invented, fits the time": "Inventado, acorde con la época",
+  "Invented": "Inventado",
+  "Differs from the Bible or history": "Difiere de la Biblia o de la historia",
+  "Shows a Bible passage.": "Muestra un pasaje de la Biblia.",
+  "A Bible event moved to another time, language or place.": "Un hecho de la Biblia trasladado a otra época, idioma o lugar.",
+  "Not in the Bible, but supported by sources of the time or by research.": "No está en la Biblia, pero lo respaldan fuentes de la época o la investigación.",
+  "Invented, but fits the period and the way the Bible tells it.": "Inventado, pero acorde con la época y con la manera en que lo cuenta la Biblia.",
+  "Added by the makers; not in the Bible or in sources of the time.": "Añadido por los creadores; no está en la Biblia ni en fuentes de la época.",
+  "Goes against what the Bible says or what historians hold.": "Va en contra de lo que dice la Biblia o de lo que sostienen los historiadores.",
+  "An invented scene is not a mistake. It is where the makers imagined what the Bible does not say.": "Una escena inventada no es un error. Es donde los creadores imaginaron lo que la Biblia no dice.",
+  "Loading the scenes.": "Cargando las escenas.",
+  "What to look for while you watch": "En qué fijarte mientras ves la serie",
+  "How Jesus's words are spoken here:": "Cómo se dicen aquí las palabras de Jesús:",
+  "Close to the text": "Cercano al texto",
+  "A paraphrase of the text": "Una paráfrasis del texto",
+  "Loosely told": "Contado con libertad",
+  "Order or place changed": "Orden o lugar cambiado",
+  "Confidence: high": "Confianza: alta",
+  "Confidence: medium": "Confianza: media",
+  "Confidence: low": "Confianza: baja",
+  "Confirmed by a review": "Confirmado por una reseña",
+  "Told as a flashback": "Contado como un recuerdo",
+  "The series tells it in a different order.": "La serie lo cuenta en otro orden.",
+  "Jesus's words (Gospel text: Berean Standard Bible)": "Palabras de Jesús (texto del Evangelio, en inglés: Berean Standard Bible)",
+  "As written": "Tal como está escrito",
+  "Paraphrased": "Parafraseado",
+  "Combined": "Combinado",
+  "Added line": "Frase añadida",
+  "Sources": "Fuentes",
+  "This episode is not ready yet.": "Este episodio todavía no está listo.",
+  "Not one episode: what is true across the season.": "No es un solo episodio: lo que vale para toda la temporada.",
+  "Scenes by label": "Escenas por etiqueta",
+  "Scenes": "Escenas",
+  "The scenes could not be loaded.": "No se pudieron cargar las escenas.",
+  "Reload the page": "Recargar la página",
+  "The guide could not be loaded. Reload the page, or try a newer browser.": "No se pudo cargar la guía. Recarga la página o prueba con un navegador más reciente.",
+  "Jesus in this season: how close to the Gospels": "Jesús en esta temporada: qué tan cerca de los Evangelios",
+  "Where it follows the Gospels": "Dónde sigue a los Evangelios",
+  "What it adds": "Lo que añade",
+  "How this guide was made": "Cómo se hizo esta guía",
+  "Scenes follow the plot summaries on English Wikipedia, compared with the episode reviews of film critic Peter T. Chattaway, who watched each episode. A scene his review confirms is marked \"Confirmed by a review\".": "Las escenas siguen los resúmenes de la trama de Wikipedia en inglés, comparados con las reseñas de cada episodio del crítico de cine Peter T. Chattaway, quien vio cada episodio. Una escena que su reseña confirma lleva la marca “Confirmado por una reseña”.",
+  "Which Bible passage a scene shows comes first from Chattaway's scripture index, compared with the text. The order of events is compared with A. T. Robertson's harmony of the Gospels (1922). \"Jesus's words\" lists the Gospel sayings for the scene.": "El pasaje bíblico que muestra cada escena se toma primero del índice de pasajes de Chattaway, comparado con el texto. El orden de los hechos se compara con la armonía de los Evangelios de A. T. Robertson (1922). “Palabras de Jesús” enumera los dichos de los Evangelios que corresponden a la escena.",
+  "Testament (made by Roarlight, distributed by Angel Studios, 2025, Season 1, eight episodes) sets the Book of Acts in Salem, an invented city that looks like modern Britain. The modern clothes and streets are the makers' deliberate choice. Here \"faithful\" means faithful to the events and teaching that Acts records. Scene order and Bible passages come from published reviews (Bible Films Blog by Matt Page, The Bible Artist by Kevin Keating), the Christianity Today review and the distributor's own episode summaries. The labels and the points to look for were added by this guide.": "Testament (producida por Roarlight, distribuida por Angel Studios, 2025, temporada 1, ocho episodios) sitúa el libro de Hechos en Salem, una ciudad inventada que se parece a la Gran Bretaña actual. La ropa y las calles modernas son una decisión deliberada de los creadores. Aquí “fiel” significa fiel a los hechos y a la enseñanza que registra Hechos. El orden de las escenas y los pasajes bíblicos provienen de reseñas publicadas (Bible Films Blog, de Matt Page; The Bible Artist, de Kevin Keating), de la reseña de Christianity Today y de los resúmenes de episodios de la propia distribuidora. Las etiquetas y los puntos en los que fijarse los añadió esta guía.",
+  "\"Confidence\" is how sure the label is. Bible references open this site's Reader (Berean Standard Bible, public domain).": "“Confianza” indica qué tan segura es la etiqueta. Las referencias bíblicas abren el Lector de este sitio (Berean Standard Bible, en inglés, de dominio público).",
+  "The scene descriptions are written in our own words. This page has no dialogue transcripts, images or video from the series. Jesus's words from the Gospels are given in the Berean Standard Bible (public domain), not in the words the series uses. A line Jesus says that the Gospels do not have is summarized in a few words, with the review that reports it in its sources.": "Las descripciones de las escenas están escritas con nuestras propias palabras. Esta página no tiene transcripciones de diálogos, imágenes ni video de las series. Las palabras de Jesús tomadas de los Evangelios se dan según la Berean Standard Bible (en inglés, de dominio público), no con las palabras que usa la serie. Una frase que Jesús dice y que los Evangelios no tienen se resume en pocas palabras, y la reseña que la recoge aparece entre sus fuentes.",
+  "If what you see on screen differs from this guide, please tell us with the Feedback button.": "Si lo que ves en pantalla difiere de esta guía, cuéntanoslo con el botón Comentarios.",
+  "Sources and thanks": "Fuentes y agradecimientos",
+  "Each scene's own historical sources (Josephus, the Mishnah, excavation reports and others) are listed under \"Sources\" on the scene.": "Las fuentes históricas propias de cada escena (Josefo, la Mishná, informes de excavaciones y otras) aparecen bajo “Fuentes” en la escena."
  },
  "patterns": [
   [
@@ -1392,6 +1458,26 @@
   [
    "^This word stands (\\d+) times in this verse\\.$",
    "Esta palabra aparece $1 veces en este versículo."
+  ],
+  [
+   "^Scene (\\d+)$",
+   "Escena $1"
+  ],
+  [
+   "^about (\\d+:\\d+)$",
+   "hacia el minuto $1"
+  ],
+  [
+   "^Season (\\d+), episode (\\d+)$",
+   "Temporada $1, episodio $2"
+  ],
+  [
+   "^Section (\\d+) of Robertson's harmony of the Gospels$",
+   "Sección $1 de la armonía de los Evangelios de Robertson"
+  ],
+  [
+   "^(\\d+) of (\\d+) scenes of this season match a review by a critic who watched the episode\\.$",
+   "$1 de las $2 escenas de esta temporada coinciden con la reseña de un crítico que vio el episodio."
   ]
  ],
  "books": {
@@ -1727,7 +1813,8 @@
    "word-study": "Estudio de palabras",
    "workbench": "Mesa de trabajo del pasaje",
    "workshop": "Open Word",
-   "workspace": "Espacio de estudio"
+   "workspace": "Espacio de estudio",
+   "screen-guide": "Guía de pantalla"
   },
   "titles": {
    "": "Open Scripture Systems | Abrir las Escrituras, para cualquier idioma",
@@ -1751,7 +1838,8 @@
    "tract": "Una tarjeta para un nuevo amigo | Open Scripture Systems",
    "why": "Por qué construimos cada proyecto | Open Scripture Systems",
    "workshop": "Open Word | Un espacio de estudio gratuito para la Biblia en griego y hebreo",
-   "workspace": "Espacio de estudio | Open Word"
+   "workspace": "Espacio de estudio | Open Word",
+   "screen-guide": "Guía de pantalla: The Chosen y Testament, escena por escena | Open Scripture Systems"
   },
   "descriptions": {
    "": "Abrir las Escrituras, para cualquier idioma. Open Scripture Systems es un grupo de ministerio digital de software e idiomas que construye herramientas de código abierto para equipar al cuerpo de Cristo a conectarse por encima de las barreras del idioma. Gratuito y abierto. Comenzamos con el japonés.",
@@ -1787,7 +1875,8 @@
    "word-study": "Cualquier palabra del Nuevo Testamento griego: dónde aparece, sus formas, y cómo la vierten las traducciones abiertas al inglés.",
    "workbench": "Cualquier capítulo del Nuevo Testamento palabra por palabra: palabras poco frecuentes, palabras repetidas, y dónde difieren las ediciones griegas.",
    "workshop": "Open Word es un espacio de estudio gratuito para la Biblia junto a su griego y su hebreo. Sin cuenta, sin costo. Cada fuente y su licencia aparecen en la página de fuentes.",
-   "workspace": "Un espacio de estudio gratuito para el Nuevo Testamento: japonés (Kougo-yaku, Bungo-yaku, el borrador de la Biblia Denmo en japonés moderno, el borrador de la Freedom Bible), griego con gramática, inglés, un léxico y estudio de palabras, lado a lado en mosaicos que puedes arrastrar."
+   "workspace": "Un espacio de estudio gratuito para el Nuevo Testamento: japonés (Kougo-yaku, Bungo-yaku, el borrador de la Biblia Denmo en japonés moderno, el borrador de la Freedom Bible), griego con gramática, inglés, un léxico y estudio de palabras, lado a lado en mosaicos que puedes arrastrar.",
+   "screen-guide": "Una guía escena por escena de The Chosen y Testament para quienes las ven: qué viene de la Biblia, qué respalda la historia y qué fue inventado, con el pasaje bíblico y las fuentes de cada escena. Sin afiliación con los creadores de ninguna de las dos series."
   },
   "ogAlt": {
    "gospelingo": "Gospelingo: la obra del Reino en cualquier idioma",
