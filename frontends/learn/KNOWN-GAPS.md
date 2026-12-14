@@ -20,7 +20,7 @@ Plain list of what is thin or unchecked, so a volunteer can find it. The page fo
   in Japanese (`scripts/learn_pack.py`, `READING`).
 - **The speaking phrases, their romaji and the lesson notes are the Gospel Japanese pack's draft**; no native speaker has
   checked them. Each one shows "Draft" in the app.
-- **"Study this verse in Open Word" opens the Study Workspace, not the verse.** The workspace address takes a word
+- **"Study this verse in Open Bible" opens the Study Workspace, not the verse.** The workspace address takes a word
   (`?word=`) or a shared study, not a verse.
 - **Fill the gap in romaji or hiragana**: where a word is read differently inside its piece, the whole piece is the gap.
 - **Voice memos cannot be sent yet.** The form address in `check.json` is empty. When it is filled (`voice_form`, with

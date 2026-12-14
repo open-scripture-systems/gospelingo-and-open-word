@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The link-preview cards (og:image, 1200 by 630) of Gospelingo, Open Word and the group, one per language.
+"""The link-preview cards (og:image, 1200 by 630) of Gospelingo, Open Bible and the group, one per language.
 
-Each card is the product's own mark (frontends/brand: the ring with a G for Gospelingo, the ring with an O for Open Word,
+Each card is the product's own mark (frontends/brand: the ring with a G for Gospelingo, the ring with an O for Open Bible,
 the plain ring for the group), the product's name, its tagline and one line under it, in navy on paper, the same layout
 family as the group's English card (og-image.png, which this script leaves alone). The text is outlined from open fonts
 (SIL Open Font License) with HarfBuzz (hb-shape) and fontTools, so the SVG shows the same everywhere, and rsvg-convert
@@ -33,7 +33,7 @@ PAPER, NAVY = '#fbfaf7', '#1f3a5f'  # the group card's own paper and ink (og-ima
 MARK = {'gospelingo': 'mark-g.svg', 'openword': 'mark-o.svg', 'oss': 'oss-mark-sm.svg'}
 NAME = {
     'gospelingo': {'en': 'Gospelingo', 'ja': 'ゴスペリンゴ', 'es': 'Gospelingo', 'zh': 'Gospelingo'},
-    'openword': {'en': 'Open Word', 'ja': 'みんなのみことば', 'es': 'Open Word', 'zh': 'Open Word'},
+    'openword': {'en': 'Open Bible', 'ja': 'みんなのみことば', 'es': 'Open Bible', 'zh': 'Open Bible'},
     'oss': {'ja': 'みことば工房', 'es': 'Open Scripture Systems', 'zh': 'Open Scripture Systems'},
 }
 # Kentaro's wording, 2026-12-10 18:25 PT, word for word. The group's English card stays the one it has (og-image.png).

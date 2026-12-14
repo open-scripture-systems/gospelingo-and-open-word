@@ -52,7 +52,7 @@ def main():
             print('wait  %s (not published yet)' % p)
             continue
         code, body = get(site + p)
-        ok = code == 200 and (not p.endswith('/') and '?' not in p and p != '' or ('Open Word' in body or 'Open Logos' in body or 'Word of God Workshop' in body or 'みことば工房' in body or 'Open Word Study' in body) or 'Freedom Bible' in body)
+        ok = code == 200 and (not p.endswith('/') and '?' not in p and p != '' or ('Open Bible' in body or 'Open Logos' in body or 'Word of God Workshop' in body or 'みことば工房' in body or 'Open Word Study' in body) or 'Freedom Bible' in body)
         if ok and p == '' and '--after' in sys.argv:
             ok = 'ows-seo' in body  # the page being served is the new build, not a cached older one
         if p.startswith('ja/') and ok:

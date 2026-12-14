@@ -24,7 +24,7 @@ TOOLS = [
 HOUSE = '<svg class="a2ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg>'
 # The home button: the same icon and word in the same corner of every page (the workspace menu uses the same icon)
 # The demo videos (2026-11-20): held off the site on 2026-11-23 until the professor shown them had seen them; he replied on
-# 2026-11-25 that nothing in them is a problem, so they are back (Kentaro, 2026-11-25). They sit on the Open Word
+# 2026-11-25 that nothing in them is a problem, so they are back (Kentaro, 2026-11-25). They sit on the Open Bible
 # page (workshop/), the tool shelf they were made for. False takes the two figures, the files and the structured data off.
 SHOW_DEMO = True
 
@@ -450,7 +450,7 @@ def build_workspace(site, draft, preview=False, ja='kougo'):
         'document.documentElement.classList.add("owsja")}catch(e){}</script>\n%s'
         % (TITLE['workspace'][0], WS_DESCRIBE, TITLE['workspace'][0], WS_DESCRIBE, SITE_URL, seo('workspace', 'Study Workspace', WS_DESCRIBE)))
     rep('<meta name="twitter:card" content="summary_large_image">\n', '<meta name="twitter:card" content="summary_large_image">\n' + BRAND_HEAD)
-    rep('<span id="brandName">Open Word</span> <span>workspace</span>', '<a href="../" class="wsbrand" style="display:inline-flex;align-items:center;gap:8px">' + brand_mark('../', 26, 'osslogo osslogo-ws') + '<span id="brandName">Open Word</span></a> <span id="brandSub">ワークスペース</span>')
+    rep('<span id="brandName">Open Bible</span> <span>workspace</span>', '<a href="../" class="wsbrand" style="display:inline-flex;align-items:center;gap:8px">' + brand_mark('../', 26, 'osslogo osslogo-ws') + '<span id="brandName">Open Bible</span></a> <span id="brandSub">ワークスペース</span>')
     # A local run loads the design system through two links (frontends/workspace/tokens.css and components.css point at
     # design/); the site carries both inline, like every other page.
     rep('<link rel="stylesheet" href="tokens.css">\n<link rel="stylesheet" href="components.css">\n<link rel="stylesheet" href="app.css">',
@@ -492,7 +492,7 @@ NAME_JA.update({'': 'みことば工房', 'workshop': 'みんなのみことば'
                 'lab': 'ラボ', 'lab/translation-benchmark': '翻訳ベンチマーク', 'lab/translation-system': '翻訳システム'})
 TITLE = {  # folder -> (English title, Japanese title); the brand comes last so the tool name is read first
     '': ('Open Scripture Systems | Opening up Scripture, for any language', 'みことば工房 | どの言語の人にも、聖書を開く'),
-    'workshop': ('Open Word | Free Greek and Hebrew Bible study tools', 'みんなのみことば | 無料の聖書原語スタディ'),
+    'workshop': ('Open Bible | Free Greek and Hebrew Bible study tools', 'みんなのみことば | 無料の聖書原語スタディ'),
     'join': ('Join us | Open Scripture Systems', '参加する | みことば工房'),
     'design': ('Design system | Open Scripture Systems', 'デザインシステム | みことば工房'),
     'lab': ('Lab (beta) | Open Scripture Systems', 'ラボ（ベータ） | みことば工房'),
@@ -511,7 +511,7 @@ TITLE = {  # folder -> (English title, Japanese title); the brand comes last so 
     'why': ('Why we build each project | Open Scripture Systems', 'それぞれの取り組みの理由 | みことば工房'),
     'revival': ('What history shows about revival | Open Scripture Systems', 'リバイバルの歴史から言えること | みことば工房'),
     'jpnm-review': ('Freedom Bible Review | Open Scripture Systems', 'フリーダム・バイブルの訂正案 | みことば工房'),
-    'workspace': ('Study Workspace | Open Word', 'スタディ・ワークスペース | みんなのみことば'),
+    'workspace': ('Study Workspace | Open Bible', 'スタディ・ワークスペース | みんなのみことば'),
 }
 DESCRIBE_JA = {
     'learn': learn_pack.NAME_JA + '：聖書と福音の語学レッスン（無料）。イエス・キリストを指し示す語学コース。ほかの国の言葉で聖書を読み、その言葉を話す友だちと福音について話し、公開されている聖書翻訳の確認を手伝えるように学びます。アカウント不要。下書き。',
@@ -554,19 +554,19 @@ NO_DATA_P = '<p class="a2foot ows-nodata">' + NO_DATA + '</p>\n'
 
 
 def titles(folder, page_title):
-    en, ja = TITLE.get(folder, (page_title + ' | Open Word', NAME_JA.get(folder, page_title) + ' | みんなのみことば'))
+    en, ja = TITLE.get(folder, (page_title + ' | Open Bible', NAME_JA.get(folder, page_title) + ' | みんなのみことば'))
     return en, ja
 
 
 PUBLISHER = {'@type': 'Organization', 'name': 'Open Scripture Systems', 'url': SITE_URL, 'logo': SITE_URL + 'icon-512.png'}
 
-# Which product a page belongs to, for its link preview (Kentaro, 2026-12-10: a shared Gospelingo or Open Word link shows
+# Which product a page belongs to, for its link preview (Kentaro, 2026-12-10: a shared Gospelingo or Open Bible link shows
 # that product's own mark and tagline; the group's pages keep the group's card). The cards: scripts/build_og.py.
 GOSPELINGO_PAGES = ('learn', 'learn/check', 'gospel-japanese')
 OPEN_WORD_PAGES = ('workshop', 'workspace') + tuple(f for f, _, _ in TOOLS)
 OG_ALT = {
     'gospelingo': {'en': 'Gospelingo: Kingdom work in any language', 'ja': 'ゴスペリンゴ：どの言語でも、神の国の働きを'},
-    'openword': {'en': 'Open Word: Seminary-level Bible study, open to every language', 'ja': 'みんなのみことば：神学校レベルの聖書研究を、すべての言語に'},
+    'openword': {'en': 'Open Bible: Seminary-level Bible study, open to every language', 'ja': 'みんなのみことば：神学校レベルの聖書研究を、すべての言語に'},
     'oss': {'en': 'Open Scripture Systems ring logo: the word &quot;word&quot; in Greek, Hebrew, Aramaic and Japanese',
             'ja': 'みことば工房：聖書を、すべての言語にひらく'},
 }
@@ -611,11 +611,11 @@ def seo(folder, page_title, describe_en):
     ld['disambiguatingDescription'] = DESCRIBE_JA[folder]  # the Japanese description, for readers and engines that do not run scripts
     swap = {'t': ja, 'd': DESCRIBE_JA[folder], 'u': url + '?lang=ja', 's': 'みことば工房', 'i': og_image(folder, 'ja')[0]}
     videos = ''
-    if folder == 'workshop' and SHOW_DEMO:  # the two demo videos on the Open Word page (2026-11-20), for engines that read structured data
+    if folder == 'workshop' and SHOW_DEMO:  # the two demo videos on the Open Bible page (2026-11-20), for engines that read structured data
         vids = [{'@context': 'https://schema.org', '@type': 'VideoObject', 'name': n, 'description': d, 'inLanguage': l, 'duration': dur,
                  'uploadDate': '2026-11-20', 'thumbnailUrl': SITE_URL + 'demo/demo-%s-poster.jpg' % l, 'contentUrl': SITE_URL + 'demo/demo-%s.mp4' % l,
                  'isFamilyFriendly': True, 'publisher': PUBLISHER}
-                for l, n, d, dur in (('en', 'Open Word demo (English)', 'About 5 minutes: a walk through the Study Workspace, with John 3 in Japanese beside the Greek and English, and a tap on a word to see where it is used.', 'PT4M52S'),
+                for l, n, d, dur in (('en', 'Open Bible demo (English)', 'About 5 minutes: a walk through the Study Workspace, with John 3 in Japanese beside the Greek and English, and a tap on a word to see where it is used.', 'PT4M52S'),
                                      ('ja', 'みんなのみことば デモ動画（日本語）', '約5分の案内です。ヨハネ3章を口語訳で読み、ギリシア語と英語を並べて、語をタップして用例を調べます。', 'PT5M6S'))]
         videos = ''.join('<script type="application/ld+json">' + json.dumps(v, ensure_ascii=False).replace('</', '<\\/') + '</script>\n' for v in vids)
     return ('<!-- ows-seo -->\n<link rel="canonical" href="%s">\n' % url +
@@ -649,7 +649,7 @@ def write_crawl_files(site, describe_en, with_workspace=True, draft=False, ja='k
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + ''.join(rows) + '</urlset>\n')
     en = {f: e for f, e, _ in TOOLS}
     en['workspace'] = 'Study Workspace'
-    en['workshop'], en['join'] = 'Open Word, the list of tools', 'Join us, for volunteers'
+    en['workshop'], en['join'] = 'Open Bible, the list of tools', 'Join us, for volunteers'
     en['languages'] = 'Local languages and dialects: where each one stands, and how to propose one'
     en['languages/nagoya'], en['languages/mikawa'] = 'First draft in the Nagoya dialect', 'First draft in the West Mikawa dialect'
     en['lessons'] = 'Gospel lessons in your language: how to write and propose them'
@@ -662,9 +662,9 @@ def write_crawl_files(site, describe_en, with_workspace=True, draft=False, ja='k
     en['learn'] = learn_pack.NAME + ' (beta): a free language course that points to Jesus Christ'
     name_ja = dict(NAME_JA, learn=learn_pack.NAME_JA)
     en['lab'], en['lab/translation-benchmark'], en['lab/translation-system'] = 'Lab (beta, under construction)', 'Translation Benchmark (beta, under construction)', 'Translation System (beta, under construction)'
-    lines = ['# Open Scripture Systems (みことば工房): Open Word (みんなのみことば) and ' + learn_pack.NAME, '', 'By Open Scripture Systems, a group of Christian volunteers who help open Bible translations and study tools become carefully checked and easy to use, beginning with Japanese. Volunteers check and suggest; the editors of each translation decide. Formerly Open Word Study (now the name of its word study tool only). Earlier addresses, https://vadneyk.github.io/open-word-study-site/ and https://vadneyk.github.io/open-scripture-systems/ , redirect here. The name comes from 2 Timothy 2:15, a workman who handles the word of truth rightly.', '',
+    lines = ['# Open Scripture Systems (みことば工房): Open Bible (みんなのみことば) and ' + learn_pack.NAME, '', 'By Open Scripture Systems, a group of Christian volunteers who help open Bible translations and study tools become carefully checked and easy to use, beginning with Japanese. Volunteers check and suggest; the editors of each translation decide. Formerly Open Word Study (now the name of its word study tool only). Earlier addresses, https://vadneyk.github.io/open-word-study-site/ and https://vadneyk.github.io/open-scripture-systems/ , redirect here. The name comes from 2 Timothy 2:15, a workman who handles the word of truth rightly.', '',
              '> Free Bible study tools for the Greek New Testament and the Hebrew Old Testament, in English and Japanese. Every source and its licence is listed on the sources page. No account, no cost, no ads, and no data collected. Made for serious study by seminary students, teachers and pastors, including readers in Japan.', '',
-             'みんなのみことば（Open Word、旧名 Open Logos、その前は Word of God Workshop と Open Word Study）は、ギリシア語の新約聖書とヘブライ語の旧約聖書を学ぶための無料ツール集です。日本語と英語で使えます。使っている資料とライセンスはすべて出典ページに載せています。アカウントも費用も広告もなく、利用者のデータを集めません。神学生、教師、牧師など、聖書を原語から丁寧に学びたい人のためのものです。', '',
+             'みんなのみことば（Open Bible、旧名 Open Logos、その前は Word of God Workshop と Open Word Study）は、ギリシア語の新約聖書とヘブライ語の旧約聖書を学ぶための無料ツール集です。日本語と英語で使えます。使っている資料とライセンスはすべて出典ページに載せています。アカウントも費用も広告もなく、利用者のデータを集めません。神学生、教師、牧師など、聖書を原語から丁寧に学びたい人のためのものです。', '',
              'Every page opens in Japanese with ?lang=ja added to its address. Greek, Hebrew and Strong\'s numbers are data and stay as they are.', '',
              '## Tools and projects', '']
     for f in folders[1:]:

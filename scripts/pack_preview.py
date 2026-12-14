@@ -99,7 +99,7 @@ def main():
                         '"lx/": "pack/lx.json", "c/": "pack/c.json"' +
                         (', "align/": "pack/draft.json", "lex.align": "pack/draft.json", "ws-align/": "pack/draft.json"' if draft else '') +
                         '};</script>\n<script src="app.js"></script>')
-    body = body.replace('<span id="brandName">Open Word</span> <span>workspace</span>', "みんなのみことば <span>試作</span>")
+    body = body.replace('<span id="brandName">Open Bible</span> <span>workspace</span>', "みんなのみことば <span>試作</span>")
     head = ('<meta charset="utf-8">\n<title>聖書スタディ（試作）</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n'
             '<link rel="stylesheet" href="app.css">\n'
             "<script>try{if(localStorage.getItem('ows-text')==='large')document.documentElement.classList.add('owsbig')}catch(e){}</script>\n"

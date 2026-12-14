@@ -218,8 +218,8 @@ class TestPages(unittest.TestCase):
         for needle in ('natural', 'stiff', 'wrong', 'C.recorder({ save: true', 'cannot receive audio', 'not open yet', 'No name is asked', 'will record your address'):
             self.assertIn(needle, CHECK, needle)
         self.assertIn('unreached nations', APP)
-        self.assertNotIn('Workshop', APP + CHECK + COMMON)  # the advanced study product is Open Word in English, みんなのみことば in Japanese (2026-12-10)
-        self.assertIn('Open Word', APP)
+        self.assertNotIn('Workshop', APP + CHECK + COMMON)  # the advanced study product is Open Bible in English, みんなのみことば in Japanese (2026-12-10)
+        self.assertIn('Open Bible', APP)
         self.assertIn('みんなのみことば', APP)
         self.assertNotIn('Open Logos', APP)
         self.assertNotIn('notAff', APP)  # the not-affiliated line moved to one plain line on the sources page (2026-12-10)

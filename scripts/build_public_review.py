@@ -67,7 +67,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from build_site import LANG_EARLY, LANG_JS, TEXT_BUTTON, TEXT_CSS, TEXT_EARLY, TEXT_JS  # noqa: E402  the same Larger text button as every page
 
 NAV = ('<nav class="a2bar" aria-label="Site"><div class="a2links">' + __import__('site_parts').HOME_BTN.format(home='../')
-       + '<span class="brandname">Open Word</span><span>Free Bible study tools from open data</span></div>'
+       + '<span class="brandname">Open Bible</span><span>Free Bible study tools from open data</span></div>'
        + TEXT_BUTTON + '</nav>\n')
 FOOT = ('<footer><p class="a2foot">This is not an eBible.org page. '
         'Built from open data; see <a href="../sources/">sources and licences</a>.</p></footer>\n')

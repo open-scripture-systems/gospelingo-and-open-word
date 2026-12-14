@@ -80,7 +80,7 @@ h1 { font-size: clamp(30px, 5vw, 46px) !important; line-height: 1.05 !important;
 CONTROLS = site_parts.CONTROLS
 TEXT_BUTTON = CONTROLS
 # One navigation: every tool page links home and to the Study Workspace, and the workspace lists every tool in its rail.
-BAR = ('<nav class="a2bar" aria-label="Site"><div class="a2links">' + site_parts.HOME_BTN + '<span class="brandname">' + site_parts.brand_mark('{home}', 28) + 'Open Word</span>' + site_parts.WS_LINK +
+BAR = ('<nav class="a2bar" aria-label="Site"><div class="a2links">' + site_parts.HOME_BTN + '<span class="brandname">' + site_parts.brand_mark('{home}', 28) + 'Open Bible</span>' + site_parts.WS_LINK +
        '<span>Free Bible study tools from open data</span></div>' + TEXT_BUTTON + '</nav>\n')
 HOME_BAR = '<div class="a2bar a2bar-home">' + TEXT_BUTTON + '</div>\n'
 # The group's own pages (the home page is the site root, Join us is join/): the group's name, not the workshop's
@@ -358,12 +358,12 @@ FOOT = ('<footer>' + CREDIT + '<p class="a2foot">Every source and its licence: s
 
 def by_line(folder):
     """Who signs the footer: the project the page belongs to. The learning app signs as itself, the group's own pages as
-    the group, and the study tools as Open Word (the same split as the page titles, site_parts.TITLE)."""
+    the group, and the study tools as Open Bible (the same split as the page titles, site_parts.TITLE)."""
     if folder in ('learn', 'learn/check'):
         return learn_pack.NAME + ', by Open Scripture Systems'
     if site_parts.titles(folder, '')[0].endswith('| Open Scripture Systems') or folder == '':
         return 'Open Scripture Systems'
-    return 'Open Word, by Open Scripture Systems'
+    return 'Open Bible, by Open Scripture Systems'
 
 
 def gospel_japanese(s, kougo=True):
@@ -416,8 +416,8 @@ DESCRIBE = {  # folder -> what the page says when the link is shared
     'reader': 'Read the Bible in English with the Greek or Hebrew word under each English word. No Greek or Hebrew needed.',
     'compare': 'See how three open English translations say the same New Testament verse, and trace differences back to the Greek.',
     'factbook': 'The people, places and things the New Testament names, with every mention.',
-    'updates': 'What has been added or changed on Open Word, newest first.',
-    'sources': 'Every dataset behind Open Word, with its licence and how it was changed.',
+    'updates': 'What has been added or changed on Open Bible, newest first.',
+    'sources': 'Every dataset behind Open Bible, with its licence and how it was changed.',
 }
 ERROR = """<script>
 addEventListener('error', function (e) {
@@ -676,7 +676,7 @@ def main():
         ja_title = site_parts.titles(folder, site_parts.NAME_JA.get(folder, 'みんなのみことば'))[1]  # the same Japanese title the page itself shows
         open(out, 'w', encoding='utf8').write(JA_REDIRECT.format(
             to=to, url=SITE_URL + (folder + '/' if folder else ''), self_url=SITE_URL + 'ja/' + (folder + '/' if folder else ''),
-            image=site_parts.og_image_tags(folder, 'ja'),  # the product's own Japanese card (Gospelingo, Open Word or the group)
+            image=site_parts.og_image_tags(folder, 'ja'),  # the product's own Japanese card (Gospelingo, Open Bible or the group)
             title=html.escape(ja_title), desc=html.escape(site_parts.DESCRIBE_JA.get(folder, 'みんなのみことば：無料の聖書原語スタディ（日本語と英語）。'))))
     open(os.path.join(SITE, '.nojekyll'), 'w').close()
     # The Study Workspace: the same site, one navigation. --draft puts the machine alignment in, labelled as a draft.

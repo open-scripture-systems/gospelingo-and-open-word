@@ -829,7 +829,7 @@ window.WS = (function () {
   function rubyOn() { return !!store.get('ws.ruby', rubyDefault()); }
   function syncChrome() { return use(active, syncChromeIn); }
   function syncChromeIn() {
-    var bn = document.getElementById('brandName'); if (bn) bn.textContent = state.lang === 'en' ? 'Open Word' : 'みんなのみことば';
+    var bn = document.getElementById('brandName'); if (bn) bn.textContent = state.lang === 'en' ? 'Open Bible' : 'みんなのみことば';
     var bs = document.getElementById('brandSub'); if (bs) bs.textContent = state.lang === 'en' ? 'Study Workspace' : 'ワークスペース';
     document.documentElement.lang = state.lang === 'en' ? 'en' : 'ja';
     $('cmdBox').placeholder = t('cmd');

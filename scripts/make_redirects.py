@@ -21,7 +21,7 @@ PAGE = '''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>みんなのみことばは移転しました / Open Word has moved</title>
+<title>みんなのみことばは移転しました / Open Bible has moved</title>
 <link rel="canonical" href="{url}">
 <meta http-equiv="refresh" content="0; url={url}">
 <script>
@@ -34,8 +34,8 @@ PAGE = '''<!doctype html>
 <style>body{{font:17px/1.7 system-ui,-apple-system,"Hiragino Sans",sans-serif;margin:2em auto;max-width:36em;padding:0 16px;color:#1c1917;background:#fff}}a{{color:#24614a}}</style>
 </head>
 <body>
-<p>みんなのみことば（Open Word）は新しいアドレスに移りました。自動で移動しない場合は、こちらを押してください。</p>
-<p>Open Word has moved. If you are not taken there, open the new address:</p>
+<p>みんなのみことば（Open Bible）は新しいアドレスに移りました。自動で移動しない場合は、こちらを押してください。</p>
+<p>Open Bible has moved. If you are not taken there, open the new address:</p>
 <p><a href="{url}">{url}</a></p>
 </body>
 </html>
@@ -69,7 +69,7 @@ def main():
     open(os.path.join(out, '404.html'), 'w', encoding='utf8').write(page(''))
     open(os.path.join(out, '.nojekyll'), 'w').close()
     open(os.path.join(out, 'README.md'), 'w', encoding='utf8').write(
-        '# ' + OLD_PREFIX.strip('/') + ' (moved)\n\nOpen Word (みんなのみことば) moved to ' + NEW + ' (Open Scripture Systems).\n'
+        '# ' + OLD_PREFIX.strip('/') + ' (moved)\n\nOpen Bible (みんなのみことば) moved to ' + NEW + ' (Open Scripture Systems).\n'
         'Every page here sends the reader to the same page there, keeping ?lang=ja and the #hash. Source: '
         'https://github.com/open-scripture-systems/gospelingo-and-open-word (scripts/make_redirects.py).\n')
     print(n, 'pages and 404.html written to', out)
