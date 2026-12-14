@@ -1,16 +1,22 @@
-# Gospelingo and Open Logos
+# Gospelingo and Open Word
 
 The public source of two free Bible tools from Open Scripture Systems:
 
 - Gospelingo, a web app for learning to read, speak and help translate Scripture in a new language: https://open-scripture-systems.github.io/learn/ (code in `frontends/learn`, `scripts/learn_pack.py`)
   Japanese is the first course. Urdu, Spanish and Mandarin Chinese are machine drafts that no native speaker has checked yet; each says so on every screen and has a page for a native speaker to review it (`/learn/check/?course=es`, `?course=zh`, `?course=ur`).
-- Open Logos, Greek and Hebrew word study, an interlinear reader and a study workspace built only from open data: https://open-scripture-systems.github.io/workshop/
+- Open Word, a Bible study space that puts the Japanese Bible beside the Greek and Hebrew, built only from open data: https://open-scripture-systems.github.io/workspace/
 
 The two share one build, design system and data, so they live in one repository. The site at https://open-scripture-systems.github.io/ is built from this code; day-to-day work happens in a private working copy and is published here from its main branch.
 
 Code: MIT (LICENSE). Data keeps its own licences, listed in NOTICE.md. Corrections and feedback on anything here are always welcome: open an issue.
 
-Open Logos is not affiliated with Logos Bible Software or Faithlife.
+Both are beta products. Open Word is not affiliated with Logos Bible Software or Faithlife.
+
+## 日本語
+
+# ゴスペリンゴとみんなのみことば（Open Word）
+
+どちらもベータ版のプロダクトです。みんなのみことばは、Logos Bible Software、Faithlife とは関係ありません。
 
 ---
 

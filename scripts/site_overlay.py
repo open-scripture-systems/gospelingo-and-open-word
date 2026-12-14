@@ -75,6 +75,15 @@ def main():
         r = '# Open Word (みんなのみことば)\n\nFormerly Open Logos and Open Word Study. The web address and this repository keep the old name so that every link keeps working.\n' + r[len('# Open Word Study\n'):]
         with open(os.path.join(live, 'README.md'), 'w', encoding='utf8') as f:
             f.write(r)
+    # 2026-12-14: the live README carries the group's name and the three designations (text approved on the profiles page)
+    import re as _re
+    r = _re.sub(r'\A# [^\n]*\n', '# Open Scripture Systems (みことば工房)\n', r, count=1)
+    r = r.replace('By Open Scripture Systems, formerly Open Word Study.',
+                  'The built site of Open Scripture Systems: beta products, tools and projects for reading and sharing Scripture across languages. Formerly Open Logos, Word of God Workshop and Open Word Study.')
+    if '## 日本語' not in r:
+        r = r.rstrip('\n') + '\n\n## 日本語\n\nOpen Scripture Systems（みことば工房）のサイトです。旧名 Open Logos、Word of God Workshop、Open Word Study。\n'
+    with open(os.path.join(live, 'README.md'), 'w', encoding='utf8') as f:
+        f.write(r)
     if '## Permanent links' not in r:
         with open(os.path.join(live, 'README.md'), 'w', encoding='utf8') as f:
             f.write(r.rstrip('\n') + '\n' + README)
