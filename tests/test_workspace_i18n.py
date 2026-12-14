@@ -1,0 +1,339 @@
+"""Study Workspace in Spanish, Chinese and French: the overlay files and how the page uses them.
+
+Japanese and English are written in the workspace code as { en, ja } entries. The other interface languages are overlay
+files (frontends/workspace/ui-<code>.json) that map each English string to its translation. These tests keep an overlay
+complete (scripts/workspace_strings.py lists the strings), keep its placeholders, keep Japanese out of it, and keep the
+one status word (Draft) the only one. The browser test needs the built data and Playwright, like tests/test_workspace.py.
+"""
+import functools
+import http.server
+import json
+import re
+import sys
+import threading
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+WS = ROOT / "frontends" / "workspace"
+DATA = WS / "data"
+sys.path.insert(0, str(ROOT / "scripts"))
+import workspace_strings  # noqa: E402
+
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:  # pragma: no cover
+    sync_playwright = None
+
+CODES = workspace_strings.CODES
+KANA = re.compile(r"[぀-ヿ]")  # hiragana and katakana: never part of a Spanish, Chinese or French line of its own
+# Strings that quote Japanese on purpose (what to type, a Japanese name the page shows): the kana must be the same as in the English.
+QUOTES_JAPANESE = re.compile(r"[぀-ヿ一-鿿]+")
+# Status wording: the design system allows one word, Draft (design/README.md, principle 2). None of these in any language.
+FORBIDDEN = re.compile(
+    r"machine|\bAI\b|\bIA\b|unverified|not checked|artificial|automátic|automatique|sin verificar|no verificad|non vérifié|pas vérifié"
+    r"|机器|人工智能|未经验证|未验证|未核实|未经核实", re.I)
+DRAFT = {"es": "Borrador", "zh": "草稿", "fr": "Brouillon"}
+
+
+def overlay(code):
+    return json.loads((WS / ("ui-%s.json" % code)).read_text(encoding="utf-8"))
+
+
+class Overlays(unittest.TestCase):
+    def test_every_string_of_the_code_is_extracted(self):
+        """The list holds the strings of every module, and the ones the overlays are for."""
+        got = dict(workspace_strings.extract())
+        self.assertGreater(len(got), 480)
+        for s, f in (("Previous chapter", "app.js"), ("Grammar terms", "grammar.js"), ("Reading plan", "readplan.js"),
+                     ("Draft", "app.js"), ("Report a wrong line", "app.js")):
+            self.assertIn(f, got[s], s)
+        self.assertNotIn("logos", got)  # an example inside a comment is not a string of the page
+        self.assertNotIn("", got)
+
+    def test_each_overlay_covers_every_string(self):
+        for code in CODES:
+            missing, empty, stale, broken = workspace_strings.check(code)
+            self.assertEqual(missing, [], "%s lacks strings: add them to frontends/workspace/ui-%s.json" % (code, code))
+            self.assertEqual(empty, [], code)
+            self.assertEqual(stale, [], "%s holds strings the code no longer has" % code)
+            self.assertEqual(broken, [], "%s changed a placeholder ({p}, a tag)" % code)
+
+    def test_line_breaks_and_joining_spaces_are_kept(self):
+        for code in CODES:
+            for en, tr in overlay(code)["ui"].items():
+                self.assertEqual(en.count("\n"), tr.count("\n"), (code, en))
+                if code != "zh":  # Chinese joins without a space
+                    self.assertEqual(en.endswith(" "), tr.endswith(" "), (code, en))
+
+    def test_no_overlay_line_is_japanese(self):
+        """Spanish, Chinese and French never show Japanese interface text: an overlay has kana only where the English
+        string itself quotes Japanese (what a reader can type, the name of a Japanese text), and then the same kana."""
+        for code in CODES:
+            o = overlay(code)
+            for part in ("ui", "data"):
+                for en, tr in o[part].items():
+                    if not KANA.search(tr):
+                        continue
+                    quoted = set(QUOTES_JAPANESE.findall(en))
+                    for run in QUOTES_JAPANESE.findall(tr):
+                        if KANA.search(run):
+                            self.assertIn(run, quoted, (code, en, tr))
+            for name in list(o["grammar"].values()) + [n for pair in o["books"].values() for n in pair]:
+                self.assertIsNone(KANA.search(name), (code, name))
+
+    def test_the_only_status_word_is_draft(self):
+        for code in CODES:
+            o = overlay(code)
+            self.assertEqual(o["ui"]["Draft"], DRAFT[code])
+            for part in ("ui", "data"):
+                for en, tr in o[part].items():
+                    self.assertIsNone(FORBIDDEN.search(tr), (code, tr))
+                    self.assertNotIn(chr(0x2014), tr)  # no long dash in any language
+                    self.assertNotIn(chr(0x2013), tr)
+
+    def test_grammar_terms_and_book_names(self):
+        code_js = (WS / "app.js").read_text(encoding="utf-8")
+        gram = re.search(r"var GRAM = \{(.*?)\};", code_js, re.S).group(1)
+        terms = set(re.findall(r"(?:'([a-z ]+)'|\b([a-z]+)): '", gram))
+        terms = {a or b for a, b in terms}
+        self.assertGreater(len(terms), 40)
+        for code in CODES:
+            o = overlay(code)
+            self.assertEqual(set(o["grammar"]), terms, code)
+            self.assertEqual(len(o["books"]), 66, code)
+            for book, pair in o["books"].items():
+                self.assertEqual(len(pair), 2, (code, book))
+                self.assertTrue(all(pair), (code, book))
+            names = [p[0] for p in o["books"].values()]
+            self.assertEqual(len(set(names)), 66, code)
+        self.assertEqual(overlay("es")["books"]["Jhn"], ["Juan", "Jn"])
+        self.assertEqual(overlay("zh")["books"]["Jhn"], ["约翰福音", "约"])
+        self.assertEqual(overlay("fr")["books"]["Jhn"], ["Jean", "Jn"])
+
+    def test_the_page_offers_each_language_and_the_site_lets_it_in(self):
+        html = (WS / "index.html").read_text(encoding="utf-8")
+        for code, name in (("ja", "日本語"), ("en", "English"), ("es", "Español"), ("zh", "中文"), ("fr", "Français")):
+            self.assertRegex(html, r'<button type="button" class="owslang-btn" data-lang="%s" lang="\w+" aria-pressed="\w+">%s</button>' % (code, name))
+        self.assertIn('data-ows-control="lang"', html)
+        import site_parts
+        self.assertEqual(site_parts.WS_OVERLAYS, CODES)
+        self.assertIn("lang=(ja|en|es|zh|fr)", site_parts.WS_LANG)
+        self.assertNotIn("lang=(ja|en)\\b", site_parts.WS_LANG)
+
+    @unittest.skipUnless((DATA / "manifest.json").exists(), "run scripts/build_workspace.py first")
+    def test_names_that_come_with_the_data(self):
+        """Text names, the notes of a text and the site's tools are translated too ("data"); book codes match the build."""
+        m = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
+        import site_parts
+        want = [t["en"] for t in m["texts"].values()] + [t["note"]["en"] for t in m["texts"].values() if t.get("note")]
+        want += [tool[1] for tool in site_parts.TOOLS]
+        for code in CODES:
+            o = overlay(code)
+            for en in want:
+                self.assertTrue(o["data"].get(en) or o["ui"].get(en), (code, en))
+            self.assertEqual(sorted(o["books"]), sorted(m["books"]), code)
+
+
+@unittest.skipUnless((DATA / "manifest.json").exists(), "run scripts/build_workspace.py first")
+@unittest.skipUnless(sync_playwright, "needs Python Playwright")
+class Page(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        class Quiet(http.server.SimpleHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+        class Server(http.server.ThreadingHTTPServer):
+            request_queue_size = 128  # the page fetches many data files at once (see tests/test_workspace.py)
+
+        cls.httpd = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=str(WS)))
+        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
+        cls.url = "http://127.0.0.1:%d/index.html" % cls.httpd.server_address[1]
+        cls.pw = sync_playwright().start()
+        try:
+            cls.browser = cls.pw.chromium.launch(args=["--mute-audio"])
+        except Exception:  # no Chromium for this Playwright version: use any cached headless shell (as tests/test_workspace.py does)
+            shells = sorted((Path.home() / "Library" / "Caches" / "ms-playwright").glob("chromium_headless_shell-*/*/chrome-headless-shell"))
+            if not shells:
+                cls.pw.stop()
+                cls.httpd.shutdown()
+                raise unittest.SkipTest("no Chromium found; run: playwright install chromium")
+            cls.browser = cls.pw.chromium.launch(executable_path=str(shells[-1]), args=["--mute-audio"])
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+        cls.httpd.shutdown()
+
+    def open(self, query="", width=1280):
+        page = self.browser.new_page(viewport={"width": width, "height": 900})
+        # the "Japanese and English" layout: it has the Greek interlinear and Word Study open (a new reader's layout has neither)
+        page.add_init_script("try { if (!localStorage.getItem('ws.layoutName')) localStorage.setItem('ws.layoutName', '\"nichiei\"'); } catch (e) {}")
+        self.errors = []
+        page.on("pageerror", lambda e: self.errors.append(str(e)))
+        page.goto(self.url + query)
+        page.wait_for_selector(".dv-tab")
+        return page
+
+    def chrome_text(self, page):
+        """The interface text on screen, without the Bible texts, the Japanese word helps and the language menu."""
+        return page.evaluate("""() => {
+          const skip = '[lang="ja"], [lang="grc"], [lang="he"], [lang="hbo"], [lang="ur"], .t-ja, .t-en, .t-gr, .t-ur, ruby, #langMenu';
+          const out = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          let n;
+          while ((n = walk.nextNode())) {
+            const el = n.parentElement;
+            if (!el || el.closest(skip) || el.closest('script, style') || !n.nodeValue.trim()) continue;
+            out.push(n.nodeValue.trim());
+          }
+          document.querySelectorAll('[aria-label], [title], [placeholder]').forEach(el => {
+            if (el.closest('#langMenu, .dv-tab, [lang="ja"]')) return;
+            ['aria-label', 'title', 'placeholder'].forEach(a => { if (el.getAttribute(a)) out.push(el.getAttribute(a)); });
+          });
+          return out;
+        }""")
+
+    def test_each_overlay_language_from_the_address(self):
+        """?lang=<code> opens the page in that language: html lang, the menu, the labels, the book name, the Draft row.
+        No Japanese interface text is on screen, and a book name typed in that language reaches the place."""
+        want = {"es": ("Capítulo anterior", "Juan 1:1", "Borrador", "Juan 3:16", "ES"),
+                "zh": ("上一章", "约翰福音 1:1", "草稿", "约翰福音 3:16", "中文"),
+                "fr": ("Chapitre précédent", "Jean 1:1", "Brouillon", "Jean 3:16", "FR")}
+        for code, (prev, at, draft, typed, short) in want.items():
+            page = self.open("?lang=" + code)
+            self.assertEqual(page.evaluate("document.documentElement.lang"), code)
+            self.assertEqual(page.evaluate("workspace.state.lang"), code)
+            self.assertEqual(page.get_attribute('#langSeg [data-lang="%s"]' % code, "aria-pressed"), "true")
+            self.assertEqual(page.get_attribute('#langSeg [data-lang="ja"]', "aria-pressed"), "false")
+            self.assertEqual(page.inner_text("#langBtn .owsglobe-cur"), short)
+            self.assertTrue(page.get_attribute("#langBtn", "aria-label").startswith(short), code)   # its name holds the letters it shows
+            self.assertEqual(page.get_attribute("#prevCh", "aria-label"), prev)
+            self.assertEqual(page.inner_text("#chLabel"), at)
+            self.assertEqual(page.inner_text("#brandName"), "Open Word")
+            self.assertTrue(page.is_visible("#uiDraft"))
+            self.assertEqual(page.inner_text("#uiDraftLabel"), draft)
+            page.fill("#cmdBox", typed)
+            page.press("#cmdBox", "Enter")
+            page.wait_for_function("() => workspace.state.ch === 3 && workspace.state.v === 16")
+            self.assertEqual(page.evaluate("workspace.state.book"), "Jhn")
+            page.wait_for_selector('.il .iw[data-v="16"]')
+            page.click('.il .iw[data-v="16"] >> nth=1')      # a Greek word of the interlinear: Word Study opens on it
+            page.wait_for_selector(".ws h2")
+            for panel in ("guide", "grammar", "notes", "gsearch"):   # more of the interface on screen
+                page.evaluate("id => workspace.ensurePanel(id).api.setActive()", panel)
+            page.wait_for_timeout(300)
+            japanese = [s for s in self.chrome_text(page) if KANA.search(s)]
+            self.assertEqual(japanese, [], code)
+            self.assertEqual(self.errors, [], code)
+            page.close()
+
+    def test_the_subtitle_the_site_adds_is_translated(self):
+        """The built site puts a subtitle next to the name (#brandSub); the page fills it in the language in view."""
+        for code, want in (("es", "Espacio de estudio"), ("zh", "研经工作区"), ("fr", "Espace d'étude"), ("en", "Study Workspace"), ("ja", "ワークスペース")):
+            page = self.browser.new_page(viewport={"width": 1280, "height": 900})
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.add_init_script("document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('span'); s.id = 'brandSub'; document.querySelector('.brand').appendChild(s); });")
+            page.goto(self.url + "?lang=" + code)
+            page.wait_for_selector(".dv-tab")
+            self.assertEqual(page.evaluate("document.getElementById('brandSub').textContent"), want)
+            self.assertEqual(errors, [], code)
+            page.close()
+
+    def test_japanese_and_english_are_as_before(self):
+        page = self.open()
+        self.assertEqual(page.evaluate("document.documentElement.lang"), "ja")
+        self.assertEqual(page.get_attribute("#prevCh", "aria-label"), "前の章")
+        self.assertFalse(page.is_visible("#uiDraft"))
+        self.assertEqual(page.evaluate("workspace.t('L_word')"), "語句研究")
+        page.close()
+        page = self.open("?lang=en")
+        self.assertEqual(page.evaluate("document.documentElement.lang"), "en")
+        self.assertEqual(page.get_attribute("#prevCh", "aria-label"), "Previous chapter")
+        self.assertEqual(page.inner_text("#chLabel"), "John 1:1")
+        self.assertFalse(page.is_visible("#uiDraft"))
+        page.close()
+
+    def test_the_menu_switches_language_and_the_choice_is_kept(self):
+        page = self.open()
+        self.assertFalse(page.is_visible("#langMenu"))
+        page.click("#langBtn")
+        self.assertTrue(page.is_visible("#langMenu"))
+        self.assertEqual(page.get_attribute("#langBtn", "aria-expanded"), "true")
+        page.click('#langSeg [data-lang="fr"]')
+        page.wait_for_function("() => workspace.state.lang === 'fr' && document.documentElement.lang === 'fr'")
+        self.assertFalse(page.is_visible("#langMenu"))
+        self.assertEqual(page.get_attribute("#nextCh", "aria-label"), "Chapitre suivant")
+        self.assertEqual(page.evaluate("localStorage.getItem('ows-lang')"), "fr")   # the site's own key, for its other pages
+        page.reload()
+        page.wait_for_selector(".dv-tab")
+        self.assertEqual(page.evaluate("workspace.state.lang"), "fr")
+        page.keyboard.press("Tab")
+        page.click("#langBtn")
+        page.keyboard.press("Escape")
+        self.assertFalse(page.is_visible("#langMenu"))
+        page.click("#langBtn")
+        page.click('#langSeg [data-lang="both"]')
+        page.wait_for_function("() => workspace.state.lang === 'both'")
+        self.assertEqual(page.evaluate("document.documentElement.lang"), "ja")
+        self.assertEqual(page.evaluate("localStorage.getItem('ows-lang')"), "ja")
+        page.close()
+
+    def test_a_missing_string_is_shown_in_english_never_in_japanese(self):
+        page = self.open("?lang=es")
+        got = page.evaluate("""() => {
+          workspace.T.zzTest = { en: 'A line no overlay has', ja: '上書きにない行' };
+          return [workspace.t('zzTest'), workspace.pick({ en: 'Another new line', ja: '別の新しい行' }), workspace.pick({ ja: '日本語だけ' }),
+                  workspace.gram(['noun', 'zzterm']), workspace.t('close')];
+        }""")
+        self.assertEqual(got[0], "A line no overlay has")
+        self.assertEqual(got[1], "Another new line")
+        self.assertEqual(got[2], "日本語だけ")          # a study a teacher wrote in Japanese only is still shown, as it is in English
+        self.assertEqual(got[3], "sustantivo, zzterm")
+        self.assertEqual(got[4], "Cerrar")
+        page.close()
+
+    def test_an_overlay_that_does_not_load_leaves_the_page_in_english(self):
+        page = self.browser.new_page(viewport={"width": 1280, "height": 900})
+        page.route("**/ui-zh.json", lambda r: r.abort())
+        page.goto(self.url + "?lang=zh")
+        page.wait_for_selector(".dv-tab")
+        self.assertEqual(page.get_attribute("#prevCh", "aria-label"), "Previous chapter")
+        self.assertEqual(page.inner_text("#chLabel"), "John 1:1")
+        page.close()
+
+    def test_report_a_wrong_line_opens_the_site_feedback_with_the_language(self):
+        """The reviewer's path is the site's own Feedback panel (window.owsFeedback), opened with the language code,
+        the place and the panel written in. Without the site around it (a local run) the button is not shown."""
+        page = self.open("?lang=es")
+        self.assertFalse(page.is_visible("#uiReport"))
+        page.close()
+        page = self.browser.new_page(viewport={"width": 1280, "height": 900})
+        page.add_init_script("window.__sent = []; window.owsFeedback = function (t) { window.__sent.push(t); };")
+        page.goto(self.url + "?lang=zh")
+        page.wait_for_selector(".dv-tab")
+        self.assertEqual(page.inner_text("#uiReport"), "报告有误的一行")
+        page.click("#uiReport")
+        sent = page.evaluate("window.__sent")
+        self.assertEqual(len(sent), 1)
+        self.assertTrue(sent[0].startswith("[workspace ui zh] "), sent[0])
+        self.assertIn("中文 (zh)", sent[0])
+        self.assertIn("约翰福音 1:1", sent[0])
+        page.close()
+
+    def test_the_menu_fits_a_320_pixel_screen(self):
+        page = self.open("?lang=fr", width=320)
+        self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
+        page.click("#langBtn")
+        box = page.evaluate("(() => { const r = document.getElementById('langMenu').getBoundingClientRect(); return [r.left, r.right]; })()")
+        self.assertGreaterEqual(box[0], 0)
+        self.assertLessEqual(box[1], 320)
+        for code in ("ja", "en", "both", "es", "zh", "fr"):
+            self.assertTrue(page.is_visible('#langSeg [data-lang="%s"]' % code), code)
+        page.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

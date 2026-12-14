@@ -316,12 +316,17 @@ def feedback(page_name, preview=False):
     return FEEDBACK.replace('__CONFIG__', json.dumps(conf, ensure_ascii=False).replace('</', '<\\/'))
 
 
+# The interface languages of the Study Workspace: Japanese and English are written in its code, the others are overlay
+# files next to it (frontends/workspace/ui-<code>.json, checked by tests/test_workspace_i18n.py). The codes are the
+# site's own (?lang=<code>, the stored ows-lang value, html lang=<code>).
+WS_OVERLAYS = ['es', 'zh', 'fr']
+WS_CODES = '|'.join(['ja', 'en'] + WS_OVERLAYS)
 WS_LANG = ("<script>window.WS_SITE = {home: '../', tools: __TOOLS__, house: __HOUSE__};\n"
            "// One language choice for the whole site: ?lang= wins, then the choice made on any page (ows-lang), then Japanese.\n"
-           "(function () { try { var m = /[?&]lang=(ja|en)\\b/.exec(location.search), o = localStorage.getItem('ows-lang'), w = localStorage.getItem('ws.lang');\n"
+           "(function () { try { var m = /[?&]lang=(__CODES__)\\b/.exec(location.search), o = localStorage.getItem('ows-lang'), w = localStorage.getItem('ws.lang');\n"
            "  if (m) { window.WS_LANG_FORCE = m[1]; localStorage.setItem('ows-lang', m[1]); }\n"
-           "  else if (o && !(o === 'ja' && w === '\"both\"')) window.WS_LANG_FORCE = o;\n"
-           "  window.WS_LANG = 'ja'; } catch (e) {} })();</script>\n")
+           "  else if (o && /^(__CODES__)$/.test(o) && !(o === 'ja' && w === '\"both\"')) window.WS_LANG_FORCE = o;\n"
+           "  window.WS_LANG = 'ja'; } catch (e) {} })();</script>\n").replace('__CODES__', WS_CODES)
 def early_draft_notice(m):
     """The draft notice of the workspace, shown by the page itself before app.js runs, so the tiles do not jump down
     when app.js shows it a moment later (layout shift). Same rule and text as syncNotices in frontends/workspace/app.js:
@@ -330,11 +335,14 @@ def early_draft_notice(m):
         code = f.read()
     got = re.search(r"bannerSite: \{\s*en: '((?:[^'\\]|\\.)*)',\s*ja: '((?:[^'\\]|\\.)*)'", code)
     text = {'en': got.group(1).replace("\\'", "'"), 'ja': got.group(2).replace("\\'", "'")}
+    for code in WS_OVERLAYS:  # the same notice in an overlay language, or in English while its overlay lacks it; never in Japanese
+        with open(os.path.join(WS, 'ui-%s.json' % code), encoding='utf8') as f:
+            text[code] = json.load(f).get('ui', {}).get(text['en']) or text['en']
     grc = m['texts'].get('grc', {})
     books = grc.get('books') or [c for c, b in m['books'].items() if not b.get('ot')]
     return ('<script>(function () { try {\n'
             '  var S = %s, B = %s, g = function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };\n'
-            '  var l = window.WS_LANG_FORCE || g(\'ws.lang\', window.WS_LANG || \'ja\'), t = l === \'en\' ? S.en : l === \'ja\' ? S.ja : (S.ja === S.en ? S.ja : S.ja + \' · \' + S.en);\n'
+            '  var l = window.WS_LANG_FORCE || g(\'ws.lang\', window.WS_LANG || \'ja\'), t = l === \'both\' ? (S.ja === S.en ? S.ja : S.ja + \' · \' + S.en) : S[l] != null ? S[l] : S.ja;\n'
             '  var at = g(\'ws.at\', null), h = 0, i;\n'
             '  if (B.indexOf(at && at[0] || \'Jhn\') < 0) return;\n'
             '  for (i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;\n'
@@ -474,11 +482,13 @@ def build_workspace(site, draft, preview=False, ja='kougo'):
     rep('<title>Study Workspace (local draft)</title>\n<meta name="robots" content="noindex">',
         '<title>%s</title>\n<meta name="description" content="%s">\n<meta property="og:title" content="%s">\n'
         '<meta property="og:description" content="%s">\n<meta property="og:type" content="website">\n<meta property="og:url" content="%sworkspace/">\n'
-        '<meta name="twitter:card" content="summary_large_image">\n<script>try{if(/[?&]lang=ja\\b/.test(location.search)||(!/[?&]lang=en\\b/.test(location.search)&&localStorage.getItem("ows-lang")!=="en"))'
-        'document.documentElement.classList.add("owsja")}catch(e){}</script>\n%s'
-        % (TITLE['workspace'][0], WS_DESCRIBE, TITLE['workspace'][0], WS_DESCRIBE, SITE_URL, seo('workspace', 'Study Workspace', WS_DESCRIBE)))
+        '<meta name="twitter:card" content="summary_large_image">\n<script>try{var l=(/[?&]lang=(%s)\\b/.exec(location.search)||[])[1]||localStorage.getItem("ows-lang");'
+        'if(/^(en|%s)$/.test(l))document.documentElement.lang=l;else document.documentElement.classList.add("owsja")}catch(e){}</script>\n%s'
+        % (TITLE['workspace'][0], WS_DESCRIBE, TITLE['workspace'][0], WS_DESCRIBE, SITE_URL, WS_CODES, '|'.join(WS_OVERLAYS), seo('workspace', 'Study Workspace', WS_DESCRIBE)))
     rep('<meta name="twitter:card" content="summary_large_image">\n', '<meta name="twitter:card" content="summary_large_image">\n' + BRAND_HEAD)
     rep('<span id="brandName">Open Word</span> <span>workspace</span>', '<a href="../" class="wsbrand" style="display:inline-flex;align-items:center;gap:8px">' + brand_mark('../', 26, 'osslogo osslogo-ws') + '<span id="brandName">Open Word</span></a> <span id="brandSub">ワークスペース</span>')
+    for code in WS_OVERLAYS:  # the interface in Spanish, Chinese and French: app.js fetches the one the reader chose
+        shutil.copy(os.path.join(WS, 'ui-%s.json' % code), os.path.join(out, 'ui-%s.json' % code))
     # A local run loads the design system through two links (frontends/workspace/tokens.css and components.css point at
     # design/); the site carries both inline, like every other page.
     rep('<link rel="stylesheet" href="tokens.css">\n<link rel="stylesheet" href="components.css">\n<link rel="stylesheet" href="app.css">',
