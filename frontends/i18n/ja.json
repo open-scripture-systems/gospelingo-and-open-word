@@ -98,10 +98,13 @@
   "From the Open Scriptures Hebrew Lexicon (Open Scriptures Hebrew Bible Project, CC BY 4.0): Brown, Driver and Briggs, A Hebrew and English Lexicon of the Old Testament (1906, public domain), joined to Strong's numbers by its Lexical Index. Markup simplified for this page; references link to the reader.": "出典：<1>Open Scriptures Hebrew Lexicon</1>（Open Scriptures Hebrew Bible Project、CC BY 4.0）。もとは Brown、Driver、Briggs『A Hebrew and English Lexicon of the Old Testament』（1906 年、パブリックドメイン）で、その Lexical Index でストロング番号に結びつけています。このページ用に書式を簡単にしました。箇所は聖書リーダーにつながります。",
   "UBS Dictionary of New Testament Greek, © United Bible Societies, 2023. Adapted from Semantic Dictionary of Biblical Greek: © United Bible Societies 2018-2023, which is adapted from Greek-English Lexicon of the New Testament: Based on Semantic Domains, Eds. J P Louw, Eugene Albert Nida © United Bible Societies 1988, 1989. CC BY-SA 4.0, from ubs-open-license. Shown here: domain, definition, glosses and the number of references; the comments are left out.": "UBS Dictionary of New Testament Greek, © United Bible Societies, 2023. Adapted from Semantic Dictionary of Biblical Greek: © United Bible Societies 2018-2023, which is adapted from Greek-English Lexicon of the New Testament: Based on Semantic Domains, Eds. J P Louw, Eugene Albert Nida © United Bible Societies 1988, 1989. <1>CC BY-SA 4.0</1>、<2>ubs-open-license</2> から。ここに載せているのは、意味領域、定義、訳語、参照箇所の数です。注解は載せていません。",
   "UBS Dictionary of Biblical Hebrew © United Bible Societies, 2026. Adapted from Semantic Dictionary of Biblical Hebrew © 2000-2026 United Bible Societies. CC BY-SA 4.0, from ubs-open-license. Shown here: domain, definition, glosses and the number of references; the comments are left out.": "UBS Dictionary of Biblical Hebrew © United Bible Societies, 2026. Adapted from Semantic Dictionary of Biblical Hebrew © 2000-2026 United Bible Societies. <1>CC BY-SA 4.0</1>、<2>ubs-open-license</2> から。ここに載せているのは、意味領域、定義、訳語、参照箇所の数です。注解は載せていません。",
-  "Looking for the two main apps? See Products: Open Word and Gospelingo.": "二つの主なアプリをお探しですか。<1>プロダクト：みんなのみことば と ゴスペリンゴ</1>をご覧ください。",
   "Every text and data set these tools use is listed with its licence on the sources page.": "これらのツールが使う本文とデータは、すべてライセンスとともに<1>出典ページ</1>に載せています。",
   "A free study space for reading the Bible beside its Greek and Hebrew. No account and no cost. Every source and its licence is listed on the sources page.": "<1>聖書をギリシア語・ヘブライ語と並べて読むための、無料のスタディ画面です。</1> アカウントも費用もいりません。使っている資料とライセンスは、すべて<2>出典ページ</2>に載せています。",
-  "Word Study, the Interlinear Reader, the Word Wheel and the other single tools are multilingual tools of Open Scripture Systems. They are on the Tools page.": "語句研究、逐語対訳リーダー、ワードホイールなどの個別ツールは、みことば工房の多言語ツールです。<1>ツールのページ</1>にまとめています。"
+  "Word Study, the Interlinear Reader, the Word Wheel and the other single tools are multilingual tools of Open Scripture Systems. They are on the Tools page.": "語句研究、逐語対訳リーダー、ワードホイールなどの個別ツールは、みことば工房の多言語ツールです。<1>ツールのページ</1>にまとめています。",
+  "Looking for the two main apps? See Beta products: Open Word and Gospelingo. In-depth work that is still in progress is on the Projects page.": "二つの主なアプリをお探しですか。<1>ベータ版プロダクト：みんなのみことば と ゴスペリンゴ</1>をご覧ください。じっくり取り組んでいる進行中の取り組みは、<2>プロジェクトのページ</2>にあります。",
+  "For the simple pages see Tools. For the two main apps see Beta products: Open Word and Gospelingo.": "かんたんなページは<1>ツール</1>をご覧ください。二つの主なアプリは<2>ベータ版プロダクト：みんなのみことば と ゴスペリンゴ</2>をご覧ください。",
+  "Why we build each one, with the evidence and what speaks against it: Why we build each project. Every text and data set is listed with its licence on the sources page.": "それぞれを作る理由、その根拠、反対の意見は<1>それぞれの取り組みの理由</1>にあります。本文とデータは、すべてライセンスとともに<2>出典ページ</2>に載せています。",
+  "We sort our work three ways: beta products, tools and projects.": "私たちの取り組みは三つに分けています。<1>ベータ版プロダクト</1>、<2>ツール</2>、<3>プロジェクト</3>です。"
  },
  "text": {
   "The home page now shows more and says less: our two projects as large marks you can press, a three-step picture, and LinkedIn and GitHub as buttons with their own marks, here and at the foot of every page. Nothing was removed: the detail is behind “What is inside” and on the Read page. The mark of Open Logos is now the ring with an O in it (it was a W for a few hours).": "ホームを、読むより見るページにしました。二つの取り組みを押せる大きな印で示し、三つの段階を絵にし、LinkedIn と GitHub はそれぞれの印のボタンにしました。このボタンは、どのページの下にもあります。消したものはありません。詳しい説明は「中身を見る」と「じっくり読む」のページにあります。Open Logos の印は、輪の中に O になりました（数時間だけ W でした）。",
@@ -1006,8 +1009,20 @@
   "Open Word is for seminaries among unreached people groups whose language has no scholarly study tools yet. It brings them seminary-level Bible study like what Logos Bible Software offers in English (the original languages, the culture and the history), built on open scholarly resources, and free. It starts with Japan; Urdu or any other language could be next. It is the Study Workspace: several texts side by side, with the Greek or Hebrew word by word, a lexicon and word study.": "みんなのみことばは、まだ福音が届いていない民族の中にあり、その言語に学術的な聖書研究の道具がまだない神学校のためのものです。英語で Logos Bible Software が提供しているような神学校レベルの聖書の学び（原語、文化、歴史）を、オープンな学術資料をもとに、無料で届けます。まず日本から始め、次はウルドゥー語でも、ほかのどの言語でもありえます。いくつもの本文を並べ、ギリシア語やヘブライ語を一語ずつ見ながら、辞書と語句研究を使えるスタディ・ワークスペースです。",
   "A free study space for reading the Bible beside the Greek and Hebrew, in Japanese and English.": "聖書をギリシア語・ヘブライ語と並べて読むための、無料のスタディ画面です。日本語と英語で使えます。",
   "Each of these projects needs an owner, a person who carries it week to week: the multilingual study tools, the Japanese Strong's concordance, the Translation Benchmark, and the Translation System.": "次の取り組みには、それぞれ責任者（毎週その取り組みを担う人）が必要です。多言語の学びの道具、日本語のストロング・コンコルダンス、翻訳ベンチマーク、翻訳システム。",
-  "Multilingual tools: small pages that each do one thing. All free, with no account. They open in your browser.": "多言語ツール：一つのことだけをする小さなページです。すべて無料で、アカウントは要りません。ブラウザで開きます。",
-  "Free multilingual Bible tools from open data": "無料の多言語聖書ツール"
+  "Free multilingual Bible tools from open data": "無料の多言語聖書ツール",
+  "Beta products": "ベータ版プロダクト",
+  "Beta": "ベータ版",
+  "Projects": "プロジェクト",
+  "All projects": "すべてのプロジェクト",
+  "Help check": "確認を手伝う",
+  "Translation": "翻訳",
+  "Languages": "言語",
+  "Our most established work. Still in beta: we have no finished products yet.": "いちばん形になっているものです。どちらもまだベータ版で、完成したプロダクトはまだありません。",
+  "Simple, easy to use multilingual tools that we make and keep updating.": "かんたんに使える多言語ツールです。作っては更新を続けています。",
+  "In-depth work that is still in progress.": "じっくり取り組んでいる、進行中の取り組みです。",
+  "Simple, easy to use multilingual tools that we make and keep updating. Each page does one thing. All free, with no account.": "かんたんに使える多言語ツールです。作っては更新を続けています。一つのページで一つのことができます。すべて無料で、アカウントはいりません。",
+  "In-depth work that is still in progress. Each one has something you can open today, and none is finished.": "じっくり取り組んでいる、進行中の取り組みです。どれも今日開けるものがあり、どれもまだ完成していません。",
+  "Being built: each word of the Kougo-yaku New Testament linked to the Greek word behind it. The link opens one word, ἀρχή (G746).": "作成中です。口語訳新約聖書の一語一語を、もとのギリシア語につなげています。リンクは ἀρχή（G746）の一語を開きます。"
  },
  "patterns": [
   [

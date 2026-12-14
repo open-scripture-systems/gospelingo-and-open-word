@@ -58,7 +58,7 @@ class SiteTests(unittest.TestCase):
         self.assertIn('href="../#glance"', read)
         seen = re.sub(r'<details.*?</details>|<svg.*?</svg>', ' ', body, flags=re.S)  # what a visitor reads without opening anything
         words = len(re.sub(r'<[^>]+>', ' ', seen).split())
-        self.assertLess(words, 130, words)  # it was 250 before the pictures
+        self.assertLess(words, 175, words)  # it was 250 before the pictures; 2026-12-14 the three designations each say what they are in one line
         for name in ('mark-g.svg', 'mark-g-dark.svg', 'mark-o.svg', 'mark-o-dark.svg'):
             self.assertTrue(os.path.exists(os.path.join(SITE, 'brand', name)), name)
         # someone who arrives on Join us (the printed QR codes lead there) is offered the same two paths first
@@ -68,28 +68,46 @@ class SiteTests(unittest.TestCase):
         for word in ('consult', 'Kentaro', 'Vadney', 'Acts 2', 'Acts2', 'Gracepoint', '@gmail', 'mailto:', '\u2014', '\u2013'):
             self.assertNotIn(word, body, word)
 
-    def test_products_and_tools_are_two_sections_and_every_tool_is_a_page_of_this_site(self):
-        # 2026-12-14: the two products (Open Word, Gospelingo) on the home page, everything else on tools/, grouped by task
-        home, tools = page(), page('tools')
+    def test_beta_products_tools_and_projects_are_three_designations_and_each_item_is_in_one(self):
+        # 2026-12-14: three designations. Beta products (Open Word, Gospelingo) on the home page, the simple tools on
+        # tools/, the in-depth work in progress on projects/. Nothing is called a finished product, and no item is in two.
+        home, tools, projects = page(), page('tools'), page('projects')
         body = home.split('<div class="wrap"', 1)[1].split('<footer', 1)[0]
-        self.assertLess(body.index('>Products</h2>'), body.index('<h2 id="tools">Tools</h2>'))
-        self.assertLess(body.index('<h2 id="tools">'), body.index('id="path"'))
+        self.assertLess(body.index('>Beta products</h2>'), body.index('<h2 id="tools">Tools</h2>'))
+        self.assertLess(body.index('<h2 id="tools">'), body.index('<h2 id="work">Projects</h2>'))
+        self.assertLess(body.index('<h2 id="work">'), body.index('id="path"'))
+        self.assertIn('we have no finished products yet', body)
+        self.assertEqual(body.count('<span class="ows-label ows-label-beta">Beta</span>'), 2)
         self.assertIn('href="./tools/">All tools</a>', body)
+        self.assertIn('href="./projects/">All projects</a>', body)
         tbody = tools.split('<div class="wrap"', 1)[1].split('<footer', 1)[0]
+        pbody = projects.split('<div class="wrap"', 1)[1].split('<footer', 1)[0]
         ids = re.findall(r'<h2 id="([a-z]+)">', tbody)
-        self.assertEqual(ids, ['read', 'word', 'passage', 'share', 'check', 'design'])
+        self.assertEqual(ids, ['read', 'word', 'passage', 'share', 'check'])
+        pids = re.findall(r'<h2 id="([a-z]+)">', pbody)
+        self.assertEqual(pids, ['translation', 'languages'])
         for chip in re.findall(r'href="\./tools/#([a-z]+)"', body):
             self.assertIn(chip, ids)
+        for chip in re.findall(r'href="\./projects/#([a-z]+)"', body):
+            self.assertIn(chip, pids)
         links = re.findall(r'<a class="ows-card" href="\.\./([^"]+)">', tbody)
-        self.assertEqual(len(links), 18)
-        self.assertEqual(len(set(links)), 18)
-        for href in links:  # only pages this build made: nothing that is not there yet, and no outside address
-            self.assertTrue(os.path.exists(os.path.join(SITE, href, 'index.html')), href)
+        plinks = re.findall(r'<a class="ows-card" href="\.\./([^"]+)">', pbody)
+        self.assertEqual(len(links), 14)
+        self.assertEqual(len(plinks), 5)
+        self.assertEqual(len(set(links + plinks)), 19)  # each item once, in one place
+        for href in links + plinks:  # only pages this build made: nothing that is not there yet, and no outside address
+            self.assertTrue(os.path.exists(os.path.join(SITE, href.split('?')[0], 'index.html')), href)
+            self.assertNotIn(href.split('?')[0], ('learn/', 'workspace/') if href in links else ('learn/',))  # the beta products are not tools
         for t in TOOLS:
             self.assertIn(t + '/', links)
-        self.assertNotIn('claude.ai', tbody)
-        self.assertIn('href="../#projects"', tbody)  # back to the two products
+        for p in ('lab/translation-system/', 'lab/translation-benchmark/', 'languages/', 'jpnm-review/'):
+            self.assertIn(p, plinks)
+        self.assertNotIn('claude.ai', tbody + pbody)
+        self.assertIn('href="../#projects"', tbody)  # back to the two beta products
+        self.assertIn('href="../projects/"', tbody)
+        self.assertIn('href="../tools/"', pbody)
         self.assertIn('href="../sources/"', tbody)  # the licences, stated once
+        self.assertIn('href="../sources/"', pbody)
 
     def test_the_ring_turns_once_and_not_at_all_with_less_motion(self):
         home = page()
@@ -584,7 +602,7 @@ class SiteTests(unittest.TestCase):
     def test_japanese_strings_match_the_pages(self):
         import html
         ja = json.load(open(os.path.join(SITE, 'i18n', 'ja.json'), encoding='utf8'))
-        raw = ' '.join(page(f) for f in GROUP + LAB + TOOLS + ['sources', 'updates', 'design', 'revival', 'why', 'languages', 'read', 'jpnm-review', 'tools'])
+        raw = ' '.join(page(f) for f in GROUP + LAB + TOOLS + ['sources', 'updates', 'design', 'revival', 'why', 'languages', 'read', 'jpnm-review', 'tools', 'projects'])
         flat = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', raw)))
         raw = html.unescape(raw)
         for key in ja['blocks']:

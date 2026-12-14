@@ -1,0 +1,38 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projects</title>
+<style>
+/* Layout: the index of the in-depth work that is still in progress (2026-12-14), the third of three designations:
+   beta products on the home page, simple tools on tools/, projects here. A name and one honest line each. Parts come from design/. */
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font: var(--fs-base)/var(--lh-body) var(--body); }
+.wrap { max-width: var(--col-max); margin: 0 auto; padding-block: var(--sp-6) var(--sp-8);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { margin: 0; }
+h2 { font-size: var(--fs-lg); margin: var(--sp-7) 0 0; scroll-margin-top: var(--sp-4); }
+p { max-width: var(--measure); margin: var(--sp-3) 0 0; }
+a { color: var(--accent); }
+a:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
+.note { margin-top: var(--sp-6); font-size: var(--fs-sm); color: var(--ink-2); }
+</style>
+
+<div class="wrap">
+  <h1>Projects</h1>
+  <p class="ows-lede">In-depth work that is still in progress. Each one has something you can open today, and none is finished.</p>
+  <p>For the simple pages see <a href="../tools/">Tools</a>. For the two main apps see <a href="../#projects">Beta products: Open Word and Gospelingo</a>.</p>
+
+  <h2 id="translation">Translation</h2>
+  <ul class="ows-cards">
+    <li><a class="ows-card" href="../lab/translation-system/"><b>Translation System</b><span>A proposal, under construction: translating for a reader's language and culture while people make every decision.</span></a></li>
+    <li><a class="ows-card" href="../lab/translation-benchmark/"><b>Translation Benchmark</b><span>A proposal, under construction: a public, checkable way to rate Bible translations and screen adaptations.</span></a></li>
+    <li><a class="ows-card" href="../jpnm-review/"><b>Freedom Bible Review</b><span>Suggested corrections to the Japanese Freedom Bible in Mark 1, beside the Greek word by word.</span></a></li>
+  </ul>
+
+  <h2 id="languages">Languages</h2>
+  <ul class="ows-cards">
+    <li><a class="ows-card" href="../languages/"><b>Local languages and dialects</b><span>First drafts of John 3:14-21 in the Nagoya and West Mikawa dialects, where each stands, and how to propose a language.</span></a></li>
+    <li><a class="ows-card" href="../workspace/?word=G746#kougo-draft"><b>Japanese Strong's concordance</b><span>Being built: each word of the Kougo-yaku New Testament linked to the Greek word behind it. The link opens one word, ἀρχή (G746).</span></a></li>
+  </ul>
+
+  <p class="note">Why we build each one, with the evidence and what speaks against it: <a href="../why/">Why we build each project</a>. Every text and data set is listed with its licence on the <a href="../sources/">sources page</a>.</p>
+</div>

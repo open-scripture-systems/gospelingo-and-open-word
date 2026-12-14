@@ -384,7 +384,7 @@ LAB = (('lab', 'lab'), ('lab-benchmark', 'lab/translation-benchmark'), ('lab-sys
 # controls and footer as the group's pages. The design system's live examples are published at /design/.
 OTHER_PAGES = (('design/gallery.html', 'design'), ('frontends/gospel-japanese/index.html', 'gospel-japanese'),
                ('frontends/home/revival.html', 'revival'), ('frontends/home/why.html', 'why'), ('frontends/home/languages.html', 'languages'),
-               ('frontends/home/lessons.html', 'lessons'), ('frontends/home/read.html', 'read'), ('frontends/home/tract.html', 'tract'), ('frontends/home/tools.html', 'tools'),
+               ('frontends/home/lessons.html', 'lessons'), ('frontends/home/read.html', 'read'), ('frontends/home/tract.html', 'tract'), ('frontends/home/tools.html', 'tools'), ('frontends/home/projects.html', 'projects'),
                ('frontends/learn/index.html', 'learn'), ('frontends/learn/check.html', 'learn/check')) + tuple((None, f) for f in dialect_pages.PAGES)  # made from the runs' hand-over files
 DESCRIBE = {  # folder -> what the page says when the link is shared
     '': 'Opening up Scripture, for any language. Open Scripture Systems is a digital software language ministry group building open source tools to equip the body of Christ to connect across language barriers. Free and open. We began with Japanese.',
@@ -396,7 +396,8 @@ DESCRIBE = {  # folder -> what the page says when the link is shared
     'learn/check': 'For people who read Japanese well: check the phrases, verse pieces and words of the lessons one at a time and say how each sounds. No name is asked.',
     'languages': 'Scripture in the words people speak at home: local languages and dialects, where each one stands, how a text is made and checked, and how to propose one. A beginning: first drafts of one passage in two dialects.',
     'tract': 'A free card to give a new friend: the good news of Jesus with Bible verses on the front, a type matchup chart for a mobile creature-battle game on the back. Japanese and English, business card and postcard sizes. Not for sale.',
-    'tools': 'Every Open Scripture Systems tool on one page, grouped by what you want to do: read and compare, study a word, study a passage, share the Gospel, check a translation. Free, no account.',
+    'tools': 'The simple, easy to use multilingual tools of Open Scripture Systems on one page, grouped by what you want to do: read and compare, study a word, study a passage, share the Gospel. Free, no account.',
+    'projects': 'The in-depth work of Open Scripture Systems that is still in progress: the Translation System, the Translation Benchmark, the Freedom Bible Review, local languages and dialects, and a Japanese Strong\'s concordance.',
     'lessons': 'How to write short gospel lessons in your language for English speakers: what to write, where Bible verses come from, who checks them, and how to propose them. No programming.',
     'languages/nagoya': 'A first draft of John 3:14-21 in the Nagoya dialect of Japanese. It is not Scripture. Please tell us what is wrong.',
     'languages/mikawa': 'A first draft of John 3:14-21 in the West Mikawa dialect of Japanese. It is not Scripture. Please tell us what is wrong.',
@@ -586,7 +587,7 @@ def main():
                 mark = '<script id="l%s-data" type="application/json">' % ('c' if folder == 'learn/check' else 'r')
                 assert s.count(mark) == 1, folder  # kept in the page (inert, before its data) and loaded by it only when Urdu is shown; the site audit of 2026-12-09 found it loading for every learner
                 s = s.replace(mark, '<template id="ows-urdu-fonts">' + site_parts.urdu_fonts('../' * (folder.count('/') + 1)) + '</template>\n' + mark)
-        elif folder in ('revival', 'why', 'languages', 'lessons', 'tract', 'tools') or folder in dialect_pages.PAGES:  # plain text with links to its sources; nothing to fill in
+        elif folder in ('revival', 'why', 'languages', 'lessons', 'tract', 'tools', 'projects') or folder in dialect_pages.PAGES:  # plain text with links to its sources; nothing to fill in
             pass
         elif folder.startswith('lab'):  # the Lab: beta projects, each page marked "under construction" (tests check it)
             assert 'Under construction, beta' in s, plain

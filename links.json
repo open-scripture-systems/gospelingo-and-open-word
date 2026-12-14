@@ -70,6 +70,8 @@
   "ja/tract/",
   "tools/",
   "ja/tools/",
+  "projects/",
+  "ja/projects/",
   "learn/",
   "learn/check/",
   "ja/learn/",
@@ -84,6 +86,8 @@
   "og/oss-es.png"
  ],
  "not_live_yet": [
+  "projects/",
+  "ja/projects/",
   "og/gospelingo-en.png",
   "og/gospelingo-ja.png",
   "og/gospelingo-es.png",
