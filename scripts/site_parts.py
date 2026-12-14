@@ -328,8 +328,9 @@ FEEDBACK = """<!-- ows-feedback -->
      Workspace its own choice, where anything but English that this panel has no words for reads as Japanese, as before */
   function lang() {
     if (window.WS && WS.state) { var w = WS.state.lang; return w === 'en' ? 'en' : S.btn[w] ? w : 'ja'; }
-    var m = /(?:^| )ows-lang-([a-z-]+)/.exec(root.className);
-    return m ? m[1] : root.classList.contains('owsja') ? 'ja' : 'en';
+    var m = /(?:^| )ows-lang-([a-z-]+)/.exec(root.className), h = (root.lang || '').toLowerCase().split('-')[0];
+    /* Gospelingo and its review page set only the page's lang attribute (2026-12-14: the panel was English on ?set=ui-fr) */
+    return m ? m[1] : root.classList.contains('owsja') ? 'ja' : S.btn[h] ? h : 'en';
   }
   function s(k) { var v = S[k]; return v[lang()] || v.en; }
   var btn = document.createElement('button');
@@ -911,8 +912,9 @@ UPDATES_JS = """<!-- ows-updates -->
   var S = __S__, HTML_LANG = __HTML_LANG__;
   function lang() {
     if (window.WS && WS.state) { var w = WS.state.lang; return w === 'en' ? 'en' : S.label[w] ? w : 'ja'; }
-    var m = /(?:^| )ows-lang-([a-z-]+)/.exec(root.className);
-    return m ? m[1] : root.classList.contains('owsja') ? 'ja' : 'en';
+    var m = /(?:^| )ows-lang-([a-z-]+)/.exec(root.className), h = (root.lang || '').toLowerCase().split('-')[0];
+    /* Gospelingo and its review page set only the page's lang attribute (2026-12-14: the panel was English on ?set=ui-fr) */
+    return m ? m[1] : root.classList.contains('owsja') ? 'ja' : S.label[h] ? h : 'en';
   }
   function put() {
     var bar = document.createElement('div'), l = lang(), s = function (k) { return S[k][l] || S[k].en; };
