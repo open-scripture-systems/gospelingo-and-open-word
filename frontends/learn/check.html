@@ -62,6 +62,8 @@ html.lc-set .lc-chrome, html.lc-set .wrap > h1, html.lc-set .wrap > .ows-note { 
 .lc-qwords { height: var(--tap); }
 .lc-saved { min-height: 1.5em; margin: var(--sp-2) 0 0; color: var(--ink-2); }
 .lc-saved.is-new { animation: ows-rise var(--motion-fast) ease both; }
+/* a language whose strings are a file beside the app (common.js, ready): the column waits for them */
+html.lr-wait .wrap { visibility: hidden; }
 /* On a phone the site's Feedback button is not fixed on these two pages: fixed, it passed over lesson buttons and track
    titles. It sits in the flow at the end of the page, the same button with the same panel. Wider screens keep it fixed.
    Only this page's own style says so; the shared button (site_parts.FEEDBACK) is unchanged for every other page. */
@@ -72,23 +74,23 @@ html.lc-set .lc-chrome, html.lc-set .wrap > h1, html.lc-set .wrap > .ows-note { 
 </style>
 
 <div class="wrap">
-  <p class="lc-chrome"><span class="ows-label ows-label-beta"><span class="ows-en">Under construction, beta</span><span class="ows-ja" lang="ja">準備中（ベータ版）</span></span></p>
-  <h1 class="ows-en">Help check the lessons</h1>
+  <p class="lc-chrome"><span class="ows-label ows-label-beta"><span class="ows-en" data-ui="check:html.beta">Under construction, beta</span><span class="ows-ja" lang="ja">準備中（ベータ版）</span></span></p>
+  <h1 class="ows-en" data-ui="check:html.title">Help check the lessons</h1>
   <h1 class="ows-ja" lang="ja">レッスンの確認を手伝う</h1>
-  <p class="lc-chrome ows-lede ows-en">For people who read Japanese well. Every phrase, verse piece and word of the <a href="../">__NAME__</a> lessons is listed here with its state. Open one, say how it sounds, and send your mark.</p>
+  <p class="lc-chrome ows-lede ows-en" data-ui="check:html.lede">For people who read Japanese well. Every phrase, verse piece and word of the <a href="../">__NAME__</a> lessons is listed here with its state. Open one, say how it sounds, and send your mark.</p>
   <p class="lc-chrome ows-lede ows-ja" lang="ja">日本語がよく読める方のためのページです。<a href="../">__NAME_JA__</a> のレッスンのフレーズ、聖句の区切り、ことばを、状態と一緒にすべて並べています。一つ開いて、どう聞こえるかを選び、送ってください。</p>
   <div class="ows-note">
-    <p class="ows-en">No name is asked, and none is needed. Your marks do not change a lesson by themselves: a maintainer reads them and edits the lesson, and only then does an item become "Checked by a person". The Bible text itself (the Freedom Bible, フリーダム・バイブル) is not changed here; for a verse, the question is whether the pieces, readings and meanings are right.</p>
+    <p class="ows-en" data-ui="check:html.noName">No name is asked, and none is needed. Your marks do not change a lesson by themselves: a maintainer reads them and edits the lesson, and only then does an item become "Checked by a person". The Bible text itself (the Freedom Bible, フリーダム・バイブル) is not changed here; for a verse, the question is whether the pieces, readings and meanings are right.</p>
     <p class="ows-ja" lang="ja">お名前はお聞きしませんし、必要ありません。いただいた印だけでレッスンが変わることはありません。管理者が読んでレッスンを直し、そのとき初めて「人が確認済み」になります。聖書本文（フリーダム・バイブル）そのものはここでは変えません。聖句については、区切り、読み、意味が正しいかどうかを見てください。</p>
   </div>
   <noscript><p>This page needs JavaScript. このページには JavaScript が必要です。</p></noscript>
-  <div id="lc-app"></div>
+  <div id="lc-app" data-app="__NAME__"></div>
 
   <div class="lc-chrome">
   <div id="voice"></div>
-  <h2 class="ows-en">About voice memos</h2>
+  <h2 class="ows-en" data-ui="check:html.voice">About voice memos</h2>
   <h2 class="ows-ja" lang="ja">音声メモについて</h2>
-  <p class="ows-en">You can record how a phrase should sound and play it back. This site itself cannot receive audio: a recording stays in this page on your device and is gone when you leave. To keep it, save it as a file with the button under the recording.</p>
+  <p class="ows-en" data-ui="check:html.voiceHow">You can record how a phrase should sound and play it back. This site itself cannot receive audio: a recording stays in this page on your device and is gone when you leave. To keep it, save it as a file with the button under the recording.</p>
   <p class="ows-ja" lang="ja">フレーズの正しい言い方を録音して、聞き直すことができます。このサイト自体は音声を受け取れません。録音はこの端末のこのページの中だけにあり、ページを離れると消えます。残すには、録音の下のボタンでファイルとして保存してください。</p>
   <p id="lc-voice-about"></p>
   </div>
@@ -99,7 +101,7 @@ html.lc-set .lc-chrome, html.lc-set .wrap > h1, html.lc-set .wrap > .ows-note { 
 __COMMON__
 </script>
 <script>
-(function () {
+window.owsLearn.ready('../', function () {
   'use strict';
   var C = window.owsLearn, JA = C.JA, esc = C.esc, B = C.B;
   var DATA = JSON.parse(document.getElementById('lc-data').textContent), LNG = DATA.language, TL = ' lang="' + LNG.code + '"';
@@ -135,56 +137,68 @@ __COMMON__
     uiTitle: ['Check the Japanese on the screens', '画面の日本語を確認する'],
     uiNote: ['Each Japanese line on the screens of this app, with the English it came from. A short note stands under a few lines.',
              'このアプリの画面の日本語の一行ずつに、もとの英語を並べています。いくつかの行には短いメモがあります。'],
-    uiHow: [['Open a line and read the Japanese as if you met it in an app.', '行を開いて、アプリで見かけたつもりで日本語を読んでください。'],
-            ['Choose Natural, Understandable but stiff, or Wrong. If it is not natural, write how you would say it.', '「自然」「分かるが硬い」「間違い」から選んでください。自然でなければ、自分ならどう言うかを書いてください。'],
-            ['Send your marks with the button, or copy them and paste them into a chat. Nothing is sent until you press.', 'ボタンで送るか、コピーしてチャットに貼ってください。押すまで何も送信されません。'],
-            ['The first setup and the home screen come first. Checking only those is already a big help.', '最初は「はじめの設定」と「ホーム」です。そこだけでも、とても助かります。']],
+    uiHow: { a: ['Open a line and read the Japanese as if you met it in an app.', '行を開いて、アプリで見かけたつもりで日本語を読んでください。'],
+            b: ['Choose Natural, Understandable but stiff, or Wrong. If it is not natural, write how you would say it.', '「自然」「分かるが硬い」「間違い」から選んでください。自然でなければ、自分ならどう言うかを書いてください。'],
+            c: ['Send your marks with the button, or copy them and paste them into a chat. Nothing is sent until you press.', 'ボタンで送るか、コピーしてチャットに貼ってください。押すまで何も送信されません。'],
+            d: ['The first setup and the home screen come first. Checking only those is already a big help.', '最初は「はじめの設定」と「ホーム」です。そこだけでも、とても助かります。'] },
     dlTitle: ['Draft in the %s: help check it', '%sの下書きを確認する'],
     dlNote: ['John 3:14-21 in the %s. Under each verse stands the same verse in standard Japanese (the Freedom Bible). Words in [ ] are not in the Greek; they were added to make the meaning clear. The question is whether people at home would say it like this when they speak seriously.',
              'ヨハネ 3:14-21 の%sです。各節の下に、同じ節の標準語（フリーダム・バイブル）を並べています。［ ］の中は、ギリシア語にはなく、意味を分かりやすくするために足したことばです。家でまじめに話すとき、こう言うかどうかを見てください。'],
-    dlHow: [['Read each verse aloud.', '各節を声に出して読んでください。'],
-            ['Choose Natural, Understandable but stiff, or Wrong, and write how you would say it.', '「自然」「分かるが硬い」「間違い」から選び、自分ならどう言うかを書いてください。'],
-            ['If your own speech is from another place (Nagoya, West or East Mikawa, or elsewhere), please say which in a comment.', 'ご自分の言葉がどこのものか（名古屋、西三河、東三河など）をコメントに書いていただけると助かります。'],
-            ['The questions at the end are optional. Answer only the ones you want to: pick an answer from the list, or write a few words and press Enter.', '最後の質問は、答えたいものだけで十分です。一覧から答えを選ぶか、ひとこと書いて Enter キーを押してください。'],
-            ['Send your marks with the button, or copy them and paste them into a chat. Nothing is sent until you press.', 'ボタンで送るか、コピーしてチャットに貼ってください。押すまで何も送信されません。']],
+    dlHow: { a: ['Read each verse aloud.', '各節を声に出して読んでください。'],
+            b: ['Choose Natural, Understandable but stiff, or Wrong, and write how you would say it.', '「自然」「分かるが硬い」「間違い」から選び、自分ならどう言うかを書いてください。'],
+            c: ['If your own speech is from another place (Nagoya, West or East Mikawa, or elsewhere), please say which in a comment.', 'ご自分の言葉がどこのものか（名古屋、西三河、東三河など）をコメントに書いていただけると助かります。'],
+            d: ['The questions at the end are optional. Answer only the ones you want to: pick an answer from the list, or write a few words and press Enter.', '最後の質問は、答えたいものだけで十分です。一覧から答えを選ぶか、ひとこと書いて Enter キーを押してください。'],
+            e: ['Send your marks with the button, or copy them and paste them into a chat. Nothing is sent until you press.', 'ボタンで送るか、コピーしてチャットに貼ってください。押すまで何も送信されません。'] },
     dlPage: ['The draft as one page', '下書きを一つのページで読む'],
     /* a question of a dialect set, answered on the page: a list of the answers it names, and a few words of your own */
     qPick: ['Your answer', 'あなたの答え'], qChoose: ['Choose an answer', '選んでください'],
     qDunno: ['Not sure', 'わからない'], qOther: ['Something else (write it below)', 'その他（下に書く）'],
     qWords: ['A few words of your own (press Enter to save)', 'ひとこと（Enter キーで保存）'],
     qSaved: ['Saved. It goes with Send all my marks.', '保存しました。「付けた印をまとめて送る」で一緒に送られます。'],
-    qCleared: ['Your answer was taken off.', '答えを取り消しました。']
-  };
-  function T(k) { return S[k][JA ? 1 : 0]; }
-  /* the lines that name a course's language, made from its own data (as in the app) */
-  function CS(c) {
-    var e = c.language.name.en, j = c.language.name.ja, re = c.roman ? c.roman.name.en : '', rj = c.roman ? c.roman.name.ja : '';
-    var ce = (c.check_language || c.language).name.en, cj = (c.check_language || c.language).name.ja;
-    if (ce !== e) return {  /* a course whose target is checked text (a Bible) and whose meanings are in the learner's language */
-      noReader: ['', ''],
-      note: ['The ' + e + ' Bible text is not changed; for a verse, the question is whether the ' + ce + ' meanings are right.', e + 'の聖書本文は変えません。聖句については、' + cj + 'の意味が正しいかどうかを見てください。'],
+    qCleared: ['Your answer was taken off.', '答えを取り消しました。'],
+    /* small parts of a line */
+    sep: [', ', '、'], howTo: ['How to review', '確認のしかた'], dlName: ['Draft in the {N}', '{N}の下書き'],
+    /* the review sets of a language whose screens are a file (ui-es.json): its screen text, and the text of the website.
+       {N}: the language, named in itself */
+    uxName: ['Screen text: {N}', '画面のことば：{N}'], sxName: ['Website text: {N}', 'サイトのことば：{N}'],
+    uxTitle: ['Check the {N} on the screens', '画面の{N}を確認する'], sxTitle: ['Check the {N} of the website', 'サイトの{N}を確認する'],
+    uxNote: ['Each {N} line on the screens of this app, with the English it came from.', 'このアプリの画面の{N}の一行ずつに、もとの英語を並べています。'],
+    sxNote: ['Each {N} line of the Open Scripture Systems website, with the English it came from.', 'Open Scripture Systems のサイトの{N}の一行ずつに、もとの英語を並べています。'],
+    uxHow: ['Open a line and read the {N} as if you met it in an app.', '行を開いて、アプリで見かけたつもりで{N}を読んでください。'],
+    sxHow: ['Open a line and read the {N} as if you met it on a website.', '行を開いて、サイトで見かけたつもりで{N}を読んでください。'],
+    setWait: ['Loading the lines.', '行を読み込んでいます。'], setNone: ['The lines could not be loaded. Please try again later.', '行を読み込めませんでした。あとでもう一度お試しください。'],
+    lessonLines: ['Lesson lines', 'レッスンの文'], siteText: ['Website text', 'サイトのことば'], siteBlocks: ['Website paragraphs', 'サイトの段落'],
+    /* The lines that name a course's language, made from its own data (as in the app). {e}: the language taught;
+       {re}: the name of its Roman line */
+    cs: {
+      note: ['The wording of the Bible text is not changed here; for a verse, the question is whether the pieces, the English meanings and the {re} line are right.', '聖書本文のことばはここでは変えません。聖句については、区切り、英語の意味、{re}の行が正しいかどうかを見てください。'],
+      howTitle: ['How to review the {e} course', '{e}コースの確認のしかた'],
+      how1: ['Open an item below. Read the {e} and the English meaning a learner is shown.', '下の項目を開き、{e}と、学ぶ人に示す英語の意味を読んでください。'],
+      how2: ['Mark it Natural, Understandable but stiff, or Wrong, and write what you would say instead.', '「自然」「分かるが硬い」「間違い」のどれかを選び、どう言い換えるかを書いてください。'],
+      how3: ['Press Send this mark, or mark several and press Send all my marks. Nothing is sent until you press.', '「この印を送る」を押すか、いくつか印を付けてから「付けた印をまとめて送る」を押してください。押すまで何も送信されません。'],
+      how4: ['Start with the verses and their pieces, then the words, then the notes on the writing.', 'まず聖句とその区切り、次にことば、最後に文字の説明を見てください。'],
+      only: ['Showing the {e} course only.', '{e}コースだけを表示しています。'], allCourses: ['Show every course', 'すべてのコースを表示'],
+      onlyLink: ['Review only the {e} course', '{e}コースだけを確認する']
+    },
+    /* the same for a course whose target is checked text (a Bible) and whose meanings are in the learner's language.
+       {e}: the language taught; {ce}: the learner's own */
+    csx: {
+      note: ['The {e} Bible text is not changed; for a verse, the question is whether the {ce} meanings are right.', '{e}の聖書本文は変えません。聖句については、{ce}の意味が正しいかどうかを見てください。'],
       howTitle: ['How to review this course', 'このコースの確認のしかた'],
-      how1: ['Open an item below. Read the ' + e + ' and the ' + ce + ' meaning a learner is shown.', '下の項目を開き、' + e + 'と、学ぶ人に示す' + cj + 'の意味を読んでください。'],
-      how2: ['Mark the ' + ce + ' Natural, Understandable but stiff, or Wrong, and write what you would say instead.', cj + 'について「自然」「分かるが硬い」「間違い」のどれかを選び、どう言い換えるかを書いてください。'],
+      how1: ['Open an item below. Read the {e} and the {ce} meaning a learner is shown.', '下の項目を開き、{e}と、学ぶ人に示す{ce}の意味を読んでください。'],
+      how2: ['Mark the {ce} Natural, Understandable but stiff, or Wrong, and write what you would say instead.', '{ce}について「自然」「分かるが硬い」「間違い」のどれかを選び、どう言い換えるかを書いてください。'],
       how3: ['Press Send this mark, or mark several and press Send all my marks. Nothing is sent until you press.', '「この印を送る」を押すか、いくつか印を付けてから「付けた印をまとめて送る」を押してください。押すまで何も送信されません。'],
       how4: ['Start with the speaking phrases, then the verses and their pieces, then the words.', 'まず話すフレーズ、次に聖句とその区切り、最後にことばを見てください。'],
       only: ['Showing this course only.', 'このコースだけを表示しています。'], allCourses: ['Show every course', 'すべてのコースを表示'],
       onlyLink: ['Review only this course', 'このコースだけを確認する']
-    };
-    return {
-      noReader: ['', ''],
-      note: ['The wording of the Bible text is not changed here; for a verse, the question is whether the pieces, the English meanings and the ' + re + ' line are right.', '聖書本文のことばはここでは変えません。聖句については、区切り、英語の意味、' + rj + 'の行が正しいかどうかを見てください。'],
-      howTitle: ['How to review the ' + e + ' course', j + 'コースの確認のしかた'],
-      how1: ['Open an item below. Read the ' + e + ' and the English meaning a learner is shown.', '下の項目を開き、' + j + 'と、学ぶ人に示す英語の意味を読んでください。'],
-      how2: ['Mark it Natural, Understandable but stiff, or Wrong, and write what you would say instead.', '「自然」「分かるが硬い」「間違い」のどれかを選び、どう言い換えるかを書いてください。'],
-      how3: ['Press Send this mark, or mark several and press Send all my marks. Nothing is sent until you press.', '「この印を送る」を押すか、いくつか印を付けてから「付けた印をまとめて送る」を押してください。押すまで何も送信されません。'],
-      how4: ['Start with the verses and their pieces, then the words, then the notes on the writing.', 'まず聖句とその区切り、次にことば、最後に文字の説明を見てください。'],
-      only: ['Showing the ' + e + ' course only.', j + 'コースだけを表示しています。'], allCourses: ['Show every course', 'すべてのコースを表示'],
-      onlyLink: ['Review only the ' + e + ' course', j + 'コースだけを確認する']
-    };
+    }
+  };
+  var T = C.table('check', S);
+  function CT(k, c) {  /* a line of S.cs or S.csx for a course */
+    var own = c.check_language || c.language;
+    return T(k, { e: B(c.language.name), ce: B(own.name), re: c.roman ? B(c.roman.name) : '' }, own.code !== c.language.code ? 'csx' : 'cs');
   }
-  function CT(k, c) { return CS(c)[k][JA ? 1 : 0]; }
-  function TT(g, k) { return S[g][k][JA ? 1 : 0]; }
+  function TT(g, k) { return T(k, null, g); }
   var app = document.getElementById('lc-app'), vc = C.voice(LNG.speech);
   /* Urdu items are in the list only when the build carries the Urdu unit (scripts/learn_pack.py, SHOW_URDU). They have
      their own voice, their own direction and the credit of their Bible text. */
@@ -196,23 +210,44 @@ __COMMON__
   function cls(c) { return c.language.direction === 'rtl' ? ' lc-ur' : ' lc-co'; }
   var only = (/[?&]course=([a-z]{2,3})\b/.exec(location.search) || [])[1];  /* ?course=es: the review page of one course */
   if (!CO[only]) only = '';
-  var SETS = DATA.sets || {}, set = (/[?&]set=([a-z]+)\b/.exec(location.search) || [])[1] || '';
+  var SETS = DATA.sets || {}, set = (/[?&]set=([a-z-]+)/.exec(location.search) || [])[1] || '';
   if (!SETS[set]) set = '';
   if (set) document.documentElement.classList.add('lc-set');
   function inView(it) { return (it.set || '') === set; }  /* a set's items only on its own address; the lessons' page as before */
-  function jo(it) { return !it.lang && it.kind !== 'dialect' && it.state === 'draft' ? 'open' : it.state; }  /* Japanese is not a draft (Kentaro, 2026-12-10), except the dialects */
-  function setName(k) { return B(SETS[k].name); }
+  function jo(it) { return !it.lang && !it.tl && it.kind !== 'dialect' && it.state === 'draft' ? 'open' : it.state; }  /* Japanese is not a draft (Kentaro, 2026-12-10), except the dialects */
+  /* A set made for one language (mts/review_sets.py, lang_sets): ui-es is the screen text of the app in Spanish, site-es the
+     text of the website. Their lines are not in the page: they are read from the strings file itself when the set is
+     opened (../ui-es.json, the site's own i18n/es.json), so a reviewer always sees what the screens show. */
+  var SL = set && SETS[set].lang ? SETS[set] : null;
+  function setName(k) { var x = SETS[k]; return x.lang ? T(x.kind === 'site' ? 'sxName' : 'uxName', { N: x.own }) : x.kind === 'ui' || k === 'ui' ? B(x.name) : T('dlName', { N: B(x.name) }); }
+  function short(text) { var h = 5381, i; for (i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) >>> 0; return h.toString(36); }  /* a short name for a line that has none: from its English */
+  function setLine(id, where, text, meaning) {  /* where: the English of the heading the line stands under */
+    return { id: set + ':' + id, set: set, kind: 'ui', state: 'draft', tl: SL.lang, where: typeof where === 'string' ? { en: where } : where, text: text, reading: '', pronunciation: '', meaning: meaning };
+  }
+  function head(k) { var o = { en: S[k][0], ja: S[k][1] }; o[C.LANG] = T(k); return o; }  /* a heading of the set, in the language of the screens */
+  function setLines(d) {  /* the lines of the set from its file: every line that has a translation */
+    var out = [];
+    if (SL.kind === 'site') {
+      Object.keys(d.text || {}).forEach(function (en) { if (d.text[en]) out.push(setLine('t:' + short(en), head('siteText'), d.text[en], en)); });
+      Object.keys(d.blocks || {}).forEach(function (en) { if (d.blocks[en]) out.push(setLine('b:' + short(en), head('siteBlocks'), d.blocks[en], en)); });
+    } else {
+      Object.keys(d.ui).forEach(function (k) { var u = d.ui[k]; if (u[1]) out.push(setLine(k, 'Screen text, ' + u[2], u[1], u[0])); });
+      Object.keys(d.data).forEach(function (en) { if (d.data[en]) out.push(setLine('d:' + short(en), head('lessonLines'), d.data[en], en)); });
+    }
+    return out;
+  }
   function setIntro() {
-    var dl = set !== 'ui', nm = setName(set), f = function (k) { return JA ? S[k][1] : S[k][0]; };
-    var how = (dl ? S.dlHow : S.uiHow).map(function (x) { return '<li>' + esc(x[JA ? 1 : 0]) + '</li>'; }).join('');
-    return '<h1>' + esc(dl ? f('dlTitle').replace('%s', nm) : f('uiTitle')) + '</h1>' +
-      '<div class="ows-note" role="note"><p>' + (dl ? C.stateLabel('draft') + ' ' : '') + esc(dl ? B({ en: SETS[set].label.en, ja: SETS[set].label.native }) : f('uiNote')) + '</p>' +
-      (dl ? '<p>' + esc(f('dlNote').replace('%s', nm)) + '</p>' : '') +
-      '<h3>' + esc(JA ? '確認のしかた' : 'How to review') + '</h3><ol>' + how + '</ol>' +
-      (dl && SETS[set].page ? '<p><a href="../../languages/' + esc(set) + '/">' + T('dlPage') + '</a></p>' : '') + '</div>';
+    var x = SETS[set], nm = x.lang ? x.own : B(x.name), ui = set === 'ui', how;
+    if (x.lang) how = [T(x.kind === 'site' ? 'sxHow' : 'uxHow', { N: nm }), TT('uiHow', 'b'), TT('uiHow', 'c')].concat(x.kind === 'site' ? [] : [TT('uiHow', 'd')]);
+    else how = Object.keys(ui ? S.uiHow : S.dlHow).map(function (k) { return TT(ui ? 'uiHow' : 'dlHow', k); });
+    return '<h1>' + esc(x.lang ? T(x.kind === 'site' ? 'sxTitle' : 'uxTitle', { N: nm }) : ui ? T('uiTitle') : T('dlTitle').replace('%s', nm)) + '</h1>' +
+      '<div class="ows-note" role="note"><p>' + (ui ? '' : C.stateLabel('draft') + ' ') + esc(x.lang ? T(x.kind === 'site' ? 'sxNote' : 'uxNote', { N: nm }) : ui ? T('uiNote') : B({ en: x.label.en, ja: x.label.native })) + '</p>' +
+      (ui || x.lang ? '' : '<p>' + esc(T('dlNote').replace('%s', nm)) + '</p>') +
+      '<h3>' + esc(T('howTo')) + '</h3><ol>' + how.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ol>' +
+      (x.page ? '<p><a href="../../languages/' + esc(set) + '/">' + T('dlPage') + '</a></p>' : '') + '</div>';
   }
   function setLinks() {
-    return '<h2>' + T('others') + '</h2><ul>' + Object.keys(SETS).map(function (k) { return '<li><a href="./?set=' + esc(k) + '">' + esc(k === 'ui' ? setName(k) : (JA ? setName(k) + 'の下書き' : 'Draft in the ' + setName(k))) + '</a></li>'; }).join('') + '</ul>';
+    return '<h2>' + T('others') + '</h2><ul>' + Object.keys(SETS).map(function (k) { return '<li><a href="./?set=' + esc(k) + '">' + esc(setName(k)) + '</a></li>'; }).join('') + '</ul>';
   }
   if (CO.ur && (!only || only === 'ur')) { var uf = document.getElementById('ows-urdu-fonts'); if (uf && uf.content) document.head.appendChild(uf.content.cloneNode(true)); }  /* the Urdu faces load only where Urdu items are listed */
   function creditLine(c) { var b = c.bible; return '<p class="lr-small" data-credit>' + T('credit') + ': ' + esc(B(b.credit)) + ' <a href="' + esc(b.licence_url.indexOf('../') === 0 ? '../' + b.licence_url : b.licence_url) + '" rel="license noopener">' + esc(b.licence) + '</a>. ' + esc(B(b.changes)) + '</p>'; }
@@ -233,17 +268,17 @@ __COMMON__
 
   /* a mark is a verdict, a picked answer (questions) or a comment; every count, list and send goes by this one test */
   function has(m) { return !!m && !!(m.v || m.a || (m.c && m.c.trim())); }
-  function answerText(a, lang) { return a === '_dunno' ? S.qDunno[lang] : a === '_other' ? S.qOther[lang] : a; }
+  function answerText(a, sent) { return a === '_dunno' ? (sent ? S.qDunno[0] : T('qDunno')) : a === '_other' ? (sent ? S.qOther[0] : T('qOther')) : a; }  /* sent: in the text that is sent, in English */
   function report(it) {  /* the text that is sent for one item; English labels, so the reader of the form needs one language */
     var m = M[it.id] || {};
     return it.id + ' [' + jo(it) + '] ' + it.where.en + '\n  ' + it.text + '\n  ' + it.meaning + '\n  verdict: ' + (m.v ? S.v[m.v][0] : 'none') +
-      (it.kind === 'question' ? '\n  answer: ' + (m.a ? answerText(m.a, 0) : 'none') : '') + (m.c && m.c.trim() ? '\n  comment: ' + m.c.trim() : '');
+      (it.kind === 'question' ? '\n  answer: ' + (m.a ? answerText(m.a, true) : 'none') : '') + (m.c && m.c.trim() ? '\n  comment: ' + m.c.trim() : '');
   }
-  function mine(it) { var m = M[it.id]; return has(m) ? T(it.kind === 'question' ? 'qPick' : 'yours') +(m.v ? ': ' + TT('v', m.v) : m.a ? ': ' + answerText(m.a, JA ? 1 : 0) : '') : ''; }
+  function mine(it) { var m = M[it.id]; return has(m) ? T(it.kind === 'question' ? 'qPick' : 'yours') +(m.v ? ': ' + TT('v', m.v) : m.a ? ': ' + answerText(m.a) : '') : ''; }
   function marked() { return Object.keys(M).filter(function (id) { return BY[id] && inView(BY[id]) && has(M[id]); }); }
   function recount() {
     var c = document.getElementById('lc-count'), shown = app.querySelectorAll('.lc-item').length;
-    if (c) c.textContent = shown + ' ' + T('items') + (JA ? '、' : ', ') + marked().length + ' ' + T('marked');
+    if (c) c.textContent = shown + ' ' + T('items') + T('sep') + marked().length + ' ' + T('marked');
   }
 
   function draw() {
@@ -251,7 +286,7 @@ __COMMON__
     var urBar = shown.some(risk) && !(want && BY[want] && !risk(BY[want]));  /* opened at a Japanese item: as before */
     var o = function (v, label) { return '<option value="' + v + '"' + (filter === v ? ' selected' : '') + '>' + label + '</option>'; };
     var h = '<div class="lc-bar"><label>' + T('show') + ' <select class="ows-select" id="lc-filter">' + o('all', T('all')) + o('open', C.T('open')) + o('draft', C.T('draft')) + o('review', C.T('review')) + o('checked', C.T('checked')) + '</select></label>' +
-            '<span class="lr-small" id="lc-count" role="status">' + shown.length + ' ' + T('items') + (JA ? '、' : ', ') + n + ' ' + T('marked') + '</span></div>' +
+            '<span class="lr-small" id="lc-count" role="status">' + shown.length + ' ' + T('items') + T('sep') + n + ' ' + T('marked') + '</span></div>' +
             (urBar ? danger() + '<p class="lr-small">' + T('noSignIn') + '</p>' : '') +
             '<div class="lr-say"><button type="button" class="ows-btn" id="lc-all">' + T('sendAll') + '</button>' + (urBar || set ? '<button type="button" class="ows-btn" id="lc-all-copy">' + T(set ? 'copySet' : 'copyIt') + '</button>' : '') + '</div><div class="lc-out" id="lc-all-out"></div>';
     if (set) h = setIntro() + h;
@@ -266,9 +301,10 @@ __COMMON__
           (only ? '' : '<p><a href="./?course=' + esc(it.lang) + '">' + CT('onlyLink', c) + '</a></p>') + creditLine(c) + '</div>';
         where = '';
       }
-      if (B(it.where) !== where) { h += (where ? '</ul>' : '') + '<h3>' + esc(where = B(it.where)) + '</h3><ul class="lc-list">'; }
+      var wh = B(it.where);
+      if (wh !== where) { h += (where ? '</ul>' : '') + '<h3>' + esc(where = wh) + '</h3><ul class="lc-list">'; }
       if (it.kind === 'question' && it.options && it.options.length) { h += question(it); return; }
-      h += '<li><details class="ows-more lc-item" data-id="' + esc(it.id) + '"><summary>' + (/^(review|checked)$/.test(it.state) ? C.stateLabel(it.state) + ' ' : '') + '<span class="lr-small">' + TT('kind', it.kind) + (it.ref ? ' ' + esc(B(it.ref)) : '') + '</span> <span class="lc-ja' + (c ? cls(c) + '"' + attrs(c) : '"' + TL) + '>' + esc(it.text) + '</span>' +
+      h += '<li><details class="ows-more lc-item" data-id="' + esc(it.id) + '"><summary>' + (/^(review|checked)$/.test(it.state) ? C.stateLabel(it.state) + ' ' : '') + '<span class="lr-small">' + TT('kind', it.kind) + (it.ref ? ' ' + esc(B(it.ref)) : '') + '</span> <span class="lc-ja' + (c ? cls(c) + '"' + attrs(c) : it.tl ? ' lc-co" lang="' + esc(it.tl) + '"' : '"' + TL) + '>' + esc(it.text) + '</span>' +
            '<span class="lc-mine">' + esc(mine(it)) + '</span></summary><div class="lc-body"></div></details></li>';
     });
     app.innerHTML = h + (where ? '</ul>' : '') + (set || only || !Object.keys(SETS).length ? '' : setLinks());
@@ -327,13 +363,13 @@ __COMMON__
     var body = d.querySelector('.lc-body'), it = BY[d.getAttribute('data-id')], m = M[it.id] || {};
     if (body.firstChild) return;
     var n = it.n, UD = co(it), ur = !!UD, safe = risk(it), ask = it.kind === 'question', canCopy = safe || !!it.set;
-    var tLabel = it.kind === 'ui' ? T('uiText') : it.kind === 'dialect' ? T('dlText') + (it.ref ? ' (' + esc(B(it.ref)) + ')' : '') : ask ? TT('kind', 'question') + (it.ref ? ' (' + esc(B(it.ref)) + ')' : '') : T('text');
+    var tLabel = it.tl ? esc(SL.own) : it.kind === 'ui' ? T('uiText') : it.kind === 'dialect' ? T('dlText') + (it.ref ? ' (' + esc(B(it.ref)) + ')' : '') : ask ? TT('kind', 'question') + (it.ref ? ' (' + esc(B(it.ref)) + ')' : '') : T('text');
     var mLabel = it.kind === 'ui' ? T('uiMeaning') : it.kind === 'dialect' ? T('dlMeaning') : T('meaning');
-    body.innerHTML = '<dl><div><dt>' + (ur ? esc(B(UD.language.name)) : tLabel) + '</dt><dd class="lc-text' + (ur ? cls(UD) + '"' + attrs(UD) : '"' + TL) + '>' + esc(it.text) + '</dd></div>' +
+    body.innerHTML = '<dl><div><dt>' + (ur ? esc(B(UD.language.name)) : tLabel) + '</dt><dd class="lc-text' + (ur ? cls(UD) + '"' + attrs(UD) : it.tl ? ' lc-co" lang="' + esc(it.tl) + '"' : '"' + TL) + '>' + esc(it.text) + '</dd></div>' +
       (it.reading && it.reading !== it.text ? '<div><dt>' + T('reading') + '</dt><dd' + TL + '>' + esc(it.reading) + '</dd></div>' : '') +
       (it.pronunciation ? '<div><dt>' + (ur && UD.roman ? esc(B(UD.roman.name)) : T('romaji')) + '</dt><dd>' + esc(it.pronunciation) + '</dd></div>' : '') +
       (it.meaning ? '<div><dt>' + mLabel + '</dt><dd lang="' + (it.kind === 'dialect' ? 'ja' : esc(UD && UD.for ? UD.for.code : 'en')) + '">' + esc(it.meaning) + '</dd></div>' : '') +
-      (it.check && it.check.length ? '<div><dt>' + T('machine') + '</dt><dd><ul class="lc-check">' + it.check.map(function (c) { return '<li>' + esc(B(c)) + '</li>'; }).join('') + '</ul></dd></div>' : '') + '</dl>' + (ur ? creditLine(UD) + C.sayButtons(VC[it.lang], it.text) : C.sayButtons(vc, it.text.replace(/ \/ /g, '。'))) +
+      (it.check && it.check.length ? '<div><dt>' + T('machine') + '</dt><dd><ul class="lc-check">' + it.check.map(function (c) { return '<li>' + esc(B(c)) + '</li>'; }).join('') + '</ul></dd></div>' : '') + '</dl>' + (ur ? creditLine(UD) + C.sayButtons(VC[it.lang], it.text) : it.tl ? '' : C.sayButtons(vc, it.text.replace(/ \/ /g, '。'))) +
       (ask ? '' : '<span class="lc-label" id="lc-h' + n + '">' + T('how') + '</span><div class="lc-verdicts" role="group" aria-labelledby="lc-h' + n + '">' +
       ['natural', 'stiff', 'wrong'].map(function (v) { return '<button type="button" class="ows-choice" data-v="' + v + '" aria-pressed="' + (m.v === v) + '"><span>' + TT('v', v) + '</span></button>'; }).join('') + '</div>') +
       '<label class="lc-label" for="lc-c' + n + '">' + T(ask ? 'answer' : 'comment') + '</label><textarea class="lr-text" id="lc-c' + n + '" rows="2" maxlength="600"></textarea>' +
@@ -369,11 +405,19 @@ __COMMON__
     if (rec) body.querySelector('[data-memo]').appendChild(rec);
   }
 
-  draw();
+  if (C.own() && T('title', null, 'html')) document.title = T('title', null, 'html');  /* the name of the page in the language of the screens */
+  if (SL) {  /* a set of one language: its lines come from its file, then the page is drawn */
+    app.innerHTML = setIntro() + '<p role="status">' + T('setWait') + '</p>';
+    (SL.kind === 'site' ? fetch('../../i18n/' + SL.lang + '.json').then(function (r) { return r.ok ? r.json() : null; }) : C.strings('../', SL.lang)).then(function (d) {
+      if (!d) throw new Error('no file');
+      setLines(d).forEach(function (it) { it.n = DATA.items.length; DATA.items.push(it); BY[it.id] = it; });
+      draw();
+    }).catch(function () { app.innerHTML = setIntro() + '<p role="status">' + T('setNone') + '</p>'; });
+  } else draw();
   if (want && BY[want]) {
     document.documentElement.classList.add('lc-one');  /* opened from "Help check this" under an exercise: that item, open and in view */
     var t = [].filter.call(app.querySelectorAll('details.lc-item'), function (d) { return d.getAttribute('data-id') === want; })[0];
     if (t) { t.open = true; fill(t); t.classList.add('is-target'); t.scrollIntoView({ block: 'start' }); t.querySelector('summary').focus({ preventScroll: true }); }
   }
-})();
+});
 </script>

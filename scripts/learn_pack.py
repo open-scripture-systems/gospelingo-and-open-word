@@ -725,8 +725,9 @@ def worker(site_learn):
     return s.replace('__BUILD__', h.hexdigest()[:12])
 
 
-# The files that go beside the page: the app's icons and its mark in light and dark.
-ASSETS = ('icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png', 'mark.svg', 'mark-dark.svg')
+# The files that go beside the page: the app's icons, its mark in light and dark, and its screen text in the languages
+# that are a file each (Spanish, Chinese, French: frontends/learn/common.js reads them, mts/review_sets.py checks them).
+ASSETS = ('icon-192.png', 'icon-512.png', 'icon-512-maskable.png', 'apple-touch-icon.png', 'mark.svg', 'mark-dark.svg') + tuple('ui-%s.json' % c for c in review_sets.LANGS)
 
 
 if __name__ == '__main__':
