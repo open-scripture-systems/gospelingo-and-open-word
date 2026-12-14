@@ -80,7 +80,7 @@ html.gj-noromaji .gj-opt .o-r { display: none; }
 </style>
 
 <div class="wrap">
-  <p><span class="ows-label ows-label-beta"><span class="ows-en">Under construction, beta</span><span class="ows-ja" lang="ja">準備中（ベータ版）</span></span></p>
+  <p><span class="ows-label ows-label-beta"><span class="ows-en" data-ui="gj:html.beta">Under construction, beta</span><span class="ows-ja" lang="ja">準備中（ベータ版）</span></span></p>
   <h1><span class="ows-en">__TITLE__</span><span class="ows-ja" lang="ja">__TITLE_JA__</span></h1>
   <p class="ows-lede ows-en">__LEDE__</p>
   <p class="ows-lede ows-ja" lang="ja">__LEDE_JA__</p>
@@ -89,13 +89,13 @@ html.gj-noromaji .gj-opt .o-r { display: none; }
     <p class="ows-ja" lang="ja">__REVIEW_JA__</p>
   </div>
 <!--end--><!--if pronunciation-->  <div class="gj-bar">
-    <label class="gj-switch"><input type="checkbox" id="gj-romaji" checked> <span class="ows-en">Show __PRON__</span><span class="ows-ja" lang="ja">__PRON_JA__を表示</span></label>
+    <label class="gj-switch"><input type="checkbox" id="gj-romaji" checked> <span class="ows-en" data-ui="gj:html.show">Show __PRON__</span><span class="ows-ja" lang="ja">__PRON_JA__を表示</span></label>
   </div>
 <!--end-->  <p class="gj-muted" id="gj-voice-note" role="status"></p>
   <noscript><p>This page needs JavaScript to run the lessons.</p></noscript>
   <div id="gj-app" aria-live="polite"></div>
-  <h2 id="about"><span class="ows-en">About</span><span class="ows-ja" lang="ja">このページについて</span></h2>
-  <p class="ows-en">Free, with no account. Your progress is kept only in this browser on this device.<!--if speech--> The voice is the __NAME__ voice your device already has, so it can sound mechanical.<!--end--><!--if bible--> Bible text: __CREDIT__; see <a href="../sources/">sources and licences</a>.<!--end--> Phrases that are wrong or sound unnatural: please tell us with the feedback button.</p>
+  <h2 id="about"><span class="ows-en" data-ui="gj:html.about">About</span><span class="ows-ja" lang="ja">このページについて</span></h2>
+  <p class="ows-en"><span data-ui="gj:html.free">Free, with no account. Your progress is kept only in this browser on this device.</span><!--if speech--> <span data-ui="gj:html.voice">The voice is the __NAME__ voice your device already has, so it can sound mechanical.</span><!--end--><!--if bible--> <span data-ui="gj:html.bible">Bible text: __CREDIT__; see <a href="../sources/">sources and licences</a>.</span><!--end--> <span data-ui="gj:html.tell">Phrases that are wrong or sound unnatural: please tell us with the feedback button.</span></p>
   <p class="ows-ja" lang="ja">無料で、アカウントは不要です。進み具合はこの端末のこのブラウザにだけ保存されます。<!--if speech-->音声は端末に入っている__NAME_JA__の読み上げなので、機械的に聞こえることがあります。<!--end--><!--if bible-->聖書本文：__CREDIT_JA__。<a href="../sources/">出典とライセンス</a>をご覧ください。<!--end-->間違いや不自然なフレーズは、「ご意見」ボタンからお知らせください。</p>
 </div>
 
@@ -103,28 +103,42 @@ html.gj-noromaji .gj-opt .o-r { display: none; }
 __PRONOUNCE__<script>
 (function () {
   'use strict';
-  var root = document.documentElement, JA = root.classList.contains('owsja');
+  var root = document.documentElement;
+  /* The language of the screens, as in the learning app (frontends/learn/common.js): ?lang=<code>, then the site's own choice
+     (html.owsja, html lang, the stored ows-lang). English and ja are the pairs of S below; Spanish, Chinese and French
+     are put in here by scripts/lesson_pack.py from frontends/learn/ui-<code>.json (the names that start with gj:). */
+  var UI = __UI__, CODES = ['en', 'ja'].concat(Object.keys(UI));
+  function code(x) { x = String(x || '').toLowerCase().split(/[-_]/)[0]; return CODES.indexOf(x) >= 0 ? x : ''; }
+  var stored = ''; try { stored = code(localStorage.getItem('ows-lang')); } catch (e) {}
+  var LANG = code((/[?&]lang=([A-Za-z_-]+)/.exec(location.search) || [])[1]) || (root.classList.contains('owsja') ? 'ja' : '') || (code(root.lang) !== 'en' ? code(root.lang) : '') || stored || 'en';
+  var JA = LANG === 'ja', U = UI[LANG] || null;
   var DATA = JSON.parse(document.getElementById('gj-lessons').textContent);
   var LNG = DATA.language, N = LNG.name, VERSES = {};
+  var WORDS = { N: U ? U.N : N[JA ? 'ja' : 'en'], listener: U ? U.listener : LNG.listener[JA ? 'ja' : 'en'] };  /* the language taught, named in the language of the screens */
+  if (U) {
+    root.lang = LANG;
+    [].forEach.call(document.querySelectorAll('[data-ui]'), function (el) { var u = U.ui[el.getAttribute('data-ui')]; if (u) { el.innerHTML = u; el.lang = LANG; } });
+  }
   DATA.verses.forEach(function (v) { VERSES[v.ref] = v; });
   var TL = ' lang="' + LNG.code + '"' + (LNG.direction === 'rtl' ? ' dir="rtl"' : ''), DIR = LNG.direction === 'rtl' ? ' dir="rtl"' : '';
   var S = {
-    lesson: ['Lesson', '第'], lessonSuf: ['', '課'], start: ['Start', '始める'], again: ['Practice again', 'もう一度練習する'],
+    lessonN: ['Lesson {n}', '第{n}課'], start: ['Start', '始める'], again: ['Practice again', 'もう一度練習する'],
     done: ['Done', '完了'], phrases: ['phrases', 'フレーズ'], verse: ['verse', '聖句'], verses: ['verses', '聖句'],
     learn: ['Learn', '覚える'], quiz: ['Practice', '練習'], next: ['Next', '次へ'], check: ['Check', '確かめる'],
     cont: ['Continue', '続ける'], back: ['All lessons', 'レッスン一覧'], listen: ['Listen', '聞く'], slow: ['Slowly', 'ゆっくり'],
-    meaning: ['What does this mean?', 'これはどういう意味ですか？'], say: ['How do you say this in ' + N.en + '?', N.ja + 'でどう言いますか？'],
+    meaning: ['What does this mean?', 'これはどういう意味ですか？'], say: ['How do you say this in {N}?', '{N}でどう言いますか？'],
     hearQ: ['Listen. What does it mean?', '聞いて、意味を選んでください。'], order: ['Put the parts in order.', '正しい順に並べてください。'],
     right: ['Right.', '正解です。'], wrong: ['Not quite. The answer:', '惜しい。正解は：'],
     finished: ['Lesson finished', 'レッスン完了'], review: ['Review', '復習'],
     reviewDue: ['Review what is due today', '今日の復習をする'], noneDue: ['Nothing is due for review today. Come back tomorrow, or do a lesson again.', '今日復習するものはありません。また明日どうぞ。レッスンをもう一度するのもよいでしょう。'],
     dueN: [' ready to review today', ' 件、今日復習できます'], goal: ['Goal: ', '目標：'], note: ['Good to know', '知っておきたいこと'],
-    hearTitle: ['What ' + LNG.listener.en + ' hears', LNG.listener.ja + 'にはどう聞こえるか'], words: ['Words in this verse', 'この聖句のことば'],
+    hearTitle: ['What {listener} hears', '{listener}にはどう聞こえるか'], words: ['Words in this verse', 'この聖句のことば'],
     first: ['Start with lesson 1. Each lesson takes about five minutes: first learn the phrases, then practise them.', '第1課から始めてください。1課は約5分です。まずフレーズを覚え、それから練習します。'],
-    noVoice: ['No ' + N.en + ' voice was found on this device, so the Listen buttons are off. Most phones and computers can add one in their speech settings.', 'この端末には' + N.ja + 'の読み上げ音声が見つからないので、「聞く」ボタンは使えません。多くのスマートフォンやパソコンでは、音声の設定から追加できます。'],
-    clear: ['Clear', 'やり直す'], score: ['correct the first time', '問を一度で正解']
+    noVoice: ['No {N} voice was found on this device, so the Listen buttons are off. Most phones and computers can add one in their speech settings.', 'この端末には{N}の読み上げ音声が見つからないので、「聞く」ボタンは使えません。多くのスマートフォンやパソコンでは、音声の設定から追加できます。'],
+    clear: ['Clear', 'やり直す'], score: ['correct the first time', '問を一度で正解'],
+    lessons: ['Lessons', 'レッスン'], yourAnswer: ['Your answer', 'あなたの答え'], sep: [', ', '、']
   };
-  function T(k) { return S[k][JA ? 1 : 0]; }
+  function T(k) { var u = U && U.ui['gj:' + k]; return (u != null ? u : S[k][JA ? 1 : 0]).replace(/\{(\w+)\}/g, function (m, w) { return WORDS[w] != null ? WORDS[w] : m; }); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
@@ -199,19 +213,19 @@ __PRONOUNCE__<script>
 
   var app = document.getElementById('gj-app');
   function title(L) { return L.title[JA ? 'ja' : 'en']; }
-  function num(i) { return T('lesson') + (JA ? '' : ' ') + (i + 1) + T('lessonSuf'); }
+  function num(i) { return T('lessonN').replace('{n}', i + 1); }
   function focusTop() { var h = app.querySelector('h2, .gj-q'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } app.scrollIntoView({ block: 'start' }); }
 
   /* ---------- the lesson list ---------- */
   function home() {
-    var d = due(), h = '<h2>' + (JA ? 'レッスン' : 'Lessons') + '</h2>';
+    var d = due(), h = '<h2>' + T('lessons') + '</h2>';
     if (!Object.keys(P.done).length) h += '<p>' + T('first') + '</p>';
     h += '<ol class="gj-lessons">';
     DATA.lessons.forEach(function (L, i) {
       var nP = L.phrases.length, nV = L.verses.length;
       h += '<li><h3><span class="gj-num">' + num(i) + '</span> <span>' + esc(title(L)) + '</span>' +
            (P.done[L.id] ? ' <span class="gj-done">' + T('done') + '</span>' : '') + '</h3>' +
-           '<p class="gj-muted">' + esc(L.goal[JA ? 'ja' : 'en']) + ' ' + nP + ' ' + T('phrases') + (nV ? (JA ? '、' : ', ') + nV + ' ' + T(nV > 1 ? 'verses' : 'verse') : '') + '</p>' +
+           '<p class="gj-muted">' + esc(L.goal[JA ? 'ja' : 'en']) + ' ' + nP + ' ' + T('phrases') + (nV ? T('sep') + nV + ' ' + T(nV > 1 ? 'verses' : 'verse') : '') + '</p>' +
            '<div class="ows-row"><button type="button" class="ows-btn' + (!P.done[L.id] && (i === 0 || P.done[DATA.lessons[i - 1].id]) ? ' ows-btn-main' : '') + '" data-lesson="' + L.id + '">' +
            (P.done[L.id] ? T('again') : T('start')) + '</button></div></li>';
     });
@@ -292,7 +306,7 @@ __PRONOUNCE__<script>
         var parts = it.parts.map(function (p, i) { return { j: p[0], r: p[1], i: i }; }), order = shuffle(parts);
         if (order.every(function (p, i) { return p.i === i; })) order.reverse();
         h += '<p class="gj-q">' + T('order') + '</p><p class="gj-en" lang="en">' + esc(it.en) + '</p>' +
-             '<div class="gj-answer" id="gj-ans"' + DIR + ' aria-label="' + (JA ? 'あなたの答え' : 'Your answer') + '"></div><div class="gj-pool" id="gj-pool"' + DIR + '>' +
+             '<div class="gj-answer" id="gj-ans"' + DIR + ' aria-label="' + T('yourAnswer') + '"></div><div class="gj-pool" id="gj-pool"' + DIR + '>' +
              order.map(function (p) { return '<button type="button" class="gj-tile" data-i="' + p.i + '"><span class="gj-tile-j"' + TL + '>' + esc(p.j) + '</span>' + (p.r ? '<span class="gj-tile-r">' + esc(p.r) + '</span>' : '') + '</button>'; }).join('') +
              '</div><div class="ows-row"><button type="button" class="ows-btn ows-btn-main" id="gj-check" disabled>' + T('check') + '</button></div>';
         check = function () {

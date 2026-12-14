@@ -293,7 +293,10 @@ class TestPages(unittest.TestCase):
         self.assertEqual(sw.count("var CACHE = 'ows-learn-__BUILD__';"), 1)  # the build puts a hash of the kept files here
         files = re.findall(r"'(\.\.?/[^']*)'", re.search(r'var FILES = \[(.*?)\];', sw, flags=re.S).group(1))
         outside = [f for f in files if not f.startswith('./')]
-        self.assertEqual(outside, ['../i18n/ja.json'])  # the one file outside /learn/: the Japanese strings of the shared header
+        self.assertEqual(outside, ['../i18n/ja.json'])  # the one file outside /learn/ kept from the start: the Japanese strings of the shared header
+        self.assertIn("/\\/i18n\\/[a-z-]+\\.json$/", sw)  # the strings of another language are kept when that language is shown
+        for code in learn_pack.review_sets.LANGS:
+            self.assertIn('ui-%s.json' % code, learn_pack.ASSETS)  # the app's own screen text in that language, kept from the start
         for name in ('./', './check/', './wanakana.min.js', './fsrs.js', './manifest.webmanifest') + tuple('./' + a for a in learn_pack.ASSETS):
             self.assertIn(name, files, name)  # every file the app needs offline is kept from the start
         self.assertIn('url.origin !== self.location.origin', sw)  # nothing from another site is kept
@@ -445,10 +448,10 @@ class TestPairs(unittest.TestCase):
 
     def test_japanese_is_not_labelled_draft_on_the_review_page(self):
         # Kentaro, 2026-12-10: no Draft or not-checked badge for Japanese; the dialect sets keep their tag
-        self.assertIn("(dl ? C.stateLabel('draft') + ' ' : '')", CHECK)
+        self.assertIn("(ui ? '' : C.stateLabel('draft') + ' ')", CHECK)  # ui is the Japanese screen text only; a set in Spanish, Chinese or French says Draft
         self.assertIn("uiText: ['Japanese', '日本語']", CHECK)
         self.assertIn("<summary>' + (/^(review|checked)$/.test(it.state) ? C.stateLabel(it.state) + ' ' : '')", CHECK)
-        self.assertIn('<div class="ows-note" role="note">\n    <p class="ows-en">The Bible verses are from the Freedom Bible', APP)
+        self.assertIn('<div class="ows-note" role="note">\n    <p class="ows-en" data-ui="index:html.aboutBible">The Bible verses are from the Freedom Bible', APP)
         self.assertIn("return '<h3>' + T('twoM') + '</h3>", APP)
 
     def test_english_for_japanese_speakers_is_not_a_draft(self):
@@ -473,7 +476,10 @@ class TestPairs(unittest.TestCase):
         self.assertIn("SRC.length < 2 ? null : { q: 'q0', key: 'from'", APP)  # "I speak" is asked only when there is a choice
         self.assertIn("P.setup = { from: pick.from, lang: pick.lang,", APP)
         self.assertIn("return forOf(o.v) === pick.from;", APP)  # "I want to learn" lists the courses for that language
-        self.assertIn("localStorage.setItem('ows-lang', pick.from === 'ja' ? 'ja' : 'en')", APP)  # the interface follows the learner's language
+        self.assertIn("localStorage.setItem('ows-lang', to)", APP)  # the interface follows the learner's language
+        self.assertIn("var SCREENS = ['en', 'ja'].concat(C.FILED)", APP)  # every language that has screens, not English and Japanese only
+        self.assertIn("if (to && to !== C.LANG) return relang(to);", APP)
+        self.assertNotIn("pick.from === 'ja' ? 'ja' : 'en'", APP)
 
 
 class TestSiteAudit(unittest.TestCase):
@@ -492,7 +498,8 @@ class TestSiteAudit(unittest.TestCase):
     def test_one_day_and_japanese_brackets(self):
         self.assertIn("T(n === 1 ? 'day1' : 'days')", APP)
         self.assertIn("day1: ['Day in the Word'", APP)
-        self.assertIn("(JA ? '（' + T('today') + '）' : ' (' + T('today') + ')')", APP)
+        self.assertIn("T('lp') + T('today') + T('rp')", APP)  # the brackets are of the language: lp and rp
+        self.assertIn("lp: [' (', '（'], rp: [')', '）']", APP)
 
     def test_the_whole_verse_in_english_is_english(self):
         self.assertEqual(APP.count("wholeEn(v)"), 7)  # the gap card and the end screen, and the function itself; four in the verse units of a pair (mixLesson)
@@ -1172,7 +1179,7 @@ class TestOpeningLine(unittest.TestCase):
     """The opening line names no one language now that Urdu is offered too, and shows for every course."""
 
     def test_the_lede_is_language_neutral(self):
-        en = re.search(r'<p class="([^"]*)ows-lede ows-en">(.*?)</p>', APP)
+        en = re.search(r'<p class="([^"]*)ows-lede ows-en" data-ui="index:html.lede">(.*?)</p>', APP)  # data-ui: the line's name in ui-<code>.json
         ja = re.search(r'<p class="([^"]*)ows-lede ows-ja" lang="ja">(.*?)</p>', APP)
         self.assertEqual(en.group(2), 'A free language course that points to Jesus Christ. Learn to read Scripture in another language, to talk about the Gospel with a friend in that language, and then to help check and improve open Bible translations.')
         self.assertNotIn('Japanese', en.group(2))
