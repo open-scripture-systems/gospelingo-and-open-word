@@ -54,8 +54,9 @@ fonts, sizes or controls. If something is missing, add it here first (token, com
 - **Controls:** `--ctl` (drawn height of a button), `--ctl-pad` (its side padding), `--gap-ctl` (space between controls
   and between the rows of a bar): 44, 14 and 8, and on phones up to 600 pixels 36, 8 and 4, so bars take less of a small
   screen. The touch area never shrinks: `--tap` (44) through `.ows-hit` (components.md, Buttons).
-- **Motion:** only `--motion-fast` (150 ms) and `--motion-slow` (300 ms), both 0 when the reader asks for less motion,
-  and only the parts in `motion.css` (components.md, Motion). Nothing loops, plays by itself, bounces or hides content.
+- **Motion:** only `--motion-fast` (150 ms), `--motion-slow` (300 ms) and `--motion-turn` (4 s, the ring mark only), all 0
+  when the reader asks for less motion, and only the parts in `motion.css` (components.md, Motion). Nothing loops,
+  bounces or hides content, and nothing plays by itself except the one turn of the ring on the home page.
 - **Shape:** `--r-md` 12 for cards, `--r-lg` 16 for boxes, `--r-xl` 24 for tool panels, `--r-pill` for buttons and chips.
 
 ## The header controls

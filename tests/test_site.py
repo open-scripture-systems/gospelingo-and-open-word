@@ -64,6 +64,40 @@ class SiteTests(unittest.TestCase):
         for word in ('consult', 'Kentaro', 'Vadney', 'Acts 2', 'Acts2', 'Gracepoint', '@gmail', 'mailto:', '\u2014', '\u2013'):
             self.assertNotIn(word, body, word)
 
+    def test_products_and_tools_are_two_sections_and_every_tool_is_a_page_of_this_site(self):
+        # 2026-12-14: the two products (Open Word, Gospelingo) on the home page, everything else on tools/, grouped by task
+        home, tools = page(), page('tools')
+        body = home.split('<div class="wrap"', 1)[1].split('<footer', 1)[0]
+        self.assertLess(body.index('>Products</h2>'), body.index('<h2 id="tools">Tools</h2>'))
+        self.assertLess(body.index('<h2 id="tools">'), body.index('id="path"'))
+        self.assertIn('href="./tools/">All tools</a>', body)
+        tbody = tools.split('<div class="wrap"', 1)[1].split('<footer', 1)[0]
+        ids = re.findall(r'<h2 id="([a-z]+)">', tbody)
+        self.assertEqual(ids, ['read', 'word', 'passage', 'share', 'check', 'design'])
+        for chip in re.findall(r'href="\./tools/#([a-z]+)"', body):
+            self.assertIn(chip, ids)
+        links = re.findall(r'<a class="ows-card" href="\.\./([^"]+)">', tbody)
+        self.assertEqual(len(links), 18)
+        self.assertEqual(len(set(links)), 18)
+        for href in links:  # only pages this build made: nothing that is not there yet, and no outside address
+            self.assertTrue(os.path.exists(os.path.join(SITE, href, 'index.html')), href)
+        for t in TOOLS:
+            self.assertIn(t + '/', links)
+        self.assertNotIn('claude.ai', tbody)
+        self.assertIn('href="../#projects"', tbody)  # back to the two products
+        self.assertIn('href="../sources/"', tbody)  # the licences, stated once
+
+    def test_the_ring_turns_once_and_not_at_all_with_less_motion(self):
+        home = page()
+        self.assertIn('<p class="homelogo ows-ring">', home)
+        css = open(os.path.join(ROOT, 'design', 'motion.css'), encoding='utf8').read()
+        self.assertIn('animation: ows-turn var(--motion-turn) ease-in-out 1;', css)  # one turn, never a loop
+        self.assertNotIn('infinite', css)
+        self.assertRegex(css.split('prefers-reduced-motion: reduce', 1)[1], r'\.homelogo\.ows-ring img \{ animation: none; \}')
+        tokens = open(os.path.join(ROOT, 'design', 'tokens.css'), encoding='utf8').read()
+        self.assertRegex(tokens, r'--motion-turn:\s*4s')  # under the five seconds of WCAG 2.2.2
+        self.assertRegex(tokens, r'prefers-reduced-motion:\s*reduce\)\s*\{[^}]*--motion-turn:\s*0')
+
     def test_group_home_and_join_page_say_who_decides_and_name_no_person_or_church(self):
         home, join = page('read'), page('join')  # the long page; the home page is the short one
         self.assertIn('href="../join/"', home)

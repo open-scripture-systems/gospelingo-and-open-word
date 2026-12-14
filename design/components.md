@@ -351,6 +351,13 @@ Duolingo, while it stays a static site. `design/motion.css` holds every motion; 
 - **Lessons:** each step rises in, a tile rises where it lands, the progress bar grows (`--motion-slow`), the right answer
   grows once and its word rises in; a wrong answer is shown by its dashed border and word, never by a shake.
 
-Rules: durations only from `--motion-fast` and `--motion-slow`, which are 0 when the reader asks for less motion (and
-the reveals and cross-fades do not run at all then); only `transform` and `opacity` move, so the layout never shifts;
-nothing loops, nothing plays by itself, nothing bounces; larger text and both languages work the same with or without it.
+- **The ring turns (2026-12-14):** the group's owner asked that the wheel logo turn. On the home page the ring mark
+  (`<p class="homelogo ows-ring">`) makes one slow turn when the page opens (`ows-turn`, `--motion-turn`, 4 seconds) and
+  then rests. It turns once more while a pointer is on it or it is pressed, and turns back after; the small mark in the
+  header (`.osslogo`) does the same under a pointer. It never loops, and one turn is under the five seconds after which
+  WCAG 2.2.2 asks for a pause control. The marks with a letter (`mark-g`, `mark-o`) do not turn.
+
+Rules: durations only from `--motion-fast`, `--motion-slow` and, for the ring alone, `--motion-turn`, which are 0 when
+the reader asks for less motion (and the reveals, cross-fades and the turn do not run at all then); only `transform` and
+`opacity` move, so the layout never shifts; nothing loops, nothing bounces, and nothing plays by itself except the one
+turn of the ring on the home page; larger text and both languages work the same with or without it.

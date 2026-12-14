@@ -68,6 +68,8 @@
   "ja/read/",
   "tract/",
   "ja/tract/",
+  "tools/",
+  "ja/tools/",
   "learn/",
   "learn/check/",
   "ja/learn/",
@@ -89,7 +91,9 @@
   "og/openword-ja.png",
   "og/openword-es.png",
   "og/oss-ja.png",
-  "og/oss-es.png"
+  "og/oss-es.png",
+  "tools/",
+  "ja/tools/"
  ],
  "artifacts": [
   {
