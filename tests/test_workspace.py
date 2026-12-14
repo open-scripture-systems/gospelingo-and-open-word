@@ -36,6 +36,13 @@ def rail_open(page, panel):
     page.click('#rail [data-open="%s"]' % panel)
 
 
+def pick_lang(page, code):
+    """Choose an interface language. The switch was three buttons in a row (#langSeg); with Spanish, Chinese and French
+    added, six no longer fit at 320px, so it is the site's globe menu now: open it, then press the language."""
+    page.click('#langBtn')
+    page.click('#langSeg [data-lang="%s"]' % code)
+
+
 # The tests below were written on the "Japanese and English" layout (two Japanese texts, the Greek, the BSB, Word Study).
 # A new reader now starts on the simpler "Start here" layout, so the tests name the layout they are about.
 CLASSIC = "try { if (!localStorage.getItem('ws.layoutName')) localStorage.setItem('ws.layoutName', '\"nichiei\"'); } catch (e) {}"
@@ -607,7 +614,11 @@ class Page(unittest.TestCase):
         self.assertEqual(page.input_value("#layoutPick"), "start")
         self.assertEqual(page.eval_on_selector_all(".dv-tab", "ns => ns.map(n => n.dataset.tabPanelId)"), [ja, "greek", "word"])
         self.assertEqual(page.eval_on_selector_all("#layoutPick option", "ns => ns.map(n => n.value)"), ["start", "nichiei", "passage", "word", "guided"])
-        self.assertEqual(page.locator(".top button, .top select, .top input").count(), 9)
+        # 7 controls in view (it was 9): the language switch is now one globe button, not three buttons in a row, and
+        # its six choices (Japanese, English, both, Spanish, Chinese, French) stay in a closed menu until it is pressed
+        self.assertEqual(page.locator(".top button:visible, .top select:visible, .top input:visible").count(), 7)
+        self.assertEqual(page.locator("#langMenu button").count(), 6)
+        self.assertFalse(page.is_visible("#langMenu"))
         self.assertEqual(page.locator(".tab .tabset:visible").count(), 0)   # no link set letter until a tile leaves set A
         page.select_option("#layoutPick", "nichiei")                       # the layout a returning reader may have
         page.wait_for_selector('.dv-tab[data-tab-panel-id="bsb"]')
@@ -736,7 +747,7 @@ class Page(unittest.TestCase):
 
     def test_parallel_marks_differences(self):
         page = self.open()
-        page.click('#langSeg [data-lang="both"]')               # Japanese alone compares the Japanese versions and the Greek
+        pick_lang(page, "both")               # Japanese alone compares the Japanese versions and the Greek
         page.evaluate("WS.go('Jhn', 3, 16)")
         rail_open(page, "parallel")
         page.wait_for_selector('.par .t-en[data-verse="16"] mark.df')
@@ -772,7 +783,7 @@ class Page(unittest.TestCase):
 
     def test_lexicon_and_commentary_follow_the_study(self):
         page = self.open()
-        page.click('#langSeg [data-lang="both"]')
+        pick_lang(page, "both")
         page.select_option("#layoutPick", "word")                # Word study: Bible, Word Study, lexicon
         page.wait_for_selector(".lexi")
         page.click('.iw[data-g="1:5"]')
@@ -943,7 +954,7 @@ class Page(unittest.TestCase):
         # layouts and language
         page.select_option("#layoutPick", "word")
         page.wait_for_selector(".lexi")
-        page.click('#langSeg [data-lang="en"]')
+        pick_lang(page, "en")
         self.assertIn("Word Study", page.inner_text("#rail"))
         # reload: flag is off again, layout and place are remembered
         page.reload()
