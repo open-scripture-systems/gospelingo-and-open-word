@@ -1,4 +1,5 @@
-"""Run the layout check (nine widths, headless Chrome) on the main pages of a copy of the site, in English and Japanese.
+"""Run the layout check (nine widths, headless Chrome) on the main pages of a copy of the site, in English and Japanese,
+and on two pages (the home page and one tool) in each later language of the site.
 
     python3 scripts/stage_layout.py [SITE_URL] [--out DIR]
 
@@ -9,12 +10,19 @@ the full tables and screenshots under DIR, exit code 1 if any page fails. OWS_LA
 import os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import site_parts
+
 SITE = 'https://open-scripture-systems.github.io/staging/'
 CHECKER = os.environ.get('LAYOUT_CHECK') or os.path.expanduser('~/.claude/skills/layout-check/layout-check.mjs')
 # the pages people land on; the tool pages share one frame, so each is checked once per language
 PAGES = ['', 'tools/', 'projects/', 'workshop/', 'join/', 'updates/', 'sources/', 'lab/', 'lab/translation-benchmark/', 'lab/translation-system/',
          'reader/', 'compare/', 'word-study/', 'hebrew/', 'wheel/', 'workbench/', 'companion/', 'lens/', 'finder/',
          'factbook/', 'workspace/', 'design/', 'gospel-japanese/', 'revival/', 'why/', 'languages/', 'lessons/', 'languages/nagoya/', 'languages/mikawa/', 'learn/', 'learn/check/', 'tract/']
+# A later language (Spanish, Chinese, French) uses the same pages and the same frame, so two pages show what its words
+# and its letters do to the layout: the home page (a reading page) and the reader (a tool page). Every page in every
+# language would be 160 more views.
+MORE_PAGES = ['', 'reader/']
 
 
 def main():
@@ -23,7 +31,7 @@ def main():
     out = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else os.path.join('preview', 'layout')
     if not os.path.exists(CHECKER):
         sys.exit('layout check not found at %s (set LAYOUT_CHECK)' % CHECKER)
-    views = [(p, lang) for p in PAGES for lang in ('en', 'ja')]
+    views = [(p, lang) for p in PAGES for lang in ('en', 'ja')] + [(p, c) for c in site_parts.CODES if c not in ('en', 'ja') for p in MORE_PAGES]
 
     def check(view):
         p, lang = view

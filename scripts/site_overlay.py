@@ -40,12 +40,18 @@ def main():
     assert preview or connected or 'ows-feedback' not in built, 'site/ is a preview build (feedback not connected): build without --preview'
     with_ws = os.path.exists(os.path.join(SITE, 'workspace', 'index.html'))
     before = files(live)
-    # Japanese strings: say which live strings change, so a release note can list them
-    old, new = json.loads(read(os.path.join(live, 'i18n', 'ja.json'))), json.loads(read(os.path.join(SITE, 'i18n', 'ja.json')))
-    changed = sum(1 for k in ('text', 'blocks', 'grammar') for x in old[k] if x in new[k] and new[k][x] != old[k][x])
-    dropped = [x for k in ('text', 'blocks', 'books', 'bookAbbr') for x in old[k] if x not in new[k]]
-    print('ja.json: %d strings reworded, %d dropped %s' % (changed, len(dropped), [d[:40] for d in dropped[:5]]))
-    assert len(new['books']) == 66 and len(new['bookAbbr']) == 66
+    # Each language's strings: say which live strings change, so a release note can list them
+    codes = [c for c in site_parts.CODES if c != 'en']
+    for code in codes:
+        new = json.loads(read(os.path.join(SITE, 'i18n', code + '.json')))
+        assert len(new['books']) == 66 and len(new['bookAbbr']) == 66, code
+        if not os.path.exists(os.path.join(live, 'i18n', code + '.json')):
+            print('%s.json: new with this release (%d strings)' % (code, len(new['text']) + len(new['blocks'])))
+            continue
+        old = json.loads(read(os.path.join(live, 'i18n', code + '.json')))
+        changed = sum(1 for k in ('text', 'blocks', 'grammar') for x in old[k] if x in new[k] and new[k][x] != old[k][x])
+        dropped = [x for k in ('text', 'blocks', 'books', 'bookAbbr') for x in old[k] if x not in new[k]]
+        print('%s.json: %d strings reworded, %d dropped %s' % (code, changed, len(dropped), [d[:40] for d in dropped[:5]]))
     if os.path.exists(os.path.join(live, 'workspace')) and with_ws:
         shutil.rmtree(os.path.join(live, 'workspace'))  # replaced whole, so a text left out of this build is gone from it
     shutil.copytree(SITE, live, dirs_exist_ok=True)
@@ -93,10 +99,10 @@ def main():
     after = files(live)
     gone = sorted(x for x in before - after if not x.startswith('workspace' + os.sep))
     assert not gone, ('files would be deleted', gone[:5])
-    skip = [] if with_ws else ['workspace/', 'ja/workspace/']
+    skip = [] if with_ws else ['workspace/'] + [c + '/workspace/' for c in codes]
     missing = [m for m in site_parts.check_permanent(live) if m not in skip]
     assert not missing, ('permanent links missing', missing)
-    for must in ('jpnm-review/index.html', 'i18n/ja.json'):
+    for must in ['jpnm-review/index.html'] + ['i18n/%s.json' % c for c in codes] + ['%s/index.html' % c for c in codes]:
         assert must in after, must
     print('overlay ok: %d files before, %d after, %d new; workspace %s; every permanent path present' %
           (len(before), len(after), len(after - before), 'in' if with_ws else 'left out'))
