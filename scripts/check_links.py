@@ -55,11 +55,13 @@ def main():
         ok = code == 200 and (not p.endswith('/') and '?' not in p and p != '' or ('Open Word' in body or 'Open Logos' in body or 'Word of God Workshop' in body or 'みことば工房' in body or 'Open Word Study' in body) or 'Freedom Bible' in body)
         if ok and p == '' and '--after' in sys.argv:
             ok = 'ows-seo' in body  # the page being served is the new build, not a cached older one
-        for code in [c for c, _, _ in site_parts.ALL_LANGS if c != 'en']:
-            if p.startswith(code + '/') and ok:
-                ok = '?lang=' + code in body  # the /ja/, /es/ ... paths are redirect pages into that language's view
-            if p == '?lang=' + code and ok:  # the page knows the language and its strings file answers
-                ok = ('owsja' in body if code == 'ja' else '"%s"' % code in body and 'ows-lang-' in body) and get(site + 'i18n/%s.json' % code)[0] == 200
+        for lc in [c for c, _, _ in site_parts.ALL_LANGS if c != 'en']:
+            if p.startswith(lc + '/') and p.endswith('/'):
+                # the /ja/, /es/ ... paths are redirect pages into that language's view; their text is in that language,
+                # so the names looked for above need not be there (2026-12-14: 87 false failures on staging)
+                ok = code == 200 and '?lang=' + lc in body
+            if p == '?lang=' + lc and ok:  # the page knows the language and its strings file answers
+                ok = ('owsja' in body if lc == 'ja' else '"%s"' % lc in body and 'ows-lang-' in body) and get(site + 'i18n/%s.json' % lc)[0] == 200
         bad += not ok
         print('%s %s %s' % ('ok   ' if ok else 'FAIL ', code, site + p))
     for a in ([] if '--site' in sys.argv else L['artifacts']):
