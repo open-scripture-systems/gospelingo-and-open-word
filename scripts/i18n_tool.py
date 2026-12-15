@@ -275,7 +275,7 @@ def extra(folders=None):
                     if n.attrs.get(a):
                         add('text', norm(n.attrs[a]), n, attribute=a)
                 kids = n.elements()
-                if n.tag in ('p', 'li') and kids and all(k.tag in INLINE and not k.elements() for k in kids) and len(n.text()) <= 1600:
+                if n.tag in ('p', 'li', 'figcaption') and kids and all(k.tag in INLINE and not k.elements() for k in kids) and len(n.text()) <= 1600:
                     i, marked = 0, ''
                     for k in n.kids:
                         if isinstance(k, str):
