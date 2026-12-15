@@ -71,7 +71,7 @@ TEXT_BUTTON = CONTROLS
 TEXT_EARLY = ("<script>try{if(/[?&]text=large\\b/.test(location.search)||localStorage.getItem('ows-text')==='large')"
               "document.documentElement.classList.add('owsbig')}catch(e){}</script>\n")
 TEXT_CSS = site_parts.CONTROLS_CSS + """<style>
-html.owsbig body { zoom: 1.25; }
+html.owsbig body { zoom: var(--ows-big-zoom, 1.25); }  /* a tool or a product grows less (design/tiers/) */
 html.owsbig { --ink-2: var(--ink); --muted: var(--fg, var(--ink)); }
 html.owsbig :is(p, li, td, dd, blockquote) { line-height: 1.7; }
 html.owsbig a { text-decoration-thickness: 2px; text-underline-offset: 3px; }
@@ -739,6 +739,8 @@ def main():
     # Visit counts: the Cloudflare beacon on every page a person reads, once the site token exists (site_parts.add_beacon).
     # Before the service worker, so its hash covers the pages as served.
     site_parts.add_beacon(SITE)
+    # Every page of the design system gets its tier (design/README.md, "The tree"): before the service worker's hash.
+    site_parts.apply_tiers(SITE)
     # The learning app's service worker, last: its version is a hash of the built files it keeps (both pages, the Japanese strings)
     with open(os.path.join(SITE, 'learn', 'sw.js'), 'w', encoding='utf8') as f:
         f.write(learn_pack.worker(os.path.join(SITE, 'learn')))

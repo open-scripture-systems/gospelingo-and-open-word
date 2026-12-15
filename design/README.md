@@ -6,6 +6,7 @@ fonts, sizes or controls. If something is missing, add it here first (token, com
 | File | What it is |
 |---|---|
 | `tokens.css` | The one source of truth: every color (light and dark), font, type size, space, radius, focus ring and touch size. |
+| `tiers/landing.css`, `tiers/product.css`, `tiers/tool.css`, `tiers/project.css` | The four branches of the tree (below): each redefines the root's type sizes, control sizes and density for one kind of page. |
 | `chrome.css` | The site header and the site footer, the same on every page. The build puts it on every page after the tokens. |
 | `components.css` | Shared classes (`ows-` prefix) for hand-written pages and the Study Workspace: buttons, ruled rows, bands, the statement and the horizon of the home page, products, indexes, columns, the verse to try, verse blocks, word chips, labels, tables, select, menu, notes, draft banner, feature panel, the learning parts. |
 | `motion.css` | How things move: page changes, parts that rise into view, the marker stroke, pressed controls, the horizon ring, lesson steps and answers. Durations only from the tokens. |
@@ -13,6 +14,50 @@ fonts, sizes or controls. If something is missing, add it here first (token, com
 | `components.md` | Each component: when to use it, its markup, its accessibility rules. |
 | `gallery.html` | Live examples of everything. Published at `/design/` with the real header and footer. |
 | `color-baseline.json` | Colors outside the tokens still left in older tool files. The numbers may only go down. |
+
+## The tree (2026-12-15)
+
+The group's owner, 2026-12-15, on the Study Workspace with larger text on: "the font is unusably big. it's good to have
+big text for landing page but ... There's got to be a separation between landing page, product page, tool page, and
+project page ... They should all kind of have their own design system that's unified, but with an overall design
+system. There needs to be a hierarchical design system and a tree structure."
+
+So the design system is a tree with one root and four branches. The root holds everything that must be the same on
+every page; a branch changes only how big and how dense things are for its kind of page. A branch never adds a color,
+a font or a component of its own: it redefines the root's token names (`--fs-*`, `--ctl`, `--tap`, `--measure`,
+`--ows-big-zoom`) under a class on `<html>`. This is the pattern of IBM Carbon's themes (one set of token names, a
+theme class that swaps the values: https://carbondesignsystem.com/elements/themes/overview/) and of GitHub Primer's
+modes (base and functional tokens, a mode chosen on the root element: https://primer.style/foundations/primitives),
+applied to type and density instead of color; density as its own axis follows Material Design's density scale
+(https://m3.material.io/foundations/layout/understanding-layout/density).
+
+```
+tokens.css (root: color light and dark, fonts, spacing, radius, motion, the type scale, focus, touch size,
+|           and with chrome.css, components.css, motion.css and kit.js: the header, the globe language
+|           menu, the larger-text control, the footer, the components and the interaction kit)
+|
++-- tiers/landing.css   landing   the front door: big display type, the story in bands, the horizon's motion
+|                                 home, Tools, Projects, Join
++-- tiers/product.css   product   the beta products: app chrome, medium type, 40 px controls
+|                                 Study Workspace (Open Word), the Open Word page (workshop), Gospelingo (learn,
+|                                 learn/check), Gospel in Japanese lessons (gospel-japanese)
++-- tiers/tool.css      tool      working screens: 15 px body, 34 px controls with a mouse, dense panes
+|                                 Word Study, Hebrew Word Study, Passage Companion, Passage Workbench, Grammar Lens,
+|                                 Compare, Interlinear Reader, Finder, Factbook, Word Wheel, Screen Guide, the
+|                                 Freedom Bible review pages (jpnm-review, review-send)
++-- tiers/project.css   project   reading pages: 18 px body, a 68 character line, headings that guide
+                                  Why, the story (read), Lab and its pages, Languages and its dialect pages,
+                                  Lessons, Revival, Sources, Updates, this design system (design), the tract card
+```
+
+How it is applied: `site_parts.TIERS` maps every folder to its tier (the same list as above), and the build
+(`site_parts.apply_tiers`) writes `class="ows-tier-<tier>"` on `<html>` and puts the tier's file inline on every built
+page, in every language. A new page gets a tier in `site_parts.TIERS` in the same change; `tests/test_tiers.py` fails a
+page with none or two.
+
+Larger text is the reader's choice, kept on this device for the whole site. It grows a landing or project page by a
+quarter and a tool or product by 15 percent (`--ows-big-zoom`), so a tool's panes still fit. No page opens in larger
+text unless the reader chose it.
 
 ## Principles
 

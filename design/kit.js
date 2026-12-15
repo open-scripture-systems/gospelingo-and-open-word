@@ -83,23 +83,29 @@
   }
 
   /* Pick and explain: press one item of a group; it is marked, the items with the same key are marked .is-same, and the
-     group fires "ows-pick" ({item, key, count}) for the page to write the explanation in its [data-ows-out] region. */
+     group fires "ows-pick" ({item, key, count, out}) for the page to write the explanation in its [data-ows-out] region.
+     One listener on the document, so a group a page builds later works the same. */
+  function prepare(group) {
+    if (group.__owsPick) return;
+    group.__owsPick = true;
+    var out = group.querySelector('[data-ows-out]');
+    if (out) { out.setAttribute('aria-live', 'polite'); if (!out.getAttribute('role')) out.setAttribute('role', 'status'); }
+    each('[data-ows-key]', function (b) { if (!b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', 'false'); }, group);
+  }
   function picks() {
-    each('[data-ows-pick]', function (group) {
-      var out = group.querySelector('[data-ows-out]');
-      if (out) { out.setAttribute('aria-live', 'polite'); if (!out.getAttribute('role')) out.setAttribute('role', 'status'); }
-      each('[data-ows-key]', function (b) { if (!b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', 'false'); }, group);
-      group.addEventListener('click', function (e) {
-        var b = e.target.closest && e.target.closest('[data-ows-key]');
-        if (!b || !group.contains(b)) return;
-        var key = b.getAttribute('data-ows-key'), n = 0;
-        each('[data-ows-key]', function (w) {
-          var same = w.getAttribute('data-ows-key') === key;
-          if (same) n++;
-          w.setAttribute('aria-pressed', String(w === b)); w.classList.toggle('is-same', same && w !== b);
-        }, group);
-        group.dispatchEvent(new CustomEvent('ows-pick', { detail: { item: b, key: key, count: n, out: out } }));
-      });
+    each('[data-ows-pick]', prepare);
+    doc.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-ows-pick] [data-ows-key]');
+      if (!b) return;
+      var group = b.closest('[data-ows-pick]'), key = b.getAttribute('data-ows-key'), n = 0;
+      prepare(group);
+      each('[data-ows-key]', function (w) {
+        if (w.closest('[data-ows-pick]') !== group) return;
+        var same = w.getAttribute('data-ows-key') === key;
+        if (same) n++;
+        w.setAttribute('aria-pressed', String(w === b)); w.classList.toggle('is-same', same && w !== b);
+      }, group);
+      group.dispatchEvent(new CustomEvent('ows-pick', { detail: { item: b, key: key, count: n, out: group.querySelector('[data-ows-out]') } }));
     });
   }
 
@@ -131,25 +137,25 @@
   /* Filter: a search box hides the children of the list it names whose text does not hold every typed word. A child's
      data-ows-text is matched too (a page puts other spellings there, such as a name without its accents). A
      [data-ows-count] in the same form or label says how many show. */
-  function filters() {
-    each('[data-ows-filter]', function (box) {
-      var list = doc.querySelector(box.getAttribute('data-ows-filter'));
-      if (!list) return;
-      var scope = box.closest('form, label, [data-ows-filter-box]') || box.parentNode, count = scope.querySelector('[data-ows-count]');
-      function run() {
-        var words = box.value.toLowerCase().split(/\s+/).filter(Boolean), n = 0;
-        [].forEach.call(list.children, function (li) {
-          var t = ((li.getAttribute('data-ows-text') || '') + ' ' + li.textContent).toLowerCase(), ok = words.every(function (w) { return t.indexOf(w) >= 0; });
-          li.hidden = !ok; if (ok) n++;
-        });
-        if (count) count.textContent = String(n);
-      }
-      box.addEventListener('input', run);
-      if (box.form) box.form.addEventListener('submit', function (e) { e.preventDefault(); });
-      run();
+  function filter(box) {
+    var list = doc.querySelector(box.getAttribute('data-ows-filter'));
+    if (!list) return;
+    var scope = box.closest('form, label, [data-ows-filter-box]') || box.parentNode, count = scope.querySelector('[data-ows-count]');
+    var words = box.value.toLowerCase().split(/\s+/).filter(Boolean), n = 0;
+    [].forEach.call(list.children, function (li) {
+      var t = ((li.getAttribute('data-ows-text') || '') + ' ' + li.textContent).toLowerCase(), ok = words.every(function (w) { return t.indexOf(w) >= 0; });
+      li.hidden = !ok; if (ok) n++;
     });
+    if (count) count.textContent = String(n);
   }
-
+  /* One listener on the document, so a search box a page adds later works the same; OWS.filter(box) runs one again
+     after the page changes its list. */
+  OWS.filter = function (box) { if (box) filter(box); };
+  function filters() {
+    each('[data-ows-filter]', filter);
+    doc.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('[data-ows-filter]')) filter(e.target); });
+    doc.addEventListener('submit', function (e) { if (e.target.querySelector && e.target.querySelector('[data-ows-filter]')) e.preventDefault(); });
+  }
 
   /* Swap: a change of state in a tool (a new word, chapter or order) cross-fades through the browser's own View
      Transitions. Without them, or with less motion asked for, it just changes. */

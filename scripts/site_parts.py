@@ -123,6 +123,62 @@ with open(os.path.join(DESIGN, 'motion.css'), encoding='utf8') as _f:
 with open(os.path.join(DESIGN, 'chrome.css'), encoding='utf8') as _f:
     # the site header and the site footer, on every page (after the tokens)
     CHROME_STYLE = '<!-- ows-chrome: design/chrome.css -->\n<style>\n' + _f.read() + '</style>\n'
+# The tree of the design system (design/README.md, "The tree", 2026-12-15): tokens.css is the root, and every page is one
+# of four tiers, each a file in design/tiers/ that redefines the root's type, density and control tokens for its kind of
+# page (the pattern of IBM Carbon's themes and GitHub Primer's modes: one set of token names, a class that swaps values).
+# A page's tier comes from its folder, without the language prefix. apply_tiers() writes the class on <html> and puts the
+# tier's file inline after the page's other styles, on every built page that carries the design system.
+TIERS = {
+    'landing': ('', 'join', 'projects', 'tools'),
+    'product': ('workspace', 'learn', 'workshop', 'gospel-japanese'),
+    'project': ('why', 'read', 'lab', 'languages', 'lessons', 'revival', 'sources', 'updates', 'design', 'tract'),
+    'tool': ('companion', 'compare', 'factbook', 'finder', 'hebrew', 'lens', 'reader', 'wheel', 'word-study', 'workbench',
+             'screen-guide', 'jpnm-review', 'review-send', 'kougo-concordance', 'kougo-review'),
+}
+TIER_OF = {folder: tier for tier, folders in TIERS.items() for folder in folders}
+TIER_STYLE = {}
+for _t in TIERS:
+    with open(os.path.join(DESIGN, 'tiers', _t + '.css'), encoding='utf8') as _f:
+        TIER_STYLE[_t] = '<!-- ows-tier: design/tiers/%s.css -->\n<style>\n%s</style>\n' % (_t, _f.read())
+
+
+def tier_of(rel):
+    """The tier of a built page from its path under site/ (ja/word-study/index.html is a tool, index.html the landing)."""
+    parts = rel.replace(os.sep, '/').split('/')[:-1]
+    if parts and parts[0] in CODES:
+        parts = parts[1:]
+    return TIER_OF.get(parts[0] if parts else '', 'tool')
+
+
+def apply_tiers(site):
+    """Give every built page of the design system its tier (the class on <html>, the tier's tokens inline) and its
+    character set as the first thing in <head>."""
+    for top, _dirs, files in os.walk(site):
+        if 'index.html' not in files:
+            continue
+        path = os.path.join(top, 'index.html')
+        with open(path, encoding='utf8') as f:
+            s = f.read()
+        if '<!-- ows-tokens' not in s and 'ows-tokens' not in s:
+            continue  # a redirect or a page outside the design system
+        tier = tier_of(os.path.relpath(path, site))
+        m = re.search(r'<html\b[^>]*>', s)
+        tag = m.group(0)
+        if 'class="' in tag:
+            new = tag.replace('class="', 'class="ows-tier-%s ' % tier, 1)
+        else:
+            new = tag[:-1] + ' class="ows-tier-%s">' % tier
+        s = s[:m.start()] + new + s[m.end():]
+        i = s.find('</head>')
+        s = s[:i] + TIER_STYLE[tier] + s[i:]
+        # the character set first in <head>, inside the first 1024 bytes as HTML asks (a page's template brings its own
+        # further down, after the build's early scripts; Lighthouse flagged it on /reader/ and /finder/, 2026-12-15)
+        s = re.sub(r'<meta charset="[^"]*">\n?', '', s)
+        s = s.replace('<head>', '<head>\n<meta charset="utf-8">', 1)
+        with open(path, 'w', encoding='utf8') as f:
+            f.write(s)
+
+
 # The interaction kit (design/kit.js, design/components.md "Interaction kit"): the section reveals of design/motion.css and
 # the parts a page opts into with a data attribute (progress, a loop with its pause button, pick and explain, tabs,
 # filter). Nothing is hidden first, so without the script the page is all there. MOTION_JS is its older name.

@@ -62,7 +62,7 @@ html[lang="zh"] { --sans: var(--font-ui), "PingFang SC", "Noto Sans SC", "Micros
 /* a phone keeps the label, the button and the one line about English data; the longer line is the button's title and stays for screen readers */
 @media (max-width: 900px) { .uidraft { flex-wrap: wrap; padding: 4px 8px; } .uidraft-t { order: 3; flex-basis: 100%; } .uidraft-b { margin-left: auto; }
   #uiDraftText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
-html.owsbig .uidraft { zoom: 1.25; }
+html.owsbig .uidraft { zoom: var(--ows-big-zoom, 1.25); }
 .lay { display: inline-flex; align-items: center; gap: var(--sp-2); font-weight: 600; }
 /* The selection bar under the top bar: what is shown, as selects in the same style as the layout picker. Closed, its
    summary still lists every choice, so the reader always sees which texts are on screen. */
@@ -377,11 +377,11 @@ mark.enhit { background: var(--hit); color: inherit; border-radius: 3px; }
 .bigbtn:hover { background: var(--bg); }
 .bigbtn[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
 html.owsbig { --mute: var(--ink); }
-html.owsbig .pane > *, html.owsbig .rail > *, html.owsbig .banner, html.owsbig .nrow, html.owsbig .status { zoom: 1.25; }
+html.owsbig .pane > *, html.owsbig .rail > *, html.owsbig .banner, html.owsbig .nrow, html.owsbig .status { zoom: var(--ows-big-zoom, 1.25); }
 html.owsbig .pane :is(p, li, dd) { line-height: 1.8; }
 html.owsbig .rail { width: 320px; }
 html.owsbig .dv-tab .tab { font-size: 15px; }
-@media (min-width: 901px) { html.owsbig .top > * { zoom: 1.25; } }
+@media (min-width: 901px) { html.owsbig .top > * { zoom: var(--ows-big-zoom, 1.25); } }
 
 /* Furigana can be turned off (rail, Display): the reading goes, the text stays where it is. */
 html.noruby rt { display: none; }
