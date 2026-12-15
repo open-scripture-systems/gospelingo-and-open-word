@@ -196,9 +196,30 @@ def load():
     return out
 
 
-def slim_scene(s):
+I18N = os.path.join(ROOT, 'bench', 'screen', 'i18n')  # {code}.json: "<work>-s<season>/<scene id>" -> {description, note}
+I18N_CODES = ('es', 'zh', 'fr')  # Japanese is in the hub data itself (description_ja, note_ja)
+
+
+def scene_translations():
+    """{key: {field_code: text}} from bench/screen/i18n/: kept apart from the hub copy, so a --sync does not drop them."""
+    out = {}
+    for code in I18N_CODES:
+        path = os.path.join(I18N, code + '.json')
+        if os.path.exists(path):
+            with open(path, encoding='utf8') as f:
+                for key, item in json.load(f).items():
+                    for k, v in item.items():
+                        if v:
+                            out.setdefault(key, {})['%s_%s' % (k, code)] = v
+    return out
+
+
+def slim_scene(s, extra=None):
     keep = {k: s[k] for k in ('id', 'order', 'label', 'description', 'description_ja', 'note', 'note_ja', 'confidence',
                               'closeness', 'transposition', 'timestamp') if s.get(k) not in (None, '', [])}
+    for k, v in (extra or {}).items():
+        if k.rsplit('_', 1)[0] in keep:  # a translation of a field the scene shows
+            keep[k] = v
     if s.get('title'):
         keep['title'] = s['title']
     if s.get('refs'):
@@ -277,8 +298,9 @@ def credits(raw):
 
 def build(out):
     os.makedirs(out, exist_ok=True)
-    works = {}
+    works, tr = {}, scene_translations()
     for work, season, raw in load():
+        tk = '%s-s%d/' % (work, season)
         w = works.setdefault(work, dict(id=work, title=raw['work']['title'], makers=raw['work'].get('makers', ''),
                                         seasons=[], credits=[], **WORKS[work]))
         for c in credits(raw):
@@ -288,10 +310,10 @@ def build(out):
         eps = []
         for e in raw['episodes']:
             eps.append({'season': season, 'episode': e['episode'], 'title': e['title'], 'title_ja': e.get('title_ja', ''),
-                        'year': (e.get('release_date') or '')[:4], 'scenes': [slim_scene(s) for s in e['scenes'] if known(s)]})
+                        'year': (e.get('release_date') or '')[:4], 'scenes': [slim_scene(s, tr.get(tk + s['id'])) for s in e['scenes'] if known(s)]})
         if raw.get('unplaced_scenes'):  # scenes true of the whole season: shown as "the whole season"
             eps.append({'season': season, 'episode': 0, 'title': 'The whole season', 'title_ja': 'シーズン全体',
-                        'scenes': [slim_scene(s) for s in raw['unplaced_scenes'] if known(s)]})
+                        'scenes': [slim_scene(s, tr.get(tk + s['id'])) for s in raw['unplaced_scenes'] if known(s)]})
         all_scenes = [s for e in eps for s in e['scenes']]
         note = (raw.get('season_notes') or {}).get(str(season))
         fname = '%s-s%d.json' % (work, season)
