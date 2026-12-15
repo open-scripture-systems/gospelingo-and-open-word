@@ -298,8 +298,18 @@ def word_for_word(verses, langs):
                 return m.start() + len(m.group(1)) if m else None
             anaf = {}
             for l in (links.get(ref, {}).get(lang) or {}).get('links', []):
+                nt = l[1].startswith('G')
+                if nt and (lang in ('ja', 'zh') or not (l[5][:1].isupper() and l[6] >= 2)):
+                    continue  # New Testament: the eflomal concordance covers it; anaf adds only its surest links, and none in Japanese and Chinese, where its fill-ins were mostly wrong or cut (2026-12-15)
                 if _anaf_ok(l) and l[1] and l[1] not in STOP and l[1] not in anaf:
-                    anaf[l[1]] = (' … '.join(text[a:b] for a, b in _runs(l[4])), l[4][0][0])
+                    runs = _runs(l[4])
+                    if lang == 'ja':
+                        runs = [_okurigana(text, r) for r in runs]
+                        if not any(re.search(r'[\u3400-\u9fff\u30a0-\u30ff]', text[a:b]) for a, b in runs):
+                            continue  # a Japanese link of kana alone is mostly a grammar ending or a wrong word (2026-12-15 comparison)
+                    if lang == 'zh':
+                        runs = [[a + 1, b] if b - a > 1 and text[a] == '的' else [a, b] for a, b in runs]  # 的名: the possessive mark is not part of the word
+                    anaf[l[1]] = (' … '.join(text[a:b] for a, b in runs), runs[0][0])
             mine = own.get((ref, lang), {})
             words = []
             for sn in list(dict.fromkeys(list(mine) + list(anaf))):
@@ -321,6 +331,24 @@ def word_for_word(verses, langs):
             words.sort(key=lambda w: w[4])
             out.setdefault(ref, {})[lang] = [w[:4] for w in words]
     return out
+
+
+JA_PARTICLES = set('はがをにのでともへやか')
+
+
+def _okurigana(text, run):
+    """anaf cuts Japanese where the script changes, so a word can lose its kana ending (羊飼 for 羊飼い). A run that ends in a
+    kanji takes the one or two kana after it when they end there and are not a particle; a longer kana run is left alone."""
+    a, b = run
+    if b > a and re.match(r'[\u3400-\u9fff]', text[b - 1]):
+        m = re.match(r'[\u3041-\u309f]{1,3}', text[b:])
+        if m and len(m.group(0)) <= 2 and m.group(0)[0] not in JA_PARTICLES:
+            b += len(m.group(0))
+    while a > 0 and re.match(r'[\u3041-\u309f]', text[a]) and re.match(r'[\u3400-\u9fff]', text[a - 1]):  # き返らせ: the kanji before it (生)
+        a -= 1
+    if b - a > 2 and text[b - 1] in 'をに' and re.match(r'[\u3041-\u309f\u3400-\u9fff]', text[b - 2]):  # 災いを: the particle after the word
+        b -= 1
+    return [a, b]
 
 
 def _runs(spans):

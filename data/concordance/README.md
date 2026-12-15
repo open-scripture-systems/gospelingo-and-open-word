@@ -162,8 +162,12 @@ Same text checks, made on 2026-12-15 before any position was used:
   (with it taken off, the fingerprint is anaf's). Those four words are counted before anaf's positions (`LEAD` in the script).
 - Each verse's words are pinned by a hash in the file; `python3 scripts/anaf_links.py` fails if a verse's text changes.
 
-Which links are used (`scripts/learn_pairs.py`, `word_for_word`): content words only, grammar words (STOP) left out, and of
-anaf's links only those made by a strong method (capital letter in anaf's `method`) or by two methods or more. Where
+Which links are used (`scripts/learn_pairs.py`, `word_for_word`): content words only, grammar words (STOP) left out. Old
+Testament: anaf's links made by a strong method (capital letter in anaf's `method`) or by two methods or more. New Testament,
+which the eflomal concordance covers: only anaf's links made by a strong method and two methods or more, and none in Japanese and
+Chinese, where anaf's links to cells the concordance leaves empty were mostly wrong in the 2026-12-15 comparison. Japanese words from
+anaf take back a cut kana ending (羊飼 becomes 羊飼い), a kanji cut off before them (き返らせ becomes 生き返らせ), and lose a
+を or に after them; a link of kana alone is not used. Chinese words from anaf lose a 的 before them. Where
 strongs.tsv has a word for a Strong's number in a verse and it is found in the verse, it is shown; anaf fills the rest
 (`PREFER = 'own'`). On the New Testament Japanese verses the two agree on the same kanji and katakana in 84% of the cells
 where both link a word; where they differ in a way that matters, the eflomal concordance was better 14 times and anaf 2
