@@ -97,5 +97,8 @@
    "what": "Study Workspace prototype, shared with a seminary professor on 2026-11-17. Never delete it. Since 2026-11-18 it is a notice with a link to https://open-scripture-systems.github.io/workspace/?lang=ja (frontends/workspace/moved.html)."
   }
  ],
- "redirects": {}
+ "redirects": {
+  "good-news/": "tract/",
+  "ja/good-news/": "tract/?lang=ja"
+ }
 }
