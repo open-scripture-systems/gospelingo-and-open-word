@@ -2,93 +2,166 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Interlinear Reader</title>
 <style>
-/* Layout: an English page you can read straight through. Each word carries its original word underneath; tapping one opens a note at the edge of the page. */
-:root {
-  --greek: "Gentium Book Plus", "Gentium Plus", "Times New Roman", serif;
-  --hebrew: "SBL Hebrew", "Ezra SIL", "Times New Roman", serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-}
+/* Layout (2026-12-15 redesign, to the bands of the home page): a short paper head, then a reading bar that stays at the
+   top while the chapter scrolls (book, chapter, the next and previous chapter, a line that fills as you read and the
+   verse in view), the chapter on a sheet, and the word panel beside it: the word on the deep band with the signal mark
+   under it, as in "One verse, word by word" on the home page, then what it is, every other place it stands in this
+   chapter, and the ways on. On phones the panel is a sheet from the bottom. Colors, type, space and motion come only from
+   design/ (tokens.css, components.css, motion.css). */
 * { box-sizing: border-box; }
-body { background: var(--paper); color: var(--ink); font: 16px/1.55 var(--body); }
-.wrap { max-width: 1180px; margin: 0 auto; padding-block: 24px 48px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1 { margin: 0; }
-.lede { margin: 8px 0 0; color: var(--ink-2); max-width: 64ch; }
-.bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin-top: 18px; }
-.bar label.f { display: grid; gap: 2px; font: 500 13px var(--a2-ui); color: var(--ink-2); }
-select, .nav { font: 500 16px var(--a2-ui); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 10px; min-height: 42px; }
-.nav { cursor: pointer; }
+body { background: var(--paper); color: var(--ink); font: var(--fs-base)/1.55 var(--body); }
+.wrap { max-width: var(--grid-max); margin: 0 auto; padding-block: var(--sp-7) var(--sp-8); padding-left: var(--gutter); padding-right: var(--gutter-r); }
+h1 { margin: 0; font: 600 var(--fs-h1)/1.05 var(--display); letter-spacing: var(--track-display); text-wrap: balance; }
+.lede { margin: var(--sp-4) 0 0; max-width: 46ch; font-size: var(--fs-lede); line-height: 1.4; color: var(--ink-2); }
+html:lang(ja) h1, html.owsja h1 { font-family: var(--display), var(--ja-sans); letter-spacing: 0; line-height: 1.25; }
+:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
+
+/* ---- The reading bar ---- */
+.rbar { position: sticky; top: 0; z-index: 20; margin-top: var(--sp-6); padding-top: var(--sp-2); background: var(--paper); box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax); }
+.rnav { display: flex; flex-wrap: wrap; align-items: end; gap: var(--gap-ctl) var(--sp-3); }
+.rnav label.f { display: grid; gap: 2px; font: 500 var(--fs-sm) var(--font-ui); color: var(--ink-2); }
+.rnav select, .nav { font: 500 var(--fs-base) var(--font-ui); color: var(--ink); background: var(--sheet); border: 1px solid var(--field-line); border-radius: var(--r-ctl); padding: 0 var(--ctl-pad); min-height: var(--tap); }
+.rnav select { padding-right: var(--sp-2); }
+#book { min-width: 11ch; }
+.nav { display: inline-flex; align-items: center; gap: var(--sp-2); cursor: pointer; }
+.nav:hover:not(:disabled) { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .nav:disabled { opacity: .45; cursor: not-allowed; }
-.opts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font: 14px var(--a2-ui); color: var(--ink-2); }
-.opts label { display: flex; gap: 6px; align-items: center; min-height: 28px; }
-select:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.status { margin: 14px 0 0; font: 14px var(--a2-ui); color: var(--ink-2); }
-.status button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; margin-top: 18px; }
+.nav .arr { font-size: 1.2em; line-height: 1; }
+.where { margin: 0 0 0 auto; align-self: center; font: 600 var(--fs-sm) var(--font-ui); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rail { height: 3px; margin-top: var(--sp-2); background: var(--rule); }
+.rail span { display: block; height: 100%; width: 100%; background: var(--signal); transform-origin: 0 50%; transform: scaleX(var(--read, 0)); }
+@media (max-width: 600px) {
+  .nav .lbl, .rnav label.f .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .nav { min-width: var(--tap); justify-content: center; }
+  .rnav { flex-wrap: nowrap; }
+  .rnav label.f { min-width: 0; }
+  .rnav label.f:first-of-type { flex: 1 1 auto; }
+  #book { min-width: 0; width: 100%; }
+  .where { display: none; }
+  .opts { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)) calc(-1 * var(--gutter-r)); padding: 2px var(--gutter-r) 2px var(--gutter); }
+  .opts label { flex: none; }
+}
+.opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-4); font: 500 var(--fs-sm) var(--font-ui); }
+.opts label { display: inline-flex; gap: var(--sp-2); align-items: center; min-height: var(--tap); padding: 0 var(--sp-3) 0 var(--sp-2); border: 1px solid var(--field-line); border-radius: var(--r-pill); background: var(--sheet); cursor: pointer; }
+.opts label:has(input:checked) { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.opts label:has(input:focus-visible) { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
+.opts input { width: 18px; height: 18px; margin: 0; accent-color: var(--signal); }
+.status { margin: var(--sp-3) 0 0; font: var(--fs-sm) var(--font-ui); color: var(--ink-2); }
+.status:empty { display: none; }
+.status button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; min-height: var(--tap); text-decoration: underline; cursor: pointer; }
+
+/* ---- The chapter ---- */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: var(--sp-6); align-items: start; margin-top: var(--sp-5); }
 @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
-.page { background: var(--sheet); border: 1px solid var(--rule); border-radius: 24px; padding: 20px; min-width: 0; }
-.page h2 { font-size: 20px; margin: 18px 0 8px; }
-.page h2:first-child { margin-top: 0; }
-.verse { display: flex; flex-wrap: wrap; gap: 4px 2px; align-items: flex-start; margin: 0 0 12px; padding: 4px; border-radius: 10px; }
-.verse.target { background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.vn { font: 600 12px var(--mono); color: var(--ink-2); text-decoration: none; padding: 5px 4px 0 0; min-width: 24px; min-height: 24px; }
-.w { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0; font: inherit; color: var(--ink); background: none; border: 0; border-radius: 6px; padding: 2px 4px; cursor: pointer; text-align: left; min-height: 24px; }
-.w:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
-.w[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+.page { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-lg); padding: clamp(16px, 3vw, 40px); min-width: 0; }
+.page h2 { font: 600 var(--fs-h3)/1.25 var(--display); margin: var(--sp-6) 0 var(--sp-3); }
+.page h2.ch { font-size: var(--fs-h2); margin-top: 0; letter-spacing: var(--track-display); }
+html:lang(ja) .page h2, html.owsja .page h2 { font-family: var(--display), var(--ja-sans); letter-spacing: 0; }
+.verse { display: flex; flex-wrap: wrap; gap: var(--sp-1) 2px; align-items: flex-start; margin: 0 0 var(--sp-3); padding: var(--sp-1); border-radius: var(--r-md); scroll-margin-top: 140px; }
+.verse.target { background: var(--mark-verse); box-shadow: inset 3px 0 0 var(--signal); }
+.vn { font: 600 var(--fs-sm) var(--font-ui); color: var(--ink-2); text-decoration: none; padding: 6px var(--sp-1) 0 0; min-width: 28px; min-height: var(--tap); font-variant-numeric: tabular-nums; }
+.vn:hover { color: var(--accent); text-decoration: underline; }
+.w { display: inline-flex; flex-direction: column; align-items: flex-start; font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 3px solid transparent; border-radius: var(--r-sm) var(--r-sm) 0 0; padding: 2px 4px; cursor: pointer; text-align: left; min-height: var(--tap);
+  transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease; }
+.w:hover { background: var(--accent-soft); }
+.w.is-same { border-bottom-color: var(--deep-rule); background: var(--mark-same); }
 .w .o { font: 17px/1.3 var(--greek); color: var(--ink-2); }
 .w .o[lang="he"], .big[lang="he"] { font-family: var(--hebrew); }
-.w .t { font: 12px/1.3 var(--mono); color: var(--ink-2); }
+.w .t { font: italic var(--fs-sm)/1.3 var(--body); color: var(--ink-2); }
 .hide-o .w .o, .hide-t .w .t { display: none; }
 /* Original word order: the Greek or Hebrew word leads, its English sits under it, and Hebrew runs right to left. */
 .ord .w .o { order: 0; font-size: 20px; color: var(--ink); }
 .ord .w .t { order: 1; }
-.ord .w .e { order: 2; font-size: 14px; color: var(--ink-2); }
+.ord .w .e { order: 2; font-size: var(--fs-sm); color: var(--ink-2); }
 .ord .w { padding: 2px 6px; }
 .ord.hide-o .w .o { display: block; }
 /* Original word order also shows the English sentence under the verse; pointing at or tapping a word lights it in both lines. */
-.eline { flex-basis: 100%; margin: 6px 0 0; padding: 6px 4px 0; border-top: 1px dashed var(--rule); font-size: 16px; line-height: 1.8; text-align: left; }
+.eline { flex-basis: 100%; margin: 6px 0 0; padding: 6px 4px 0; border-top: 1px dashed var(--rule); font-size: var(--fs-base); line-height: 1.8; text-align: left; }
 .ew { border-radius: 4px; padding: 1px 2px; cursor: pointer; }
-.w.hl, .ew.hl { background: color-mix(in srgb, var(--accent) 22%, transparent); }
-.detail { background: var(--sheet); border: 1px solid var(--rule); border-radius: 24px; padding: 16px 18px; position: sticky; top: 12px; }
-@media (max-width: 900px) { .detail { position: fixed; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom, 0px)); top: auto; z-index: 10; max-height: 46vh; overflow: auto; box-shadow: 0 8px 30px rgba(0,0,0,.25); } }
-.detail .eng { font: 600 15px var(--a2-ui); margin: 0; padding-right: 60px; }
-.detail .big { font: 700 32px/1.25 var(--greek); margin: 4px 0 0; }
-.detail .tr { font: 14px var(--mono); color: var(--ink-2); margin: 2px 0 0; }
-.detail .parse { margin: 8px 0 0; font-size: 14px; color: var(--ink-2); }
-.detail a { display: inline-block; margin-top: 10px; color: var(--accent); font-weight: 600; }
-.detail .more { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.9; }
-.detail .more a { display: inline; margin: 0; font-weight: 500; }
-.detail .more .lab { font: 600 12px var(--mono); color: var(--ink-2); }
-.detail .close { position: absolute; top: 10px; right: 10px; font: 500 14px var(--a2-ui); color: var(--ink); background: none; border: 1px solid var(--rule); border-radius: 8px; padding: 4px 10px; min-height: 32px; cursor: pointer; }
-.detail .lexline { margin: 8px 0 0; font-size: 14px; }
+.w.hl, .ew.hl { background: var(--accent-soft); }
+.w[aria-pressed="true"], .ew.hl.is-on { background: var(--mark-hit); border-bottom-color: var(--ink); }
+/* A new chapter slides in from the side it was asked for (same-page View Transition; none with less motion asked for). */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(rd-text) { animation: rd-out var(--motion-slow) ease both; }
+  ::view-transition-new(rd-text) { animation: rd-in var(--motion-slow) ease both; }
+  .page { view-transition-name: rd-text; }
+}
+@keyframes rd-out { to { opacity: 0; transform: translateX(calc(var(--rd-dir, 1) * -24px)); } }
+@keyframes rd-in { from { opacity: 0; transform: translateX(calc(var(--rd-dir, 1) * 24px)); } }
+
+/* ---- The word panel ---- */
+.detail { position: sticky; top: 96px; max-height: calc(100vh - 180px); overflow: auto; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-lg); overscroll-behavior: contain; }
+.detail .hintbox { padding: var(--sp-5); }
+.detail .hintbox .eg { margin: var(--sp-4) 0 0; display: flex; gap: var(--sp-2); align-items: baseline; }
+.detail .hintbox .eg b { font: 400 28px/1.2 var(--greek); }
+.detail .hintbox kbd { font: 600 var(--fs-sm) var(--mono); padding: 1px 6px; border: 1px solid var(--field-line); border-radius: var(--r-sm); background: var(--paper); }
+.dhead { position: relative; padding: var(--sp-5) var(--sp-5) var(--sp-4); background: var(--deep); color: var(--on-deep); border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.dhead :focus-visible { outline-color: var(--signal); }
+.dhead .eng { font: 600 var(--fs-base) var(--font-ui); margin: 0; padding-right: 76px; color: var(--deep-muted); }
+.dhead .big { display: inline-block; font: 400 clamp(34px, 4vw, 44px)/1.2 var(--greek); margin: var(--sp-2) 0 0; padding-bottom: 2px; border-bottom: 3px solid var(--signal); color: var(--on-deep); }
+.dhead .tr { font: italic var(--fs-base) var(--body); color: var(--deep-muted); margin: var(--sp-2) 0 0; }
+.dhead .close { position: absolute; top: var(--sp-3); right: var(--sp-3); font: 600 var(--fs-sm) var(--font-ui); color: var(--on-deep); background: none; border: 1px solid var(--deep-rule); border-radius: var(--r-ctl); padding: 0 var(--sp-3); min-height: var(--tap); cursor: pointer; }
+.dhead .close:hover { background: var(--feature-tile); }
+@media (prefers-reduced-motion: no-preference) { .dhead .big { animation: ows-rise var(--motion-slow) ease both; } }
+/* the parts under the word (the YouVersion picker included) are the panel's own children, so they take its side room */
+.detail > :not(.dhead, .hintbox) { padding-left: var(--sp-5); padding-right: var(--sp-5); }
+.detail > :last-child:not(.dhead, .hintbox) { padding-bottom: var(--sp-5); }
+.detail > .parse:first-of-type { margin-top: var(--sp-4); }
+.detail .parse { margin: var(--sp-2) 0 0; font-size: var(--fs-sm); color: var(--ink-2); }
+.detail a { color: var(--accent); }
+.detail .study { display: inline-flex; align-items: center; min-height: var(--tap); margin-top: var(--sp-2); font-weight: 600; }
+.detail .lexline { margin: var(--sp-3) 0 0; font-size: var(--fs-base); }
 .detail .lexline:empty { display: none; }
-.detail .lexline .lab { font: 600 12px var(--mono); color: var(--ink-2); margin-right: 4px; }
-.detail .cite { margin: 10px 0 0; font-size: 14px; }
-.detail .yved { margin: 10px 0 0; font-size: 14px; }
-.detail .yved button { font: inherit; color: var(--accent); background: none; border: 0; padding: 10px 0; min-height: 44px; text-align: left; text-decoration: underline; cursor: pointer; }
-.detail .yved .yv-ref { font: 600 12px var(--mono); color: var(--ink-2); margin: 10px 0 2px; }
+.detail .lexline .lab, .detail .same .lab { display: block; font: 600 var(--fs-sm) var(--font-ui); color: var(--ink-2); }
+.detail .more .lab { font: 600 var(--fs-sm) var(--font-ui); color: var(--ink-2); }
+/* Every other place the word stands in this chapter: one button a verse, the verse in view lit */
+.detail .same { margin: var(--sp-4) 0 0; padding-top: var(--sp-3); border-top: 1px solid var(--rule); }
+.detail .same p { margin: 0; font-size: var(--fs-sm); }
+.detail .same ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--sp-1); margin: var(--sp-2) 0 0; padding: 0; }
+.detail .same button { min-width: var(--tap); min-height: var(--tap); font: 600 var(--fs-sm) var(--font-ui); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--mark-same); border: 1px solid var(--rule); border-radius: var(--r-ctl); cursor: pointer; }
+.detail .same button:hover { border-color: var(--ink); }
+.detail .same button[aria-current="true"] { background: var(--mark-hit); border-color: var(--ink); }
+.detail .more { margin: var(--sp-4) 0 0; padding-top: var(--sp-3); border-top: 1px solid var(--rule); font-size: var(--fs-sm); line-height: 1.9; }
+.detail .more a { display: inline-flex; align-items: center; min-height: 32px; margin: 0; font-weight: 500; }
+.detail .cite { margin: var(--sp-3) 0 0; font-size: var(--fs-sm); }
+.detail .yved { margin: var(--sp-3) 0 0; padding-top: var(--sp-3); border-top: 1px solid var(--rule); font-size: var(--fs-sm); }
+.detail .yved button { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 10px 0; min-height: var(--tap); text-align: left; text-decoration: underline; cursor: pointer; }
+.detail .yved .yv-ref { font: 600 var(--fs-sm) var(--font-ui); color: var(--ink-2); margin: 10px 0 2px; }
 .detail .yved .yv-passage { font-size: 17px; line-height: 1.6; }
-.detail .yved .yvpick { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
-.detail .yved label { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--ink-2); }
-.detail .yved select { font: inherit; font-size: 15px; color: var(--ink); background: var(--paper, #fff); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 8px; min-height: 44px; max-width: 100%; }
-.detail .yved .yv-attribution { font-size: 14px; color: var(--ink-2); margin: 4px 0 0; }
+.detail .yved .yvpick { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 6px 0 0; }
+.detail .yved label { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-sm); color: var(--ink-2); max-width: 100%; }
+.detail .yved select { font: inherit; font-size: 15px; color: var(--ink); background: var(--sheet); border: 1px solid var(--field-line); border-radius: var(--r-ctl); padding: 6px 8px; min-height: var(--tap); max-width: 100%; }
+.detail .yved .yv-attribution { font-size: var(--fs-sm); color: var(--ink-2); margin: 4px 0 0; }
 .detail .yved .yv-link { color: var(--accent); }
 .detail .yved .yv-publisher { color: var(--accent); }
 .detail .yved .yv-attribution { white-space: pre-line; }
-.detail .cite button { font: inherit; color: var(--accent); background: none; border: 0; padding: 10px 0; min-height: 44px; text-align: left; text-decoration: underline; cursor: pointer; }
+.detail .cite button { font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 10px 0; min-height: var(--tap); text-align: left; text-decoration: underline; cursor: pointer; }
 .detail .cite [role="status"] { color: var(--ink-2); margin-left: 6px; }
-.hint { margin: 0; font-size: 14px; color: var(--ink-2); }
-.note { margin-top: 28px; font-size: 13px; color: var(--ink-2); max-width: 80ch; }
+@media (max-width: 900px) {
+  .detail { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 60; max-height: 62vh; border-radius: var(--r-xl) var(--r-xl) 0 0; border-bottom: 0;
+    box-shadow: 0 -8px 30px var(--ows-shadow); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .dhead { border-radius: var(--r-xl) var(--r-xl) 0 0; }
+  .dhead::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: var(--r-pill); background: var(--deep-rule); }
+  @media (prefers-reduced-motion: no-preference) { .detail:not([hidden]) { animation: rd-sheet var(--motion-slow) cubic-bezier(.2, .7, .2, 1) both; } }
+  .layout.has-sheet { padding-bottom: 50vh; }
+}
+@keyframes rd-sheet { from { transform: translateY(40%); opacity: 0; } to { transform: none; opacity: 1; } }
+.hint { margin: 0; font-size: var(--fs-sm); color: var(--ink-2); }
+.note { margin-top: var(--sp-7); font-size: var(--fs-sm); color: var(--ink-2); max-width: 80ch; }
 </style>
 
 <div class="wrap">
   <h1>Interlinear Reader</h1>
   <p class="lede">Read the Bible in English with the Greek or Hebrew word under each English word. No Greek or Hebrew needed: tap a word to see what stands behind it.</p>
-  <div class="bar">
-    <label class="f">Book <select id="book"></select></label>
-    <label class="f">Chapter <select id="chap"></select></label>
-    <button class="nav" id="prev" type="button">Previous chapter</button>
-    <button class="nav" id="next" type="button">Next chapter</button>
+  <div class="rbar" id="rbar">
+    <div class="rnav">
+      <button class="nav" id="prev" type="button"><span class="arr" aria-hidden="true">‹</span><span class="lbl">Previous chapter</span></button>
+      <label class="f"><span class="lbl">Book</span> <select id="book"></select></label>
+      <label class="f"><span class="lbl">Chapter</span> <select id="chap"></select></label>
+      <button class="nav" id="next" type="button"><span class="lbl">Next chapter</span><span class="arr" aria-hidden="true">›</span></button>
+      <p class="where" id="where"></p>
+    </div>
+    <div class="rail" aria-hidden="true"><span id="rail"></span></div>
   </div>
   <div class="opts">
     <label><input type="checkbox" id="showO" checked> Greek or Hebrew under each word</label>
@@ -96,9 +169,9 @@ select:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible
     <label><input type="checkbox" id="showOrd"> Original word order</label>
   </div>
   <p class="status" id="status" role="status"></p>
-  <div class="layout">
+  <div class="layout" id="layout">
     <section class="page" id="text" aria-label="Chapter text"></section>
-    <aside class="detail" id="detail" aria-live="polite" aria-label="Selected word"><p class="hint">Tap any word to see the word behind it.</p></aside>
+    <aside class="detail" id="detail" aria-live="polite" aria-label="Selected word"></aside>
   </div>
   <p class="note">A free study aid from open data and a work in progress. English, Greek, Hebrew and word alignment: Berean Standard Bible and the Berean interlinear tables (public domain). The Greek is the tables' Nestle base text and the Hebrew is the Westminster Leningrad Codex text they use. Word order follows the English, so the Greek or Hebrew words are not in their original order, and words with no English of their own are left out. Turn on Original word order to read every word in the order of the Greek or Hebrew instead, Hebrew from right to left, with the English under each word and the English sentence under the verse; pointing at or tapping a word lights it in both lines. Hebrew pronunciation letters follow the SBL academic style and are made from the pointed text by the open-source hebrew-transliteration library (Charles Loder, MIT). The first sense shown for a Greek word is from Abbott-Smith (1922) through STEPBible TBESG (CC BY 4.0). For a Hebrew word it is from Brown-Driver-Briggs (1906) in the Open Scriptures Hebrew Lexicon (CC BY 4.0). This is a reading aid, not a replacement for learning the languages or for a full Bible software library. Not affiliated with any Bible software company.</p>
 </div>
@@ -106,7 +179,9 @@ select:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const HINT = '<p class="hint">Tap any word to see the word behind it.</p><p class="hint">Keys: [ and ] go to the previous and next chapter.</p>';
+const HINT = '<div class="hintbox"><p class="hint">Tap any word to see the word behind it.</p><p class="hint">Keys: [ and ] go to the previous and next chapter.</p><p class="hint">Arrow keys move from word to word.</p></div>';
+const PHONE = () => matchMedia('(max-width: 900px)').matches;
+const CALM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let BOOKS = [], cur = { b: 'Jhn', c: 1, v: 0 }, data = null, run = 0, last = null, shown = {};
 const book = c => BOOKS.find(x => x.c === c);
 
@@ -125,15 +200,16 @@ function controls() {
 
 function closeDetail() {
   document.querySelectorAll('.w[aria-pressed="true"]').forEach(x => x.setAttribute('aria-pressed', 'false'));
-  document.querySelectorAll('.hl').forEach(x => x.classList.remove('hl'));
+  document.querySelectorAll('.hl, .is-same').forEach(x => x.classList.remove('hl', 'is-same'));
   const d = $('detail');
   d.innerHTML = HINT;
-  if (matchMedia('(max-width: 900px)').matches) d.hidden = true;
+  if (PHONE()) d.hidden = true;
+  $('layout').classList.remove('has-sheet');
   if (last) { last.focus(); last = null; }
 }
 
-async function load(r, note) {
-  const mine = ++run; cur = r; controls(); setHash();
+async function load(r, note, dir) {
+  const mine = ++run, from = cur; cur = r; controls(); setHash();
   const b = book(r.b), name = `${b.n} ${r.c}`;
   $('status').textContent = `Loading ${name}…`; $('text').setAttribute('aria-busy', 'true');
   try {
@@ -141,7 +217,12 @@ async function load(r, note) {
     if (!res.ok) throw new Error(res.status);
     const d = await res.json();
     if (mine !== run) return;
-    data = d; render(b); $('status').textContent = note || '';
+    const swap = () => { data = d; render(b); $('status').textContent = note || ''; };
+    // a new chapter slides in from the side it was asked for, where the browser can (same-page View Transitions)
+    if (data && document.startViewTransition && !CALM() && document.visibilityState === 'visible') {
+      document.documentElement.style.setProperty('--rd-dir', dir || (BOOKS.indexOf(b) * 1000 + r.c >= BOOKS.indexOf(book(from.b)) * 1000 + from.c ? 1 : -1));
+      await document.startViewTransition(swap).updateCallbackDone;
+    } else swap();
   } catch (e) {
     if (mine !== run) return;
     $('text').innerHTML = '';
@@ -154,19 +235,21 @@ async function load(r, note) {
 function render(b, stay) {
   const lang = b.lang === 'he' ? 'he' : 'grc', dir = b.lang === 'he' ? ' dir="rtl"' : '', ord = $('showOrd').checked;
   shown = {};
-  $('text').innerHTML = `<h2>${esc(b.n === 'Psalms' ? 'Psalm' : b.n)} ${cur.c}</h2>` + data.v.map(([v, rows, order]) => {
+  $('text').innerHTML = `<h2 class="ch">${esc(b.n === 'Psalms' ? 'Psalm' : b.n)} ${cur.c}</h2>` + data.v.map(([v, rows, order]) => {
     const head = data.h[v] ? `<h2>${esc(data.h[v])}</h2>` : '';
     // original order: every word of the Greek or Hebrew verse in its own order; a word with no English of its own shows a dot
     const list = shown[v] = ord && order ? order.map(o => typeof o === 'number' ? rows[o] : [''].concat(o)) : rows;
     // which English-order row each shown word is (the same in both lines), so the two can be lit together
     const rowOf = i => ord && order ? (typeof order[i] === 'number' ? order[i] : -1) : i;
     const eline = ord && order ? `<p class="eline" dir="ltr" lang="en">${rows.map((w, r) => w[0] ? `<span class="ew" data-v="${v}" data-r="${r}">${esc(w[0])}</span>` : '').filter(Boolean).join(' ')}</p>` : '';
-    const words = list.map((w, i) => `<button class="w" type="button" aria-pressed="false" data-v="${v}" data-i="${i}" data-r="${rowOf(i)}"><span class="e" dir="ltr">${w[0] ? esc(w[0]) : '·'}</span> <span class="o" lang="${lang}"${dir}>${esc(w[1])}</span> <span class="t" dir="ltr">${esc(w[2])}</span></button>`).join('');
+    const words = list.map((w, i) => `<button class="w" type="button" aria-pressed="false" data-v="${v}" data-i="${i}" data-r="${rowOf(i)}"${w[4] ? ` data-s="${esc(w[4])}"` : ''}><span class="e" dir="ltr">${w[0] ? esc(w[0]) : '·'}</span> <span class="o" lang="${lang}"${dir}>${esc(w[1])}</span> <span class="t" dir="ltr">${esc(w[2])}</span></button>`).join('');
     return `${head}<div class="verse${v === cur.v ? ' target' : ''}" id="v${v}"${ord ? dir : ''}><a class="vn" href="#${cur.b}.${cur.c}.${v}" aria-label="Verse ${v}">${v}</a>${words}${eline}</div>`;
   }).join('');
   closeDetail();
   if (stay) return;
-  if (cur.v && $('v' + cur.v)) $('v' + cur.v).scrollIntoView({ block: 'center' }); else if (matchMedia('(max-width: 900px)').matches) scrollTo(0, 0);
+  if (cur.v && $('v' + cur.v)) $('v' + cur.v).scrollIntoView({ block: 'center' });
+  else if ($('rbar').getBoundingClientRect().top <= 1) scrollTo(0, scrollY + $('rbar').getBoundingClientRect().top + 1 - (parseFloat(getComputedStyle($('rbar')).top) || 0));
+  where();
 }
 
 // light a word in the original line and its English in the sentence line (or turn the light off)
@@ -186,15 +269,29 @@ function showWord(btn) {
   const w = shown[+btn.dataset.v][+btn.dataset.i], b = book(cur.b), he = b.lang === 'he';
   const page = he ? 'hebrew' : 'word-study', d = $('detail');
   d.hidden = false;
-  d.innerHTML = `<button class="close" type="button" id="close">Close</button><p class="eng">${w[0] ? esc(w[0]) : 'No English word of its own'}</p>` +
-    `<p class="big" lang="${he ? 'he' : 'grc'}"${he ? ' dir="rtl"' : ''}>${esc(w[1])}</p><p class="tr">${esc(w[2])}</p><p class="parse">${esc(data.p[w[3]])}${w[4] ? ` · Strong's ${esc(w[4])}` : ''}</p>` +
-    (w[4] ? `<a href="../${page}/#${esc(w[4])}">Study this word: every place it appears</a>` : `<p class="parse">No word study entry for this word yet.</p>`) +
+  $('layout').classList.toggle('has-sheet', PHONE());
+  d.innerHTML = `<div class="dhead"><button class="close" type="button" id="close">Close</button><p class="eng">${w[0] ? esc(w[0]) : 'No English word of its own'}</p>` +
+    `<p class="big" lang="${he ? 'he' : 'grc'}"${he ? ' dir="rtl"' : ''}>${esc(w[1])}</p><p class="tr">${esc(w[2])}</p></div><p class="parse">${esc(data.p[w[3]])}${w[4] ? ` · Strong's ${esc(w[4])}` : ''}</p>` +
+    (w[4] ? `<a class="study" href="../${page}/#${esc(w[4])}">Study this word: every place it appears</a>` : `<p class="parse">No word study entry for this word yet.</p>`) +
     (he ? `<p class="more"><span class="lab">${esc(b.n)} ${cur.c}:${btn.dataset.v}</span> <a href="../companion/#${cur.b}.${cur.c}.${btn.dataset.v}">cross references</a><br><span class="lab">${esc(b.n)} ${cur.c}</span> <a href="../lens/#${cur.b}.${cur.c}">color the grammar</a></p>` : `<p class="more"><span class="lab">${esc(b.n)} ${cur.c}:${btn.dataset.v}</span> <a href="../companion/#${cur.b}.${cur.c}.${btn.dataset.v}">cross references and notes</a> · <a href="../compare/#${cur.b}.${cur.c}.${btn.dataset.v}">compare translations</a><br><span class="lab">${esc(b.n)} ${cur.c}</span> <a href="../lens/#${cur.b}.${cur.c}">color the grammar</a> · <a href="../workbench/#${cur.b}.${cur.c}">every word in a table</a></p>`);
   // Greek: the first sense of the word in Abbott-Smith, read from the Word Study page's own data files (cached by the browser)
   const lexAt = d.querySelector('a[href^="../word-study/"], a[href^="../hebrew/"]');
   if (w[4] && lexAt) {
     lexAt.insertAdjacentHTML('beforebegin', '<p class="lexline" id="lexline" lang="en"></p>');
     lexBrief(w[4], he).then(x => { const el = $('lexline'); if (x && el && last === btn) el.innerHTML = `<span class="lab">${esc(x.src)}</span>${esc(x.sense)}`; });
+  }
+  // Every other place this word stands in the chapter: the words are marked in the text, and one button a verse jumps there
+  if (w[4]) {
+    const all = [...$('text').querySelectorAll(`.w[data-s="${CSS.escape(w[4])}"]`)];
+    all.forEach(x => x.classList.toggle('is-same', x !== btn));
+    const firsts = all.filter((x, i) => i === all.findIndex(y => y.dataset.v === x.dataset.v));
+    d.querySelector('.more').insertAdjacentHTML('beforebegin', firsts.length > 1
+      ? `<div class="same"><p class="lab">Also in this chapter</p><ul>${firsts.map(x => `<li><button type="button" data-v="${x.dataset.v}" data-i="${x.dataset.i}" aria-label="Verse ${x.dataset.v}"${x.dataset.v === btn.dataset.v ? ' aria-current="true"' : ''}>${x.dataset.v}</button></li>`).join('')}</ul></div>`
+      : `<div class="same"><p>Only here in this chapter.</p></div>`);
+    d.querySelectorAll('.same button').forEach(sb => sb.onclick = () => {
+      const t = $('text').querySelector(`#v${sb.dataset.v} .w[data-i="${sb.dataset.i}"]`); if (!t) return;
+      showWord(t); t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'center', behavior: CALM() ? 'auto' : 'smooth' });
+    });
   }
   // This verse in another translation (run-time text from the YouVersion Platform, one translation at a time, shown
   // unaltered with its attribution). Nothing is fetched until the reader asks; the open texts on this page stay the default.
@@ -205,6 +302,8 @@ function showWord(btn) {
   d.insertAdjacentHTML('beforeend', `<p class="cite"><button type="button" id="copyv" data-v="${btn.dataset.v}">Copy this verse (BSB) with its reference and link</button><span role="status" id="copied"></span></p>`);
   $('copyv').onclick = () => copyVerse(+$('copyv').dataset.v);
   $('close').onclick = closeDetail;
+  // on a phone the panel rises from the bottom: keep the word it explains above it
+  if (PHONE()) { const gap = btn.getBoundingClientRect().bottom - (innerHeight - d.offsetHeight) + 16; if (gap > 0) scrollBy({ top: gap, behavior: CALM() ? 'auto' : 'smooth' }); }
 }
 
 // YouVersion Platform scripts (../yv/yv.js and the config the deploy fills with the app key). The list of licensed
@@ -297,8 +396,39 @@ function step(by) {
   const b = book(cur.b), i = BOOKS.indexOf(b); let c = cur.c + by, x = b;
   if (c < 1) { x = BOOKS[i - 1]; if (!x) return; c = x.ch; }
   if (c > x.ch) { x = BOOKS[i + 1]; if (!x) return; c = 1; }
-  load({ b: x.c, c, v: 0 });
+  load({ b: x.c, c, v: 0 }, '', by);
 }
+
+// The reading bar: the line under it fills as the chapter is read, and it names the verse at the top of the view
+let whereTick = 0;
+function where() {
+  whereTick = 0;
+  const t = $('text'), bar = $('rbar').getBoundingClientRect().bottom, r = t.getBoundingClientRect();
+  const read = Math.min(1, Math.max(0, (bar - r.top) / Math.max(1, r.height - (innerHeight - bar))));
+  $('rail').style.setProperty('--read', read.toFixed(3));
+  const vs = t.querySelectorAll('.verse'); let v = null;
+  for (const x of vs) { if (x.getBoundingClientRect().bottom > bar + 8) { v = x; break; } }
+  $('where').textContent = v && r.top < bar ? `Verse ${v.id.slice(1)}` : '';
+}
+addEventListener('scroll', () => { if (!whereTick) whereTick = requestAnimationFrame(where); }, { passive: true });
+addEventListener('resize', () => { if (!whereTick) whereTick = requestAnimationFrame(where); });
+
+// Arrow keys move from word to word (left and right in the reading direction, up and down to the verse above or below)
+$('text').addEventListener('keydown', e => {
+  const w = e.target.closest('.w'); if (!w || e.altKey || e.ctrlKey || e.metaKey) return;
+  const all = [...$('text').querySelectorAll('.w')], i = all.indexOf(w);
+  const rtl = getComputedStyle(w.parentElement).direction === 'rtl';
+  let to = null;
+  if (e.key === 'ArrowRight') to = all[i + (rtl ? -1 : 1)];
+  else if (e.key === 'ArrowLeft') to = all[i + (rtl ? 1 : -1)];
+  else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    const v = w.closest('.verse'), n = e.key === 'ArrowDown' ? v.nextElementSibling : v.previousElementSibling;
+    let x = n; while (x && !x.classList.contains('verse')) x = e.key === 'ArrowDown' ? x.nextElementSibling : x.previousElementSibling;
+    to = x && x.querySelector('.w');
+  } else if (e.key === 'Home') to = w.closest('.verse').querySelector('.w');
+  else if (e.key === 'End') { const ws = w.closest('.verse').querySelectorAll('.w'); to = ws[ws.length - 1]; }
+  if (to) { e.preventDefault(); to.focus(); if (w.getAttribute('aria-pressed') === 'true') showWord(to); }
+});
 
 function prefs() {
   $('text').classList.toggle('hide-o', !$('showO').checked);

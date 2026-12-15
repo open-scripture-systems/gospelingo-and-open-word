@@ -1206,7 +1206,12 @@
   "Deep": "濃紺",
   "Signal": "シグナル色",
   "Product": "製品",
-  "We seek to live the life Christ has given us as faithfully to Scripture as we can.": "私たちは、キリストが与えてくださったいのちを、できるかぎり聖書に忠実に生きようとしています。"
+  "We seek to live the life Christ has given us as faithfully to Scripture as we can.": "私たちは、キリストが与えてくださったいのちを、できるかぎり聖書に忠実に生きようとしています。",
+  "Arrow keys move from word to word.": "矢印キーで語から語へ移ります。",
+  "Also in this chapter": "この章のほかの箇所",
+  "Only here in this chapter.": "この章ではここだけです。",
+  "Results": "結果",
+  "Show every book": "すべての書を表示"
  },
  "patterns": [
   [
