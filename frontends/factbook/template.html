@@ -226,7 +226,7 @@ function show(i, keepBook) {
   const max = Math.max(1, ...by);
   const rels = [['Parents', rel[0]], ['Siblings', rel[1]], ['Married to', rel[2]], ['Children', rel[3]]].filter(r => r[1].length);
   const co = together(i), coPeople = co.filter(c => E[c[0]][1] !== 'place').slice(0, 12), coPlaces = co.filter(c => E[c[0]][1] === 'place');
-  const fam = rels.length ? `<div class="part"><h2>Family</h2><div class="fam">
+  const fam = rels.length ? `<div class="part" data-ows-rise><h2>Family</h2><div class="fam">
       ${rel[0].length ? `<div class="fam-row"><span class="label">Parents</span><ul>${rel[0].map(who).join('')}</ul></div>` : ''}
       <div class="fam-row me"><span class="label">${rel[1].length ? 'Siblings' : ''}</span><ul><li><span class="who fam-self"><span class="dot" style="--k:var(--${k})"></span>${esc(name)}</span></li>${rel[1].map(who).join('')}</ul></div>
       ${rel[2].length ? `<div class="fam-row"><span class="label">Married to</span><ul>${rel[2].map(who).join('')}</ul></div>` : ''}
@@ -238,14 +238,14 @@ function show(i, keepBook) {
       ${brief && !NO_BRIEF[i] ? `<p class="brief">${esc(brief)}</p>` : ''}<p class="short">${esc(short || desc)}</p>
       ${gk.length ? `<p class="gnames"><span class="label">Greek name${gk.length > 1 ? 's' : ''}</span> ${gk.map(g => `<a href="${STUDY_URL}#${g}" target="_blank" rel="noopener"><span class="gk" lang="grc">${esc(DATA.lex[g])}</span> <span class="num">${g}</span></a>`).join(' ')}</p>` : ''}
     </div>
-    <div class="part"><h2>Where the NT names ${esc(name)}</h2>
+    <div class="part" data-ows-rise><h2>Where the NT names ${esc(name)}</h2>
       <ul class="strip" id="strip" style="--k:var(--${k})">${B.map((b, j) => `<li><button type="button" data-b="${j}" aria-pressed="false" ${by[j] ? '' : 'disabled'} aria-label="${b} ${NAMES[b]}: ${by[j]}"><span class="col"><span class="bar" style="--h:0" data-h="${(by[j] / max).toFixed(3)}"></span></span><span class="c" aria-hidden="true">${b}</span></button></li>`).join('')}</ul>
       <ul class="groups" aria-hidden="true"><li>Gospels</li><li>Acts</li><li>Paul's letters</li><li>Other letters</li><li>Rev</li></ul>
       <p class="readout" id="readout"><span>Press a book to list only its mentions.</span></p></div>
     ${fam}
-    ${coPeople.length ? `<div class="part"><h2>Named in the same verses</h2><ul class="with">${coPeople.map(([j, n]) => `<li><button type="button" class="who" data-go="${j}"><span class="dot" style="--k:var(--${E[j][1]})"></span>${esc(E[j][0])}<span class="num">${n}</span></button></li>`).join('')}</ul></div>` : ''}
-    ${PLACES.length ? `<div class="part"><h2>${k === 'place' ? 'Places' : 'Places named in the same verses'}</h2><p class="label">${coPlaces.length ? 'Dots are New Testament places, set by their coordinates. Larger dots share more verses.' : 'No places are named in the same verses.'}</p><div class="plotbox"><svg id="plot" class="plot" role="group" aria-label="${esc(coPlaces.slice(0, 12).map(c => E[c[0]][0]).join(', ') || name)}"></svg><span class="tip" id="tip" hidden></span></div></div>` : ''}
-    <div class="part"><h2 id="every">Every mention</h2><ul class="refs" id="refs" tabindex="0" aria-labelledby="every"></ul></div>`;
+    ${coPeople.length ? `<div class="part" data-ows-rise><h2>Named in the same verses</h2><ul class="with">${coPeople.map(([j, n]) => `<li><button type="button" class="who" data-go="${j}"><span class="dot" style="--k:var(--${E[j][1]})"></span>${esc(E[j][0])}<span class="num">${n}</span></button></li>`).join('')}</ul></div>` : ''}
+    ${PLACES.length ? `<div class="part" data-ows-rise><h2>${k === 'place' ? 'Places' : 'Places named in the same verses'}</h2><p class="label">${coPlaces.length ? 'Dots are New Testament places, set by their coordinates. Larger dots share more verses.' : 'No places are named in the same verses.'}</p><div class="plotbox"><svg id="plot" class="plot" role="group" aria-label="${esc(coPlaces.slice(0, 12).map(c => E[c[0]][0]).join(', ') || name)}"></svg><span class="tip" id="tip" hidden></span></div></div>` : ''}
+    <div class="part" data-ows-rise><h2 id="every">Every mention</h2><ul class="refs" id="refs" tabindex="0" aria-labelledby="every"></ul></div>`;
   drawRefs();
   drawPlot(i, coPlaces);
   // The columns grow from nothing to their height, so a change of entry is seen as a change in the data.
