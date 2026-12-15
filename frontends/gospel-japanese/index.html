@@ -225,7 +225,7 @@ __PRONOUNCE__<script>
     h += '<ol class="gj-lessons">';
     DATA.lessons.forEach(function (L, i) {
       var nP = L.phrases.length, nV = L.verses.length;
-      h += '<li><h3><span class="gj-num">' + num(i) + '</span> <span>' + esc(title(L)) + '</span>' +
+      h += '<li><h3><span class="gj-num">' + num(i) + '</span> <span>' + en(title(L)) + '</span>' +
            (P.done[L.id] ? ' <span class="gj-done">' + T('done') + '</span>' : '') + '</h3>' +
            '<p class="gj-muted">' + en(L.goal[JA ? 'ja' : 'en']) + ' ' + nP + ' ' + T('phrases') + (nV ? T('sep') + nV + ' ' + T(nV > 1 ? 'verses' : 'verse') : '') + '</p>' +
            '<div class="ows-row"><button type="button" class="ows-btn' + (!P.done[L.id] && (i === 0 || P.done[DATA.lessons[i - 1].id]) ? ' ows-btn-main' : '') + '" data-lesson="' + L.id + '">' +
