@@ -1367,7 +1367,22 @@
   "Point at, focus or tap a verse link to see the verse word by word.": "Pointez, mettez le focus ou touchez un lien de verset pour voir le verset mot à mot.",
   "Filter by other spellings": "Filtrer par d’autres graphies",
   "Find a name": "Trouver un nom",
-  "Verse": "Verset"
+  "Verse": "Verset",
+  "Family": "Famille",
+  "Named in the same verses": "Nommés dans les mêmes versets",
+  "Places named in the same verses": "Lieux nommés dans les mêmes versets",
+  "Dots are New Testament places, set by their coordinates. Larger dots share more verses.": "Les points sont des lieux du Nouveau Testament, placés selon leurs coordonnées. Plus le point est grand, plus ils partagent de versets.",
+  "No places are named in the same verses.": "Aucun lieu n’est nommé dans les mêmes versets.",
+  "Press a book to list only its mentions.": "Appuyez sur un livre pour ne lister que ses mentions.",
+  "Show all books": "Afficher tous les livres",
+  "mentions in the NT": "mentions dans le NT",
+  "mention in the NT": "mention dans le NT",
+  "Gospels": "Évangiles",
+  "Acts": "Actes",
+  "Paul's letters": "Lettres de Paul",
+  "Other letters": "Autres lettres",
+  "Rev": "Ap",
+  "English words each translation uses": "Mots anglais employés par chaque traduction"
  },
  "patterns": [
   [

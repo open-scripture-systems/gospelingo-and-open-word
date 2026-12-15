@@ -1226,7 +1226,22 @@
   "Point at, focus or tap a verse link to see the verse word by word.": "節へのリンクにポインターを置くか、フォーカスするか、タップすると、その節を一語ずつ見られます。",
   "Filter by other spellings": "別のつづりで絞り込む",
   "Find a name": "名前を探す",
-  "Verse": "節"
+  "Verse": "節",
+  "Family": "家族",
+  "Named in the same verses": "同じ節に名前が出てくる",
+  "Places named in the same verses": "同じ節に出てくる場所",
+  "Dots are New Testament places, set by their coordinates. Larger dots share more verses.": "点は新約聖書の場所で、座標に沿って置いています。大きな点ほど、同じ節に多く出てきます。",
+  "No places are named in the same verses.": "同じ節に出てくる場所はありません。",
+  "Press a book to list only its mentions.": "書を押すと、その書の箇所だけを表示します。",
+  "Show all books": "すべての書を表示",
+  "mentions in the NT": "回、新約聖書に出てきます",
+  "mention in the NT": "回、新約聖書に出てきます",
+  "Gospels": "福音書",
+  "Acts": "使徒",
+  "Paul's letters": "パウロの手紙",
+  "Other letters": "ほかの手紙",
+  "Rev": "黙示録",
+  "English words each translation uses": "それぞれの訳が使う英語の語の数"
  },
  "patterns": [
   [
