@@ -62,22 +62,26 @@ class SeoGate(unittest.TestCase):
         SimpleHTTPRequestHandler.log_message = lambda *a: None
         srv = ThreadingHTTPServer(('127.0.0.1', 0), handler)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
-        try:
-            local = 'http://127.0.0.1:%d/' % srv.server_address[1]
-            urls = [u.replace(LIVE, local) for u in sorted(sitemap())]
+        local = 'http://127.0.0.1:%d/' % srv.server_address[1]
+
+        def check(urls):
             r = subprocess.run([sys.executable, os.path.join(ROOT, 'tests', 'check_seo.py'), *urls, '--live-base', LIVE, '--json'],
                                capture_output=True, text=True, timeout=600)
+            pages = json.loads(r.stdout)
+            self.assertEqual(len(pages), len(urls))
+            return {p['url']: [x for x in p['results'] if x['status'] == 'FAIL' and x['id'] in GATE] for p in pages}, pages
+
+        try:
+            urls = [u.replace(LIVE, local) for u in sorted(sitemap())]
+            failed, pages = check(urls)
+            again = [u for u in urls if failed[u]]
+            if again:  # a busy machine can drop a request to the local server (2026-12-15: robots.txt "missing" on 2 of 31
+                failed.update(check(again)[0])  # pages while the same build passed in staging); a real fault fails twice
         finally:
             srv.shutdown()
-        pages = json.loads(r.stdout)
-        self.assertEqual(len(pages), len(urls))
-        fails, other = [], collections.Counter()
-        for p in pages:
-            for x in p['results']:
-                if x['status'] == 'FAIL' and x['id'] in GATE:
-                    fails.append('%s %s: %s' % (p['url'].replace(local, '/'), x['id'], x['detail']))
-                elif x['status'] in ('FAIL', 'WARN'):
-                    other[(x['id'], x['status'])] += 1
+        fails = ['%s %s: %s' % (u.replace(local, '/'), x['id'], x['detail']) for u in urls for x in failed[u]]
+        other = collections.Counter((x['id'], x['status']) for p in pages for x in p['results']
+                                    if x['status'] in ('FAIL', 'WARN') and x['id'] not in GATE)
         if other:
             print('\nseo checker, not gating:', ', '.join('%s %s x%d' % (k[0], k[1], n) for k, n in sorted(other.items())))
         self.assertFalse(fails, '\n'.join(fails))
