@@ -426,6 +426,14 @@ html:lang(ja) .ows-index b, html.owsja .ows-index b { font-family: var(--display
 .ows-il-w .e { font: 500 var(--fs-base)/1.3 var(--body); color: var(--on-deep); }
 .ows-il-w:hover { background: var(--feature-tile); }
 .ows-il-w.is-same { border-bottom-color: var(--deep-rule); }
+/* On a tool or product page the interlinear sits on the paper, at the tier's sizes (the study pages, 2026-12-15): the word
+   at the tier's large size, the gloss in ink, the accent line for the chosen word and the same word elsewhere. */
+html.ows-tier-tool .ows-il-w .g, html.ows-tier-product .ows-il-w .g { font-size: var(--fs-lg); color: var(--ink); }
+html.ows-tier-tool .ows-il-w .t, html.ows-tier-product .ows-il-w .t { color: var(--muted); }
+html.ows-tier-tool .ows-il-w .e, html.ows-tier-product .ows-il-w .e { font-size: var(--fs-sm); color: var(--ink); }
+html.ows-tier-tool .ows-il-w { min-height: var(--ctl); padding: var(--sp-1) var(--sp-2); }
+html.ows-tier-tool .ows-il-w:hover, html.ows-tier-product .ows-il-w:hover { background: var(--accent-soft); }
+html.ows-tier-tool .ows-il-w.is-same, html.ows-tier-product .ows-il-w.is-same { border-bottom-color: var(--rule); }
 .ows-il-w[aria-pressed="true"] { background: var(--feature-tile); border-bottom-color: var(--signal); }
 .ows-il-out { margin: var(--sp-5) 0 0; padding: var(--sp-4) 0 0; border-top: 1px solid var(--deep-rule); min-height: 7.5em; }
 .ows-page .ows-il-out p { margin: 0; max-width: none; color: var(--deep-muted); }
