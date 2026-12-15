@@ -26,7 +26,7 @@ body { background: var(--paper); color: var(--ink); font: 15px/1.6 var(--body); 
 h1 { font: 700 var(--fs-h1)/1.1 var(--greek); margin: 0; }
 h2 { font: 700 var(--fs-md) var(--greek); margin: 0 0 6px; }
 .lede { margin: 6px 0 0; color: var(--ink-2); max-width: 66ch; }
-.label { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-2); }
+.label { font-size: var(--fs-sm); color: var(--ink-2); }
 .num { font: 12px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .num.key { white-space: normal; display: inline-flex; flex-wrap: wrap; gap: 0 14px; } .num.key > span { white-space: nowrap; }
 .wrap select { font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; }
@@ -36,7 +36,7 @@ select:focus-visible, button:focus-visible, .v:focus-visible { outline: 2px soli
 @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } .margin { position: static !important; max-height: none !important; } }
 .text { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 20px 22px; min-width: 0; }
 .passage-title { font: 700 var(--fs-xl) var(--greek); margin: 0 0 10px; }
-.v { display: block; padding: 6px 8px; margin: 0 -8px; border-radius: 8px; cursor: pointer; font: var(--fs-lg)/1.65 var(--greek); }
+.v { display: block; padding: 6px 8px; margin: 0 -8px; border-radius: 8px; cursor: pointer; font: var(--fs-md)/1.65 var(--greek); }
 .v sup { font: 600 11px var(--mono); color: var(--ink-2); margin-right: 4px; }
 .v:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .v.on { background: color-mix(in srgb, var(--nt) 12%, transparent); }
@@ -54,14 +54,12 @@ select:focus-visible, button:focus-visible, .v:focus-visible { outline: 2px soli
 .xr .t { font: 15px/1.5 var(--greek); color: var(--ink); }
 .notes { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-size: 14px; }
 .notes .q { font: var(--fs-md) var(--greek); }
-.notes .topic { font: 600 10.5px var(--body); text-transform: uppercase; letter-spacing: .06em; color: var(--note); margin-left: 6px; }
+.notes .topic { font: 600 var(--fs-sm) var(--body); color: var(--note); margin-left: 6px; }
 .names { display: flex; flex-wrap: wrap; gap: 6px; }
 .names span { border: 1px solid var(--rule); border-radius: 999px; padding: 2px 10px; font-size: 14px; }
 .names small { color: var(--ink-2); }
 .empty { color: var(--ink-2); font-size: 14px; }
 .note { margin-top: 28px; font-size: 13px; color: var(--ink-2); max-width: 80ch; }
-.ows-tool-head .row select { min-height: var(--tap); border-color: var(--deep-rule); }
-.ows-tool-head .num.key { color: var(--deep-muted); }
 .text { border-radius: var(--r-lg); }
 .passage-title, .box h2 { font-family: var(--display); font-weight: 600; }
 .box { border-radius: var(--r-lg); }
@@ -84,9 +82,10 @@ select:focus-visible, button:focus-visible, .v:focus-visible { outline: 2px soli
 <div class="wrap">
 <div class="peek-scope" data-ows-peek>
   <section class="ows-tool-head" aria-labelledby="h-tool">
-  <p class="kicker">Read and compare</p>
   <h1 id="h-tool">Passage Companion</h1>
-  <p class="lede">Read a passage with the margin open. Tap a verse to see where else Scripture speaks to it, notes on phrases that are hard to translate, and the people and places it names.</p>
+  <p class="lede">Tap a verse for cross references, translation notes, and the people and places it names.</p>
+  </section>
+  <div class="tool-controls">
   <div class="row"><label class="label" for="psg">Passage</label><select id="psg"></select>
     <span class="num key"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ot)"></i> Old Testament echo</span> <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--note)"></i> translation note</span></span></div>
   <div class="row" id="anyrow" hidden>
@@ -94,8 +93,8 @@ select:focus-visible, button:focus-visible, .v:focus-visible { outline: 2px soli
     <select id="abook" aria-label="Book"></select>
     <select id="achap" aria-label="Chapter"></select>
   </div>
-  <p class="label" id="astatus" role="status" style="text-transform:none;letter-spacing:0;font-size:14px;margin:8px 0 0"></p>
-  </section>
+  <p class="label" id="astatus" role="status" style="margin:8px 0 0"></p>
+  </div>
   <div class="grid">
     <section class="text" aria-label="Passage text"><h2 class="passage-title" id="title"></h2><div id="text"></div></section>
     <aside class="margin" id="margin" aria-live="polite" tabindex="0" aria-label="Margin for the selected verse"></aside>
