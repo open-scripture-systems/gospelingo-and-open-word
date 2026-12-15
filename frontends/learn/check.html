@@ -48,6 +48,9 @@ html.owsja .lc-bar label, html.owsja .lc-label { font-family: var(--font-ui), va
 .lc-out p { font-weight: 600; }
 /* opened at one item (from "Help check this"): the page's opening lines and the About block make way for the item */
 html.lc-one .lc-chrome { display: none !important; }
+/* the list of review sets: each link a full-height target (axe target-size) */
+.setlinks { padding-left: 1.2em; }
+.setlinks a { display: inline-flex; align-items: center; min-height: var(--tap, 44px); }
 /* one review set (?set=ui, ?set=nagoya, ?set=mikawa): its own heading and how-to stand in for the lessons' opening lines */
 html.lc-set .lc-chrome, html.lc-set .wrap > h1, html.lc-set .wrap > .ows-note { display: none !important; }
 .lc-check { margin: var(--sp-2) 0 0; padding-left: var(--sp-5); }
@@ -247,7 +250,7 @@ window.owsLearn.ready('../', function () {
       (x.page ? '<p><a href="../../languages/' + esc(set) + '/">' + T('dlPage') + '</a></p>' : '') + '</div>';
   }
   function setLinks() {
-    return '<h2>' + T('others') + '</h2><ul>' + Object.keys(SETS).map(function (k) { return '<li><a href="./?set=' + esc(k) + '">' + esc(setName(k)) + '</a></li>'; }).join('') + '</ul>';
+    return '<h2>' + T('others') + '</h2><ul class="setlinks">' + Object.keys(SETS).map(function (k) { return '<li><a href="./?set=' + esc(k) + '">' + esc(setName(k)) + '</a></li>'; }).join('') + '</ul>';
   }
   if (CO.ur && (!only || only === 'ur')) { var uf = document.getElementById('ows-urdu-fonts'); if (uf && uf.content) document.head.appendChild(uf.content.cloneNode(true)); }  /* the Urdu faces load only where Urdu items are listed */
   function creditLine(c) { var b = c.bible; return '<p class="lr-small" data-credit>' + T('credit') + ': ' + esc(B(b.credit)) + ' <a href="' + esc(b.licence_url.indexOf('../') === 0 ? '../' + b.licence_url : b.licence_url) + '" rel="license noopener">' + esc(b.licence) + '</a>. ' + esc(B(b.changes)) + '</p>'; }
