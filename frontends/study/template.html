@@ -38,9 +38,6 @@ h2 { font: 700 var(--fs-lg) var(--greek); margin: 0 0 8px; }
 .wstatus a { color: var(--bar); }
 .wstatus button { font: inherit; color: var(--bar); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .nores { margin: 6px 0 0; font-size: 14px; color: var(--ink-2); }
-.chips .ows-il-w .g { font-size: var(--fs-lg); color: var(--ink); }  /* on the page, at the tool tier's 18 px for Greek and Hebrew */
-.chips .ows-il-w .e { font-size: var(--fs-sm); color: var(--ink-2); }
-.chips .ows-il-w:hover, .chips .ows-il-w[aria-pressed="true"] { background: var(--accent-soft); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-1); margin-top: var(--sp-4); }
 .chip { border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; padding: 3px 10px; cursor: pointer; font: inherit; color: var(--ink); }
 .chip .gk { font-size: var(--fs-md); }
@@ -82,7 +79,7 @@ td.gk { font-size: var(--fs-md); }
 .lex.open { max-height: none; }
 .lex a { color: var(--bar); }
 .lex .lx-syn { display: block; margin-top: 8px; padding-left: 10px; border-left: 3px solid var(--rule); color: var(--ink-2); }
-.lexmore { font: inherit; font-size: 14px; color: var(--bar); background: none; border: 0; padding: 10px 0; min-height: var(--tap); text-align: left; text-decoration: underline; cursor: pointer; }
+.lexmore { font: inherit; font-size: 14px; color: var(--bar); background: none; border: 0; padding: 0; min-height: var(--ctl); line-height: 1.2; text-align: left; text-decoration: underline; cursor: pointer; }
 .lex hr { border: 0; border-top: 1px solid var(--rule); margin: 10px 0; }
 .senses { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 10px; }
 .senses li { border-top: 1px solid var(--rule); padding-top: 8px; }
@@ -90,7 +87,7 @@ td.gk { font-size: var(--fs-md); }
 .senses .dom { font: 600 14px var(--body); }
 .senses .gl { font-weight: 600; }
 .senses .def { display: block; color: var(--ink-2); font-size: 14px; }
-.senses .svbtn { font: inherit; font-size: 14px; color: var(--bar); background: none; border: 0; padding: 8px 0; min-height: var(--tap); text-align: left; text-decoration: underline; cursor: pointer; }
+.senses .svbtn { font: inherit; font-size: 14px; color: var(--bar); background: none; border: 0; padding: 0; min-height: var(--ctl); line-height: 1.2; text-align: left; text-decoration: underline; cursor: pointer; }
 .senses .sv { font: 13px var(--mono); color: var(--ink-2); max-height: 9.5em; overflow: auto; }
 .senses .sv a { color: var(--bar); }
 .lexcredit { margin: 8px 0 0; font-size: 14px; color: var(--ink-2); }
