@@ -1352,7 +1352,8 @@
   "Also in this chapter": "本章其他出现之处",
   "Only here in this chapter.": "本章只在此处出现。",
   "Results": "结果",
-  "Show every book": "显示所有书卷"
+  "Show every book": "显示所有书卷",
+  "No verse meets every condition. Remove a condition, or pick an example above.": "没有经文符合所有条件。请删除一个条件，或选择上面的示例。"
  },
  "patterns": [
   [

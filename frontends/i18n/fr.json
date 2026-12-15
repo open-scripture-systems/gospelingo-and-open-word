@@ -1352,7 +1352,8 @@
   "Also in this chapter": "Aussi dans ce chapitre",
   "Only here in this chapter.": "Seulement ici dans ce chapitre.",
   "Results": "Résultats",
-  "Show every book": "Afficher tous les livres"
+  "Show every book": "Afficher tous les livres",
+  "No verse meets every condition. Remove a condition, or pick an example above.": "Aucun verset ne remplit toutes les conditions. Retirez une condition ou choisissez un exemple ci-dessus."
  },
  "patterns": [
   [

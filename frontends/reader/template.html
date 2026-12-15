@@ -38,16 +38,23 @@ html:lang(ja) h1, html.owsja h1 { font-family: var(--display), var(--ja-sans); l
   .rnav label.f:first-of-type { flex: 1 1 auto; }
   #book { min-width: 0; width: 100%; }
   .where { display: none; }
-  .opts { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)) calc(-1 * var(--gutter-r)); padding: 2px var(--gutter-r) 2px var(--gutter); }
-  .opts label { flex: none; }
+  .rnav { display: grid; grid-template-columns: var(--tap) minmax(0, 2.2fr) minmax(4.6em, 1fr) var(--tap); }
+  #chap { width: 100%; min-width: 0; }
 }
 .opts { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-4); font: 500 var(--fs-sm) var(--font-ui); }
 .opts label { display: inline-flex; gap: var(--sp-2); align-items: center; min-height: var(--tap); padding: 0 var(--sp-3) 0 var(--sp-2); border: 1px solid var(--field-line); border-radius: var(--r-pill); background: var(--sheet); cursor: pointer; }
 .opts label:has(input:checked) { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .opts label:has(input:focus-visible) { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
 .opts input { width: 18px; height: 18px; margin: 0; accent-color: var(--signal); }
+/* on phones the three choices stay on one line that scrolls sideways inside itself, so the chapter starts higher */
+@media (max-width: 600px) {
+  .opts { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)) calc(-1 * var(--gutter-r)); padding: 2px var(--gutter-r) 2px var(--gutter); }
+  .opts label { flex: none; }
+}
 .status { margin: var(--sp-3) 0 0; font: var(--fs-sm) var(--font-ui); color: var(--ink-2); }
-.status:empty { display: none; }
+/* the status line keeps its height and the chapter its room while it loads, so nothing below jumps when the text arrives */
+.status { min-height: 1.6em; }
+#text:empty, #text[aria-busy="true"]:not(:has(.verse)) { min-height: 120vh; }
 .status button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; min-height: var(--tap); text-decoration: underline; cursor: pointer; }
 
 /* ---- The chapter ---- */
@@ -98,7 +105,7 @@ html:lang(ja) .page h2, html.owsja .page h2 { font-family: var(--display), var(-
 .dhead { position: relative; padding: var(--sp-5) var(--sp-5) var(--sp-4); background: var(--deep); color: var(--on-deep); border-radius: var(--r-lg) var(--r-lg) 0 0; }
 .dhead :focus-visible { outline-color: var(--signal); }
 .dhead .eng { font: 600 var(--fs-base) var(--font-ui); margin: 0; padding-right: 76px; color: var(--deep-muted); }
-.dhead .big { display: inline-block; font: 400 clamp(34px, 4vw, 44px)/1.2 var(--greek); margin: var(--sp-2) 0 0; padding-bottom: 2px; border-bottom: 3px solid var(--signal); color: var(--on-deep); }
+.detail .dhead .big { display: inline-block; font: 400 clamp(34px, 4vw, 44px)/1.2 var(--greek); margin: var(--sp-2) 0 0; padding-bottom: 2px; border-bottom: 3px solid var(--signal); color: var(--on-deep); }
 .dhead .tr { font: italic var(--fs-base) var(--body); color: var(--deep-muted); margin: var(--sp-2) 0 0; }
 .dhead .close { position: absolute; top: var(--sp-3); right: var(--sp-3); font: 600 var(--fs-sm) var(--font-ui); color: var(--on-deep); background: none; border: 1px solid var(--deep-rule); border-radius: var(--r-ctl); padding: 0 var(--sp-3); min-height: var(--tap); cursor: pointer; }
 .dhead .close:hover { background: var(--feature-tile); }
@@ -236,7 +243,8 @@ function render(b, stay) {
   const lang = b.lang === 'he' ? 'he' : 'grc', dir = b.lang === 'he' ? ' dir="rtl"' : '', ord = $('showOrd').checked;
   shown = {};
   $('text').innerHTML = `<h2 class="ch">${esc(b.n === 'Psalms' ? 'Psalm' : b.n)} ${cur.c}</h2>` + data.v.map(([v, rows, order]) => {
-    const head = data.h[v] ? `<h2>${esc(data.h[v])}</h2>` : '';
+    // a heading may carry a numeric character reference from the source (Psalm 119: "&#1488; ALEPH"): show the letter
+    const head = data.h[v] ? `<h2>${esc(String(data.h[v]).replace(/&#(\d+);/g, (m, n) => ' ' + String.fromCodePoint(+n)).replace(/\s+/g, ' '))}</h2>` : '';
     // original order: every word of the Greek or Hebrew verse in its own order; a word with no English of its own shows a dot
     const list = shown[v] = ord && order ? order.map(o => typeof o === 'number' ? rows[o] : [''].concat(o)) : rows;
     // which English-order row each shown word is (the same in both lines), so the two can be lit together
@@ -303,7 +311,7 @@ function showWord(btn) {
   $('copyv').onclick = () => copyVerse(+$('copyv').dataset.v);
   $('close').onclick = closeDetail;
   // on a phone the panel rises from the bottom: keep the word it explains above it
-  if (PHONE()) { const gap = btn.getBoundingClientRect().bottom - (innerHeight - d.offsetHeight) + 16; if (gap > 0) scrollBy({ top: gap, behavior: CALM() ? 'auto' : 'smooth' }); }
+  if (PHONE()) { btn.style.scrollMarginBottom = (d.offsetHeight + 16) + 'px'; btn.style.scrollMarginTop = '96px'; btn.scrollIntoView({ block: 'nearest', behavior: CALM() ? 'auto' : 'smooth' }); }
 }
 
 // YouVersion Platform scripts (../yv/yv.js and the config the deploy fills with the app key). The list of licensed
