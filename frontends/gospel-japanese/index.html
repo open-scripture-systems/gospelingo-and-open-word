@@ -213,6 +213,8 @@ __PRONOUNCE__<script>
 
   var app = document.getElementById('gj-app');
   function title(L) { return L.title[JA ? 'ja' : 'en']; }
+  /* The lessons are written in English and Japanese; in any other language of the menu their English is marked as English. */
+  function en(t) { return JA ? esc(t) : '<span lang="en">' + esc(t) + '</span>'; }
   function num(i) { return T('lessonN').replace('{n}', i + 1); }
   function focusTop() { var h = app.querySelector('h2, .gj-q'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } app.scrollIntoView({ block: 'start' }); }
 
@@ -225,7 +227,7 @@ __PRONOUNCE__<script>
       var nP = L.phrases.length, nV = L.verses.length;
       h += '<li><h3><span class="gj-num">' + num(i) + '</span> <span>' + esc(title(L)) + '</span>' +
            (P.done[L.id] ? ' <span class="gj-done">' + T('done') + '</span>' : '') + '</h3>' +
-           '<p class="gj-muted">' + esc(L.goal[JA ? 'ja' : 'en']) + ' ' + nP + ' ' + T('phrases') + (nV ? T('sep') + nV + ' ' + T(nV > 1 ? 'verses' : 'verse') : '') + '</p>' +
+           '<p class="gj-muted">' + en(L.goal[JA ? 'ja' : 'en']) + ' ' + nP + ' ' + T('phrases') + (nV ? T('sep') + nV + ' ' + T(nV > 1 ? 'verses' : 'verse') : '') + '</p>' +
            '<div class="ows-row"><button type="button" class="ows-btn' + (!P.done[L.id] && (i === 0 || P.done[DATA.lessons[i - 1].id]) ? ' ows-btn-main' : '') + '" data-lesson="' + L.id + '">' +
            (P.done[L.id] ? T('again') : T('start')) + '</button></div></li>';
     });
@@ -267,8 +269,8 @@ __PRONOUNCE__<script>
       k++;
       if (k === steps.length) return quiz(shuffle(LESSON_ITEMS[lid]), L);
       var s = steps[k], h = '<p><button type="button" class="ows-btn" id="gj-back">' + T('back') + '</button></p>' +
-        '<h2>' + num(i) + ': ' + esc(title(L)) + '</h2>';
-      if (k === 0) h += '<p>' + T('goal') + esc(L.goal[JA ? 'ja' : 'en']) + '</p><div class="gj-hear"><p><b>' + T('note') + '</b></p><p' + (JA ? ' lang="ja"' : '') + '>' + esc(L.note[JA ? 'ja' : 'en']) + '</p></div>';
+        '<h2>' + num(i) + ': ' + en(title(L)) + '</h2>';
+      if (k === 0) h += '<p>' + T('goal') + en(L.goal[JA ? 'ja' : 'en']) + '</p><div class="gj-hear"><p><b>' + T('note') + '</b></p><p' + (JA ? ' lang="ja"' : '') + '>' + esc(L.note[JA ? 'ja' : 'en']) + '</p></div>';
       h += '<p class="gj-step">' + T('learn') + ' ' + (k + 1) + ' / ' + steps.length + '</p><div class="gj-progress" aria-hidden="true"><span style="width:' + Math.round(100 * k / steps.length) + '%"></span></div>';
       h += s.p ? phraseCard(ITEMS[s.p.id]) : verseCard(s.v);
       h += '<div class="ows-row" style="margin-top:var(--sp-4)"><button type="button" class="ows-btn ows-btn-main" id="gj-next">' + (k === steps.length - 1 ? T('quiz') : T('next')) + '</button></div>';
@@ -299,7 +301,7 @@ __PRONOUNCE__<script>
       var q = queue.shift(), it = ITEMS[q.id], kind = q.kind || shuffle(kinds(it))[0];
       n++;
       var h = '<p><button type="button" class="ows-btn" id="gj-back">' + T('back') + '</button></p>' +
-              '<p class="gj-step">' + (L ? T('quiz') + ': ' + esc(title(L)) : T('review')) + '</p>' +
+              '<p class="gj-step">' + (L ? T('quiz') + ': ' + en(title(L)) : T('review')) + '</p>' +
               '<div class="gj-progress" aria-hidden="true"><span style="width:' + Math.round(100 * Math.min(n - 1, total) / total) + '%"></span></div>';
       var check;
       if (kind === 'order') {

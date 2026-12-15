@@ -95,7 +95,11 @@ LEFTOVER = r"""
     if (t.length < 12 || !el || el.closest(skip)) continue;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') continue;
     const words = t.match(/[A-Za-z]+/g) || [], stops = new Set(words.filter(w => STOP.test(w)).map(w => w.toLowerCase()));
-    if (words.length >= 4 && stops.size >= 2 && words.join('').length > t.replace(/\s/g, '').length * 0.6) found.add(t.slice(0, 60));
+    // English prose: several English function words, at least one word in five, mostly in sentence case. A title or a
+    // name (most words capitalised: "UBS Dictionary of Biblical Hebrew") is not prose; Spanish with a credit in it is not.
+    const caps = words.filter(w => /^[A-Z]/.test(w)).length, sw = words.filter(w => STOP.test(w)).length;
+    if (words.length >= 4 && stops.size >= 2 && sw >= words.length * 0.2 && caps < words.length * 0.4
+        && words.join('').length > t.replace(/\s/g, '').length * 0.6) found.add(t.slice(0, 60));
   }
   return [...found];
 })()
