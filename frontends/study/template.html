@@ -38,18 +38,27 @@ h2 { font: 700 18px var(--greek); margin: 0 0 8px; }
 .wstatus a { color: var(--bar); }
 .wstatus button { font: inherit; color: var(--bar); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .nores { margin: 6px 0 0; font-size: 14px; color: var(--ink-2); }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-1); margin-top: var(--sp-4); }
+.hero .ows-il-w .g { font-size: clamp(20px, 2.2vw, 26px); }
+.hero .search { max-width: 640px; margin-top: var(--sp-5); }
+.hero .search input { min-height: var(--tap); border-color: var(--deep-rule); border-radius: var(--r-pill); padding: 10px 18px; }
+.hero .wstatus { color: var(--deep-muted); }
+.hero .wstatus a, .hero .wstatus button { color: var(--on-deep); }
+.hero .nores { color: var(--deep-muted); }
+.hero .results { color: var(--ink); }
 .chip { border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; padding: 3px 10px; cursor: pointer; font: inherit; color: var(--ink); }
 .chip .gk { font-size: 16px; }
 .gk { font-family: var(--greek); }
 .num { font: 12px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .head .num { white-space: normal; }
 .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-top: 24px; }
-.head .big { font: 700 40px/1.1 var(--greek); }
+.head .big { font: 700 clamp(40px, 6vw, 64px)/1.1 var(--greek); }
 .head .gl { font: italic 20px var(--greek); color: var(--ink-2); }
 .grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; margin-top: 18px; align-items: start; }
 @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
-.box { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; min-width: 0; }
+.box { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-lg); padding: clamp(16px, 2vw, 24px); min-width: 0; }
+.box h2 { font: 600 var(--fs-h3, 22px)/1.25 var(--display); }
+html.owsja .box h2 { font-family: var(--display), var(--ja-sans); }
 .stack { display: grid; gap: 20px; min-width: 0; }
 svg { display: block; width: 100%; height: auto; }
 .bars text { font: 10px var(--mono); fill: var(--ink-2); }
@@ -110,7 +119,7 @@ td.gk { font-size: 17px; }
   html:root:not([data-print]) { --paper: #ffffff; --sheet: #ffffff; --ink: #1c1917; --ink-2: #473c39; --rule: rgba(71, 60, 57, 0.18); --accent: #0069a8; --bar: #0069a8; color-scheme: light; }
   body { background: var(--paper); font-size: 10.5pt; line-height: 1.35; }
   .sw, svg * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }  /* the legend swatches are backgrounds */
-  .a2bar, footer, .a2foot, .owsfb, .owsfb-btn, .owsup, .owsja-note, #ows-load, .search, .chips, .wstatus, .lede, .lexmore, .printbtn, #same-sub + .same button .num { display: none !important; }
+  .a2bar, footer, .a2foot, .owsfb, .owsfb-btn, .owsup, .owsja-note, #ows-load, .search, .chips, .kicker, .wstatus, .lede, .lexmore, .printbtn, #same-sub + .same button .num { display: none !important; }
   .wrap { max-width: none; padding: 0; }
   h1 { font-size: 16pt; }
   .printhead { display: block; margin: 2px 0 0; font-size: 9pt; color: var(--ink-2); }
@@ -130,7 +139,9 @@ td.gk { font-size: 17px; }
 </style>
 
 <div class="wrap">
-  <h1>/*H1*/Greek Word Study</h1>
+  <section class="hero" aria-labelledby="h-tool">
+  <p class="kicker">Study a word</p>
+  <h1 id="h-tool">/*H1*/Greek Word Study</h1>
   <p class="lede">/*LEDE*/Every word of the Greek New Testament: where it appears, the forms it takes, how open English translations carry it, and other Greek words they translate the same way.</p>
   <div class="search">
     <label class="label" for="q">Find a word: Greek, English gloss, or Strong's number</label>
@@ -138,9 +149,10 @@ td.gk { font-size: 17px; }
     <ul class="results" id="res" role="listbox" hidden></ul>
     <p class="nores" id="nores" role="status" hidden></p>
   </div>
-  <div class="chips" id="chips" aria-label="Examples"></div>
+  <ol class="chips ows-il-words" id="chips" aria-label="Examples" translate="no"></ol>
   <p class="wstatus" id="wstatus" role="status"></p>
   <p class="wstatus" id="wlink" hidden></p>
+  </section>
 
   <div class="head" id="head"></div>
   <p class="printhead" id="printhead"></p>
@@ -286,7 +298,12 @@ async function show(k) {
   }
   if (mine !== showRun) return;
   st.textContent = '';
+  (window.owsSwap || (f => f()))(() => paint(k));
+}
+function paint(k) {
   cur = k; sel = null;
+  window.owsPeekMark = k;  // the verse peek marks this word in the verses it shows
+  document.querySelectorAll('#chips .ows-il-w').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
   const wheel = { G4637: 'NT', G1343: 'NT', G1342: 'NT', H2617A: 'OT' }[k];
   $('wlink').hidden = !wheel;
   if (wheel) $('wlink').innerHTML = `<a href="../wheel/#${k}/${wheel}">See every occurrence of this word side by side in the Word Wheel</a>`;
@@ -517,7 +534,7 @@ $('q').addEventListener('keydown', e => {
 $('q').addEventListener('blur', () => setTimeout(() => { hits = []; renderRes(); }, 100));
 const RING_NAMES = { BSB: 'Berean Standard Bible', ULT: 'unfoldingWord Literal', UST: 'unfoldingWord Simplified', TAGNT: 'STEPBible gloss', TAHOT: 'STEPBible gloss' };
 $('key').textContent = 'Rings, outside to inside: ' + LEG.map(v => `${v} (${RING_NAMES[v] || v})`).join(', ') + '.';
-$('chips').innerHTML = (DATA.chips || ['G4637', 'G1343', 'G0026', 'G5485', 'G4102', 'G3056', 'G2222', 'G1680']).filter(k => IDX[k]).map(k => `<button class="chip" data-k="${k}"><span class="gk">${esc(IDX[k][0])}</span> <span class="num">${esc(IDX[k][1])}</span></button>`).join('');
+$('chips').innerHTML = (DATA.chips || ['G4637', 'G1343', 'G0026', 'G5485', 'G4102', 'G3056', 'G2222', 'G1680']).filter(k => IDX[k]).map((k, i) => `<li><button type="button" class="ows-il-w" style="--i:${i}" aria-pressed="false" data-k="${k}"><span class="g" lang="${HE ? 'hbo' : 'grc'}">${esc(IDX[k][0])}</span><span class="e">${esc(IDX[k][1])}</span></button></li>`).join('');
 $('chips').querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.k));
 addEventListener('hashchange', () => { const k = location.hash.slice(1); if (IDX[k] && k !== cur) show(k); });
 // From the Go box on the workshop page: #q=<text> opens the search with that text (one match opens it at once)
@@ -528,3 +545,123 @@ if (GOQ) {
   if (hits.length === 1) choose(hits[0]);
 }
 </script>
+<!-- PEEK-START (the same in frontends/study, passage, guide, highlight and compare: a candidate for design/components) -->
+<style>
+/* The tool head: the tool's name, what it is for and its main controls on the deep navy, like the verse to try on the
+   home page (design/components.md, "Interlinear"). Colors are tokens only. */
+.hero { margin-top: var(--sp-4); padding: clamp(20px, 3.2vw, 40px); border-radius: var(--r-xl); background: var(--deep); color: var(--on-deep); }
+.hero .kicker { margin: 0 0 var(--sp-2); font: 600 var(--fs-sm)/1.3 var(--font-ui, var(--body)); letter-spacing: .06em; color: var(--deep-muted); }
+.hero h1 { margin: 0; max-width: 18ch; font: 600 clamp(30px, 4vw, 48px)/1.05 var(--display); letter-spacing: var(--track-display, 0); color: var(--on-deep); text-wrap: balance; }
+.hero .lede { margin: var(--sp-3) 0 0; max-width: 62ch; font-size: var(--fs-base); line-height: 1.5; color: var(--deep-muted); }
+.hero .label, .hero label { color: var(--deep-muted); }
+.hero a { color: var(--on-deep); text-underline-offset: 4px; }
+.hero :focus-visible { outline-color: var(--signal) !important; }
+html.owsja .hero h1 { font-family: var(--display), var(--ja-sans); line-height: 1.3; max-width: 16em; }
+/* A verse under a pointer, on keyboard focus or on a first tap: the verse word by word from the Interlinear Reader's own data. */
+.peek { position: fixed; z-index: 40; width: min(30rem, calc(100vw - 24px)); max-height: min(60vh, 26rem); overflow: auto; padding: var(--sp-4) var(--sp-5);
+  border-radius: var(--r-lg); background: var(--deep); color: var(--on-deep); box-shadow: 0 12px 32px var(--ows-shadow-strong); }
+.peek[hidden] { display: none; }
+.peek .peek-ref { margin: 0; font: 600 var(--fs-sm)/1.4 var(--font-ui, var(--body)); color: var(--deep-muted); }
+.peek .peek-en { margin: var(--sp-2) 0 0; font: var(--fs-base)/1.5 var(--body); color: var(--on-deep); }
+.peek .ows-il-words { margin-top: var(--sp-3); }
+.peek .ows-il-w { cursor: default; min-height: 0; padding: var(--sp-1) var(--sp-2); }
+.peek .ows-il-w .g { font-size: var(--fs-md); }
+.peek .ows-il-w .e { font-size: var(--fs-sm); color: var(--deep-muted); }
+.peek .ows-il-w.is-hit { background: var(--feature-tile); border-bottom-color: var(--signal); }
+.peek .peek-go { margin: var(--sp-3) 0 0; font-size: var(--fs-sm); }
+.peek .peek-go a { display: inline-block; padding: var(--sp-2) 0; color: var(--on-deep); font-weight: 600; text-underline-offset: 4px; }
+.peek .peek-go a:focus-visible { outline: var(--focus-width, 2px) solid var(--signal); outline-offset: 2px; }
+.peek[dir="rtl"] .ows-il-words { direction: rtl; }
+@media (max-width: 700px) { .peek { left: 12px !important; right: 12px; top: auto !important; bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: auto; } }
+@media print { .peek { display: none !important; } .hero { background: none; color: var(--ink); padding: 0; border-radius: 0; } .hero h1 { color: var(--ink); } }
+</style>
+<script>
+/* A cross-fade between two states of a tool (a new word, chapter, lens or order), through the browser's own View
+   Transitions (design/motion.css: the root's duration). Without them, or with less motion asked for, it just changes. */
+window.owsSwap = function (f) {
+  if (document.startViewTransition && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    try { return document.startViewTransition(f); } catch (e) { /* a transition already running: change at once */ }
+  }
+  f();
+};
+(function () {
+  /* Every link into the Interlinear Reader (../reader/#Book.C.V) shows its verse: Greek or Hebrew with English under each
+     word, from ../reader/data/<Book>.<C>.json, the files the Reader reads. A mouse shows it while on the link, the
+     keyboard while the link has focus (Escape hides it), a finger on the first tap (the card holds the link to go on). */
+  var cache = {}, card = null, at = null, hideT = 0, showT = 0;
+  function z() { return parseFloat(getComputedStyle(document.body).zoom) || 1; }
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function parse(a) {
+    var h = a.getAttribute('href') || '', m = h.match(/(?:^|\/)reader\/(?:\?[^#]*)?#([1-3]?[A-Za-z]{2,3})\.(\d+)\.(\d+)$/);
+    return m ? { b: m[1], c: m[2], v: +m[3], href: h } : null;
+  }
+  function make() {
+    card = document.createElement('div'); card.className = 'peek'; card.hidden = true;
+    card.setAttribute('role', 'region'); card.setAttribute('aria-live', 'polite'); card.setAttribute('aria-label', 'Verse');
+    card.addEventListener('mouseenter', function () { clearTimeout(hideT); });
+    card.addEventListener('mouseleave', function () { hide(200); });
+    document.body.appendChild(card);
+  }
+  function place(a) {
+    if (matchMedia('(max-width: 700px)').matches) return;
+    var k = z(), r = a.getBoundingClientRect(), w = card.offsetWidth * k, h = card.offsetHeight * k;
+    var below = innerHeight - r.bottom - 20, above = r.top - 20, left = Math.min(Math.max(12, r.left), innerWidth - w - 12), top = r.bottom + 8;
+    card.style.maxHeight = '';
+    if (h > below) {
+      if (h <= above) top = r.top - h - 8;
+      else if (above > below) { card.style.maxHeight = (above / k) + 'px'; top = 12; }
+      else card.style.maxHeight = (below / k) + 'px';
+    }
+    card.style.left = (left / k) + 'px'; card.style.top = (top / k) + 'px';
+  }
+  function verse(d, v) { for (var i = 0; i < d.v.length; i++) if (d.v[i][0] === v) return d.v[i]; return null; }
+  /* The Reader's verse: [number, words in English order ([English, original, reading, parse, Strong's]), and, when the
+     original runs in another order, that order (an index into the words, or [original, reading, parse, Strong's] for a
+     word with no English of its own)]. */
+  function original(row) {
+    if (!row[2]) return row[1].map(function (w) { return [w[1], w[0], w[4]]; });
+    return row[2].map(function (x) { return typeof x === 'number' ? [row[1][x][1], row[1][x][0], row[1][x][4]] : [x[0], '', x[3]]; });
+  }
+  function show(a, t) {
+    if (!card) make();
+    at = a; clearTimeout(hideT);
+    var name = (a.textContent || '').trim(), key = t.b + '.' + t.c;
+    card.innerHTML = '<p class="peek-ref">' + esc(name) + '</p><p class="peek-en">Loading…</p>';
+    card.hidden = false; place(a);
+    if (!cache[key]) cache[key] = fetch('../reader/data/' + key + '.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { delete cache[key]; return null; });
+    cache[key].then(function (d) {
+      if (at !== a) return;
+      var row = d && verse(d, t.v), ws = row && row[1];
+      if (!ws) { card.innerHTML = '<p class="peek-ref">' + esc(name) + '</p><p class="peek-go"><a href="' + esc(t.href) + '">Interlinear Reader</a></p>'; place(a); return; }
+      var heb = ws.some(function (w) { return /[֐-׿]/.test(w[1]); }), lang = heb ? 'hbo' : 'grc';
+      var en = ws.map(function (w) { return w[0]; }).filter(Boolean).join(' ').replace(/\s+([,.;:!?])/g, '$1');
+      var mark = (window.owsPeekMark || '').slice(0, 5), orig = original(row).filter(function (w) { return w[0]; });
+      card.dir = heb ? 'rtl' : 'ltr';
+      card.innerHTML = '<p class="peek-ref" dir="ltr">' + esc(name) + '</p><p class="peek-en" dir="ltr" lang="en">' + esc(en) + '</p>' +
+        '<ol class="ows-il-words" translate="no">' + orig.map(function (w) {
+          return '<li><span class="ows-il-w' + (mark && String(w[2] || '').slice(0, 5) === mark ? ' is-hit' : '') + '"><span class="g" lang="' + lang + '">' + esc(w[0]) + '</span><span class="e" lang="en" dir="ltr">' + esc(w[1] || '\u00a0') + '</span></span></li>';
+        }).join('') + '</ol><p class="peek-go" dir="ltr"><a href="' + esc(t.href) + '">Interlinear Reader</a></p>';
+      place(a);
+    });
+  }
+  function hide(ms) { clearTimeout(showT); clearTimeout(hideT); hideT = setTimeout(function () { if (card) card.hidden = true; at = null; }, ms || 0); }
+  function link(e) { var a = e.target.closest && e.target.closest('a[href*="reader/"]'); return a && !(card && card.contains(a)) ? a : null; }
+  var touch = false;
+  document.addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch'; if (card && !card.hidden && !card.contains(e.target) && !link(e)) hide(); }, true);
+  document.addEventListener('mouseover', function (e) {
+    var a = link(e), t = a && parse(a); if (!t || touch) return;
+    clearTimeout(hideT); clearTimeout(showT); showT = setTimeout(function () { show(a, t); }, 250);
+  });
+  document.addEventListener('mouseout', function (e) { var a = link(e); if (a && (!e.relatedTarget || !card || !card.contains(e.relatedTarget))) hide(250); });
+  document.addEventListener('focusin', function (e) { var a = link(e), t = a && parse(a); if (t && a.matches(':focus-visible')) show(a, t); });
+  document.addEventListener('focusout', function (e) { if (link(e)) hide(150); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && card && !card.hidden) hide(); });
+  document.addEventListener('click', function (e) {
+    var a = link(e), t = a && parse(a); if (!t || !touch) return;
+    if (at === a && card && !card.hidden) return;  // a second tap opens the Reader
+    e.preventDefault(); show(a, t);
+  }, true);
+  addEventListener('scroll', function () { if (card && !card.hidden && !touch) hide(); }, { passive: true });
+})();
+</script>
+<!-- PEEK-END -->
