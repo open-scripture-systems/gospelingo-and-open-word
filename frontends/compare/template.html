@@ -4,14 +4,14 @@
 <style>
 /* Layout: one card per verse. Three open translations stacked, words that differ from the chosen one underlined, and under each verse the same words traced through the Greek. */
 * { box-sizing: border-box; }
-body { background: var(--paper); color: var(--ink); font: 16px/1.55 var(--body); }
+body { background: var(--paper); color: var(--ink); font: var(--fs-body)/1.55 var(--body); }
 .wrap { max-width: 900px; margin: 0 auto; padding-block: 24px 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 h1 { margin: 0; }
 .lede { margin: 8px 0 0; color: var(--ink-2); max-width: 64ch; }
 .bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin-top: 18px; }
 .bar label.f { display: grid; gap: 2px; font: 500 14px var(--a2-ui); color: var(--ink-2); }
-select, .nav { font: 500 16px var(--a2-ui); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 10px; min-height: 42px; }
+select, .nav { font: 500 var(--fs-md) var(--a2-ui); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 10px; min-height: var(--ctl); }
 .nav { cursor: pointer; }
 .nav:disabled { opacity: .45; cursor: not-allowed; }
 .opts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font: 14px var(--a2-ui); color: var(--ink-2); }
@@ -36,7 +36,7 @@ summary { cursor: pointer; font: 500 14px var(--a2-ui); color: var(--ink-2); min
 .row:last-child { border-bottom: 0; }
 .row.same-only { opacity: 1; }
 .only-diff .row:not(.diff) { display: none; }
-.gk { font: 17px/1.4 var(--greek); flex: 0 0 7.5em; min-width: min-content; }
+.gk { font: var(--fs-md)/1.4 var(--greek); flex: 0 0 7.5em; min-width: min-content; }
 .gk a { color: var(--accent); }
 .row dl { flex: 1 1 11em; min-width: 0; margin: 0; display: grid; grid-template-columns: 3.4em minmax(0, 1fr); gap: 0 8px; font-size: 14px; }
 .row dt { font: 14px/1.7 var(--mono); color: var(--ink-2); }
