@@ -54,6 +54,7 @@ html:lang(ja) h1, html.owsja h1 { font-family: var(--display), var(--ja-sans); l
 .status { margin: var(--sp-3) 0 0; font: var(--fs-sm) var(--font-ui); color: var(--ink-2); }
 /* the status line keeps its height and the chapter its room while it loads, so nothing below jumps when the text arrives */
 .status { min-height: 1.6em; }
+.status:empty { display: none; }
 #text:empty, #text[aria-busy="true"]:not(:has(.verse)) { min-height: 120vh; }
 .status button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; min-height: var(--tap); text-decoration: underline; cursor: pointer; }
 
@@ -64,7 +65,10 @@ html:lang(ja) h1, html.owsja h1 { font-family: var(--display), var(--ja-sans); l
 .page h2 { font: 600 var(--fs-h3)/1.25 var(--display); margin: var(--sp-6) 0 var(--sp-3); }
 .page h2.ch { font-size: var(--fs-h2); margin-top: 0; letter-spacing: var(--track-display); }
 html:lang(ja) .page h2, html.owsja .page h2 { font-family: var(--display), var(--ja-sans); letter-spacing: 0; }
-.verse { display: flex; flex-wrap: wrap; gap: var(--sp-1) 2px; align-items: flex-start; margin: 0 0 var(--sp-3); padding: var(--sp-1); border-radius: var(--r-md); scroll-margin-top: 140px; }
+/* the number keeps its own column, so a wrapped verse lines up under its first word and the numbers read down the page (review of 2026-12-15) */
+.verse { display: grid; grid-template-columns: 3ch minmax(0, 1fr); column-gap: var(--sp-2); align-items: start; margin: 0 0 var(--sp-2); padding: var(--sp-1) 0; border-radius: var(--r-md); scroll-margin-top: 140px; }
+.verse .ws { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 2px 2px; }
+.verse .eline { grid-column: 2; }
 .verse.target { background: var(--mark-verse); box-shadow: inset 3px 0 0 var(--signal); }
 .vn { font: 600 var(--fs-sm) var(--font-ui); color: var(--ink-2); text-decoration: none; padding: 6px var(--sp-1) 0 0; min-width: 28px; min-height: var(--tap); font-variant-numeric: tabular-nums; }
 .vn:hover { color: var(--accent); text-decoration: underline; }
@@ -72,9 +76,9 @@ html:lang(ja) .page h2, html.owsja .page h2 { font-family: var(--display), var(-
   transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease; }
 .w:hover { background: var(--accent-soft); }
 .w.is-same { border-bottom-color: var(--deep-rule); background: var(--mark-same); }
-.w .o { font: 1.08em/1.3 var(--greek); color: var(--ink-2); }
+.w .o { font: 1.08em/1.25 var(--greek); color: var(--ink-2); }
 .w .o[lang="he"], .big[lang="he"] { font-family: var(--hebrew); }
-.w .t { font: italic var(--fs-sm)/1.3 var(--body); color: var(--ink-2); }
+.w .t { font: italic var(--fs-sm)/1.25 var(--body); color: var(--ink-2); }
 .hide-o .w .o, .hide-t .w .t { display: none; }
 /* Original word order: the Greek or Hebrew word leads, its English sits under it, and Hebrew runs right to left. */
 .ord .w .o { order: 0; font-size: 1.25em; color: var(--ink); }
@@ -251,7 +255,7 @@ function render(b, stay) {
     const rowOf = i => ord && order ? (typeof order[i] === 'number' ? order[i] : -1) : i;
     const eline = ord && order ? `<p class="eline" dir="ltr" lang="en">${rows.map((w, r) => w[0] ? `<span class="ew" data-v="${v}" data-r="${r}">${esc(w[0])}</span>` : '').filter(Boolean).join(' ')}</p>` : '';
     const words = list.map((w, i) => `<button class="w" type="button" aria-pressed="false" data-v="${v}" data-i="${i}" data-r="${rowOf(i)}"${w[4] ? ` data-ows-key="${esc(w[4])}"` : ''}><span class="e" dir="ltr" lang="en">${w[0] ? esc(w[0]) : '·'}</span> <span class="o" lang="${lang}"${dir}>${esc(w[1])}</span> <span class="t" dir="ltr">${esc(w[2])}</span></button>`).join('');
-    return `${head}<div class="verse${v === cur.v ? ' target' : ''}" id="v${v}"${ord ? dir : ''}><a class="vn" href="#${cur.b}.${cur.c}.${v}" aria-label="Verse ${v}">${v}</a>${words}${eline}</div>`;
+    return `${head}<div class="verse${v === cur.v ? ' target' : ''}" id="v${v}"${ord ? dir : ''}><a class="vn" href="#${cur.b}.${cur.c}.${v}" aria-label="Verse ${v}">${v}</a><span class="ws">${words}</span>${eline}</div>`;
   }).join('');
   closeDetail();
   if (stay) return;

@@ -401,6 +401,11 @@ FEEDBACK = """<!-- ows-feedback -->
 .owsfb-btn { position: fixed; z-index: 50; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   font: 600 14px system-ui, -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif; color: var(--ows-fab-ink); background: var(--ows-fab-bg); border: 1px solid var(--ows-fab-ink);
   border-radius: var(--r-ctl, 4px); padding: 0 14px; min-height: var(--ctl, 40px); cursor: pointer; box-shadow: 0 2px 10px var(--ows-shadow); }
+/* On a working page the button is quiet, sits in the corner and leaves room under the last line, so it covers as
+   little text as it can (review of 2026-12-15: it covered verses and entries on the Reader, Lens and Factbook). */
+html:not(.ows-tier-landing) .owsfb-btn { right: max(8px, env(safe-area-inset-right, 0px)); bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  min-height: 32px; padding: 0 10px; font-size: 13px; color: var(--ink); background: var(--sheet); border-color: var(--field-line); box-shadow: 0 1px 4px var(--ows-shadow); }
+html:not(.ows-tier-landing) body { padding-bottom: 48px; }
 .owsfb-btn:focus-visible, .owsfb button:focus-visible, .owsfb textarea:focus-visible, .owsfb input:focus-visible { outline: 3px solid var(--ows-fab-focus); outline-offset: 2px; }
 .owsfb { position: fixed; z-index: 51; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   width: min(380px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; box-sizing: border-box; padding: 16px;
