@@ -210,7 +210,7 @@ function renderList() {
   renderKinds(hit);
   const ids = hit.filter(i => kind === 'all' || E[i][1] === kind);
   $('count').textContent = ids.length ? `${ids.length} shown, most mentioned first` : 'No matches. Try a shorter name or "All".';
-  $('list').innerHTML = ids.slice(0, 300).map(i => `<li><button type="button" data-i="${i}" aria-current="${i === cur}" style="--k:var(--${E[i][1]})"><span class="dot"></span><span><span class="n">${esc(E[i][0])}</span><span class="d">${esc(E[i][3] || E[i][2])}</span></span><span class="num">${E[i][8].length}</span></button></li>`).join('');
+  $('list').innerHTML = ids.slice(0, 300).map(i => `<li><button type="button" data-i="${i}" aria-current="${i === cur}" style="--k:var(--${E[i][1]})"><span class="dot"></span><span><span class="n" lang="en">${esc(E[i][0])}</span><span class="d" lang="en">${esc(E[i][3] || E[i][2])}</span></span><span class="num">${E[i][8].length}</span></button></li>`).join('');
 }
 $('list').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) show(b.dataset.i); });
 // Arrow keys move through the rows; Enter in the field opens the first one.
@@ -253,7 +253,7 @@ function show(i, keepBook) {
   $('card').innerHTML = `<div class="head">
       <div class="title"><span class="big">${esc(name)}</span><span class="ows-label kind" style="--k:var(--${k})">${esc(KIND[k])}</span></div>
       <p class="hero"><b aria-hidden="true">${refs.length}</b> <span class="label" aria-hidden="true">${refs.length === 1 ? 'mention in the NT' : 'mentions in the NT'}</span><span class="sr">${refs.length} mention${refs.length === 1 ? '' : 's'} in the NT</span></p>
-      ${brief && !NO_BRIEF[i] ? `<p class="brief">${esc(brief)}</p>` : ''}<p class="short">${esc(short || desc)}</p>
+      ${brief && !NO_BRIEF[i] ? `<p class="brief" lang="en">${esc(brief)}</p>` : ''}<p class="short" lang="en">${esc(short || desc)}</p>
       ${gk.length ? `<p class="gnames"><span class="label">Greek name${gk.length > 1 ? 's' : ''}</span> ${gk.map(g => `<a href="${STUDY_URL}#${g}" target="_blank" rel="noopener"><span class="gk" lang="grc">${esc(DATA.lex[g])}</span> <span class="num">${g}</span></a>`).join(' ')}</p>` : ''}
     </div>
     <div class="part" data-ows-rise><h2>Where the NT names ${esc(name)}</h2>
