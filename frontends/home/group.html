@@ -20,8 +20,8 @@
   </div></section>
   <section class="ows-horizon" aria-labelledby="call">
     <div class="ows-in"><h2 class="ows-call" id="call"><span>Break down the Jericho walls.</span> <span>Break down the language barriers.</span> <span>Connect the body of Christ.</span></h2></div>
-    <div class="ows-orbit" aria-hidden="true"><div class="ows-orbit-turn"><picture><source srcset="./brand/oss-mark-dark.svg" media="(prefers-color-scheme: dark)"><img class="ows-orbit-day" src="./brand/oss-mark.svg" width="1500" height="1500" alt="" decoding="async"></picture><img class="ows-orbit-night" src="./brand/oss-mark-dark.svg" width="1500" height="1500" alt="" decoding="async"></div></div>
-    <button type="button" class="ows-orbit-pause" aria-pressed="false" hidden>Pause the ring</button>
+    <div class="ows-orbit" id="ows-orbit" data-ows-loop aria-hidden="true"><div class="ows-orbit-turn"><picture><source srcset="./brand/oss-mark-dark.svg" media="(prefers-color-scheme: dark)"><img class="ows-orbit-day" src="./brand/oss-mark.svg" width="1500" height="1500" alt="" decoding="async"></picture><img class="ows-orbit-night" src="./brand/oss-mark-dark.svg" width="1500" height="1500" alt="" decoding="async"></div></div>
+    <button type="button" class="ows-orbit-pause" data-ows-pause="#ows-orbit" aria-pressed="false" hidden><span class="ows-on">Pause the ring</span><span class="ows-off">Turn the ring</span></button>
   </section>
   </div>
 
@@ -30,10 +30,10 @@
       <h2 id="try">One verse, word by word</h2>
       <p>This is what the tools do. John 1:1 in Greek, with its English under each word. Press a word.</p>
     </div>
-    <div class="ows-il" data-ows-il>
+    <div class="ows-il" data-ows-il data-ows-pick>
       <p class="ows-il-ref"><span class="ows-en">John 1:1</span><span class="ows-ja" lang="ja">ヨハネ 1:1</span></p>
     __INTERLINEAR__
-      <div class="ows-il-out" role="status" aria-live="polite"><p class="ows-en">Press a Greek word to see what it is and where else it stands in this verse.</p><p class="ows-ja" lang="ja">ギリシア語の語を押すと、その語の説明と、この節のほかの箇所が分かります。</p></div>
+      <div class="ows-il-out" data-ows-out role="status" aria-live="polite"><p class="ows-en">Press a Greek word to see what it is and where else it stands in this verse.</p><p class="ows-ja" lang="ja">ギリシア語の語を押すと、その語の説明と、この節のほかの箇所が分かります。</p></div>
       <p class="ows-il-src ows-en">Greek and English: the Berean interlinear tables and the Berean Standard Bible, public domain. <a href="./reader/#Jhn.1">Read the whole chapter this way</a>.</p>
       <p class="ows-il-src ows-ja" lang="ja">ギリシア語と英語：Berean の逐語対訳表と Berean Standard Bible（パブリックドメイン）。日本語は語の意味を添えたもので、聖書本文ではありません。<a href="./reader/?lang=ja#Jhn.1">この章全体を同じように読む</a>。</p>
     </div>
@@ -116,53 +116,29 @@
   </div></section>
 </div>
 <script>
-/* The home page's two live parts (design/components.md, "Horizon" and "Interlinear"). Without this script the page is
-   whole: the horizon is the deep band with its ring at rest, and the verse is read as it stands. */
-(function () {
-  var root = document.documentElement, calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /* Horizon: the paper turns to the deep navy as the page scrolls toward the call, and the ring turns slowly. */
+/* The home page's two live parts (design/components.md, "Horizon" and "Interlinear"), on the interaction kit
+   (design/kit.js): the ring's pause button is a kit loop, the verse is a kit pick. Without scripts the page is whole: the
+   horizon is the deep band with its ring at rest, and the verse is read as it stands. */
+/* The kit's script comes after the page, so this runs once the document is read. */
+document.addEventListener('DOMContentLoaded', function () {
+  var OWS = window.OWS;
+  /* Horizon: the paper turns to the deep navy as the page scrolls toward the call. */
   var dawn = document.querySelector('[data-ows-dawn]'), hz = dawn && dawn.querySelector('.ows-horizon');
-  if (dawn && hz && window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in srgb, red 50%, blue)')) {
-    var tick = false;
-    function set() {
-      tick = false;
+  if (OWS && dawn && hz && window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in srgb, red 50%, blue)')) {
+    dawn.classList.add('is-live');
+    OWS.onScroll(function () {
       var top = hz.getBoundingClientRect().top + window.scrollY, zoom = parseFloat(getComputedStyle(document.body).zoom) || 1;
       var end = Math.max(1, top * zoom - window.innerHeight * 0.3), p = Math.max(0, Math.min(1, window.scrollY / end));
       dawn.style.setProperty('--dawn', p.toFixed(3));
       dawn.classList.toggle('is-night', p > 0.55);
-    }
-    dawn.classList.add('is-live'); set();
-    addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(set); } }, { passive: true });
-    addEventListener('resize', set);
-  }
-  var orbit = document.querySelector('.ows-orbit'), pause = document.querySelector('.ows-orbit-pause');
-  if (orbit && pause && !calm) {
-    pause.hidden = false;
-    function label() {
-      var on = pause.getAttribute('aria-pressed') === 'true', ja = root.classList.contains('owsja');
-      pause.textContent = ja ? (on ? '輪を回す' : '輪を止める') : (on ? 'Turn the ring' : 'Pause the ring');
-    }
-    pause.addEventListener('click', function () {
-      var on = pause.getAttribute('aria-pressed') !== 'true';
-      pause.setAttribute('aria-pressed', String(on)); orbit.classList.toggle('is-paused', on); label();
     });
-    label(); setTimeout(label, 3000);
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { orbit.classList.toggle('is-away', !es[0].isIntersecting); }).observe(orbit);
   }
-  /* Interlinear: a pressed word is marked, with every other place of the same word in the verse, and described. */
+  /* Interlinear: the kit marks the pressed word and the other places of the same word; this writes what it is. */
   var il = document.querySelector('[data-ows-il]');
-  if (!il) return;
-  var out = il.querySelector('.ows-il-out'), words = [].slice.call(il.querySelectorAll('.ows-il-w'));
+  if (!il || !OWS) return;
   function esc(x) { return x.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  il.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('.ows-il-w');
-    if (!b) return;
-    var ja = root.classList.contains('owsja'), s = b.getAttribute('data-s'), n = 0;
-    words.forEach(function (w) {
-      var same = w.getAttribute('data-s') === s;
-      if (same) n++;
-      w.setAttribute('aria-pressed', String(w === b)); w.classList.toggle('is-same', same && w !== b);
-    });
+  il.addEventListener('ows-pick', function (e) {
+    var b = e.detail.item, s = e.detail.key, n = e.detail.count, out = e.detail.out, ja = OWS.lang() === 'ja';
     var g = b.querySelector('.g').textContent, t = b.querySelector('.t').textContent, num = s.replace(/^G0+/, 'G');
     var parse = ja ? b.getAttribute('data-pj') : b.getAttribute('data-p').replace(/ - /g, ', ');
     /* Japanese is written here; every other language is written in English, in parts the language script knows how to
@@ -173,5 +149,5 @@
       '<p><a href="./word-study/' + (ja ? '?lang=ja' : '') + '#' + esc(s) + '">' + (ja ? 'この語が出てくるすべての箇所を調べる' : 'Study this word: every place it appears') + '</a></p>';
     if (ja) out.lang = 'ja'; else out.removeAttribute('lang');
   });
-})();
+});
 </script>

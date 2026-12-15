@@ -134,8 +134,8 @@ class SiteTests(unittest.TestCase):
         # the home page ring is now the horizon. It is the only thing on the site that loops, so it has a pause button
         # (WCAG 2.2.2), and with less motion asked for it does not turn. The small header mark still makes one turn only.
         home = page()
-        self.assertIn('<div class="ows-orbit" aria-hidden="true"><div class="ows-orbit-turn">', home)
-        self.assertIn('<button type="button" class="ows-orbit-pause" aria-pressed="false" hidden>Pause the ring</button>', home)
+        self.assertIn('<div class="ows-orbit" id="ows-orbit" data-ows-loop aria-hidden="true"><div class="ows-orbit-turn">', home)
+        self.assertIn('<button type="button" class="ows-orbit-pause" data-ows-pause="#ows-orbit" aria-pressed="false" hidden><span class="ows-on">Pause the ring</span><span class="ows-off">Turn the ring</span></button>', home)
         css = open(os.path.join(ROOT, 'design', 'motion.css'), encoding='utf8').read()
         self.assertIn('.ows-orbit-turn { animation: ows-turn var(--motion-orbit) linear infinite;', css)
         self.assertEqual(css.count('infinite'), 1)  # nothing else loops

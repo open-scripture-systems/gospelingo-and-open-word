@@ -123,23 +123,12 @@ with open(os.path.join(DESIGN, 'motion.css'), encoding='utf8') as _f:
 with open(os.path.join(DESIGN, 'chrome.css'), encoding='utf8') as _f:
     # the site header and the site footer, on every page (after the tokens)
     CHROME_STYLE = '<!-- ows-chrome: design/chrome.css -->\n<style>\n' + _f.read() + '</style>\n'
-# The section reveals of design/motion.css: a part of the page below the first screen rises once as it comes into view.
-# Nothing is hidden first: the class that animates is added only when the part enters the screen, so without this script
-# (or with less motion asked for, or in a browser without IntersectionObserver) the page is simply all there.
-MOTION_JS = """<script>
-(function () {
-  if (!('IntersectionObserver' in window) || !window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var SEL = '.ows-page .wrap > section:not(.ows-band), .ows-page .wrap > h2, .ows-cards > li, .ows-product, .ows-cols > li, .ows-index > li, .ows-il, .ows-tracks > li, .ows-feature, .tool, .lc-list > li';
-  function start() {
-    var fold = window.innerHeight, seen = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('ows-rise-in'); seen.unobserve(e.target); } });
-    }, { threshold: 0 });
-    [].forEach.call(document.querySelectorAll(SEL), function (el) { if (el.getBoundingClientRect().top > fold) seen.observe(el); });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-})();
-</script>
-"""
+# The interaction kit (design/kit.js, design/components.md "Interaction kit"): the section reveals of design/motion.css and
+# the parts a page opts into with a data attribute (progress, a loop with its pause button, pick and explain, tabs,
+# filter). Nothing is hidden first, so without the script the page is all there. MOTION_JS is its older name.
+with open(os.path.join(DESIGN, 'kit.js'), encoding='utf8') as _f:
+    KIT_JS = '<script>\n' + _f.read() + '</script>\n'
+MOTION_JS = KIT_JS
 # English, Japanese and larger text in the top right corner of every page (design/components.md, "Header controls").
 # The language buttons say where they go (data-lang); the build's language script and text-size script run them.
 # The languages of the site, in the order of the menu: (code, name in its own language, short label on the globe button).
@@ -326,7 +315,7 @@ def home_interlinear():
     for i, w in enumerate(greek):
         en, g, t, pi, strong = english[w] if isinstance(w, int) else [''] + list(w)
         parse = d['p'][pi]
-        rows.append('<li><button type="button" class="ows-il-w" aria-pressed="false" style="--i:%d" data-s="%s" data-p="%s" data-pj="%s">'
+        rows.append('<li><button type="button" class="ows-il-w" aria-pressed="false" style="--i:%d" data-ows-key="%s" data-p="%s" data-pj="%s">'
                     '<span class="g" lang="grc">%s</span><span class="t">%s</span>'
                     '<span class="e ows-en">%s</span><span class="e ows-ja" lang="ja">%s</span></button></li>'
                     % (i, strong, html.escape(parse), IL_PARSE_JA[parse], html.escape(g), html.escape(t),

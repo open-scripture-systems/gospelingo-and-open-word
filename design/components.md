@@ -256,7 +256,7 @@ most one a page.
 <div class="ows-il" data-ows-il>
   <p class="ows-il-ref">John 1:1</p>
   <ol class="ows-il-words" translate="no">
-    <li><button type="button" class="ows-il-w" aria-pressed="false" style="--i:0" data-s="G1722" data-p="Preposition">
+    <li><button type="button" class="ows-il-w" aria-pressed="false" style="--i:0" data-ows-key="G1722" data-p="Preposition">
       <span class="g" lang="grc">Ἐν</span><span class="t">En</span><span class="e">In</span></button></li>
   </ol>
   <div class="ows-il-out" role="status" aria-live="polite"><p>Press a Greek word.</p></div>
@@ -582,6 +582,43 @@ The two-product list with letter marks (`ows-duo`), the path of small drawings (
 tiles of the older home page are gone; do not bring them back. Words that explain stay one step away (`ows-more`, or
 the Read page), never deleted.
 
+## Interaction kit (2026-12-15)
+
+The group's owner asked (2026-12-15) that every page be "really cool and interactive, actually have some real stuff
+happening", like the home page. The parts of the home page that answer the reader are now one shared script,
+`design/kit.js`, put inline on every built page (`site_parts.KIT_JS`). A page turns a part on with a data attribute and
+writes no script for it; a page writes script only for what is its own (what a picked word means, say). Shown on
+/design/ ("Interaction kit").
+
+The rules of the kit: the page is whole without the script; with less motion asked for nothing moves; only transform and
+opacity animate; labels are written in the page, never in the script, so the language layer translates them. Built on
+the platform and a published pattern, with no library: IntersectionObserver, requestAnimationFrame and the WAI-ARIA
+Authoring Practices tabs pattern.
+
+- **Rise:** `data-ows-rise` on a block makes it rise once as it comes into view, below the first screen only. Use it for
+  the few main parts of a page, not for every row: motion everywhere reads as decoration.
+- **Progress:** `data-ows-progress` on an element sets `--ows-progress`, from 0 as its top enters the bottom of the
+  screen to 1 as it reaches the top third. Style a bar, a fill or a colour mix from it. With less motion asked for it is 1.
+- **Loop with pause:** a motion that runs longer than five seconds carries `data-ows-loop` and has a pause button
+  (WCAG 2.2.2): `<button type="button" data-ows-pause="#loop-id" aria-pressed="false" hidden><span class="ows-on">Pause
+  ...</span><span class="ows-off">Play ...</span></button>`. The button shows only where the loop can move; the loop
+  stops while the button is pressed (`.is-paused`) and while it is off screen (`.is-away`). The home page's horizon ring
+  is one.
+- **Pick and explain:** `data-ows-pick` on a group of `<button data-ows-key="...">` items and one `[data-ows-out]`
+  region. Pressing an item marks it (`aria-pressed`), marks the items with the same key (`.is-same`), makes the region a
+  polite live region, and fires `ows-pick` on the group with `{item, key, count, out}` for the page to write the
+  explanation. The verse to try on the home page is one.
+- **Tabs:** `data-ows-tabs` on a wrapper holding a `role="tablist"` of `role="tab"` buttons (each with `aria-controls`)
+  and its `role="tabpanel"` panels. One panel shows; arrows, Home and End move between tabs; an address ending in a
+  panel's `#id` opens it. Without the script every panel shows, one after another.
+- **Filter:** `<input type="search" data-ows-filter="#list-id">` hides the list's children whose text lacks a typed word;
+  a `[data-ows-count]` in the same `label` or `form` (or `[data-ows-filter-box]`) shows how many are left.
+- **Script helpers:** `OWS.lang()` gives the page's language (en, ja, es, zh, fr), `OWS.calm` is true when less motion is
+  asked for, and `OWS.onScroll(fn)` runs `fn` once a frame while the page scrolls or resizes. The kit's script comes after the page's content, so a page
+  script that uses `OWS` runs on `DOMContentLoaded`; an `ows-pick` listener can be added at any time.
+
+The page sessions that build pages ask the owner of `design/` for a change to the kit instead of editing it.
+
 ## Motion (2026-12-10)
 
 The group's owner asked (2026-12-10) that the site feel dynamic and app-like, with the small motions of an app such as
@@ -591,7 +628,7 @@ Duolingo, while it stays a static site. `design/motion.css` holds every motion; 
   bar (`.a2bar`) keeps its place. A browser without them opens the next page as before. In the learning app, moving
   between screens (home, a track, a lesson) cross-fades the same way (`document.startViewTransition`).
 - **Into view:** below the first screen, a section, a row or a list item rises once (`ows-rise`, `--motion-slow`) as it
-  comes into view (`site_parts.MOTION_JS` adds `.ows-rise-in`). The larger parts of a band (a product with its picture,
+  comes into view (`design/kit.js` adds `.ows-rise-in`). The larger parts of a band (a product with its picture,
   a column) come a little further and slower (`ows-lift`, `--motion-reveal`), and the words of the verse to try arrive
   one after another. Nothing is hidden before: without the script the page is all there, and the first screen never moves.
 - **The marker:** the stroke behind a marker link, the name of a row or a product, or a place in the header grows from

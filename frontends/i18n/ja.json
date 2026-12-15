@@ -1212,7 +1212,8 @@
   "Only here in this chapter.": "この章ではここだけです。",
   "Results": "結果",
   "Show every book": "すべての書を表示",
-  "No verse meets every condition. Remove a condition, or pick an example above.": "すべての条件を満たす節はありません。条件を一つ外すか、上の例を選んでください。"
+  "No verse meets every condition. Remove a condition, or pick an example above.": "すべての条件を満たす節はありません。条件を一つ外すか、上の例を選んでください。",
+  "Turn the ring": "輪を回す"
  },
  "patterns": [
   [

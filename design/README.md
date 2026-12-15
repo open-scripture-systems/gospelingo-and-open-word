@@ -9,6 +9,7 @@ fonts, sizes or controls. If something is missing, add it here first (token, com
 | `chrome.css` | The site header and the site footer, the same on every page. The build puts it on every page after the tokens. |
 | `components.css` | Shared classes (`ows-` prefix) for hand-written pages and the Study Workspace: buttons, ruled rows, bands, the statement and the horizon of the home page, products, indexes, columns, the verse to try, verse blocks, word chips, labels, tables, select, menu, notes, draft banner, feature panel, the learning parts. |
 | `motion.css` | How things move: page changes, parts that rise into view, the marker stroke, pressed controls, the horizon ring, lesson steps and answers. Durations only from the tokens. |
+| `kit.js` | The interaction kit, inline on every page: parts a page turns on with a data attribute (rise, progress, a loop with its pause button, pick and explain, tabs, filter). See components.md, "Interaction kit". |
 | `components.md` | Each component: when to use it, its markup, its accessibility rules. |
 | `gallery.html` | Live examples of everything. Published at `/design/` with the real header and footer. |
 | `color-baseline.json` | Colors outside the tokens still left in older tool files. The numbers may only go down. |
