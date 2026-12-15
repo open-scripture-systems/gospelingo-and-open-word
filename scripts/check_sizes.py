@@ -9,6 +9,9 @@ here? It's way too confusing." So a page fails when, with larger text off:
   - a one-line control (button, select, text field) is taller than its tier's control height (tool 34 px, product 40 px,
     project 44 px; a product on a phone 44 px), with 2 px for borders.
 A landing page, or a page that only sends the browser on to one, is not checked.
+Smaller is not always better: where axe-core is on this machine (AXE_PATH, or the layout-check skill's copy), every
+page, landing pages too, also fails on axe's target-size rule (WCAG 2.2: a target at least 24 by 24 pixels, or spaced),
+the check the release preview runs, so make check catches a control or link shrunk too far.
 An element that is the subject of a tool (the Greek word being studied, a verse shown big on purpose) may opt out with
 data-ows-size="display"; use it rarely.
 
@@ -67,7 +70,22 @@ MEASURE = r"""
 """
 
 
-def pages(site, only, langs):
+def axe_source():
+    for path in (os.environ.get('AXE_PATH', ''),
+                 str(Path.home() / '.claude' / 'skills' / 'layout-check' / 'node_modules' / 'axe-core' / 'axe.min.js'),
+                 str(ROOT / 'node_modules' / 'axe-core' / 'axe.min.js')):
+        if path and os.path.exists(path):
+            return open(path, encoding='utf8').read()
+    return None
+
+
+TARGETS = r"""
+(async () => { const r = await axe.run(document, { runOnly: { type: 'rule', values: ['target-size'] } });
+  return r.violations.flatMap(v => v.nodes.map(n => n.target.join(' '))); })()
+"""
+
+
+def pages(site, only, langs, landing=False):
     found = []
     for top, _dirs, files in os.walk(site):
         if 'index.html' not in files:
@@ -82,7 +100,7 @@ def pages(site, only, langs):
         if (only and folder not in only) or folder in EXEMPT:
             continue
         head = open(os.path.join(top, 'index.html'), encoding='utf8').read(6000)
-        if 'ows-tier-' not in head or 'ows-tier-landing' in head:
+        if 'ows-tier-' not in head or ('ows-tier-landing' in head and not landing):
             continue
         found.append(rel)
     return sorted(found)
@@ -108,22 +126,29 @@ def check(site, only=(), widths=(1280, 390), langs=('en', 'ja')):
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     base = 'http://127.0.0.1:%d/' % httpd.server_address[1]
     problems = []
+    axe = axe_source()
     with sync_playwright() as pw:
         browser = launch(pw)
         for w in widths:
             ctx = browser.new_context(viewport={'width': w, 'height': 900})
-            ctx.route('https://**/*', lambda r: r.abort())  # no analytics, fonts or data from outside in a test
-            for rel in pages(site, only, langs):
+            ctx.route('https://**/*', lambda r: r.abort())  # nothing from outside the built site during a test
+            for rel in pages(site, only, langs, landing=bool(axe)):
                 page = ctx.new_page()
                 try:
                     page.goto(base + rel, wait_until='load', timeout=30000)
                     page.wait_for_timeout(500)
                     m = page.evaluate(MEASURE)
+                    small = []
+                    if axe:
+                        page.add_script_tag(content=axe)
+                        small = page.evaluate(TARGETS)
                 except Exception as e:  # a page that cannot load is a failure too
                     problems.append('%s @%d: did not load (%s)' % (rel or '/', w, str(e).splitlines()[0][:80]))
                     page.close()
                     continue
                 page.close()
+                if small:
+                    problems.append('%s @%d: targets under 24 px (axe target-size): %s' % ('/' + rel, w, ' | '.join(small[:4])))
                 if m['tier'] in ('', 'landing'):
                     continue  # a landing page, or a page that sent the browser on to one
                 text_max, h1_max, ctl_max = LIMITS.get(m['tier'], LIMITS['tool'])

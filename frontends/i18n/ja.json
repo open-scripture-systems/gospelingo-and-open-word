@@ -1217,6 +1217,12 @@
   "Signal": "シグナル色",
   "Product": "製品",
   "We seek to live the life Christ has given us as faithfully to Scripture as we can.": "私たちは、キリストが与えてくださったいのちを、できるかぎり聖書に忠実に生きようとしています。",
+  "Arrow keys move from word to word.": "矢印キーで語から語へ移ります。",
+  "Also in this chapter": "この章のほかの箇所",
+  "Only here in this chapter.": "この章ではここだけです。",
+  "Results": "結果",
+  "Show every book": "すべての書を表示",
+  "No verse meets every condition. Remove a condition, or pick an example above.": "すべての条件を満たす節はありません。条件を一つ外すか、上の例を選んでください。",
   "Turn the ring": "輪を回す",
   "Interaction kit": "インタラクション・キット",
   "Parts a page turns on with one data attribute, run by one shared script on every page (design/kit.js). Without the script each part is still whole and readable.": "ページが data 属性ひとつで使える部品です。すべてのページにある共通のスクリプト（design/kit.js）が動かします。スクリプトがなくても、どの部品もそのまま読めます。",
@@ -1236,7 +1242,22 @@
   "Point at, focus or tap a verse link to see the verse word by word.": "節へのリンクにポインターを置くか、フォーカスするか、タップすると、その節を一語ずつ見られます。",
   "Filter by other spellings": "別のつづりで絞り込む",
   "Find a name": "名前を探す",
-  "Verse": "節"
+  "Verse": "節",
+  "Family": "家族",
+  "Named in the same verses": "同じ節に名前が出てくる",
+  "Places named in the same verses": "同じ節に出てくる場所",
+  "Dots are New Testament places, set by their coordinates. Larger dots share more verses.": "点は新約聖書の場所で、座標に沿って置いています。大きな点ほど、同じ節に多く出てきます。",
+  "No places are named in the same verses.": "同じ節に出てくる場所はありません。",
+  "Press a book to list only its mentions.": "書を押すと、その書の箇所だけを表示します。",
+  "Show all books": "すべての書を表示",
+  "mentions in the NT": "回、新約聖書に出てきます",
+  "mention in the NT": "回、新約聖書に出てきます",
+  "Gospels": "福音書",
+  "Acts": "使徒",
+  "Paul's letters": "パウロの手紙",
+  "Other letters": "ほかの手紙",
+  "Rev": "黙示録",
+  "English words each translation uses": "それぞれの訳が使う英語の語の数"
  },
  "patterns": [
   [
@@ -1707,9 +1728,7 @@
   "#card dd",
   "select option"
  ],
- "abbrIn": [
-  "svg text"
- ],
+ "abbrIn": ["svg text", ".bars .code"],
  "oneWordIn": "b, label, .label, th, dt, button, option, h1, h2, h3, a, summary, legend, .refs, .tag, .lens, .kind, .a2bar *, .ows-label, .ows-table td",
  "grammarPhrases": [
   [

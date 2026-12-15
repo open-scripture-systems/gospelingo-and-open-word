@@ -1357,6 +1357,12 @@
   "The texts side by side in tiles you can drag: Japanese (Kougo-yaku and Bungo-yaku with furigana, the Denmo Bible, a modern Japanese draft of 13 books, and the Freedom Bible, a public domain draft from eBible.org), the Greek with grammar under each word, English translations, a lexicon and Word Study. New Testament.": "各种文本并排显示在可以拖动的卡片里：日文（带注音的口语译本和文语译本、电网圣经（13 卷书的现代日文草稿），以及 Freedom Bible（来自 eBible.org 的公有领域草稿）），每个词下方附语法的希腊文、英文译本、词典和字词研究。新约。",
   "Reina-Valera 1909 (Spanish)": "雷纳-瓦莱拉译本 1909（西班牙语）",
   "Chinese Union Version of 1919 (和合本)": "1919 年和合本",
+  "Arrow keys move from word to word.": "用方向键在词与词之间移动。",
+  "Also in this chapter": "本章其他出现之处",
+  "Only here in this chapter.": "本章只在此处出现。",
+  "Results": "结果",
+  "Show every book": "显示所有书卷",
+  "No verse meets every condition. Remove a condition, or pick an example above.": "没有经文符合所有条件。请删除一个条件，或选择上面的示例。",
   "Interaction kit": "交互组件",
   "Parts a page turns on with one data attribute, run by one shared script on every page (design/kit.js). Without the script each part is still whole and readable.": "页面只需一个 data 属性就能启用的部件，由每个页面共用的一个脚本（design/kit.js）驱动。没有脚本时，每个部件仍然完整可读。",
   "Tabs": "标签页",
@@ -1375,7 +1381,22 @@
   "Point at, focus or tap a verse link to see the verse word by word.": "指向、聚焦或轻点经节链接，就能逐词查看那节经文。",
   "Filter by other spellings": "按其他拼写筛选",
   "Find a name": "查找名字",
-  "Verse": "经节"
+  "Verse": "经节",
+  "Family": "家人",
+  "Named in the same verses": "在同一节经文中出现",
+  "Places named in the same verses": "在同一节经文中出现的地方",
+  "Dots are New Testament places, set by their coordinates. Larger dots share more verses.": "圆点是新约中的地方，按坐标放置。圆点越大，共同出现的经节越多。",
+  "No places are named in the same verses.": "同一节经文中没有出现地方。",
+  "Press a book to list only its mentions.": "点按一卷书，只列出该书中的提及。",
+  "Show all books": "显示所有书卷",
+  "mentions in the NT": "次出现在新约中",
+  "mention in the NT": "次出现在新约中",
+  "Gospels": "福音书",
+  "Acts": "使徒行传",
+  "Paul's letters": "保罗书信",
+  "Other letters": "其他书信",
+  "Rev": "启示录",
+  "English words each translation uses": "每个译本所用的英文词数"
  },
  "patterns": [
   [
@@ -1850,9 +1871,7 @@
   "#card dd",
   "select option"
  ],
- "abbrIn": [
-  "svg text"
- ],
+ "abbrIn": ["svg text", ".bars .code"],
  "oneWordIn": "b, label, .label, th, dt, button, option, h1, h2, h3, a, summary, legend, .refs, .tag, .lens, .kind, .a2bar *, .ows-label, .ows-table td",
  "grammarPhrases": [
   [
