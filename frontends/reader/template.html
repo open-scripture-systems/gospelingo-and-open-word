@@ -73,6 +73,8 @@ select:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible
 .detail .yved select { font: inherit; font-size: 15px; color: var(--ink); background: var(--paper, #fff); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 8px; min-height: 44px; max-width: 100%; }
 .detail .yved .yv-attribution { font-size: 14px; color: var(--ink-2); margin: 4px 0 0; }
 .detail .yved .yv-link { color: var(--accent); }
+.detail .yved .yv-publisher { color: var(--accent); }
+.detail .yved .yv-attribution { white-space: pre-line; }
 .detail .cite button { font: inherit; color: var(--accent); background: none; border: 0; padding: 10px 0; min-height: 44px; text-align: left; text-decoration: underline; cursor: pointer; }
 .detail .cite [role="status"] { color: var(--ink-2); margin-left: 6px; }
 .hint { margin: 0; font-size: 14px; color: var(--ink-2); }
@@ -213,15 +215,19 @@ function showWord(btn) {
 })();
 let YVLIST = null;
 function yvVersions() {
-  if (!YVLIST) YVLIST = fetch('../yv/versions.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(c => { YV.versions = c.versions; return c.versions; }).catch(e => { YVLIST = null; throw e; });
+  if (!YVLIST) YVLIST = fetch('../yv/versions.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(c => { YV.versions = c.versions; YV.bookOrder = c.book_order; return c.versions; }).catch(e => { YVLIST = null; throw e; });
   return YVLIST;
 }
-const YVSEEN = { lang: null, id: null };  // the last choice, kept while the page is open
+const YVSEEN = { lang: null, id: null };
+const YVNONE = new Set();  // versions that came back with no attribution text on this page  // the last choice, kept while the page is open
 function yvPicker(usfm) {
   const pick = $('yvpick'), out = $('yvout');
   $('yvbtn').hidden = true; out.textContent = 'Loading…';
-  yvVersions().then(list => {
+  yvVersions().then(all => {
     out.textContent = '';
+    // only the versions that have this book (versions.json 'books': a hex bit mask over 'book_order')
+    const bi = (YV.bookOrder || []).indexOf(usfm.slice(0, 3)), has = v => bi < 0 || !v.books || ((BigInt('0x' + v.books) >> BigInt(bi)) & 1n) === 1n;
+    const list = all.filter(v => has(v) && !YVNONE.has(String(v.id)));
     const ui = document.documentElement.lang === 'ja' ? 'ja' : 'en';
     let names; try { names = new Intl.DisplayNames([ui], { type: 'language' }); } catch (e) { names = null; }
     const nameOf = t => { try { return (names && names.of(t)) || t; } catch (e) { return t; } };
@@ -237,7 +243,12 @@ function yvPicker(usfm) {
       const id = $('yvver').value; YVSEEN.lang = $('yvlang').value; YVSEEN.id = id;
       out.innerHTML = ''; const box = document.createElement('div'); out.appendChild(box); box.textContent = 'Loading…';
       YV.styles().catch(() => {});
-      YV.render(box, id, usfm).catch(() => { if ($('yvver') && $('yvver').value === id) box.textContent = 'This translation could not be loaded, or it does not have this verse.'; });
+      YV.render(box, id, usfm).catch(e => {
+        if (!$('yvver') || $('yvver').value !== id) return;
+        // a version with no attribution text cannot be shown: drop it from this page's list and show the next one
+        if (/no attribution/.test(e && e.message)) { YVNONE.add(id); const o = $('yvver').querySelector(`option[value="${id}"]`); if (o) o.remove(); if ($('yvver').options.length) { YVSEEN.id = null; show(); return; } }
+        box.textContent = 'This translation could not be loaded, or it does not have this verse.';
+      });
     };
     $('yvlang').onchange = () => { fill(); show(); };
     $('yvver').onchange = show;

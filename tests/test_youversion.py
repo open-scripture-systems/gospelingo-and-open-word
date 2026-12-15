@@ -9,8 +9,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 YV = os.path.join(ROOT, 'frontends', 'yv')
-FIELDS = {'id', 'abbreviation', 'title', 'language', 'licence'}  # metadata only, never passage text
-BLOCKED_LICENCES = {'Biblica', 'Lockman'}  # Biblica needs its written approval first; Lockman needs the address notice and yearly report
+FIELDS = {'id', 'abbreviation', 'title', 'language', 'licence', 'books'}  # metadata only, never passage text
+BLOCKED_LICENCES = {'Biblica'}  # Biblica needs its written approval first (Lockman is in since its URL notice, 2026-12-15)
 
 
 def tracked():
@@ -35,8 +35,14 @@ class YouVersionGuards(unittest.TestCase):
             self.assertEqual(set(v), FIELDS, v)
             self.assertNotIn(v['licence'], BLOCKED_LICENCES, v)
             self.assertTrue(all(len(str(x)) < 200 for x in v.values()), v)
-        self.assertEqual({v['id'] for v in vs} & set(cfg['excluded_ids']), set(), 'Biblica and Lockman versions are left out')
+        self.assertEqual({v['id'] for v in vs} & set(cfg['excluded_ids']), set(), 'Biblica versions are left out')
         self.assertIn(83, cfg['excluded_ids'], 'the Japanese Contemporary Bible (Biblica) waits on Biblica approval')
+
+    def test_publisher_links(self):
+        """Lockman text always carries a clickable lockman.org link (its licence); Biblica gets its link when approved."""
+        s = text(os.path.join(YV, 'yv.js'))
+        self.assertIn("'Lockman': ['https://www.lockman.org/'", s)
+        self.assertIn("'Biblica': ['https://www.biblica.com/', 'Biblica']", s)
 
     def test_yv_js_has_no_key_and_no_text(self):
         s = text(os.path.join(YV, 'yv.js'))
