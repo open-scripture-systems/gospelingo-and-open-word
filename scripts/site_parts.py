@@ -1025,6 +1025,11 @@ def beacon(token):
             'data-cf-beacon=\'{"token": "%s"}\'></script>' % html.escape(token, quote=True))
 
 
+# Never on a page that loads the YouVersion script (the reader): the 2026-12-09 YouVersion hand-over limits say no
+# analytics on pages that show licensed text (hub lanes/oss-gospelingo.md, 12-09).
+YV_SCRIPT = 'yv/yv.js'
+
+
 def add_beacon(site_dir):
     token = analytics_token()
     if not token:
@@ -1037,7 +1042,8 @@ def add_beacon(site_dir):
             path = os.path.join(d, name)
             with open(path, encoding='utf8') as f:
                 page = f.read()
-            if 'location.replace(' in page[:3000] and len(page) < 4000 or 'cloudflareinsights' in page or '</body>' not in page:
+            if 'location.replace(' in page[:3000] and len(page) < 4000 or 'cloudflareinsights' in page or '</body>' not in page \
+                    or YV_SCRIPT in page:
                 continue
             i = page.rindex('</body>')
             with open(path, 'w', encoding='utf8') as f:

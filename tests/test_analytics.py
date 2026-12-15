@@ -23,6 +23,8 @@ class Analytics(unittest.TestCase):
             os.makedirs(os.path.dirname(page)); os.makedirs(os.path.dirname(stub))
             open(page, 'w').write('<!doctype html><html><head></head><body><p>x</p></body></html>')
             open(stub, 'w').write('<!doctype html><html><head><script>location.replace("../a/")</script></head><body></body></html>')
+            yv = os.path.join(tmp, 'reader', 'index.html'); os.makedirs(os.path.dirname(yv))
+            open(yv, 'w').write('<!doctype html><html><head><script src="../yv/yv.js"></script></head><body><p>x</p></body></html>')
             real = site_parts.analytics_token
             site_parts.analytics_token = lambda: 'abc123'
             try:
@@ -34,6 +36,7 @@ class Analytics(unittest.TestCase):
             self.assertEqual(s.count('static.cloudflareinsights.com/beacon.min.js'), 1)
             self.assertIn('data-cf-beacon=\'{"token": "abc123"}\'></script>\n</body>', s)
             self.assertNotIn('cloudflareinsights', open(stub).read())
+            self.assertNotIn('cloudflareinsights', open(yv).read())  # no analytics where YouVersion text is shown
 
     @unittest.skipUnless(os.path.isdir(SITE), 'needs the built site (make pages)')
     def test_every_page_a_person_reads_has_the_beacon_once(self):
@@ -44,9 +47,11 @@ class Analytics(unittest.TestCase):
             for name in files:
                 if name.endswith('.html'):
                     s = open(os.path.join(d, name), encoding='utf8').read()
-                    if '</body>' in s and not ('location.replace(' in s[:3000] and len(s) < 4000) and s.count('beacon.min.js') != 1:
+                    if '</body>' in s and not ('location.replace(' in s[:3000] and len(s) < 4000) and site_parts.YV_SCRIPT not in s and s.count('beacon.min.js') != 1:
                         missing.append(os.path.relpath(os.path.join(d, name), SITE))
         self.assertFalse(missing, missing[:10])
+        reader = open(os.path.join(SITE, 'reader', 'index.html'), encoding='utf8').read()
+        self.assertNotIn('beacon.min.js', reader)
 
     def test_no_page_still_says_there_is_no_analytics(self):
         old = ('no analytics', 'sin analíticas', '没有统计分析', "pas de mesure d'audience", 'アクセス解析もありません', 'no tracking of its own')
