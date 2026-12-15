@@ -23,8 +23,8 @@
 body { background: var(--paper); color: var(--ink); font: 15px/1.6 var(--body); }
 .wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1 { font: 700 28px/1.1 var(--greek); margin: 0; }
-h2 { font: 700 17px var(--greek); margin: 0 0 6px; }
+h1 { font: 700 var(--fs-h1)/1.1 var(--greek); margin: 0; }
+h2 { font: 700 var(--fs-md) var(--greek); margin: 0 0 6px; }
 .lede { margin: 6px 0 0; color: var(--ink-2); max-width: 66ch; }
 .label { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-2); }
 .num { font: 12px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -35,8 +35,8 @@ select:focus-visible, button:focus-visible, .v:focus-visible { outline: 2px soli
 .grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; margin-top: 18px; align-items: start; }
 @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } .margin { position: static !important; max-height: none !important; } }
 .text { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 20px 22px; min-width: 0; }
-.passage-title { font: 700 22px var(--greek); margin: 0 0 10px; }
-.v { display: block; padding: 6px 8px; margin: 0 -8px; border-radius: 8px; cursor: pointer; font: 18px/1.65 var(--greek); }
+.passage-title { font: 700 var(--fs-xl) var(--greek); margin: 0 0 10px; }
+.v { display: block; padding: 6px 8px; margin: 0 -8px; border-radius: 8px; cursor: pointer; font: var(--fs-lg)/1.65 var(--greek); }
 .v sup { font: 600 11px var(--mono); color: var(--ink-2); margin-right: 4px; }
 .v:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .v.on { background: color-mix(in srgb, var(--nt) 12%, transparent); }
@@ -53,7 +53,7 @@ select:focus-visible, button:focus-visible, .v:focus-visible { outline: 2px soli
 .xr .r a, #margin .label a { color: var(--accent, inherit); }
 .xr .t { font: 15px/1.5 var(--greek); color: var(--ink); }
 .notes { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-size: 14px; }
-.notes .q { font: 16px var(--greek); }
+.notes .q { font: var(--fs-md) var(--greek); }
 .notes .topic { font: 600 10.5px var(--body); text-transform: uppercase; letter-spacing: .06em; color: var(--note); margin-left: 6px; }
 .names { display: flex; flex-wrap: wrap; gap: 6px; }
 .names span { border: 1px solid var(--rule); border-radius: 999px; padding: 2px 10px; font-size: 14px; }

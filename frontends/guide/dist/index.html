@@ -23,8 +23,8 @@
 body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--body); }
 .wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1 { font: 700 28px/1.1 var(--greek); margin: 0; text-wrap: balance; }
-h2 { font: 700 18px var(--greek); margin: 0 0 8px; }
+h1 { font: 700 var(--fs-h1)/1.1 var(--greek); margin: 0; text-wrap: balance; }
+h2 { font: 700 var(--fs-lg) var(--greek); margin: 0 0 8px; }
 .lede { margin: 6px 0 0; color: var(--ink-2); max-width: 64ch; }
 .label { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-2); }
 .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 18px; }
@@ -37,7 +37,7 @@ select:focus-visible, button:focus-visible { outline: 2px solid var(--focus); ou
 .box h2::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--k); }
 .box ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .box li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: baseline; }
-.gk { font-family: var(--greek); font-size: 17px; }
+.gk { font-family: var(--greek); font-size: var(--fs-md); }
 .num { font: 12px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .empty { color: var(--ink-2); font-size: 14px; }
 .vnote { font-size: 14px; display: block !important; }
@@ -51,7 +51,7 @@ td { padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top
 #astatus button { font: inherit; color: var(--accent, inherit); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 tr.vrow a, .vnote a, td.l a { color: var(--accent, inherit); }
 tr.vrow td { font: 600 12px var(--mono); color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); }
-td.g { font: 18px var(--greek); white-space: nowrap; }
+td.g { font: var(--fs-lg) var(--greek); white-space: nowrap; }
 td.g small { display: block; font: italic 12.5px var(--greek); color: var(--ink-2); }
 td.l .gk { font-size: 15px; }
 .tag { display: inline-block; font: 600 10.5px var(--body); text-transform: uppercase; letter-spacing: .06em; padding: 1px 6px;
@@ -72,7 +72,7 @@ td.p { font-size: 13px; color: var(--ink-2); }
 .trace-out { margin: 0 0 var(--sp-2); min-height: 1.5em; font-size: var(--fs-sm); color: var(--ink-2); }
 tbody tr.is-trace td { background: var(--accent-soft); transition: background-color var(--motion-slow) ease; }
 tbody tr.is-trace td.g { box-shadow: inset 3px 0 0 var(--signal); }
-.printbtn { font: inherit; font-size: 14px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 999px; padding: 8px 16px; min-height: 44px; cursor: pointer; }
+.printbtn { font: inherit; font-size: 14px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 999px; padding: 8px 16px; min-height: var(--tap); cursor: pointer; }
 .printhead { display: none; }
 /* The printed study sheet: the passage, what to notice and every word, in black on white, with where it came from. */
 @media print {
