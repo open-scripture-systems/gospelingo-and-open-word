@@ -19,3 +19,5 @@ html.ows-tier-product {
 }
 @media (max-width: 600px) { html.ows-tier-product { --ctl-pad: 8px; } }  /* 40 px controls on a phone too: a product is used there like an app */
 html.ows-tier-product .label, html.ows-tier-product .eyebrow, html.ows-tier-product .kicker { text-transform: none !important; letter-spacing: 0 !important; }
+/* With a mouse a product's targets are its controls' own size, as a tool's are; a finger keeps 44 pixels. */
+@media (pointer: fine) { html.ows-tier-product { --tap: 40px; } }
