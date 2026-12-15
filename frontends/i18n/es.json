@@ -1348,7 +1348,26 @@
   "We seek to live the life Christ has given us as faithfully to Scripture as we can.": "Procuramos vivir la vida que Cristo nos ha dado, tan fieles a las Escrituras como podamos.",
   "The texts side by side in tiles you can drag: Japanese (Kougo-yaku and Bungo-yaku with furigana, the Denmo Bible, a modern Japanese draft of 13 books, and the Freedom Bible, a public domain draft from eBible.org), the Greek with grammar under each word, English translations, a lexicon and Word Study. New Testament.": "Los textos lado a lado en mosaicos que puedes arrastrar: japonés (Kougo-yaku y Bungo-yaku con furigana, la Biblia Denmo, un borrador en japonés moderno de 13 libros, y la Freedom Bible, un borrador de dominio público de eBible.org), el griego con la gramática bajo cada palabra, traducciones al inglés, un léxico y el estudio de palabras. Nuevo Testamento.",
   "Reina-Valera 1909 (Spanish)": "Reina-Valera 1909 (español)",
-  "Chinese Union Version of 1919 (和合本)": "Versión de la Unión China de 1919 (和合本)"
+  "Chinese Union Version of 1919 (和合本)": "Versión de la Unión China de 1919 (和合本)",
+  "Interaction kit": "Kit de interacción",
+  "Parts a page turns on with one data attribute, run by one shared script on every page (design/kit.js). Without the script each part is still whole and readable.": "Partes que una página activa con un solo atributo data, movidas por un único script compartido en todas las páginas (design/kit.js). Sin el script, cada parte sigue completa y legible.",
+  "Tabs": "Pestañas",
+  "Example tabs": "Pestañas de ejemplo",
+  "The New Testament was written in Greek.": "El Nuevo Testamento se escribió en griego.",
+  "Most of the Old Testament was written in Hebrew.": "La mayor parte del Antiguo Testamento se escribió en hebreo.",
+  "A few chapters of Daniel and Ezra were written in Aramaic.": "Algunos capítulos de Daniel y Esdras se escribieron en arameo.",
+  "Filter": "Filtro",
+  "Find a book": "Buscar un libro",
+  "Progress": "Progreso",
+  "The bar fills as it scrolls up the screen.": "La barra se llena a medida que sube por la pantalla.",
+  "Tool head": "Encabezado de herramienta",
+  "Study tool": "Herramienta de estudio",
+  "Every place a Greek word appears, its forms and how English carries it.": "Cada lugar donde aparece una palabra griega, sus formas y cómo la traduce el inglés.",
+  "Verse peek": "Vista rápida del versículo",
+  "Point at, focus or tap a verse link to see the verse word by word.": "Apunta, enfoca o toca un enlace a un versículo para ver el versículo palabra por palabra.",
+  "Filter by other spellings": "Filtrar por otras grafías",
+  "Find a name": "Buscar un nombre",
+  "Verse": "Versículo"
  },
  "patterns": [
   [

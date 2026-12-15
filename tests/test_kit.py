@@ -114,11 +114,31 @@ class InTheBrowser(unittest.TestCase):
         box = page.locator('[data-ows-filter="#g-books"]')
         box.fill('ma')
         self.assertEqual(page.locator('#g-books > li:visible').count(), 2)  # Matthew, Mark
-        self.assertEqual(page.locator('[data-ows-filter-box] [data-ows-count]').inner_text(), '2')
+        self.assertEqual(page.locator('label:has([data-ows-filter="#g-books"]) [data-ows-count]').inner_text(), '2')
         bar = page.locator('[data-ows-progress]')
         bar.scroll_into_view_if_needed()
         page.wait_for_timeout(200)
         self.assertNotEqual(bar.evaluate("e => e.style.getPropertyValue('--ows-progress')"), '')
+        self.assertEqual(errors, [])
+        page.close()
+
+    def test_peek_filter_text_and_rise_for_added_parts(self):
+        page, errors = self.open('design/')
+        page.locator('[data-ows-filter="#g-names"]').fill('pet')
+        self.assertEqual(page.locator('#g-names > li:visible').count(), 1)
+        link = page.locator('[data-ows-peek] a[href="../reader/#Jhn.1.1"]')
+        link.scroll_into_view_if_needed()
+        link.hover()
+        page.wait_for_selector('.ows-peek:not([hidden]) .ows-il-w', timeout=10000)
+        self.assertIn('Word', page.locator('.ows-peek').inner_text())
+        page.keyboard.press('Escape')
+        page.wait_for_selector('.ows-peek[hidden]', state='attached')
+        added = page.evaluate("""() => new Promise(done => {
+            const el = document.createElement('div'); el.setAttribute('data-ows-rise', ''); el.textContent = 'later';
+            el.style.marginTop = '3000px'; document.body.appendChild(el);
+            setTimeout(() => { el.scrollIntoView(); setTimeout(() => done(el.className), 300); }, 100);
+        })""")
+        self.assertIn('ows-rise-in', added)
         self.assertEqual(errors, [])
         page.close()
 
