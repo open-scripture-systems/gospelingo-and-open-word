@@ -9,7 +9,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 YV = os.path.join(ROOT, 'frontends', 'yv')
-FIELDS = {'id', 'abbreviation', 'title', 'language', 'licence'}  # metadata only, never passage text
+FIELDS = {'id', 'abbreviation', 'title', 'language', 'licence', 'books'}  # metadata only, never passage text
 BLOCKED_LICENCES = {'Biblica', 'Lockman'}  # Biblica needs its written approval first; Lockman needs the address notice and yearly report
 
 
