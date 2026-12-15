@@ -23,7 +23,7 @@ body { background: var(--paper); color: var(--ink); font: var(--fs-base, 16px)/1
 .head { display: block; }
 h1 { font: 650 var(--fs-h1, 46px)/var(--lh-display, 1.04) var(--display); letter-spacing: var(--track-display, -0.02em); margin: 0; text-wrap: balance; }
 .eyebrow:empty { display: none; }
-.eyebrow { font-size: 14px; color: var(--ink-2); margin-bottom: 6px; }
+.eyebrow { font-size: var(--fs-sm, 14px); color: var(--ink-2); margin-bottom: 6px; }
 .lede { margin: var(--sp-4, 16px) 0 0; color: var(--ink-2); max-width: var(--measure, 62ch); font-size: var(--fs-md, 18px); }
 .lede + .lede { margin-top: var(--sp-2, 8px); font-size: var(--fs-base, 16px); }
 .controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-3, 12px) var(--sp-6, 32px); margin: var(--sp-6, 32px) 0 var(--sp-5, 24px); align-items: end; }
@@ -84,7 +84,7 @@ th { text-align: left; font: 600 var(--fs-sm, 14px) var(--font-ui, var(--body));
 td { padding: 8px; border-bottom: 1px solid var(--rule); vertical-align: top; transition: background-color var(--motion-fast, 150ms) ease; }
 td.ref { font: var(--fs-sm, 14px) var(--mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
 td.gk { font: var(--fs-md, 18px) var(--greek); }
-td.gk small { display: block; font: italic 14px var(--greek); color: var(--ink-2); }
+td.gk small { display: block; font: italic var(--fs-sm, 14px) var(--greek); color: var(--ink-2); }
 td .hl { box-shadow: inset 0 -0.45em 0 color-mix(in srgb, var(--hl) 35%, transparent); }
 tr.hide { display: none; }
 tr.peek td { background: var(--mark-verse, transparent); }
@@ -119,7 +119,7 @@ h2 { font-weight: 800; text-transform: uppercase; letter-spacing: .03em; font-si
   </div>
 
   <div class="grid">
-    <section class="part" aria-label="Translation wheel">
+    <section class="part" aria-label="Translation wheel" data-ows-rise>
       <svg id="wheel" viewBox="0 0 520 520" role="group" aria-label="Translation wheel"></svg>
       <p class="key" id="key"></p>
       <h2 class="label" id="h-spread">English words each translation uses</h2>
@@ -127,7 +127,7 @@ h2 { font-weight: 800; text-transform: uppercase; letter-spacing: .03em; font-si
       <div class="legend" id="legend" role="group" aria-label="Renderings"></div>
       <div class="detail" id="detail" aria-live="polite">Tap a slice or a row in the list.</div>
     </section>
-    <section class="part" aria-labelledby="h-occ">
+    <section class="part" aria-labelledby="h-occ" data-ows-rise>
       <h2 id="h-occ">Every occurrence</h2>
       <div class="label" id="occ-sub"></div>
       <div class="tbl" tabindex="0" role="region" aria-label="Every occurrence, scrollable"><table id="occ"><thead></thead><tbody></tbody></table></div>
