@@ -292,6 +292,12 @@ JA_REDIRECT = ('<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8"
                '<body><p><a href="{to}?lang=ja">日本語で開く</a></p></body>\n</html>\n')
 
 
+REDIRECT = ('<!doctype html>\n<html>\n<head>\n<meta charset="utf-8">\n<title>Open Scripture Systems</title>\n'
+            '<meta name="robots" content="noindex">\n<link rel="canonical" href="{url}">\n<meta http-equiv="refresh" content="0; url={to}">\n'
+            '<script>location.replace("{to}" + location.hash)</script>\n'
+            '</head>\n<body><p><a href="{to}">Open Scripture Systems</a></p></body>\n</html>\n')
+
+
 TEXT_JS = """<script>
 (function () {
   var root = document.documentElement, KEY = 'ows-text', MIN = 14;
@@ -677,6 +683,13 @@ def main():
             to=to, url=SITE_URL + (folder + '/' if folder else ''), self_url=SITE_URL + 'ja/' + (folder + '/' if folder else ''),
             image=site_parts.og_image_tags(folder, 'ja'),  # the product's own Japanese card (Gospelingo, Open Word or the group)
             title=html.escape(ja_title), desc=html.escape(site_parts.DESCRIBE_JA.get(folder, 'みんなのみことば：無料の聖書原語スタディ（日本語と英語）。'))))
+    # Old addresses that people may still hold (links.json 'redirects'): each becomes a small page that sends the reader on,
+    # keeping the #hash. good-news/ and ja/good-news/ are on tract cards printed from the 12-06 build; the card page is /tract/.
+    for old, new in site_parts.links().get('redirects', {}).items():
+        out = os.path.join(SITE, old, 'index.html')
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        to = '../' * old.rstrip('/').count('/') + '../' + new
+        open(out, 'w', encoding='utf8').write(REDIRECT.format(to=html.escape(to), url=html.escape(SITE_URL + new)))
     open(os.path.join(SITE, '.nojekyll'), 'w').close()
     # The Study Workspace: the same site, one navigation. --draft puts the machine alignment in, labelled as a draft.
     if with_ws:

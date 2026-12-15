@@ -183,6 +183,19 @@ class Front(unittest.TestCase):
         with open(os.path.join(ROOT, 'links.json'), encoding='utf8') as f:
             self.assertFalse([x for x in json.load(f)['permanent'] if 'good-news' in x])
 
+    def test_old_card_addresses_redirect(self):
+        # cards printed from the 12-06 build carry codes for good-news/ and ja/good-news/; both send the reader to /tract/
+        with open(os.path.join(ROOT, 'links.json'), encoding='utf8') as f:
+            r = json.load(f)['redirects']
+        self.assertEqual(r.get('good-news/'), 'tract/')
+        self.assertEqual(r.get('ja/good-news/'), 'tract/?lang=ja')
+        site = os.path.join(ROOT, 'site')
+        if not os.path.exists(os.path.join(site, 'tract', 'index.html')):
+            self.skipTest('site/ is not built')
+        for old, to in (('good-news', '../tract/'), ('ja/good-news', '../../tract/?lang=ja')):
+            with open(os.path.join(site, old, 'index.html'), encoding='utf8') as f:
+                self.assertIn('location.replace("%s"' % to, f.read())
+
 
 class Verses(unittest.TestCase):
     def setUp(self):
