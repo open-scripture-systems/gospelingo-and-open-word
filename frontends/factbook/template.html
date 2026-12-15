@@ -100,9 +100,9 @@ button, input { font: inherit; color: inherit; }
 .fam-row > .label { text-align: right; }
 .fam-row ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .fam-self { font-weight: 650; }
-.who { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 2px 10px; border: 1px solid var(--rule); border-radius: var(--r-ctl); background: var(--sheet); }
+.who { display: inline-flex; align-items: center; gap: 6px; min-height: var(--ctl); padding: 2px 10px; border: 1px solid var(--rule); border-radius: var(--r-ctl); background: var(--sheet); }
 button.who { cursor: pointer; border-color: var(--field-line); position: relative; }
-button.who::after { content: ""; position: absolute; inset: -4px; }
+button.who::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, var(--tap)); height: max(100%, var(--tap)); transform: translate(-50%, -50%); }
 button.who:hover { background: var(--accent-soft); }
 .fam-self { border: 2px solid var(--ink) !important; background: var(--mark-hit) !important; color: var(--ink); }
 @media (max-width: 560px) { .fam-row { grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); } .fam-row > .label { text-align: left; } }
@@ -129,8 +129,8 @@ svg { display: block; width: 100%; height: auto; overflow: visible; }
 .refs li { padding: var(--sp-1) 0; border-bottom: 1px solid var(--rule); }
 .refs b { font: 600 var(--fs-sm) var(--body); color: var(--ink); margin-right: var(--sp-2); }
 .refs a { color: var(--accent); }
-.showall { min-height: 36px; padding: 0 var(--ctl-pad); border: 1px solid var(--field-line); border-radius: var(--r-ctl); background: var(--sheet); cursor: pointer; margin-left: var(--sp-2); position: relative; }
-.showall::after { content: ""; position: absolute; inset: -4px; }
+.showall { min-height: var(--ctl); padding: 0 var(--ctl-pad); border: 1px solid var(--field-line); border-radius: var(--r-ctl); background: var(--sheet); cursor: pointer; margin-left: var(--sp-2); position: relative; }
+.showall::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, var(--tap)); height: max(100%, var(--tap)); transform: translate(-50%, -50%); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .empty { color: var(--ink-2); margin: 0; }
 .note { margin-top: var(--sp-7); font-size: var(--fs-sm); color: var(--ink-2); max-width: 80ch; }
