@@ -231,7 +231,11 @@ function yvPicker(usfm) {
     const ui = document.documentElement.lang === 'ja' ? 'ja' : 'en';
     let names; try { names = new Intl.DisplayNames([ui], { type: 'language' }); } catch (e) { names = null; }
     const nameOf = t => { try { return (names && names.of(t)) || t; } catch (e) { return t; } };
-    const langs = [...new Set(list.map(v => v.language))].map(t => [t, nameOf(t)]).sort((x, y) => x[1].localeCompare(y[1], ui));
+    // The browser names only about 60 of the 1,000+ languages; for the rest, show the language's first Bible title and
+    // its code, and list those after the named ones.
+    const firstTitle = {}; list.forEach(v => { if (!firstTitle[v.language]) firstTitle[v.language] = v.title; });
+    const langs = [...new Set(list.map(v => v.language))].map(t => { const n = nameOf(t); return [t, n !== t ? n : `${firstTitle[t]} (${t})`, n !== t]; })
+      .sort((x, y) => (y[2] - x[2]) || x[1].localeCompare(y[1], ui));
     const want = YVSEEN.lang || (langs.some(l => l[0] === ui) ? ui : 'en');
     pick.innerHTML = `<label>Language<select id="yvlang">${langs.map(([t, n]) => `<option value="${esc(t)}"${t === want ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label><label>Translation<select id="yvver"></select></label>`;
     pick.hidden = false;
