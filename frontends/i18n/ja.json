@@ -1206,7 +1206,22 @@
   "Deep": "濃紺",
   "Signal": "シグナル色",
   "Product": "製品",
-  "We seek to live the life Christ has given us as faithfully to Scripture as we can.": "私たちは、キリストが与えてくださったいのちを、できるかぎり聖書に忠実に生きようとしています。"
+  "We seek to live the life Christ has given us as faithfully to Scripture as we can.": "私たちは、キリストが与えてくださったいのちを、できるかぎり聖書に忠実に生きようとしています。",
+  "Family": "家族",
+  "Named in the same verses": "同じ節に名前が出てくる",
+  "Places named in the same verses": "同じ節に出てくる場所",
+  "Dots are New Testament places, set by their coordinates. Larger dots share more verses.": "点は新約聖書の場所で、座標に沿って置いています。大きな点ほど、同じ節に多く出てきます。",
+  "No places are named in the same verses.": "同じ節に出てくる場所はありません。",
+  "Press a book to list only its mentions.": "書を押すと、その書の箇所だけを表示します。",
+  "Show all books": "すべての書を表示",
+  "mentions in the NT": "回、新約聖書に出てきます",
+  "mention in the NT": "回、新約聖書に出てきます",
+  "Gospels": "福音書",
+  "Acts": "使徒",
+  "Paul's letters": "パウロの手紙",
+  "Other letters": "ほかの手紙",
+  "Rev": "黙示録",
+  "English words each translation uses": "それぞれの訳が使う英語の語の数"
  },
  "patterns": [
   [

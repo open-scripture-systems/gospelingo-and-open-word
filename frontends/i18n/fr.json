@@ -1347,7 +1347,22 @@
   "We seek to live the life Christ has given us as faithfully to Scripture as we can.": "Nous cherchons à vivre la vie que le Christ nous a donnée, aussi fidèlement aux Écritures que possible.",
   "The texts side by side in tiles you can drag: Japanese (Kougo-yaku and Bungo-yaku with furigana, the Denmo Bible, a modern Japanese draft of 13 books, and the Freedom Bible, a public domain draft from eBible.org), the Greek with grammar under each word, English translations, a lexicon and Word Study. New Testament.": "Les textes côte à côte dans des tuiles que l’on peut déplacer : le japonais (Kougo-yaku et Bungo-yaku avec furigana, la Bible Denmo, un brouillon en japonais moderne de 13 livres, et la Freedom Bible, un brouillon du domaine public venant d’eBible.org), le grec avec la grammaire sous chaque mot, des traductions anglaises, un lexique et l’étude de mots. Nouveau Testament.",
   "Reina-Valera 1909 (Spanish)": "Reina-Valera 1909 (espagnol)",
-  "Chinese Union Version of 1919 (和合本)": "Version de l'Union chinoise de 1919 (和合本)"
+  "Chinese Union Version of 1919 (和合本)": "Version de l'Union chinoise de 1919 (和合本)",
+  "Family": "Famille",
+  "Named in the same verses": "Nommés dans les mêmes versets",
+  "Places named in the same verses": "Lieux nommés dans les mêmes versets",
+  "Dots are New Testament places, set by their coordinates. Larger dots share more verses.": "Les points sont des lieux du Nouveau Testament, placés selon leurs coordonnées. Plus le point est grand, plus ils partagent de versets.",
+  "No places are named in the same verses.": "Aucun lieu n’est nommé dans les mêmes versets.",
+  "Press a book to list only its mentions.": "Appuyez sur un livre pour ne lister que ses mentions.",
+  "Show all books": "Afficher tous les livres",
+  "mentions in the NT": "mentions dans le NT",
+  "mention in the NT": "mention dans le NT",
+  "Gospels": "Évangiles",
+  "Acts": "Actes",
+  "Paul's letters": "Lettres de Paul",
+  "Other letters": "Autres lettres",
+  "Rev": "Ap",
+  "English words each translation uses": "Mots anglais employés par chaque traduction"
  },
  "patterns": [
   [
