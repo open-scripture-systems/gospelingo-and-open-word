@@ -2,7 +2,6 @@
  "_readme": "Colors outside design/tokens.css still in files that predate the design system. Each number may only go down (scripts/check_design.py). A file not listed must have none.",
  "files": {
   "frontends/browser/template.html": 33,
-  "frontends/factbook/template.html": 26,
   "frontends/guide/template.html": 26,
   "frontends/highlight/template.html": 35,
   "frontends/home/review-send.html": 5,
