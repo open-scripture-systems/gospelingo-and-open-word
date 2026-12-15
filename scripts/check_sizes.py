@@ -112,7 +112,7 @@ def check(site, only=(), widths=(1280, 390), langs=('en', 'ja')):
         browser = launch(pw)
         for w in widths:
             ctx = browser.new_context(viewport={'width': w, 'height': 900})
-            ctx.route('https://**/*', lambda r: r.abort())  # no analytics, fonts or data from outside in a test
+            ctx.route('https://**/*', lambda r: r.abort())  # nothing from outside the built site during a test
             for rel in pages(site, only, langs):
                 page = ctx.new_page()
                 try:
