@@ -35,5 +35,9 @@ for tpl_dir, data, out_dir, rep in PAGES:
     d = open(os.path.join(root, 'frontends', data), encoding='utf8').read().replace('</', '<\\/')
     out = os.path.join(root, 'frontends', out_dir, 'dist', 'index.html')
     os.makedirs(os.path.dirname(out), exist_ok=True)
+    # A page with a basemap (the Factbook's place map): frontends/<page>-map.json, made by scripts/build_factbook_map.py.
+    mp = os.path.join(root, 'frontends', out_dir + '-map.json')
+    if '/*MAP*/null' in s:
+        s = s.replace('/*MAP*/null', open(mp, encoding='utf8').read() if os.path.exists(mp) else 'null')
     open(out, 'w', encoding='utf8').write(s.replace('/*DATA*/null', d))
     print(out, os.path.getsize(out))
