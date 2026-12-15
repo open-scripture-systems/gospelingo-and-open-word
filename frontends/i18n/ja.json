@@ -517,7 +517,6 @@
   "Every mention, scrollable": "すべての言及箇所（スクロールできます）",
   "Directory": "一覧",
   "Show": "表示",
-  "A free study aid from open data. People, places, descriptions and relations: STEPBible TIPNR (CC BY 4.0, Tyndale House Cambridge). Mentions are words in the NA28 Greek text tagged with that individual in STEPBible TAGNT, so \"he\" and \"him\" are not counted, and a name used for more than one person is counted for the right one where STEPBible has told them apart. The place plot shows relative positions from TIPNR's coordinates; it is not a map. Not affiliated with any Bible software company.": "オープンデータで作った無料の学習用ツールです。人物、場所、説明、関係：STEPBible TIPNR（CC BY 4.0、Tyndale House Cambridge）。説明は英語です。言及箇所は、NA28 ギリシア語本文の語のうち、STEPBible TAGNT でその人物や場所のタグが付いたものです。そのため he や him は数えません。同じ名前の人が複数いる場合は、STEPBible が区別しているかぎり、正しい人に数えています。場所の図は TIPNR の座標による相対的な位置で、地図ではありません。どの聖書ソフト会社とも関係ありません。",
   "We are always open to correction and feedback on everything here.": "ここにあるすべてについて、いつでも訂正とご意見を歓迎します。",
   "No accounts, no ads, no cookies. We count page visits with Cloudflare Web Analytics, which does not track you across sites; pages that show licensed Bibles are not counted.": "アカウントも広告もクッキーもありません。ページの閲覧数は Cloudflare Web Analytics で数えています。サイトをまたいで利用者を追跡することはありません。許諾を受けた聖書を表示するページは数えていません。",
   "This tool needs JavaScript turned on. このツールには JavaScript が必要です。": "このツールには JavaScript が必要です。",
@@ -1238,11 +1237,9 @@
   "Point at, focus or tap a verse link to see the verse word by word.": "節へのリンクにポインターを置くか、フォーカスするか、タップすると、その節を一語ずつ見られます。",
   "Filter by other spellings": "別のつづりで絞り込む",
   "Find a name": "名前を探す",
-  "Verse": "節",
   "Family": "家族",
   "Named in the same verses": "同じ節に名前が出てくる",
   "Places named in the same verses": "同じ節に出てくる場所",
-  "Dots are New Testament places, set by their coordinates. Larger dots share more verses.": "点は新約聖書の場所で、座標に沿って置いています。大きな点ほど、同じ節に多く出てきます。",
   "No places are named in the same verses.": "同じ節に出てくる場所はありません。",
   "Press a book to list only its mentions.": "書を押すと、その書の箇所だけを表示します。",
   "Show all books": "すべての書を表示",
@@ -1253,7 +1250,33 @@
   "Paul's letters": "パウロの手紙",
   "Other letters": "ほかの手紙",
   "Rev": "黙示録",
-  "English words each translation uses": "それぞれの訳が使う英語の語の数"
+  "English words each translation uses": "それぞれの訳が使う英語の語の数",
+  "A free study aid from open data. People, places, descriptions and relations: STEPBible TIPNR (CC BY 4.0, Tyndale House Cambridge). Mentions are words in the NA28 Greek text tagged with that individual in STEPBible TAGNT, so \"he\" and \"him\" are not counted, and a name used for more than one person is counted for the right one where STEPBible has told them apart. The place map sets each place at TIPNR's coordinates; the land, lakes and rivers are Natural Earth (public domain). Not affiliated with any Bible software company.": "オープンデータで作った無料の学習用ツールです。人物、場所、説明、関係：STEPBible TIPNR（CC BY 4.0、Tyndale House Cambridge）。説明は英語です。言及箇所は、NA28 ギリシア語本文の語のうち、STEPBible TAGNT でその人物や場所のタグが付いたものです。そのため he や him は数えません。同じ名前の人が複数いる場合は、STEPBible が区別しているかぎり、正しい人に数えています。場所の地図は TIPNR の座標に各地点を置いたもので、陸地・湖・川は Natural Earth（パブリックドメイン）です。どの聖書ソフト会社とも関係ありません。",
+  "Larger dots share more verses. Point at a dot for its name, press it to open it.": "大きい点ほど、同じ節に多く出てきます。点に触れると名前が出て、押すとその項目が開きます。",
+  "Map view": "地図の表示",
+  "These places": "これらの場所",
+  "Galilee and Judea": "ガリラヤとユダヤ",
+  "Whole region": "地域全体",
+  "Map key": "地図の凡例",
+  "Named in the same verses: size is the verses shared": "同じ節に名前が出てくる場所：大きさは共通の節の数",
+  "Other New Testament places": "新約聖書のほかの場所",
+  "Italy": "イタリア",
+  "Macedonia": "マケドニア",
+  "Achaia": "アカイア",
+  "Asia": "アジア",
+  "Galatia": "ガラテヤ",
+  "Cappadocia": "カパドキア",
+  "Syria": "シリア",
+  "Egypt": "エジプト",
+  "Arabia": "アラビア",
+  "Mesopotamia": "メソポタミア",
+  "Cyprus": "キプロス",
+  "Crete": "クレタ",
+  "Galilee": "ガリラヤ",
+  "Samaria": "サマリア",
+  "Judea": "ユダヤ",
+  "Perea": "ペレア",
+  "Mediterranean Sea": "地中海"
  },
  "patterns": [
   [
@@ -1724,7 +1747,10 @@
   "#card dd",
   "select option"
  ],
- "abbrIn": ["svg text", ".bars .code"],
+ "abbrIn": [
+  "svg text",
+  ".bars .code"
+ ],
  "oneWordIn": "b, label, .label, th, dt, button, option, h1, h2, h3, a, summary, legend, .refs, .tag, .lens, .kind, .a2bar *, .ows-label, .ows-table td",
  "grammarPhrases": [
   [

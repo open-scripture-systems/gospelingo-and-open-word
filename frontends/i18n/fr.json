@@ -545,7 +545,6 @@
   "Every mention, scrollable": "Toutes les mentions, liste déroulante",
   "Directory": "Répertoire",
   "Show": "Afficher",
-  "A free study aid from open data. People, places, descriptions and relations: STEPBible TIPNR (CC BY 4.0, Tyndale House Cambridge). Mentions are words in the NA28 Greek text tagged with that individual in STEPBible TAGNT, so \"he\" and \"him\" are not counted, and a name used for more than one person is counted for the right one where STEPBible has told them apart. The place plot shows relative positions from TIPNR's coordinates; it is not a map. Not affiliated with any Bible software company.": "Une aide à l'étude gratuite, faite à partir de données ouvertes. Personnes, lieux, descriptions et relations : STEPBible TIPNR (CC BY 4.0, Tyndale House Cambridge). Les mentions sont les mots du texte grec NA28 étiquetés avec cet individu dans STEPBible TAGNT : « he » et « him » ne sont donc pas comptés, et un nom porté par plus d'une personne est compté pour la bonne là où STEPBible les a distinguées. Le schéma des lieux montre des positions relatives d'après les coordonnées de TIPNR ; ce n'est pas une carte. Sans lien avec aucune société de logiciels bibliques.",
   "We are always open to correction and feedback on everything here.": "Nous sommes toujours ouverts aux corrections et aux commentaires sur tout ce qui se trouve ici.",
   "No accounts, no ads, no cookies. We count page visits with Cloudflare Web Analytics, which does not track you across sites; pages that show licensed Bibles are not counted.": "Pas de comptes, pas de publicité, pas de cookies. Nous comptons les visites des pages avec Cloudflare Web Analytics, qui ne vous suit pas d'un site à l'autre ; les pages qui affichent des Bibles sous licence ne sont pas comptées.",
   "This tool needs JavaScript turned on. このツールには JavaScript が必要です。": "Cet outil a besoin que JavaScript soit activé.",
@@ -1377,11 +1376,9 @@
   "Point at, focus or tap a verse link to see the verse word by word.": "Pointez, mettez le focus ou touchez un lien de verset pour voir le verset mot à mot.",
   "Filter by other spellings": "Filtrer par d’autres graphies",
   "Find a name": "Trouver un nom",
-  "Verse": "Verset",
   "Family": "Famille",
   "Named in the same verses": "Nommés dans les mêmes versets",
   "Places named in the same verses": "Lieux nommés dans les mêmes versets",
-  "Dots are New Testament places, set by their coordinates. Larger dots share more verses.": "Les points sont des lieux du Nouveau Testament, placés selon leurs coordonnées. Plus le point est grand, plus ils partagent de versets.",
   "No places are named in the same verses.": "Aucun lieu n’est nommé dans les mêmes versets.",
   "Press a book to list only its mentions.": "Appuyez sur un livre pour ne lister que ses mentions.",
   "Show all books": "Afficher tous les livres",
@@ -1392,7 +1389,33 @@
   "Paul's letters": "Lettres de Paul",
   "Other letters": "Autres lettres",
   "Rev": "Ap",
-  "English words each translation uses": "Mots anglais employés par chaque traduction"
+  "English words each translation uses": "Mots anglais employés par chaque traduction",
+  "A free study aid from open data. People, places, descriptions and relations: STEPBible TIPNR (CC BY 4.0, Tyndale House Cambridge). Mentions are words in the NA28 Greek text tagged with that individual in STEPBible TAGNT, so \"he\" and \"him\" are not counted, and a name used for more than one person is counted for the right one where STEPBible has told them apart. The place map sets each place at TIPNR's coordinates; the land, lakes and rivers are Natural Earth (public domain). Not affiliated with any Bible software company.": "Une aide à l'étude gratuite, faite à partir de données ouvertes. Personnes, lieux, descriptions et relations : STEPBible TIPNR (CC BY 4.0, Tyndale House Cambridge). Les mentions sont les mots du texte grec NA28 étiquetés avec cet individu dans STEPBible TAGNT : « he » et « him » ne sont donc pas comptés, et un nom porté par plus d'une personne est compté pour la bonne là où STEPBible les a distinguées. La carte des lieux place chaque lieu aux coordonnées de TIPNR ; les terres, les lacs et les fleuves viennent de Natural Earth (domaine public). Sans lien avec aucune société de logiciels bibliques.",
+  "Larger dots share more verses. Point at a dot for its name, press it to open it.": "Plus le point est grand, plus il partage de versets. Pointez un point pour voir son nom, appuyez pour l'ouvrir.",
+  "Map view": "Vue de la carte",
+  "These places": "Ces lieux",
+  "Galilee and Judea": "Galilée et Judée",
+  "Whole region": "Toute la région",
+  "Map key": "Légende de la carte",
+  "Named in the same verses: size is the verses shared": "Nommés dans les mêmes versets : la taille indique les versets partagés",
+  "Other New Testament places": "Autres lieux du Nouveau Testament",
+  "Italy": "Italie",
+  "Macedonia": "Macédoine",
+  "Achaia": "Achaïe",
+  "Asia": "Asie",
+  "Galatia": "Galatie",
+  "Cappadocia": "Cappadoce",
+  "Syria": "Syrie",
+  "Egypt": "Égypte",
+  "Arabia": "Arabie",
+  "Mesopotamia": "Mésopotamie",
+  "Cyprus": "Chypre",
+  "Crete": "Crète",
+  "Galilee": "Galilée",
+  "Samaria": "Samarie",
+  "Judea": "Judée",
+  "Perea": "Pérée",
+  "Mediterranean Sea": "Mer Méditerranée"
  },
  "patterns": [
   [
@@ -1867,7 +1890,10 @@
   "#card dd",
   "select option"
  ],
- "abbrIn": ["svg text", ".bars .code"],
+ "abbrIn": [
+  "svg text",
+  ".bars .code"
+ ],
  "oneWordIn": "b, label, .label, th, dt, button, option, h1, h2, h3, a, summary, legend, .refs, .tag, .lens, .kind, .a2bar *, .ows-label, .ows-table td",
  "grammarPhrases": [
   [

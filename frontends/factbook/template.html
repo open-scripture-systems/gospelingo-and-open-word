@@ -113,9 +113,25 @@ button.who:hover { background: var(--accent-soft); }
 
 /* Places on a plot by their coordinates (not a map). The entry's place is marked; places named in the same verses grow
    with the number of verses they share. */
-.plotbox { position: relative; }
+.plotbox { position: relative; border: 1px solid var(--rule); border-radius: var(--r-sm); overflow: hidden; background: color-mix(in srgb, var(--person) 9%, var(--sheet)); }
+.mapbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); margin-bottom: var(--sp-2); }
+.mapbar .label { margin: 0; }
+.views { display: inline-flex; border: 1px solid var(--field-line); border-radius: var(--r-ctl); overflow: hidden; }
+.views button { position: relative; min-height: var(--ctl); padding: 0 var(--ctl-pad); border: 0; background: var(--sheet); color: var(--ink); font: 600 var(--fs-sm)/1.2 var(--font-ui); cursor: pointer; }
+.views button + button { border-left: 1px solid var(--field-line); }
+.views button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.views button::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, var(--tap)); height: max(100%, var(--tap)); transform: translate(-50%, -50%); }
+.plot .land { fill: var(--paper); stroke: color-mix(in srgb, var(--ink) 30%, transparent); stroke-width: .8; stroke-linejoin: round; }
+.plot .lake { fill: color-mix(in srgb, var(--person) 9%, var(--sheet)); stroke: color-mix(in srgb, var(--ink) 30%, transparent); stroke-width: .6; }
+.plot .river { fill: none; stroke: color-mix(in srgb, var(--person) 35%, var(--sheet)); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.plot .region { font: italic 500 13px var(--body); fill: var(--ink-2); letter-spacing: .02em; pointer-events: none; }
+.plot .sea { font-style: italic; fill: color-mix(in srgb, var(--person) 60%, var(--ink-2)); }
+.key { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-5); font-size: var(--fs-sm); color: var(--ink-2); }
+.key li { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.card .key svg { height: 18px; width: auto; overflow: visible; display: inline; }
+.key .co { fill: var(--place); } .key .me { fill: var(--mark-hit); stroke: var(--ink); stroke-width: 1.5; } .key .pt { fill: var(--ink-2); opacity: .45; }
 .card svg { display: block; width: 100%; height: auto; overflow: visible; }
-.plot .pt { fill: var(--ink-2); opacity: .22; cursor: pointer; transition: opacity var(--motion-fast) ease; }
+.plot .pt { fill: var(--ink-2); opacity: .4; cursor: pointer; transition: opacity var(--motion-fast) ease; }
 .plot .pt:hover { opacity: .6; }
 .plot .co { fill: var(--place); stroke: var(--sheet); stroke-width: 2; cursor: pointer; transform-box: fill-box; transform-origin: center;
   animation: fb-pop var(--motion-slow) cubic-bezier(.2, .7, .2, 1) both; }
@@ -150,11 +166,13 @@ button.who:hover { background: var(--accent-soft); }
     </section>
     <section class="card" id="card" aria-live="polite"></section>
   </div>
-  <p class="note">A free study aid from open data. People, places, descriptions and relations: STEPBible TIPNR (CC BY 4.0, Tyndale House Cambridge). Mentions are words in the NA28 Greek text tagged with that individual in STEPBible TAGNT, so "he" and "him" are not counted, and a name used for more than one person is counted for the right one where STEPBible has told them apart. The place plot shows relative positions from TIPNR's coordinates; it is not a map. Not affiliated with any Bible software company.</p>
+  <p class="note">A free study aid from open data. People, places, descriptions and relations: STEPBible TIPNR (CC BY 4.0, Tyndale House Cambridge). Mentions are words in the NA28 Greek text tagged with that individual in STEPBible TAGNT, so "he" and "him" are not counted, and a name used for more than one person is counted for the right one where STEPBible has told them apart. The place map sets each place at TIPNR's coordinates; the land, lakes and rivers are Natural Earth (public domain). Not affiliated with any Bible software company.</p>
 </div>
 
 <script>
 const DATA = /*DATA*/null;
+// Natural Earth land, lakes and rivers (public domain), cut to the region and drawn here: scripts/build_factbook_map.py.
+const MAP = /*MAP*/null;
 const STUDY_URL = 'https://claude.ai/artifact/XTrBBYGzKywuQwd5xshDU4';
 const B = DATA.books, E = DATA.e;
 const NAMES = { Mat:'Matthew',Mrk:'Mark',Luk:'Luke',Jhn:'John',Act:'Acts',Rom:'Romans','1Co':'1 Corinthians','2Co':'2 Corinthians',Gal:'Galatians',Eph:'Ephesians',Php:'Philippians',Col:'Colossians','1Th':'1 Thessalonians','2Th':'2 Thessalonians','1Ti':'1 Timothy','2Ti':'2 Timothy',Tit:'Titus',Phm:'Philemon',Heb:'Hebrews',Jas:'James','1Pe':'1 Peter','2Pe':'2 Peter','1Jn':'1 John','2Jn':'2 John','3Jn':'3 John',Jud:'Jude',Rev:'Revelation' };
@@ -175,7 +193,7 @@ IDS.forEach(i => new Set(E[i][8]).forEach(r => { const a = BY_VERSE.get(r); if (
 // Greek names, so a search for Πέτρος finds Peter.
 const GREEK = {}; IDS.forEach(i => { GREEK[i] = (E[i][9] || []).map(g => (DATA.lex && DATA.lex[g]) || '').join(' ').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); });
 const PLACES = IDS.filter(j => E[j][1] === 'place' && E[j][5] != null);
-let kind = 'all', cur = 'G2424G', book = -1;
+let kind = 'all', cur = 'G2424G', book = -1, view = 'fit', lastCo = [];
 if (location.hash && E[location.hash.slice(1)]) cur = location.hash.slice(1);
 
 function matches(q) {
@@ -244,7 +262,11 @@ function show(i, keepBook) {
       <p class="readout" id="readout"><span>Press a book to list only its mentions.</span></p></div>
     ${fam}
     ${coPeople.length ? `<div class="part" data-ows-rise><h2>Named in the same verses</h2><ul class="with">${coPeople.map(([j, n]) => `<li><button type="button" class="who" data-go="${j}"><span class="dot" style="--k:var(--${E[j][1]})"></span>${esc(E[j][0])}<span class="num">${n}</span></button></li>`).join('')}</ul></div>` : ''}
-    ${PLACES.length ? `<div class="part" data-ows-rise><h2>${k === 'place' ? 'Places' : 'Places named in the same verses'}</h2><p class="label">${coPlaces.length ? 'Dots are New Testament places, set by their coordinates. Larger dots share more verses.' : 'No places are named in the same verses.'}</p><div class="plotbox"><svg id="plot" class="plot" role="group" aria-label="${esc(coPlaces.slice(0, 12).map(c => E[c[0]][0]).join(', ') || name)}"></svg><span class="tip" id="tip" hidden></span></div></div>` : ''}
+    ${PLACES.length ? `<div class="part" data-ows-rise><h2>${k === 'place' ? 'Places' : 'Places named in the same verses'}</h2>
+      <div class="mapbar"><p class="label">${coPlaces.length ? 'Larger dots share more verses. Point at a dot for its name, press it to open it.' : 'No places are named in the same verses.'}</p>
+        <div class="views" role="group" aria-label="Map view">${[['fit', 'These places'], ['near', 'Galilee and Judea'], ['all', 'Whole region']].map(([v, t]) => `<button type="button" data-view="${v}" aria-pressed="${v === view}">${t}</button>`).join('')}</div></div>
+      <div class="plotbox"><svg id="plot" class="plot" role="group" aria-label="${esc(coPlaces.slice(0, 12).map(c => E[c[0]][0]).join(', ') || name)}"></svg><span class="tip" id="tip" hidden></span></div>
+      <ul class="key" aria-label="Map key">${coPlaces.length ? `<li><svg viewBox="0 0 44 18" aria-hidden="true"><circle class="co" cx="6" cy="9" r="4"/><circle class="co" cx="17" cy="9" r="6"/><circle class="co" cx="34" cy="9" r="8.5"/></svg>Named in the same verses: size is the verses shared</li>` : ''}${E[i][5] != null ? `<li><svg viewBox="0 0 18 18" aria-hidden="true"><circle class="me" cx="9" cy="9" r="6.5"/></svg>${esc(name)}</li>` : ''}<li><svg viewBox="0 0 18 18" aria-hidden="true"><circle class="pt" cx="9" cy="9" r="3.5"/></svg>Other New Testament places</li></ul></div>` : ''}
     <div class="part" data-ows-rise><h2 id="every">Every mention</h2><ul class="refs" id="refs" tabindex="0" aria-labelledby="every"></ul></div>`;
   drawRefs();
   drawPlot(i, coPlaces);
@@ -276,49 +298,99 @@ $('card').addEventListener('pointerover', e => { const b = e.target.closest('#st
 $('card').addEventListener('focusin', e => { const b = e.target.closest('#strip button'); if (b) readout(+b.dataset.b); });
 $('card').addEventListener('pointerout', e => { if (e.target.closest('#strip') && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('#strip'))) readout(-1); });
 
+// The map: Natural Earth land, lakes and rivers under the dots, all in one projection (degrees of longitude shortened
+// by the cosine of the middle latitude, the same scale on both axes). Three views: the places that matter here, Galilee
+// and Judea (where most of the Gospel places sit close together), and the whole region.
+const NEAR = [34.15, 30.85, 36.25, 33.55], BOX_NEAR = [31.0, 28.0, 39.5, 37.0];
+const REGIONS = [['Italy', 13.4, 42.7], ['Macedonia', 22.2, 41.2], ['Achaia', 22.1, 37.7], ['Asia', 28.4, 38.7], ['Galatia', 32.6, 39.7],
+  ['Cappadocia', 35.4, 38.7], ['Syria', 37.6, 35.4], ['Egypt', 30.3, 27.2], ['Arabia', 39.0, 29.2], ['Mesopotamia', 42.8, 35.6],
+  ['Cyprus', 33.1, 35.25], ['Crete', 24.8, 35.4], ['Galilee', 35.42, 32.98], ['Samaria', 35.22, 32.27], ['Judea', 35.02, 31.55],
+  ['Perea', 35.72, 31.95], ['Mediterranean Sea', 18.5, 34.2, 1]];
+$('card').addEventListener('click', e => { const b = e.target.closest('.views button'); if (!b) return;
+  view = b.dataset.view; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawPlot(cur, lastCo); });
 function drawPlot(i, co) {
   const svg = $('plot'); if (!svg) return;
-  // The plot frames the places that matter here (this place and the places named with it), at least about five
-  // degrees across, so Galilee is not a dot when the entry is Peter and Rome still shows when the entry is Paul.
-  const focus = co.map(c => c[0]).concat(E[i][5] != null ? [i] : []).filter(j => E[j][5] != null), use = focus.length ? focus : PLACES;
-  let a0 = Math.min(...use.map(j => E[j][5])), a1 = Math.max(...use.map(j => E[j][5])), o0 = Math.min(...use.map(j => E[j][6])), o1 = Math.max(...use.map(j => E[j][6]));
-  const ma = Math.max(0, 5 - (a1 - a0)) / 2, mo = Math.max(0, 6 - (o1 - o0)) / 2;
-  a0 -= ma + .3; a1 += ma + .3; o0 -= mo + .3; o1 += mo + .3;
-  const W = 720, H = 420, pad = 24;
+  lastCo = co; svg.textContent = '';
+  // "These places" frames this place and the places named with it, at least about five degrees across, so Galilee is
+  // not a dot when the entry is Peter and Rome still shows when the entry is Paul.
+  const focus = co.map(c => c[0]).concat(E[i][5] != null ? [i] : []).filter(j => E[j][5] != null), use = view === 'all' || !focus.length ? PLACES : focus;
+  let a0, a1, o0, o1;
+  if (view === 'near') { [o0, a0, o1, a1] = NEAR; }
+  else {
+    a0 = Math.min(...use.map(j => E[j][5])); a1 = Math.max(...use.map(j => E[j][5])); o0 = Math.min(...use.map(j => E[j][6])); o1 = Math.max(...use.map(j => E[j][6]));
+    const ma = Math.max(0, 5 - (a1 - a0)) / 2, mo = Math.max(0, 6 - (o1 - o0)) / 2;
+    a0 -= ma + .6; a1 += ma + .6; o0 -= mo + .8; o1 += mo + .8;
+  }
+  // drawn at the width it is shown at (up to 720), so the names keep their size on a phone
+  const W = Math.round(Math.max(320, Math.min(720, svg.parentNode.clientWidth || 720))), H = Math.round(W * (W < 520 ? .9 : .61));
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  // Same scale on both axes (degrees of longitude shortened by the latitude), so the shape of the land is kept.
-  const k = Math.cos((a0 + a1) / 2 * Math.PI / 180), sx = (W - 2 * pad) / ((o1 - o0) * k || 1), sy = (H - 2 * pad) / (a1 - a0 || 1), s = Math.min(sx, sy);
-  const ox = (W - (o1 - o0) * k * s) / 2, oy = (H - (a1 - a0) * s) / 2;
-  const x = lo => ox + (lo - o0) * k * s, y = la => H - oy - (la - a0) * s;
-  const inside = j => E[j][5] >= a0 && E[j][5] <= a1 && E[j][6] >= o0 && E[j][6] <= o1;
+  const k = Math.cos((a0 + a1) / 2 * Math.PI / 180), s = Math.min(W / ((o1 - o0) * k || 1), H / (a1 - a0 || 1));
+  // the frame grows to fill the box, so the land runs to the edges
+  const cx = (o0 + o1) / 2, cy = (a0 + a1) / 2;
+  o0 = cx - W / 2 / (k * s); o1 = cx + W / 2 / (k * s); a0 = cy - H / 2 / s; a1 = cy + H / 2 / s;
+  const x = lo => (lo - o0) * k * s, y = la => H - (la - a0) * s;
+  const inside = (j, m = 0) => E[j][5] >= a0 - m && E[j][5] <= a1 + m && E[j][6] >= o0 - m && E[j][6] <= o1 + m;
+  if (MAP) {
+    const fine = o0 >= BOX_NEAR[0] && o1 <= BOX_NEAR[2] && a0 >= BOX_NEAR[1] && a1 <= BOX_NEAR[3];
+    const path = (rings, close) => rings.map(r => { let d = ''; for (let q = 0; q < r.length; q += 2) d += (q ? 'L' : 'M') + x(r[q] / 100).toFixed(1) + ' ' + y(r[q + 1] / 100).toFixed(1); return d + (close ? 'Z' : ''); }).join('');
+    const g = el('g', { 'aria-hidden': 'true' }, svg);
+    el('path', { d: path(fine ? MAP.nearLand : MAP.land, 1), class: 'land', 'fill-rule': 'evenodd' }, g);
+    el('path', { d: path(MAP.rivers, 0), class: 'river' }, g);
+    el('path', { d: path(MAP.lakes, 1), class: 'lake' }, g);
+  }
   const near = new Map(co), top = co.length ? co[0][1] : 1, tip = $('tip');
+  const radius = n => 4.5 + 12 * Math.sqrt(n / top);
   const pin = (c, j) => {
-    c.setAttribute('tabindex', '0'); c.setAttribute('role', 'button'); c.setAttribute('aria-label', E[j][0] + (near.get(j) ? ', ' + near.get(j) : ''));
+    const n = near.get(j);
+    c.setAttribute('tabindex', '0'); c.setAttribute('role', 'button'); c.setAttribute('aria-label', E[j][0] + (n ? ', ' + n : ''));
     c.addEventListener('click', () => show(j));
     c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(j); } });
-    const on = () => { const r = svg.getBoundingClientRect(), f = r.width / W; tip.hidden = false; tip.textContent = E[j][0] + (near.get(j) ? ' · ' + near.get(j) : '');
+    const on = () => { const r = svg.getBoundingClientRect(), f = r.width / W; tip.hidden = false; tip.textContent = E[j][0] + (n ? ' · ' + n : '');
       tip.style.left = (+c.getAttribute('cx') * f) + 'px'; tip.style.top = (+c.getAttribute('cy') * f) + 'px'; };
     c.addEventListener('pointerenter', on); c.addEventListener('focus', on);
     c.addEventListener('pointerleave', () => tip.hidden = true); c.addEventListener('blur', () => tip.hidden = true);
   };
+  // Labels: this place first, then the places named with it by verses shared, then the regions, each kept clear of
+  // the ones already placed (a box per label, measured in the drawing's units).
+  const boxes = [], fits = b => b[0] >= 2 && b[2] <= W - 2 && b[1] >= 2 && b[3] <= H - 2 && !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  const labels = el('g', {}, null), wide = 7.4;
+  const label = (px, py, r, text, cls) => {
+    const w = text.length * wide, h = 16;
+    for (const [dx, anchor] of [[r + 5, 'start'], [-(r + 5), 'end']]) {
+      for (const dy of [0, -h, h]) {
+        const x0 = anchor === 'start' ? px + dx : px + dx - w, b = [x0, py + dy - h / 2 - 2, x0 + w, py + dy + h / 2];
+        if (!fits(b)) continue;
+        boxes.push(b);
+        const t = el('text', { x: px + dx, y: py + dy + 5, 'text-anchor': anchor }, labels); if (cls) t.setAttribute('class', cls);
+        t.textContent = text; return true;
+      }
+    }
+    return false;
+  };
   PLACES.filter(j => !near.has(j) && j !== i && inside(j)).forEach(j => pin(el('circle', { cx: x(E[j][6]), cy: y(E[j][5]), r: 3.5, class: 'pt' }, svg), j));
-  const lab = [];
   co.slice().reverse().forEach(([j, n], q) => {
-    if (E[j][5] == null) return;
-    const c = el('circle', { cx: x(E[j][6]), cy: y(E[j][5]), r: (5 + 13 * Math.sqrt(n / top)).toFixed(1), class: 'co', style: `animation-delay:${Math.min(q, 30) * 18}ms` }, svg); pin(c, j);
+    if (E[j][5] == null || !inside(j, 1)) return;
+    const c = el('circle', { cx: x(E[j][6]), cy: y(E[j][5]), r: radius(n).toFixed(1), class: 'co', style: `animation-delay:${Math.min(q, 30) * 18}ms` }, svg); pin(c, j);
   });
-  if (E[i][5] != null) { const c = el('circle', { cx: x(E[i][6]), cy: y(E[i][5]), r: 9, class: 'me' }, svg); pin(c, i); lab.push(i); }
-  co.forEach(([j]) => { if (E[j][5] != null && lab.length < 8) lab.push(j); });
-  const put = [];
-  lab.forEach(j => {
-    const px = x(E[j][6]), py = y(E[j][5]);
-    if (put.some(p => Math.abs(p[0] - px) < 90 && Math.abs(p[1] - py) < 18)) return;
-    put.push([px, py]);
-    const t = el('text', { x: Math.min(W - 4, px + 14), y: py + 5, 'text-anchor': px > W - 110 ? 'end' : 'start' }, svg);
-    if (px > W - 110) t.setAttribute('x', px - 14);
-    t.textContent = E[j][0];
+  if (E[i][5] != null && inside(i)) { const c = el('circle', { cx: x(E[i][6]), cy: y(E[i][5]), r: 8, class: 'me' }, svg); pin(c, i); }
+  // the dots themselves are taken, so no label covers one
+  [...svg.querySelectorAll('.co, .me')].forEach(c => { const r = +c.getAttribute('r'), cx0 = +c.getAttribute('cx'), cy0 = +c.getAttribute('cy'); boxes.push([cx0 - r, cy0 - r, cx0 + r, cy0 + r]); });
+  if (E[i][5] != null && inside(i)) label(x(E[i][6]), y(E[i][5]), 8, E[i][0]);
+  co.forEach(([j, n]) => { if (E[j][5] != null && inside(j)) label(x(E[j][6]), y(E[j][5]), radius(n), E[j][0]); });
+  const shown = new Set([...labels.querySelectorAll('text')].map(t => t.textContent));
+  const span = o1 - o0;
+  REGIONS.forEach(([t, lo, la, sea]) => {
+    const local = lo > 34 && lo < 36.2 && la > 31 && la < 33.6;
+    if (shown.has(t) || (local ? span > 9 : span < 4) || la < a0 || la > a1 || lo < o0 || lo > o1) return;
+    const px = x(lo), w = t.length * wide, b = [px - w / 2, y(la) - 10, px + w / 2, y(la) + 6];
+    if (!fits(b)) return; boxes.push(b);
+    const e2 = el('text', { x: px, y: y(la) + 4, 'text-anchor': 'middle', class: 'region' + (sea ? ' sea' : '') }, svg);
+    // a one-word name is translated only inside a label (frontends/i18n oneWordIn), so the name sits in one
+    el('tspan', { class: 'label' }, e2).textContent = t;
   });
+  svg.appendChild(labels);
 }
+let lastW = 0; addEventListener('resize', () => { const b = document.querySelector('.plotbox'), w = b && b.clientWidth; if (w && Math.abs(w - lastW) > 40) { lastW = w; drawPlot(cur, lastCo); } });
 addEventListener('hashchange', () => { const i = location.hash.slice(1); if (E[i] && i !== cur) show(i); });
 renderList(); show(cur);
 </script>
