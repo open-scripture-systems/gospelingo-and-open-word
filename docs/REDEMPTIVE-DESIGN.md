@@ -131,7 +131,7 @@ Read from the source on main and the live site on 2026-12-10.
 | 1 | The learning app ends a lesson with "what you can now read, not points" (`frontends/learn/index.html`); no points, XP or leaderboards anywhere in the interface. |
 | 2 | Days in the Word is a running total that never resets ("Every day you have read is counted."); "You are done for today. Come back tomorrow, or go on if you like."; "Welcome back." after time away; the learner picks the minutes; review runs 12 at a time (`reviewLesson`); no Notification or Push API in any page. |
 | 3 | `tests/test_no_ai_labels.py`; Draft labels only on unreviewed courses; the feedback form's privacy line says what is sent and that Google receives it. |
-| 4 | No accounts; progress in `localStorage` only, with save and restore to a file; no analytics or tracker on any live page; the feedback form sends a note, the page name, its language, and an email only if written, with `credentials: 'omit'` and no referrer. |
+| 4 | No accounts; progress in `localStorage` only, with save and restore to a file; no ads and no tracker; page visits are counted with Cloudflare Web Analytics, which uses no cookies or local storage (Kentaro, 2026-12-15); the feedback form sends a note, the page name, its language, and an email only if written, with `credentials: 'omit'` and no referrer. |
 | 6 | EN / JA / larger text on every page (`check_design.py`); contrast tested in both themes; every image on the live home, learn, join, why, lessons and workspace pages has `alt`; `prefers-reduced-motion` in the tokens and in every file that animates. |
 | 7 | The home page mission: tools that stand beside the translations churches trust; lessons point to talking about the Gospel with a friend. |
 

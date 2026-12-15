@@ -164,7 +164,7 @@ FEEDBACK_EN = {
     'btn': 'Feedback', 'title': 'Tell us what you think',
     'lead': 'What helped, what did not, what is missing? A mistake in the data is useful too.',
     'msg': 'Your note', 'contact': 'Email, only if you would like a reply (optional)',
-    'priv': 'Your note goes to a Google Form, so Google receives it, as it does any web request. Sent with it: the name of this page and its language, and your email only if you write one. No account and no tracking on this site. Your words are read privately and are not published.',
+    'priv': 'Your note goes to a Google Form, so Google receives it, as it does any web request. Sent with it: the name of this page and its language, and your email only if you write one. No account on this site. Your words are read privately and are not published.',
     'send': 'Send', 'close': 'Close', 'empty': 'Please write a few words first.', 'ok': 'Sent. Thank you.',
     'fail': 'Could not send. Your note is still here; please check your connection and try again.',
     'preview': 'Preview only: the form is not connected yet, so nothing was sent.',
@@ -717,8 +717,8 @@ DESCRIBE_JA = {
     'sources': 'みんなのみことばが使っているすべてのデータと、そのライセンス、加えた変更の一覧です。',
     'jpnm-review': '日本語のフリーダム・バイブル（jpnm）マルコ1章への訂正案を、ビザンチン本文のギリシア語と単語ごとに照らし合わせたページです。日本語を母語とする人が確かめた行だけを載せています。eBible.org の編集者に向けた英語のページです。',
 }
-NO_DATA = 'This site collects no data about you: no accounts, no cookies, no analytics.'
-NO_DATA_JA = 'このサイトは利用者のデータを集めません。アカウントも、クッキーも、アクセス解析もありません。'
+NO_DATA = 'No accounts, no ads, no cookies. We count page visits with Cloudflare Web Analytics, which does not track you across sites; pages that show licensed Bibles are not counted.'
+NO_DATA_JA = 'アカウントも広告もクッキーもありません。ページの閲覧数は Cloudflare Web Analytics で数えています。サイトをまたいで利用者を追跡することはありません。許諾を受けた聖書を表示するページは数えていません。'
 NO_DATA_P = '<p class="a2foot ows-nodata">' + NO_DATA + '</p>\n'
 # Who the site is built on, text links only, no logos and no partner wording (private outreach note, 2026-12-10)
 CREDIT = ('<p class="a2foot a2credit">Built with open data from <a href="https://www.stepbible.org/">STEP Bible</a>, <a href="https://www.unfoldingword.org/">unfoldingWord</a>, <a href="https://www.biblica.com/">Biblica</a>, <a href="https://www.openbible.info/">OpenBible.info</a>, <a href="https://ebible.org/">eBible.org</a>, the <a href="https://github.com/openscriptures/HebrewLexicon">Open Scriptures Hebrew Bible Project</a>, <a href="https://github.com/ubsicap/ubs-open-license">United Bible Societies</a> and the <a href="https://berean.bible/">Berean Bible</a>. None of them made or endorse this site. <a href="{home}sources/">Every source and its licence</a>.</p>')
@@ -913,8 +913,8 @@ def write_crawl_files(site, describe_en, with_workspace=True, draft=False, ja='k
     name_ja = dict(NAME_JA, learn=learn_pack.NAME_JA)
     en['lab'], en['lab/translation-benchmark'], en['lab/translation-system'] = 'Lab (beta, under construction)', 'Translation Benchmark (beta, under construction)', 'Translation System (beta, under construction)'
     lines = ['# Open Scripture Systems (みことば工房): Open Word (みんなのみことば) and ' + learn_pack.NAME, '', 'Open Scripture Systems is a digital software language ministry group building open source tools to equip the body of Christ to connect across language barriers. Open Word is its study space; the other tools are multilingual tools, listed on the Tools page. Volunteers check and suggest; the editors of each translation decide. Formerly Open Word Study (now the name of its word study tool only). Earlier addresses, https://vadneyk.github.io/open-word-study-site/ and https://vadneyk.github.io/open-scripture-systems/ , redirect here. The name comes from 2 Timothy 2:15, a workman who handles the word of truth rightly.', '',
-             '> Free Bible study tools for the Greek New Testament and the Hebrew Old Testament, in English and Japanese. Every source and its licence is listed on the sources page. No account, no cost, no ads, and no data collected. Made for serious study by seminary students, teachers and pastors, including readers in Japan.', '',
-             'みんなのみことば（Open Word、旧名 Open Logos、その前は Word of God Workshop と Open Word Study）は、ギリシア語の新約聖書とヘブライ語の旧約聖書を学ぶための無料のスタディ・ワークスペースです。ほかのツールは、みことば工房の多言語ツールとしてツールのページにまとめています。日本語と英語で使えます。使っている資料とライセンスはすべて出典ページに載せています。アカウントも費用も広告もなく、利用者のデータを集めません。神学生、教師、牧師など、聖書を原語から丁寧に学びたい人のためのものです。', '',
+             '> Free Bible study tools for the Greek New Testament and the Hebrew Old Testament, in English and Japanese. Every source and its licence is listed on the sources page. No account, no cost and no ads; page visits are counted with Cloudflare Web Analytics, without cookies. Made for serious study by seminary students, teachers and pastors, including readers in Japan.', '',
+             'みんなのみことば（Open Word、旧名 Open Logos、その前は Word of God Workshop と Open Word Study）は、ギリシア語の新約聖書とヘブライ語の旧約聖書を学ぶための無料のスタディ・ワークスペースです。ほかのツールは、みことば工房の多言語ツールとしてツールのページにまとめています。日本語と英語で使えます。使っている資料とライセンスはすべて出典ページに載せています。アカウントも費用も広告もありません。ページの閲覧数はクッキーを使わない Cloudflare Web Analytics で数えています。神学生、教師、牧師など、聖書を原語から丁寧に学びたい人のためのものです。', '',
              'Every page opens in Japanese with ?lang=ja added to its address. Greek, Hebrew and Strong\'s numbers are data and stay as they are.', '',
              '## Tools and projects', '']
     for f in folders[1:]:
@@ -1009,3 +1009,50 @@ def updates_banner(home):
     return (UPDATES_JS.replace('__LATEST__', json.dumps(latest)).replace('<script>\n(function', '<script data-home="%s">\n(function' % home, 1)
             .replace('__S__', js(ui_table('updates', UPDATES_EN))).replace('__HTML_LANG__', js(HTML_LANG)))
 
+
+# ---------- Visit counts (Cloudflare Web Analytics; Kentaro, 2026-12-15) ----------
+# One beacon tag before </body> on every page a person reads (redirect pages are left out so a visit is counted once).
+# The tag is the manual embed from Cloudflare's docs (developers.cloudflare.com/web-analytics/get-started/ and /faq/:
+# "add type=module manually"). It posts timing and page counts to cloudflareinsights.com; Cloudflare says it "does not
+# track individual end users across our customers' Internet properties". No token, no tag.
+def analytics_token():
+    with open(os.path.join(ROOT, 'frontends', 'analytics.json'), encoding='utf8') as f:
+        return (json.load(f).get('cloudflare_token') or '').strip()
+
+
+def beacon(token):
+    return ('<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" '
+            'data-cf-beacon=\'{"token": "%s"}\'></script>' % html.escape(token, quote=True))
+
+
+# Never on a page that loads the YouVersion script (the reader): the 2026-12-09 YouVersion hand-over limits say no
+# analytics on pages that show licensed text (hub lanes/oss-gospelingo.md, 12-09).
+YV_SCRIPT = 'yv/yv.js'
+
+
+def add_beacon(site_dir):
+    token = analytics_token()
+    if not token:
+        return 0
+    tag, n = beacon(token), 0
+    for d, _, files in os.walk(site_dir):
+        for name in files:
+            if not name.endswith('.html'):
+                continue
+            path = os.path.join(d, name)
+            with open(path, encoding='utf8') as f:
+                page = f.read()
+            if 'location.replace(' in page[:3000] and len(page) < 4000 or 'cloudflareinsights' in page or YV_SCRIPT in page \
+                    or '<html' not in page[:500].lower():
+                continue
+            # before </body>, or </html>, or at the end: several pages leave out the optional closing tags
+            low = page.lower()
+            i = low.rfind('</body>')
+            if i < 0:
+                i = low.rfind('</html>')
+            if i < 0:
+                i = len(page.rstrip())
+            with open(path, 'w', encoding='utf8') as f:
+                f.write(page[:i] + tag + '\n' + page[i:])
+            n += 1
+    return n

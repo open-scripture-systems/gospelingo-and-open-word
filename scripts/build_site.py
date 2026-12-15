@@ -734,6 +734,9 @@ def main():
     # The Study Workspace: the same site, one navigation. --draft puts the machine alignment in, labelled as a draft.
     if with_ws:
         site_parts.build_workspace(SITE, draft, preview, ja)
+    # Visit counts: the Cloudflare beacon on every page a person reads, once the site token exists (site_parts.add_beacon).
+    # Before the service worker, so its hash covers the pages as served.
+    site_parts.add_beacon(SITE)
     # The learning app's service worker, last: its version is a hash of the built files it keeps (both pages, the Japanese strings)
     with open(os.path.join(SITE, 'learn', 'sw.js'), 'w', encoding='utf8') as f:
         f.write(learn_pack.worker(os.path.join(SITE, 'learn')))
