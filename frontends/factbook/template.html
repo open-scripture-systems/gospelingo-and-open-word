@@ -239,7 +239,7 @@ function show(i, keepBook) {
       ${gk.length ? `<p class="gnames"><span class="label">Greek name${gk.length > 1 ? 's' : ''}</span> ${gk.map(g => `<a href="${STUDY_URL}#${g}" target="_blank" rel="noopener"><span class="gk" lang="grc">${esc(DATA.lex[g])}</span> <span class="num">${g}</span></a>`).join(' ')}</p>` : ''}
     </div>
     <div class="part" data-ows-rise><h2>Where the NT names ${esc(name)}</h2>
-      <ul class="strip" id="strip" style="--k:var(--${k})">${B.map((b, j) => `<li><button type="button" data-b="${j}" aria-pressed="false" ${by[j] ? '' : 'disabled'} aria-label="${b} ${NAMES[b]}: ${by[j]}"><span class="col"><span class="bar" style="--h:0" data-h="${(by[j] / max).toFixed(3)}"></span></span><span class="c" aria-hidden="true">${b}</span></button></li>`).join('')}</ul>
+      <ul class="strip" id="strip" data-ows-size="display" style="--k:var(--${k})">${B.map((b, j) => `<li><button type="button" data-b="${j}" aria-pressed="false" ${by[j] ? '' : 'disabled'} aria-label="${b} ${NAMES[b]}: ${by[j]}"><span class="col"><span class="bar" style="--h:0" data-h="${(by[j] / max).toFixed(3)}"></span></span><span class="c" aria-hidden="true">${b}</span></button></li>`).join('')}</ul>
       <ul class="groups" aria-hidden="true"><li>Gospels</li><li>Acts</li><li>Paul's letters</li><li>Other letters</li><li>Rev</li></ul>
       <p class="readout" id="readout"><span>Press a book to list only its mentions.</span></p></div>
     ${fam}
