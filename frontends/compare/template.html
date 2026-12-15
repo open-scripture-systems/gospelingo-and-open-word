@@ -44,10 +44,10 @@ summary { cursor: pointer; font: 500 14px var(--a2-ui); color: var(--ink-2); min
 .tag { display: block; font: 14px var(--mono); color: var(--ink-2); }
 .na { color: var(--ink-2); font-size: 14px; }
 .note { margin-top: 28px; font-size: 14px; color: var(--ink-2); max-width: 80ch; }
-.hero select, .hero .nav { min-height: var(--tap); border-color: var(--deep-rule); }
-.hero .bar label.f, .hero .opts, .hero .status, .hero .sum { color: var(--deep-muted); }
-.hero .sum b { color: var(--on-deep); }
-.hero .status button { color: var(--on-deep); }
+.ows-tool-head select, .ows-tool-head .nav { min-height: var(--tap); border-color: var(--deep-rule); }
+.ows-tool-head .bar label.f, .ows-tool-head .opts, .ows-tool-head .status, .ows-tool-head .sum { color: var(--deep-muted); }
+.ows-tool-head .sum b { color: var(--on-deep); }
+.ows-tool-head .status button { color: var(--on-deep); }
 .card { border-radius: var(--r-lg); }
 .card.target { border-color: var(--signal); box-shadow: inset 4px 0 0 var(--signal); border-width: 1px; }
 /* How different each verse is: a bar per translation beside its percentage, and the chapter at a glance in the head,
@@ -59,10 +59,12 @@ summary { cursor: pointer; font: 500 14px var(--a2-ui); color: var(--ink-2); min
 .glance button i { display: block; width: 100%; min-height: 3px; border-radius: 2px 2px 0 0; background: var(--deep-rule); }
 .glance button.on i { background: var(--signal); }
 .glance button:hover i { background: var(--on-deep); }
+.peek-scope { display: contents; } /* the verse peek (design/kit.js) is on for every Reader link in this tool */
 </style>
 
 <div class="wrap">
-  <section class="hero" aria-labelledby="h-tool">
+<div class="peek-scope" data-ows-peek>
+  <section class="ows-tool-head" aria-labelledby="h-tool">
   <p class="kicker">Read and compare</p>
   <h1 id="h-tool">Compare Translations</h1>
   <p class="lede">See how three open English translations of the New Testament say the same verse, and trace any difference back to the Greek word behind it.</p>
@@ -83,6 +85,7 @@ summary { cursor: pointer; font: 500 14px var(--a2-ui); color: var(--ink-2); min
   </section>
   <div id="text"></div>
   <p class="note">A free study aid from open data and a work in progress. New Testament only for now, because that is where these translations are aligned to the Greek here. BSB: Berean Standard Bible (public domain). ULT and UST: unfoldingWord Literal and Simplified Texts (CC BY-SA 4.0); their curly braces mark words the translators supplied. Greek: STEPBible TAGNT (CC BY 4.0, Tyndale House Cambridge). Differences are found with the open-source jsdiff library (BSD 3-Clause). For more translations side by side, STEPBible's compare view at stepbible.org covers many more versions. Underlined words are ones not found, in order, in the translation you compare against. The percentage is a rough measure of wording, not of meaning: a simplified translation will score high on purpose, and a high score does not mean a translation is wrong. Not affiliated with any Bible software company.</p>
+</div>
 </div>
 
 <script src="diff.min.js"></script>
@@ -193,9 +196,9 @@ const onlyDiff = () => $('text').classList.toggle('only-diff', $('onlyD').checke
 
 $('book').onchange = () => load({ b: $('book').value, c: 1, v: 0 });
 $('chap').onchange = () => load({ b: cur.b, c: +$('chap').value, v: 0 });
-// A new base translation or order cross-fades in (design/motion.css, through owsSwap)
-$('base').onchange = () => { if (data) (window.owsSwap || (f => f()))(render); };
-$('sortD').onchange = () => { if (data) (window.owsSwap || (f => f()))(render); };
+// A new base translation or order cross-fades in (design/motion.css, through OWS.swap)
+$('base').onchange = () => { if (data) (window.OWS ? OWS.swap : f => f())(render); };
+$('sortD').onchange = () => { if (data) (window.OWS ? OWS.swap : f => f())(render); };
 $('glance').addEventListener('click', e => {
   const b = e.target.closest('button'), el = b && $('v' + b.dataset.v); if (!el) return;
   el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -223,123 +226,3 @@ addEventListener('hashchange', () => { const r = parseRef(location.hash.slice(1)
   load({ b: 'Mat', c: 5, v: 6 }, location.hash.length > 1 ? 'That reference was not found, so this is Matthew 5.' : '');
 })();
 </script>
-<!-- PEEK-START (the same in frontends/study, passage, guide, highlight and compare: a candidate for design/components) -->
-<style>
-/* The tool head: the tool's name, what it is for and its main controls on the deep navy, like the verse to try on the
-   home page (design/components.md, "Interlinear"). Colors are tokens only. */
-.hero { margin-top: 0; padding: clamp(16px, 2.4vw, 28px); border-radius: var(--r-xl); background: var(--deep); color: var(--on-deep); }
-.hero .kicker { margin: 0 0 var(--sp-2); font: 600 var(--fs-sm)/1.3 var(--font-ui, var(--body)); letter-spacing: .06em; color: var(--deep-muted); }
-.hero h1 { margin: 0; max-width: 18ch; font: 600 var(--fs-h1)/1.1 var(--display); letter-spacing: var(--track-display, 0); color: var(--on-deep); text-wrap: balance; }
-.hero .lede { margin: var(--sp-3) 0 0; max-width: 62ch; font-size: var(--fs-base); line-height: 1.5; color: var(--deep-muted); }
-.hero .label, .hero label { color: var(--deep-muted); }
-.hero a { color: var(--on-deep); text-underline-offset: 4px; }
-.hero :focus-visible { outline-color: var(--signal) !important; }
-html.owsja .hero h1 { font-family: var(--display), var(--ja-sans); line-height: 1.3; max-width: 16em; }
-/* A verse under a pointer, on keyboard focus or on a first tap: the verse word by word from the Interlinear Reader's own data. */
-.peek { position: fixed; z-index: 40; width: min(30rem, calc(100vw - 24px)); max-height: min(60vh, 26rem); overflow: auto; padding: var(--sp-4) var(--sp-5);
-  border-radius: var(--r-lg); background: var(--deep); color: var(--on-deep); box-shadow: 0 12px 32px var(--ows-shadow-strong); }
-.peek[hidden] { display: none; }
-.peek .peek-ref { margin: 0; font: 600 var(--fs-sm)/1.4 var(--font-ui, var(--body)); color: var(--deep-muted); }
-.peek .peek-en { margin: var(--sp-2) 0 0; font: var(--fs-base)/1.5 var(--body); color: var(--on-deep); }
-.peek .ows-il-words { margin-top: var(--sp-3); }
-.peek .ows-il-w { cursor: default; min-height: 0; padding: var(--sp-1) var(--sp-2); }
-.peek .ows-il-w .g { font-size: var(--fs-md); }
-.peek .ows-il-w .e { font-size: var(--fs-sm); color: var(--deep-muted); }
-.peek .ows-il-w.is-hit { background: var(--feature-tile); border-bottom-color: var(--signal); }
-.peek .peek-go { margin: var(--sp-3) 0 0; font-size: var(--fs-sm); }
-.peek .peek-go a { display: inline-block; padding: var(--sp-2) 0; color: var(--on-deep); font-weight: 600; text-underline-offset: 4px; }
-.peek .peek-go a:focus-visible { outline: var(--focus-width, 2px) solid var(--signal); outline-offset: 2px; }
-.peek[dir="rtl"] .ows-il-words { direction: rtl; }
-@media (max-width: 700px) { .peek { left: 12px !important; right: 12px; top: auto !important; bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: auto; } }
-@media print { .peek { display: none !important; } .hero { background: none; color: var(--ink); padding: 0; border-radius: 0; } .hero h1 { color: var(--ink); } }
-</style>
-<script>
-/* A cross-fade between two states of a tool (a new word, chapter, lens or order), through the browser's own View
-   Transitions (design/motion.css: the root's duration). Without them, or with less motion asked for, it just changes. */
-window.owsSwap = function (f) {
-  if (document.startViewTransition && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-    try { return document.startViewTransition(f); } catch (e) { /* a transition already running: change at once */ }
-  }
-  f();
-};
-(function () {
-  /* Every link into the Interlinear Reader (../reader/#Book.C.V) shows its verse: Greek or Hebrew with English under each
-     word, from ../reader/data/<Book>.<C>.json, the files the Reader reads. A mouse shows it while on the link, the
-     keyboard while the link has focus (Escape hides it), a finger on the first tap (the card holds the link to go on). */
-  var cache = {}, card = null, at = null, hideT = 0, showT = 0;
-  function z() { return parseFloat(getComputedStyle(document.body).zoom) || 1; }
-  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function parse(a) {
-    var h = a.getAttribute('href') || '', m = h.match(/(?:^|\/)reader\/(?:\?[^#]*)?#([1-3]?[A-Za-z]{2,3})\.(\d+)\.(\d+)$/);
-    return m ? { b: m[1], c: m[2], v: +m[3], href: h } : null;
-  }
-  function make() {
-    card = document.createElement('div'); card.className = 'peek'; card.hidden = true;
-    card.setAttribute('role', 'region'); card.setAttribute('aria-live', 'polite'); card.setAttribute('aria-label', 'Verse');
-    card.addEventListener('mouseenter', function () { clearTimeout(hideT); });
-    card.addEventListener('mouseleave', function () { hide(200); });
-    document.body.appendChild(card);
-  }
-  function place(a) {
-    if (matchMedia('(max-width: 700px)').matches) return;
-    var k = z(), r = a.getBoundingClientRect(), w = card.offsetWidth * k, h = card.offsetHeight * k;
-    var below = innerHeight - r.bottom - 20, above = r.top - 20, left = Math.min(Math.max(12, r.left), innerWidth - w - 12), top = r.bottom + 8;
-    card.style.maxHeight = '';
-    if (h > below) {
-      if (h <= above) top = r.top - h - 8;
-      else if (above > below) { card.style.maxHeight = (above / k) + 'px'; top = 12; }
-      else card.style.maxHeight = (below / k) + 'px';
-    }
-    card.style.left = (left / k) + 'px'; card.style.top = (top / k) + 'px';
-  }
-  function verse(d, v) { for (var i = 0; i < d.v.length; i++) if (d.v[i][0] === v) return d.v[i]; return null; }
-  /* The Reader's verse: [number, words in English order ([English, original, reading, parse, Strong's]), and, when the
-     original runs in another order, that order (an index into the words, or [original, reading, parse, Strong's] for a
-     word with no English of its own)]. */
-  function original(row) {
-    if (!row[2]) return row[1].map(function (w) { return [w[1], w[0], w[4]]; });
-    return row[2].map(function (x) { return typeof x === 'number' ? [row[1][x][1], row[1][x][0], row[1][x][4]] : [x[0], '', x[3]]; });
-  }
-  function show(a, t) {
-    if (!card) make();
-    at = a; clearTimeout(hideT);
-    var name = (a.textContent || '').trim(), key = t.b + '.' + t.c;
-    card.innerHTML = '<p class="peek-ref">' + esc(name) + '</p><p class="peek-en">Loading…</p>';
-    card.hidden = false; place(a);
-    if (!cache[key]) cache[key] = fetch('../reader/data/' + key + '.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { delete cache[key]; return null; });
-    cache[key].then(function (d) {
-      if (at !== a) return;
-      var row = d && verse(d, t.v), ws = row && row[1];
-      if (!ws) { card.innerHTML = '<p class="peek-ref">' + esc(name) + '</p><p class="peek-go"><a href="' + esc(t.href) + '">Interlinear Reader</a></p>'; place(a); return; }
-      var heb = ws.some(function (w) { return /[֐-׿]/.test(w[1]); }), lang = heb ? 'hbo' : 'grc';
-      var en = ws.map(function (w) { return w[0]; }).filter(Boolean).join(' ').replace(/\s+([,.;:!?])/g, '$1');
-      var mark = (window.owsPeekMark || '').slice(0, 5), orig = original(row).filter(function (w) { return w[0]; });
-      card.dir = heb ? 'rtl' : 'ltr';
-      card.innerHTML = '<p class="peek-ref" dir="ltr">' + esc(name) + '</p><p class="peek-en" dir="ltr" lang="en">' + esc(en) + '</p>' +
-        '<ol class="ows-il-words" translate="no">' + orig.map(function (w) {
-          return '<li><span class="ows-il-w' + (mark && String(w[2] || '').slice(0, 5) === mark ? ' is-hit' : '') + '"><span class="g" lang="' + lang + '">' + esc(w[0]) + '</span><span class="e" lang="en" dir="ltr">' + esc(w[1] || '\u00a0') + '</span></span></li>';
-        }).join('') + '</ol><p class="peek-go" dir="ltr"><a href="' + esc(t.href) + '">Interlinear Reader</a></p>';
-      place(a);
-    });
-  }
-  function hide(ms) { clearTimeout(showT); clearTimeout(hideT); hideT = setTimeout(function () { if (card) card.hidden = true; at = null; }, ms || 0); }
-  function link(e) { var a = e.target.closest && e.target.closest('a[href*="reader/"]'); return a && !(card && card.contains(a)) ? a : null; }
-  var touch = false;
-  document.addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch'; if (card && !card.hidden && !card.contains(e.target) && !link(e)) hide(); }, true);
-  document.addEventListener('mouseover', function (e) {
-    var a = link(e), t = a && parse(a); if (!t || touch) return;
-    clearTimeout(hideT); clearTimeout(showT); showT = setTimeout(function () { show(a, t); }, 250);
-  });
-  document.addEventListener('mouseout', function (e) { var a = link(e); if (a && (!e.relatedTarget || !card || !card.contains(e.relatedTarget))) hide(250); });
-  document.addEventListener('focusin', function (e) { var a = link(e), t = a && parse(a); if (t && a.matches(':focus-visible')) show(a, t); });
-  document.addEventListener('focusout', function (e) { if (link(e)) hide(150); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && card && !card.hidden) hide(); });
-  document.addEventListener('click', function (e) {
-    var a = link(e), t = a && parse(a); if (!t || !touch) return;
-    if (at === a && card && !card.hidden) return;  // a second tap opens the Reader
-    e.preventDefault(); show(a, t);
-  }, true);
-  addEventListener('scroll', function () { if (card && !card.hidden && !touch) hide(); }, { passive: true });
-})();
-</script>
-<!-- PEEK-END -->
