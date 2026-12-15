@@ -1207,6 +1207,12 @@
   "Signal": "シグナル色",
   "Product": "製品",
   "We seek to live the life Christ has given us as faithfully to Scripture as we can.": "私たちは、キリストが与えてくださったいのちを、できるかぎり聖書に忠実に生きようとしています。",
+  "Arrow keys move from word to word.": "矢印キーで語から語へ移ります。",
+  "Also in this chapter": "この章のほかの箇所",
+  "Only here in this chapter.": "この章ではここだけです。",
+  "Results": "結果",
+  "Show every book": "すべての書を表示",
+  "No verse meets every condition. Remove a condition, or pick an example above.": "すべての条件を満たす節はありません。条件を一つ外すか、上の例を選んでください。",
   "Turn the ring": "輪を回す",
   "Interaction kit": "インタラクション・キット",
   "Parts a page turns on with one data attribute, run by one shared script on every page (design/kit.js). Without the script each part is still whole and readable.": "ページが data 属性ひとつで使える部品です。すべてのページにある共通のスクリプト（design/kit.js）が動かします。スクリプトがなくても、どの部品もそのまま読めます。",
@@ -1700,9 +1706,7 @@
   "#card dd",
   "select option"
  ],
- "abbrIn": [
-  "svg text"
- ],
+ "abbrIn": ["svg text", ".bars .code"],
  "oneWordIn": "b, label, .label, th, dt, button, option, h1, h2, h3, a, summary, legend, .refs, .tag, .lens, .kind, .a2bar *, .ows-label, .ows-table td",
  "grammarPhrases": [
   [

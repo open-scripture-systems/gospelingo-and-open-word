@@ -1349,6 +1349,12 @@
   "The texts side by side in tiles you can drag: Japanese (Kougo-yaku and Bungo-yaku with furigana, the Denmo Bible, a modern Japanese draft of 13 books, and the Freedom Bible, a public domain draft from eBible.org), the Greek with grammar under each word, English translations, a lexicon and Word Study. New Testament.": "各种文本并排显示在可以拖动的卡片里：日文（带注音的口语译本和文语译本、电网圣经（13 卷书的现代日文草稿），以及 Freedom Bible（来自 eBible.org 的公有领域草稿）），每个词下方附语法的希腊文、英文译本、词典和字词研究。新约。",
   "Reina-Valera 1909 (Spanish)": "雷纳-瓦莱拉译本 1909（西班牙语）",
   "Chinese Union Version of 1919 (和合本)": "1919 年和合本",
+  "Arrow keys move from word to word.": "用方向键在词与词之间移动。",
+  "Also in this chapter": "本章其他出现之处",
+  "Only here in this chapter.": "本章只在此处出现。",
+  "Results": "结果",
+  "Show every book": "显示所有书卷",
+  "No verse meets every condition. Remove a condition, or pick an example above.": "没有经文符合所有条件。请删除一个条件，或选择上面的示例。",
   "Interaction kit": "交互组件",
   "Parts a page turns on with one data attribute, run by one shared script on every page (design/kit.js). Without the script each part is still whole and readable.": "页面只需一个 data 属性就能启用的部件，由每个页面共用的一个脚本（design/kit.js）驱动。没有脚本时，每个部件仍然完整可读。",
   "Tabs": "标签页",
@@ -1849,9 +1855,7 @@
   "#card dd",
   "select option"
  ],
- "abbrIn": [
-  "svg text"
- ],
+ "abbrIn": ["svg text", ".bars .code"],
  "oneWordIn": "b, label, .label, th, dt, button, option, h1, h2, h3, a, summary, legend, .refs, .tag, .lens, .kind, .a2bar *, .ows-label, .ows-table td",
  "grammarPhrases": [
   [

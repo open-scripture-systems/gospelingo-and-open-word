@@ -1349,6 +1349,12 @@
   "The texts side by side in tiles you can drag: Japanese (Kougo-yaku and Bungo-yaku with furigana, the Denmo Bible, a modern Japanese draft of 13 books, and the Freedom Bible, a public domain draft from eBible.org), the Greek with grammar under each word, English translations, a lexicon and Word Study. New Testament.": "Los textos lado a lado en mosaicos que puedes arrastrar: japonés (Kougo-yaku y Bungo-yaku con furigana, la Biblia Denmo, un borrador en japonés moderno de 13 libros, y la Freedom Bible, un borrador de dominio público de eBible.org), el griego con la gramática bajo cada palabra, traducciones al inglés, un léxico y el estudio de palabras. Nuevo Testamento.",
   "Reina-Valera 1909 (Spanish)": "Reina-Valera 1909 (español)",
   "Chinese Union Version of 1919 (和合本)": "Versión de la Unión China de 1919 (和合本)",
+  "Arrow keys move from word to word.": "Las flechas del teclado pasan de una palabra a otra.",
+  "Also in this chapter": "También en este capítulo",
+  "Only here in this chapter.": "Solo aparece aquí en este capítulo.",
+  "Results": "Resultados",
+  "Show every book": "Mostrar todos los libros",
+  "No verse meets every condition. Remove a condition, or pick an example above.": "Ningún versículo cumple todas las condiciones. Quite una condición o elija un ejemplo de arriba.",
   "Interaction kit": "Kit de interacción",
   "Parts a page turns on with one data attribute, run by one shared script on every page (design/kit.js). Without the script each part is still whole and readable.": "Partes que una página activa con un solo atributo data, movidas por un único script compartido en todas las páginas (design/kit.js). Sin el script, cada parte sigue completa y legible.",
   "Tabs": "Pestañas",
@@ -1849,9 +1855,7 @@
   "#card dd",
   "select option"
  ],
- "abbrIn": [
-  "svg text"
- ],
+ "abbrIn": ["svg text", ".bars .code"],
  "oneWordIn": "b, label, .label, th, dt, button, option, h1, h2, h3, a, summary, legend, .refs, .tag, .lens, .kind, .a2bar *, .ows-label, .ows-table td",
  "grammarPhrases": [
   [

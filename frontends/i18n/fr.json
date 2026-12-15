@@ -1349,6 +1349,12 @@
   "The texts side by side in tiles you can drag: Japanese (Kougo-yaku and Bungo-yaku with furigana, the Denmo Bible, a modern Japanese draft of 13 books, and the Freedom Bible, a public domain draft from eBible.org), the Greek with grammar under each word, English translations, a lexicon and Word Study. New Testament.": "Les textes côte à côte dans des tuiles que l’on peut déplacer : le japonais (Kougo-yaku et Bungo-yaku avec furigana, la Bible Denmo, un brouillon en japonais moderne de 13 livres, et la Freedom Bible, un brouillon du domaine public venant d’eBible.org), le grec avec la grammaire sous chaque mot, des traductions anglaises, un lexique et l’étude de mots. Nouveau Testament.",
   "Reina-Valera 1909 (Spanish)": "Reina-Valera 1909 (espagnol)",
   "Chinese Union Version of 1919 (和合本)": "Version de l'Union chinoise de 1919 (和合本)",
+  "Arrow keys move from word to word.": "Les flèches du clavier passent d’un mot à l’autre.",
+  "Also in this chapter": "Aussi dans ce chapitre",
+  "Only here in this chapter.": "Seulement ici dans ce chapitre.",
+  "Results": "Résultats",
+  "Show every book": "Afficher tous les livres",
+  "No verse meets every condition. Remove a condition, or pick an example above.": "Aucun verset ne remplit toutes les conditions. Retirez une condition ou choisissez un exemple ci-dessus.",
   "Interaction kit": "Kit d’interaction",
   "Parts a page turns on with one data attribute, run by one shared script on every page (design/kit.js). Without the script each part is still whole and readable.": "Des éléments qu’une page active avec un seul attribut data, animés par un script commun à toutes les pages (design/kit.js). Sans le script, chaque élément reste complet et lisible.",
   "Tabs": "Onglets",
@@ -1849,9 +1855,7 @@
   "#card dd",
   "select option"
  ],
- "abbrIn": [
-  "svg text"
- ],
+ "abbrIn": ["svg text", ".bars .code"],
  "oneWordIn": "b, label, .label, th, dt, button, option, h1, h2, h3, a, summary, legend, .refs, .tag, .lens, .kind, .a2bar *, .ows-label, .ows-table td",
  "grammarPhrases": [
   [
