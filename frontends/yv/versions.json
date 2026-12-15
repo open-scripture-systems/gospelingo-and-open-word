@@ -1,5 +1,5 @@
 {
- "_readme": "The YouVersion Platform versions an Open Scripture Systems page may show (frontends/yv/yv.js refuses any other): every Bible licensed to the Open Scripture Systems app, except Biblica (needs Biblica's written approval before its text sits beside other content) and Lockman (needs the site addresses sent and a yearly report). Written by scripts/yv_versions.py from the Licenses and Bibles APIs. Metadata only: never put passage text in this file. Each passage is shown with the attribution the API gives for its version; a version with none is not shown.",
+ "_readme": "The YouVersion Platform versions an Open Scripture Systems page may show (frontends/yv/yv.js refuses any other): every Bible licensed to the Open Scripture Systems app, except Biblica (needs Biblica's written approval before its text sits beside other content). Lockman versions carry a lockman.org link (yv.js). Written by scripts/yv_versions.py from the Licenses and Bibles APIs. Metadata only: never put passage text in this file. Each passage is shown with the attribution the API gives for its version; a version with none is not shown.",
  "versions": [
   {"id": 4443, "abbreviation": "Abt", "title": "Arum New Testament", "language": "aab", "licence": "Public Domain and Creative Commons", "books": "3ffffff8000000000"},
   {"id": 407, "abbreviation": "aai", "title": "Tur gewasin o baibasit boubun", "language": "aai", "licence": "Wycliffe", "books": "3ffffff8000000000"},
@@ -337,12 +337,15 @@
   {"id": 1123, "abbreviation": "emiPOR", "title": "Mussau-Emira", "language": "emi", "licence": "Wycliffe", "books": "3ffffff8080000080"},
   {"id": 353, "abbreviation": "emp", "title": "Ãcõrẽ Bed̶ea", "language": "emp", "licence": "Wycliffe", "books": "3ffffff808002ff7f"},
   {"id": 12, "abbreviation": "ASV", "title": "American Standard Version", "language": "en", "licence": "Public Domain and Creative Commons", "books": "3ffffffffffffffff"},
+  {"id": 1588, "abbreviation": "AMP", "title": "Amplified Bible", "language": "en", "licence": "Lockman", "books": "3ffffffffffffffff"},
   {"id": 3034, "abbreviation": "BSB", "title": "Berean Standard Bible", "language": "en", "licence": "Public Domain and Creative Commons", "books": "3ffffffffffffffff"},
   {"id": 42, "abbreviation": "CPDV", "title": "Catholic Public Domain Version", "language": "en", "licence": "Public Domain and Creative Commons", "books": "3ffffffffffffffff"},
   {"id": 2079, "abbreviation": "EASY", "title": "EasyEnglish Bible 2024", "language": "en", "licence": "MissionAssist", "books": "3ffffffffffffffff"},
   {"id": 1932, "abbreviation": "FBV", "title": "Free Bible Version", "language": "en", "licence": "Public Domain and Creative Commons", "books": "3ffffffffffffffff"},
   {"id": 2163, "abbreviation": "GNV", "title": "Geneva Bible", "language": "en", "licence": "Public Domain and Creative Commons", "books": "3ffffffffffffffff"},
   {"id": 2660, "abbreviation": "LSV", "title": "Literal Standard Version", "language": "en", "licence": "Public Domain and Creative Commons", "books": "3ffffffffffffffff"},
+  {"id": 2692, "abbreviation": "NASB2020", "title": "New American Standard Bible - NASB", "language": "en", "licence": "Lockman", "books": "3ffffffffffffffff"},
+  {"id": 100, "abbreviation": "NASB1995", "title": "New American Standard Bible - NASB 1995", "language": "en", "licence": "Lockman", "books": "3ffffffffffffffff"},
   {"id": 2530, "abbreviation": "PEV", "title": "Plain English Version", "language": "en", "licence": "Wycliffe", "books": "1fdffbf8080040301"},
   {"id": 130, "abbreviation": "TOJB2011", "title": "The Orthodox Jewish Bible", "language": "en", "licence": "Public Domain and Creative Commons", "books": "3ffffffffffffffff"},
   {"id": 1849, "abbreviation": "TPT", "title": "The Passion Translation (In Review)", "language": "en", "licence": "BroadStreet Publishing", "books": "3ffffffffffec00e1"},
@@ -354,6 +357,8 @@
   {"id": 3723, "abbreviation": "Enga", "title": "Enga Niu Tesamene", "language": "enq", "licence": "Wycliffe", "books": "3ffffff8000000000"},
   {"id": 1671, "abbreviation": "ERI", "title": "ITOU NOMO HILOU BEELE", "language": "eri", "licence": "Wycliffe", "books": "3ffffff8000000000"},
   {"id": 4212, "abbreviation": "GlossSP", "title": "Gloss Spanish", "language": "es", "licence": "Wycliffe", "books": "7fffffffff"},
+  {"id": 89, "abbreviation": "LBLA", "title": "La Biblia de las Américas", "language": "es", "licence": "Lockman", "books": "3ffffffffffffffff"},
+  {"id": 103, "abbreviation": "NBLA", "title": "Nueva Biblia de las Américas", "language": "es", "licence": "Lockman", "books": "3ffffffffffffffff"},
   {"id": 3365, "abbreviation": "PdDpt", "title": "Palabla de Dios para ti", "language": "es", "licence": "Public Domain and Creative Commons", "books": "3ffffffffffffffff"},
   {"id": 147, "abbreviation": "RVES", "title": "Reina-Valera Antigua", "language": "es", "licence": "Public Domain and Creative Commons", "books": "3ffffffffffffffff"},
   {"id": 3291, "abbreviation": "VBL", "title": "Versión Biblia Libre", "language": "es", "licence": "Public Domain and Creative Commons", "books": "3ffffffffffffffff"},
@@ -1413,5 +1418,5 @@
   {"id": 3229, "abbreviation": "diqSZZ", "title": "Zazaki, Southern", "language": "zza", "licence": "Wycliffe", "books": "20000000000"}
  ],
  "book_order": ["GEN", "EXO", "LEV", "NUM", "DEU", "JOS", "JDG", "RUT", "1SA", "2SA", "1KI", "2KI", "1CH", "2CH", "EZR", "NEH", "EST", "JOB", "PSA", "PRO", "ECC", "SNG", "ISA", "JER", "LAM", "EZK", "DAN", "HOS", "JOL", "AMO", "OBA", "JON", "MIC", "NAM", "HAB", "ZEP", "HAG", "ZEC", "MAL", "MAT", "MRK", "LUK", "JHN", "ACT", "ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "HEB", "JAS", "1PE", "2PE", "1JN", "2JN", "3JN", "JUD", "REV"],
- "excluded_ids": [9, 10, 21, 24, 26, 32, 36, 39, 73, 75, 83, 86, 89, 98, 100, 101, 103, 110, 111, 113, 115, 126, 128, 129, 137, 143, 162, 179, 385, 503, 840, 853, 911, 916, 1260, 1264, 1392, 1588, 1613, 1614, 1615, 1617, 1618, 1619, 1621, 1622, 1624, 1625, 1626, 1627, 1628, 1630, 1631, 1636, 1637, 1638, 1964, 1966, 1967, 1969, 1970, 2094, 2412, 2431, 2619, 2652, 2664, 2692, 2727, 2730, 3281, 3835, 4360, 4555]
+ "excluded_ids": [9, 10, 21, 24, 26, 32, 36, 39, 73, 75, 83, 86, 98, 101, 110, 111, 113, 115, 126, 128, 129, 137, 143, 162, 179, 385, 503, 840, 853, 911, 916, 1260, 1264, 1392, 1613, 1614, 1615, 1617, 1618, 1619, 1621, 1622, 1624, 1625, 1626, 1627, 1628, 1630, 1631, 1636, 1637, 1638, 1964, 1966, 1967, 1969, 1970, 2094, 2412, 2431, 2619, 2652, 2664, 2727, 2730, 3281, 3835, 4360, 4555]
 }
