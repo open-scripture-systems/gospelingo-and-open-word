@@ -251,6 +251,89 @@ def load_concordance(langs=None):
     return out
 
 
+ANAF_FILE = os.path.join(CONC_DIR, 'anaf-links.json')
+# Which word stands when both the repo's own concordance (strongs.tsv: tagged English and Spanish, the eflomal Japanese, Chinese
+# and Urdu) and the bcv-commons links (anaf-links.json) have one for a Strong's number in a verse: 'own' = strongs.tsv first,
+# anaf fills only what it leaves empty (the measured choice: on the New Testament Japanese verses OSS was better 14 times and
+# anaf 2, research note of 2026-12-15); 'anaf' = anaf first.
+PREFER = 'own'
+
+
+def _anaf_ok(link):
+    """An anaf link kept for a word: a content word linked by a strong method (capital letter) or by two methods or more."""
+    return link[2] == 1 and (link[5][:1].isupper() or link[6] >= 2)
+
+
+def word_for_word(verses, langs):
+    """{ref: {lang: [[strong, form, piece, source], ...]}}: the content words of each unit verse in each Bible, in the order
+    they stand, each with the piece of the verse it is in. source 't' = strongs.tsv, 'a' = bcv-commons (anaf). A word is
+    found in the verse before it is kept, so no word is made up; grammar words (STOP) are left out."""
+    if not os.path.exists(ANAF_FILE):
+        return {}
+    links = json.load(open(ANAF_FILE, encoding='utf8'))['verses']
+    own = {}
+    if os.path.exists(CONC_FILE):
+        with open(CONC_FILE, encoding='utf8') as f:
+            for row in csv.DictReader(f, delimiter='\t'):
+                for k in CONC_LANGS:
+                    forms = [x.strip() for x in row[k].split('|') if x.strip()]
+                    if forms:
+                        own.setdefault((row['ref'], k), {}).setdefault(row['strong'], forms)
+    out = {}
+    for lang in langs:
+        for ref, v in verses.get(lang, {}).items():
+            text, at, bounds = v['text'], 0, []
+            for p in v['pieces']:
+                i = text.find(p['text'], at)
+                assert i >= 0, (lang, ref, p['text'])
+                bounds.append((i, i + len(p['text'])))
+                at = i + len(p['text'])
+            piece = lambda c: next((n for n, (a, b) in enumerate(bounds) if a <= c < b), len(bounds) - 1)
+            spaced = lang not in ('ja', 'zh')
+            def find(form):
+                if not spaced:
+                    i = text.find(form)
+                    return i if i >= 0 else None
+                m = re.search(r'(^|[^\w])' + re.escape(form) + r'($|[^\w])', text)
+                return m.start() + len(m.group(1)) if m else None
+            anaf = {}
+            for l in (links.get(ref, {}).get(lang) or {}).get('links', []):
+                if _anaf_ok(l) and l[1] and l[1] not in STOP and l[1] not in anaf:
+                    anaf[l[1]] = (' … '.join(text[a:b] for a, b in _runs(l[4])), l[4][0][0])
+            mine = own.get((ref, lang), {})
+            words = []
+            for sn in list(dict.fromkeys(list(mine) + list(anaf))):
+                if sn in STOP:
+                    continue
+                got = None
+                for src in (('t', 'a') if PREFER == 'own' else ('a', 't')):
+                    if src == 't' and sn in mine:
+                        for form in mine[sn]:
+                            i = find(form)
+                            if i is not None:
+                                got = (form, i, 't'); break
+                    elif src == 'a' and sn in anaf:
+                        got = (anaf[sn][0], anaf[sn][1], 'a')
+                    if got:
+                        break
+                if got:
+                    words.append([sn, got[0], piece(got[1]), got[2], got[1]])
+            words.sort(key=lambda w: w[4])
+            out.setdefault(ref, {})[lang] = [w[:4] for w in words]
+    return out
+
+
+def _runs(spans):
+    """Character spans of single words, joined where only space or nothing stands between them."""
+    out = []
+    for a, b in sorted(spans):
+        if out and a - out[-1][1] <= 1:
+            out[-1][1] = b
+        else:
+            out.append([a, b])
+    return out
+
+
 def coverage():
     """Rows of the concordance with a word in each language, and the number of rows."""
     n, have = 0, {k: 0 for k in CONC_LANGS}
@@ -381,6 +464,9 @@ def pairs(cs, jp, base_language):
         'langs': [langs[k] for k in LANGS if k in langs], 'verses': verses, 'refs': refs, 'reference': reference,
         'units': [[u, t, rs] for u, t, rs in learn_pack.EN_UNITS], 'fixed': fixed, 'why': why,
         'strongs': load_concordance(set(langs)),
+        'wfw': word_for_word(verses, set(langs)),
+        'wfw_credit': {'en': 'Word links: bcv-commons part-alignments, made by anaf (CC BY 4.0), on MACULA Greek and Hebrew (Clear Bible, CC BY 4.0), with the Strong\'s concordance of this site.',
+                       'ja': '単語の対応：bcv-commons の part-alignments（anaf 作成、CC BY 4.0）、MACULA ギリシャ語・ヘブライ語（Clear Bible、CC BY 4.0）と、このサイトのストロング番号対照表による。'},
     }
 
 

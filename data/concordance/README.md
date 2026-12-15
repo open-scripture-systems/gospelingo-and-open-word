@@ -136,3 +136,36 @@ Of the 97 New Testament rows that are not grammar words, Japanese fills 83, Chin
 
 To add a language or verse, run the four steps of scripts/concordance_align.py, keep this table and NOTICE.md up to date,
 and never fill a cell by guess.
+
+## Word links from bcv-commons (anaf-links.json), since 2026-12-15
+
+`anaf-links.json` holds, for each of the 21 unit verses and each Bible of the app (English BSB, Japanese Freedom Bible,
+Spanish Palabra de Dios para ti, Chinese Open Contemporary Bible simplified, Urdu Open Contemporary Version), the words
+anaf links to each Greek and Hebrew word, read from [bcv-commons part-alignments](https://huggingface.co/datasets/bcv-commons/part-alignments)
+(CC BY 4.0, attribution bcv-commons; source analysis MACULA Greek and Hebrew, Clear Bible, CC BY 4.0) at a pinned revision.
+Every Bible is linked to the same original words, so two Bibles are linked to each other through them: that is how every
+pair of languages gets a word-for-word breakdown, and how Old Testament verses get words, which the eflomal concordance
+above does not cover.
+
+How it is read (`scripts/anaf_links.py`, written from the dataset card; no code of anaf, which is GPL-3.0, is used):
+- a source word's target words are the links of the part that carries its lexeme (the card's `stem` fold rule);
+- positions count the verse's words as bcv_tokenize.py v3 cuts them (CC0, downloaded with the data);
+- Strong's numbers are anaf's lexemes written as the app writes them (`0430` and `1254a` become H430 and H1254).
+
+Same text checks, made on 2026-12-15 before any position was used:
+- anaf's chapter fingerprint (its fingerprint v1, through the CC0 tokenizer) of every chapter the units use (Gen 1, Psa 23,
+  Mat 6 and 28, Jhn 1 and 3, Rom 6) equals the fingerprint of the app's own text, for the Freedom Bible, Palabra de Dios
+  para ti, the Open Chinese Contemporary Bible and the Open Urdu Contemporary Version, with one exception: Chinese John 3
+  differs, at verse 23 only (checked verse by verse against bible.helloao.org, the copy anaf read); 3:16 and 3:17 are the same.
+- The Berean Standard Bible: every unit verse of the app has the same words as bible.helloao.org's copy, whose chapter
+  fingerprints are anaf's, except Psalm 23: the app keeps the heading "A Psalm of David" in verse 1, anaf's copy does not
+  (with it taken off, the fingerprint is anaf's). Those four words are counted before anaf's positions (`LEAD` in the script).
+- Each verse's words are pinned by a hash in the file; `python3 scripts/anaf_links.py` fails if a verse's text changes.
+
+Which links are used (`scripts/learn_pairs.py`, `word_for_word`): content words only, grammar words (STOP) left out, and of
+anaf's links only those made by a strong method (capital letter in anaf's `method`) or by two methods or more. Where
+strongs.tsv has a word for a Strong's number in a verse and it is found in the verse, it is shown; anaf fills the rest
+(`PREFER = 'own'`). On the New Testament Japanese verses the two agree on the same kanji and katakana in 84% of the cells
+where both link a word; where they differ in a way that matters, the eflomal concordance was better 14 times and anaf 2
+(a reading by K20 M4 Pro, not a person, 2026-12-15). Japanese grain: anaf cuts Japanese at changes of script, so a link
+can hold part of a word (滅 for 滅びる); these are machine links and no person has checked them.
