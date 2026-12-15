@@ -63,12 +63,28 @@ button:focus-visible, select:focus-visible, .w:focus-visible { outline: 2px soli
 .card dd { margin: 0; }
 .card .btn { border: 1px solid var(--rule); background: transparent; border-radius: 8px; padding: 6px 10px; cursor: pointer; width: 100%; margin-top: 6px; }
 .note { margin-top: 28px; font-size: 13px; color: var(--ink-2); max-width: 80ch; }
+.hero .row select { min-height: var(--tap); border-color: var(--deep-rule); }
+.hero .lens { min-height: var(--tap); background: var(--feature-tile); border-color: var(--deep-rule); color: var(--on-deep); }
+.hero .lens[aria-pressed="false"] { background: transparent; color: var(--deep-muted); }
+.hero .lens .n, .hero .lens .x { color: var(--deep-muted); }
+.hero .add { min-height: var(--tap); color: var(--on-deep); border-color: var(--deep-rule); }
+.hero .builder { color: var(--ink); }
+.text, .card { border-radius: var(--r-lg); }
+/* The passage at a glance (shape()): on the deep navy, a column per verse */
+.shape { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sp-2) 3px; margin-top: var(--sp-5); }
+.shape .sv { display: grid; grid-auto-rows: 6px; gap: 2px; width: 12px; padding: 3px; margin: 0; min-height: var(--tap); align-content: start; background: none; border: 0; border-radius: 3px; cursor: pointer; }
+.shape .sv:hover { background: var(--feature-tile); }
+.shape .sv i { display: block; width: 6px; height: 6px; border-radius: 1px; background: var(--deep-rule); }
+.shape .sv i[style] { background: var(--c); }
+@media (max-width: 600px) { .shape .sv { width: 10px; padding: 2px; } .shape .sv i { width: 6px; } }
 .note a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .w { transition: none; } }
 </style>
 
 <div class="wrap">
-  <h1>Grammar Lens</h1>
+  <section class="hero" aria-labelledby="h-tool">
+  <p class="kicker">Study a passage</p>
+  <h1 id="h-tool">Grammar Lens</h1>
   <p class="lede">Turn on a lens to color every word that fits it. Commands, aorist verbs, a single word: see the shape of a passage at a glance. Tap any word for its parse. Works for Greek and, on any Old Testament chapter, Hebrew.</p>
 
   <div class="row">
@@ -88,6 +104,8 @@ button:focus-visible, select:focus-visible, .w:focus-visible { outline: 2px soli
     <span id="bsel"></span>
     <button class="add" id="b-go">Add lens</button>
   </div>
+  <div class="shape" id="shape" aria-hidden="true"></div>
+  </section>
 
   <div class="grid">
     <section class="text" id="text" aria-label="Passage text"></section>
@@ -157,6 +175,13 @@ function renderLenses() {
   $('lenses').querySelectorAll('[data-x]').forEach(b => b.onclick = () => { lenses.splice(+b.dataset.x, 1); renderLenses(); paint(); });
   $('add').onclick = () => { $('builder').hidden = !$('builder').hidden; };
 }
+// The passage at a glance: a column per verse, a square per word in reading order, colored by the lens that marks it.
+// Press a column to bring its verse into view. A picture for the eye: the verses themselves stay the way in for the keyboard and screen readers.
+function shape(P) {
+  const on = lenses.map(l => l.on);
+  $('shape').innerHTML = P.verses.map((v, vi) => `<button type="button" class="sv" tabindex="-1" data-v="${vi}" title="${esc(v[0])}">` +
+    v[1].map(w => { const i = lenses.findIndex((l, k) => on[k] && match(w, l.where)); return i >= 0 ? `<i style="--c:${colorOf(i)}"></i>` : '<i></i>'; }).join('') + '</button>').join('');
+}
 function renderText() {
   const P = DATA.passages[state.p], rtl = P.he ? ' dir="rtl"' : '', gl = P.he ? ' lang="he"' : ' lang="grc"';
   $('text').innerHTML = P.verses.map((v, vi) => `<div class="verse"${rtl}><div class="vref" dir="ltr"><a href="../reader/#${v[0].replace(/[ :]/g, '.')}">${esc(v[0])}</a></div>` +
@@ -170,6 +195,7 @@ function renderText() {
 }
 function paint() {
   const P = DATA.passages[state.p];
+  shape(P);
   $('text').querySelectorAll('.w').forEach(el => {
     const w = P.verses[+el.dataset.v][1][+el.dataset.w];
     const i = lenses.findIndex(l => l.on && match(w, l.where));
@@ -199,7 +225,7 @@ $('b-go').onclick = () => {
   if (!Object.keys(where).length) return;
   lenses.push({ name: Object.values(where).join(' '), where, on: true }); $('builder').hidden = true; renderLenses(); paint();
 };
-$('psg').onchange = e => { state.p = +e.target.value; state.sel = null; setLanguage(); renderLenses(); renderText(); const s = DATA.passages[state.p].spec; if (/^\w+\.\d+$/.test(s)) history.replaceState(null, '', '#' + s); else history.replaceState(null, '', location.pathname + location.search); };
+$('psg').onchange = e => { state.p = +e.target.value; state.sel = null; (window.owsSwap || (f => f()))(() => { setLanguage(); renderLenses(); renderText(); }); const s = DATA.passages[state.p].spec; if (/^\w+\.\d+$/.test(s)) history.replaceState(null, '', '#' + s); else history.replaceState(null, '', location.pathname + location.search); };
 // Any New Testament chapter (website build): one small file per chapter, added to the passage list when opened.
 let ABOOKS = [], arun = 0;
 function chapOptions() { const b = ABOOKS.find(x => x.c === $('abook').value); $('achap').innerHTML = '<option value="">Chapter</option>' + Array.from({ length: b.ch }, (_, i) => `<option>${i + 1}</option>`).join(''); }
@@ -235,6 +261,132 @@ fetch('data/index.json').then(r => r.ok ? r.json() : Promise.reject()).then(list
   $('achap').onchange = () => { if ($('achap').value) openChapter($('abook').value, +$('achap').value); };
   $('anyrow').hidden = false; fromHash(); addEventListener('hashchange', fromHash);
 }).catch(() => {});
+$('shape').addEventListener('click', e => {
+  const b = e.target.closest('.sv'); if (!b) return;
+  const v = $('text').querySelectorAll('.verse')[+b.dataset.v]; if (!v) return;
+  v.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const w = v.querySelector('.w.hit') || v.querySelector('.w'); if (w) w.focus({ preventScroll: true });
+});
 $('gl').onchange = e => $('text').classList.toggle('plain', !e.target.checked);
 setLanguage(); renderPicker(); renderLenses(); renderText();
 </script>
+<!-- PEEK-START (the same in frontends/study, passage, guide, highlight and compare: a candidate for design/components) -->
+<style>
+/* The tool head: the tool's name, what it is for and its main controls on the deep navy, like the verse to try on the
+   home page (design/components.md, "Interlinear"). Colors are tokens only. */
+.hero { margin-top: var(--sp-4); padding: clamp(20px, 3.2vw, 40px); border-radius: var(--r-xl); background: var(--deep); color: var(--on-deep); }
+.hero .kicker { margin: 0 0 var(--sp-2); font: 600 var(--fs-sm)/1.3 var(--font-ui, var(--body)); letter-spacing: .06em; color: var(--deep-muted); }
+.hero h1 { margin: 0; max-width: 18ch; font: 600 clamp(30px, 4vw, 48px)/1.05 var(--display); letter-spacing: var(--track-display, 0); color: var(--on-deep); text-wrap: balance; }
+.hero .lede { margin: var(--sp-3) 0 0; max-width: 62ch; font-size: var(--fs-base); line-height: 1.5; color: var(--deep-muted); }
+.hero .label, .hero label { color: var(--deep-muted); }
+.hero a { color: var(--on-deep); text-underline-offset: 4px; }
+.hero :focus-visible { outline-color: var(--signal) !important; }
+html.owsja .hero h1 { font-family: var(--display), var(--ja-sans); line-height: 1.3; max-width: 16em; }
+/* A verse under a pointer, on keyboard focus or on a first tap: the verse word by word from the Interlinear Reader's own data. */
+.peek { position: fixed; z-index: 40; width: min(30rem, calc(100vw - 24px)); max-height: min(60vh, 26rem); overflow: auto; padding: var(--sp-4) var(--sp-5);
+  border-radius: var(--r-lg); background: var(--deep); color: var(--on-deep); box-shadow: 0 12px 32px var(--ows-shadow-strong); }
+.peek[hidden] { display: none; }
+.peek .peek-ref { margin: 0; font: 600 var(--fs-sm)/1.4 var(--font-ui, var(--body)); color: var(--deep-muted); }
+.peek .peek-en { margin: var(--sp-2) 0 0; font: var(--fs-base)/1.5 var(--body); color: var(--on-deep); }
+.peek .ows-il-words { margin-top: var(--sp-3); }
+.peek .ows-il-w { cursor: default; min-height: 0; padding: var(--sp-1) var(--sp-2); }
+.peek .ows-il-w .g { font-size: var(--fs-md); }
+.peek .ows-il-w .e { font-size: var(--fs-sm); color: var(--deep-muted); }
+.peek .ows-il-w.is-hit { background: var(--feature-tile); border-bottom-color: var(--signal); }
+.peek .peek-go { margin: var(--sp-3) 0 0; font-size: var(--fs-sm); }
+.peek .peek-go a { display: inline-block; padding: var(--sp-2) 0; color: var(--on-deep); font-weight: 600; text-underline-offset: 4px; }
+.peek .peek-go a:focus-visible { outline: var(--focus-width, 2px) solid var(--signal); outline-offset: 2px; }
+.peek[dir="rtl"] .ows-il-words { direction: rtl; }
+@media (max-width: 700px) { .peek { left: 12px !important; right: 12px; top: auto !important; bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: auto; } }
+@media print { .peek { display: none !important; } .hero { background: none; color: var(--ink); padding: 0; border-radius: 0; } .hero h1 { color: var(--ink); } }
+</style>
+<script>
+/* A cross-fade between two states of a tool (a new word, chapter, lens or order), through the browser's own View
+   Transitions (design/motion.css: the root's duration). Without them, or with less motion asked for, it just changes. */
+window.owsSwap = function (f) {
+  if (document.startViewTransition && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    try { return document.startViewTransition(f); } catch (e) { /* a transition already running: change at once */ }
+  }
+  f();
+};
+(function () {
+  /* Every link into the Interlinear Reader (../reader/#Book.C.V) shows its verse: Greek or Hebrew with English under each
+     word, from ../reader/data/<Book>.<C>.json, the files the Reader reads. A mouse shows it while on the link, the
+     keyboard while the link has focus (Escape hides it), a finger on the first tap (the card holds the link to go on). */
+  var cache = {}, card = null, at = null, hideT = 0, showT = 0;
+  function z() { return parseFloat(getComputedStyle(document.body).zoom) || 1; }
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function parse(a) {
+    var h = a.getAttribute('href') || '', m = h.match(/(?:^|\/)reader\/(?:\?[^#]*)?#([1-3]?[A-Za-z]{2,3})\.(\d+)\.(\d+)$/);
+    return m ? { b: m[1], c: m[2], v: +m[3], href: h } : null;
+  }
+  function make() {
+    card = document.createElement('div'); card.className = 'peek'; card.hidden = true;
+    card.setAttribute('role', 'region'); card.setAttribute('aria-live', 'polite'); card.setAttribute('aria-label', 'Verse');
+    card.addEventListener('mouseenter', function () { clearTimeout(hideT); });
+    card.addEventListener('mouseleave', function () { hide(200); });
+    document.body.appendChild(card);
+  }
+  function place(a) {
+    if (matchMedia('(max-width: 700px)').matches) return;
+    var k = z(), r = a.getBoundingClientRect(), w = card.offsetWidth * k, h = card.offsetHeight * k;
+    var below = innerHeight - r.bottom - 20, above = r.top - 20, left = Math.min(Math.max(12, r.left), innerWidth - w - 12), top = r.bottom + 8;
+    card.style.maxHeight = '';
+    if (h > below) {
+      if (h <= above) top = r.top - h - 8;
+      else if (above > below) { card.style.maxHeight = (above / k) + 'px'; top = 12; }
+      else card.style.maxHeight = (below / k) + 'px';
+    }
+    card.style.left = (left / k) + 'px'; card.style.top = (top / k) + 'px';
+  }
+  function verse(d, v) { for (var i = 0; i < d.v.length; i++) if (d.v[i][0] === v) return d.v[i]; return null; }
+  /* The Reader's verse: [number, words in English order ([English, original, reading, parse, Strong's]), and, when the
+     original runs in another order, that order (an index into the words, or [original, reading, parse, Strong's] for a
+     word with no English of its own)]. */
+  function original(row) {
+    if (!row[2]) return row[1].map(function (w) { return [w[1], w[0], w[4]]; });
+    return row[2].map(function (x) { return typeof x === 'number' ? [row[1][x][1], row[1][x][0], row[1][x][4]] : [x[0], '', x[3]]; });
+  }
+  function show(a, t) {
+    if (!card) make();
+    at = a; clearTimeout(hideT);
+    var name = (a.textContent || '').trim(), key = t.b + '.' + t.c;
+    card.innerHTML = '<p class="peek-ref">' + esc(name) + '</p><p class="peek-en">Loading…</p>';
+    card.hidden = false; place(a);
+    if (!cache[key]) cache[key] = fetch('../reader/data/' + key + '.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { delete cache[key]; return null; });
+    cache[key].then(function (d) {
+      if (at !== a) return;
+      var row = d && verse(d, t.v), ws = row && row[1];
+      if (!ws) { card.innerHTML = '<p class="peek-ref">' + esc(name) + '</p><p class="peek-go"><a href="' + esc(t.href) + '">Interlinear Reader</a></p>'; place(a); return; }
+      var heb = ws.some(function (w) { return /[֐-׿]/.test(w[1]); }), lang = heb ? 'hbo' : 'grc';
+      var en = ws.map(function (w) { return w[0]; }).filter(Boolean).join(' ').replace(/\s+([,.;:!?])/g, '$1');
+      var mark = (window.owsPeekMark || '').slice(0, 5), orig = original(row).filter(function (w) { return w[0]; });
+      card.dir = heb ? 'rtl' : 'ltr';
+      card.innerHTML = '<p class="peek-ref" dir="ltr">' + esc(name) + '</p><p class="peek-en" dir="ltr" lang="en">' + esc(en) + '</p>' +
+        '<ol class="ows-il-words" translate="no">' + orig.map(function (w) {
+          return '<li><span class="ows-il-w' + (mark && String(w[2] || '').slice(0, 5) === mark ? ' is-hit' : '') + '"><span class="g" lang="' + lang + '">' + esc(w[0]) + '</span><span class="e" lang="en" dir="ltr">' + esc(w[1] || '\u00a0') + '</span></span></li>';
+        }).join('') + '</ol><p class="peek-go" dir="ltr"><a href="' + esc(t.href) + '">Interlinear Reader</a></p>';
+      place(a);
+    });
+  }
+  function hide(ms) { clearTimeout(showT); clearTimeout(hideT); hideT = setTimeout(function () { if (card) card.hidden = true; at = null; }, ms || 0); }
+  function link(e) { var a = e.target.closest && e.target.closest('a[href*="reader/"]'); return a && !(card && card.contains(a)) ? a : null; }
+  var touch = false;
+  document.addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch'; if (card && !card.hidden && !card.contains(e.target) && !link(e)) hide(); }, true);
+  document.addEventListener('mouseover', function (e) {
+    var a = link(e), t = a && parse(a); if (!t || touch) return;
+    clearTimeout(hideT); clearTimeout(showT); showT = setTimeout(function () { show(a, t); }, 250);
+  });
+  document.addEventListener('mouseout', function (e) { var a = link(e); if (a && (!e.relatedTarget || !card || !card.contains(e.relatedTarget))) hide(250); });
+  document.addEventListener('focusin', function (e) { var a = link(e), t = a && parse(a); if (t && a.matches(':focus-visible')) show(a, t); });
+  document.addEventListener('focusout', function (e) { if (link(e)) hide(150); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && card && !card.hidden) hide(); });
+  document.addEventListener('click', function (e) {
+    var a = link(e), t = a && parse(a); if (!t || !touch) return;
+    if (at === a && card && !card.hidden) return;  // a second tap opens the Reader
+    e.preventDefault(); show(a, t);
+  }, true);
+  addEventListener('scroll', function () { if (card && !card.hidden && !touch) hide(); }, { passive: true });
+})();
+</script>
+<!-- PEEK-END -->
