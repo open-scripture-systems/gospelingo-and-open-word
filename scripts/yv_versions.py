@@ -4,7 +4,8 @@ as metadata only (id, abbreviation, title, language, licence). Never passage tex
 Left out on purpose:
 - Biblica (licence 2): its agreement asks for a written description, approved by Biblica, before its text is shown
   beside other content, which the reader's verse panel does. Add it after that approval.
-- Lockman (licence 3): its agreement asks for the site addresses to be sent to Lockman and a yearly report.
+- Lockman (licence 3) is included: its URL notice was sent on 2026-12-15, yv.js adds the lockman.org link it asks
+  for, and a yearly report of copies is due each February (hub ledger).
 - Anything in no licence (for example the 1955 Colloquial Japanese, which the site already has from its public-domain
   source).
 
@@ -21,7 +22,7 @@ import urllib.parse
 import urllib.request
 
 API = 'https://api.youversion.com/v1'
-EXCLUDED_LICENCES = {2: 'Biblica', 3: 'Lockman'}
+EXCLUDED_LICENCES = {2: 'Biblica'}  # Lockman (3) is in since its URL notice was sent on 2026-12-15
 # The 66 books in canonical order; a version's 'books' is a hex bit mask over this list, so the reader offers only the
 # versions that have the book being read.
 BOOKS = ('GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS '
@@ -40,7 +41,7 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 
 README = ("The YouVersion Platform versions an Open Scripture Systems page may show (frontends/yv/yv.js refuses any other): "
           "every Bible licensed to the Open Scripture Systems app, except Biblica (needs Biblica's written approval before "
-          "its text sits beside other content) and Lockman (needs the site addresses sent and a yearly report). Written by "
+          "its text sits beside other content). Lockman versions carry a lockman.org link (yv.js). Written by "
           "scripts/yv_versions.py from the Licenses and Bibles APIs. Metadata only: never put passage text in this file. "
           "Each passage is shown with the attribution the API gives for its version; a version with none is not shown.")
 
