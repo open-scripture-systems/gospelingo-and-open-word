@@ -1,0 +1,4 @@
+{
+ "about": "Cloudflare Web Analytics for the site (Kentaro, 2026-12-15: free, no cookies, no banner). The site token is public by design: Cloudflare puts it in every page's beacon tag. Fill cloudflare_token from Web Analytics > Manage site once the site is added; until then no page carries the beacon and tests/test_analytics.py keeps the release from going out with copy that says visits are counted.",
+ "cloudflare_token": ""
+}

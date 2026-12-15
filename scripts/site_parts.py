@@ -717,8 +717,8 @@ DESCRIBE_JA = {
     'sources': 'みんなのみことばが使っているすべてのデータと、そのライセンス、加えた変更の一覧です。',
     'jpnm-review': '日本語のフリーダム・バイブル（jpnm）マルコ1章への訂正案を、ビザンチン本文のギリシア語と単語ごとに照らし合わせたページです。日本語を母語とする人が確かめた行だけを載せています。eBible.org の編集者に向けた英語のページです。',
 }
-NO_DATA = 'This site collects no data about you: no accounts, no cookies, no analytics.'
-NO_DATA_JA = 'このサイトは利用者のデータを集めません。アカウントも、クッキーも、アクセス解析もありません。'
+NO_DATA = 'No accounts, no ads, no cookies. We count page visits with Cloudflare Web Analytics, which does not track you across sites.'
+NO_DATA_JA = 'アカウントも広告もクッキーもありません。ページの閲覧数は Cloudflare Web Analytics で数えています。サイトをまたいで利用者を追跡することはありません。'
 NO_DATA_P = '<p class="a2foot ows-nodata">' + NO_DATA + '</p>\n'
 # Who the site is built on, text links only, no logos and no partner wording (private outreach note, 2026-12-10)
 CREDIT = ('<p class="a2foot a2credit">Built with open data from <a href="https://www.stepbible.org/">STEP Bible</a>, <a href="https://www.unfoldingword.org/">unfoldingWord</a>, <a href="https://www.biblica.com/">Biblica</a>, <a href="https://www.openbible.info/">OpenBible.info</a>, <a href="https://ebible.org/">eBible.org</a>, the <a href="https://github.com/openscriptures/HebrewLexicon">Open Scriptures Hebrew Bible Project</a>, <a href="https://github.com/ubsicap/ubs-open-license">United Bible Societies</a> and the <a href="https://berean.bible/">Berean Bible</a>. None of them made or endorse this site. <a href="{home}sources/">Every source and its licence</a>.</p>')
@@ -1009,3 +1009,38 @@ def updates_banner(home):
     return (UPDATES_JS.replace('__LATEST__', json.dumps(latest)).replace('<script>\n(function', '<script data-home="%s">\n(function' % home, 1)
             .replace('__S__', js(ui_table('updates', UPDATES_EN))).replace('__HTML_LANG__', js(HTML_LANG)))
 
+
+# ---------- Visit counts (Cloudflare Web Analytics; Kentaro, 2026-12-15) ----------
+# One beacon tag before </body> on every page a person reads (redirect pages are left out so a visit is counted once).
+# The tag is the manual embed from Cloudflare's docs (developers.cloudflare.com/web-analytics/get-started/ and /faq/:
+# "add type=module manually"). It posts timing and page counts to cloudflareinsights.com; Cloudflare says it "does not
+# track individual end users across our customers' Internet properties". No token, no tag.
+def analytics_token():
+    with open(os.path.join(ROOT, 'frontends', 'analytics.json'), encoding='utf8') as f:
+        return (json.load(f).get('cloudflare_token') or '').strip()
+
+
+def beacon(token):
+    return ('<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" '
+            'data-cf-beacon=\'{"token": "%s"}\'></script>' % html.escape(token, quote=True))
+
+
+def add_beacon(site_dir):
+    token = analytics_token()
+    if not token:
+        return 0
+    tag, n = beacon(token), 0
+    for d, _, files in os.walk(site_dir):
+        for name in files:
+            if not name.endswith('.html'):
+                continue
+            path = os.path.join(d, name)
+            with open(path, encoding='utf8') as f:
+                page = f.read()
+            if 'location.replace(' in page[:3000] and len(page) < 4000 or 'cloudflareinsights' in page or '</body>' not in page:
+                continue
+            i = page.rindex('</body>')
+            with open(path, 'w', encoding='utf8') as f:
+                f.write(page[:i] + tag + '\n' + page[i:])
+            n += 1
+    return n
