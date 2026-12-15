@@ -5,70 +5,69 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: a marked-up page of Greek. Lenses (rules) on top, the text below as word tiles, a parse card that follows the selection. */
-:root {
-  --paper: #f3f5f7; --sheet: #ffffff; --ink: #1c2430; --ink-2: #4a5566; --rule: #d9dee5; --focus: #2f5fb3;
-  --l1: #c27a1f; --l2: #2f62ad; --l3: #23897a; --l4: #a63f6f; --l5: #6d7d22; --l6: #7d52b8;
-  --greek: "Gentium Book Plus", "Gentium Plus", "Times New Roman", serif;
-  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --paper: #12161c; --sheet: #1a2028; --ink: #e6eaf0; --ink-2: #a4aebb; --rule: #2c3540; --focus: #8fb3ff;
-  --l1: #e0a24f; --l2: #6f9be0; --l3: #4fc0ad; --l4: #dc77a6; --l5: #a8bb4d; --l6: #ad8ae6; color-scheme: dark; } }
-:root[data-theme="dark"] {
-  --paper: #12161c; --sheet: #1a2028; --ink: #e6eaf0; --ink-2: #a4aebb; --rule: #2c3540; --focus: #8fb3ff;
-  --l1: #e0a24f; --l2: #6f9be0; --l3: #4fc0ad; --l4: #dc77a6; --l5: #a8bb4d; --l6: #ad8ae6; color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--body); }
-.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 48px;
+body { background: var(--paper); color: var(--ink); font: var(--fs-base)/1.55 var(--font-ui); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: var(--sp-6) var(--sp-7);
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 h1 { font: 700 var(--fs-h1)/1.1 var(--greek); margin: 0; text-wrap: balance; }
 .lede { margin: 6px 0 0; color: var(--ink-2); max-width: 64ch; }
 .label { font-size: var(--fs-sm); color: var(--ink-2); }
-.row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 18px; }
+.row { display: flex; flex-wrap: wrap; gap: var(--gap-ctl); align-items: center; margin-top: var(--sp-3); }
+.any, .lenses { display: inline-flex; flex-wrap: wrap; gap: var(--gap-ctl); align-items: center; }
+.row .label + select { margin-right: var(--sp-2); }
+.gl-toggle { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--ctl); }
 .wrap select, .wrap button { font: inherit; color: var(--ink); }
-.wrap select { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; }
-.lens { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--rule); background: var(--sheet);
-  border-radius: 999px; padding: 5px 12px 5px 8px; cursor: pointer; }
+.wrap select { background: var(--sheet); border: 1px solid var(--field-line); border-radius: var(--r-ctl); padding: 0 var(--sp-2); min-height: var(--ctl); }
+.lens { display: inline-flex; align-items: center; gap: var(--sp-2); border: 1px solid var(--field-line); background: var(--sheet);
+  border-radius: var(--r-ctl); min-height: var(--ctl); padding: 0 var(--sp-3) 0 var(--sp-2); cursor: pointer; }
 .lens .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
 .lens[aria-pressed="false"] { color: var(--ink-2); }
 .lens[aria-pressed="false"] .dot { background: transparent; box-shadow: inset 0 0 0 2px var(--c); }
-.lens .n { font: 12px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.lens .n { font: var(--fs-sm) var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .lens .x { border: 0; background: none; color: var(--ink-2); padding: 0 0 0 4px; cursor: pointer; }
 button:focus-visible, select:focus-visible, .w:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.add { border: 1px dashed var(--rule); background: transparent; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
-.builder { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; padding: 10px 12px;
-  border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); }
-.grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; margin-top: 20px; align-items: start; }
-@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } .card { position: static !important; } }
-.text { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 18px; min-width: 0; }
+.add { border: 1px solid var(--field-line); background: var(--sheet); border-radius: var(--r-ctl); min-height: var(--ctl); padding: 0 var(--sp-3); cursor: pointer; }
+.builder { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: var(--sp-3); padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--rule); border-radius: var(--r-lg); background: var(--sheet); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: var(--sp-5); margin-top: var(--sp-4); align-items: start; }
+@media (max-width: 860px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .card:not(.picked) { display: none; }
+  .card { position: sticky; bottom: 0; top: auto; z-index: 5; max-height: 40vh; overflow: auto; overscroll-behavior: contain;
+    border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: 0 -2px 8px var(--ows-shadow); }
+  .card.picked .close { display: inline-flex; }
+}
+.text { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-lg); padding: var(--sp-4); min-width: 0; }
 .verse { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--rule); }
 .verse:last-child { border-bottom: 0; }
-.vref { font: 12px var(--mono); color: var(--ink-2); width: 100%; }
+.vref { font: 600 var(--fs-sm) var(--font-ui); color: var(--ink-2); width: 100%; }
 #astatus button { font: inherit; color: var(--accent, inherit); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
-.vref a { color: var(--accent, inherit); }
-.w { display: inline-flex; flex-direction: column; align-items: center; padding: 2px 5px 3px; border-radius: 6px; cursor: pointer;
+.vref a { color: var(--accent, inherit); text-decoration: none; }
+.vref a:hover { text-decoration: underline; }
+.w { display: inline-flex; flex-direction: column; align-items: center; padding: 2px 5px 3px; border-radius: var(--r-ctl); cursor: pointer;
   border-bottom: 3px solid transparent; transition: background-color .15s ease; }
 .w .g { font: var(--fs-md)/1.3 var(--greek); }
-.w .e { font-size: 11.5px; color: var(--ink-2); line-height: 1.2; max-width: 9em; text-align: center; }
+.w .e { font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.2; max-width: 9em; text-align: center; }
 .plain .w .e { display: none; }
 .w.hit { background: color-mix(in srgb, var(--c) 18%, transparent); border-bottom-color: var(--c); }
 .w.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
-.card { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); background: var(--sheet); border: 1px solid var(--rule);
-  border-radius: 12px; padding: 16px; min-width: 0; }
+.card { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--sp-3)); background: var(--sheet); border: 1px solid var(--rule);
+  border-radius: var(--r-lg); padding: var(--sp-4); min-width: 0; }
+.card .top { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); }
+.card .close { display: none; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap); border: 0; background: none; color: var(--ink-2); font-size: var(--fs-lg); cursor: pointer; border-radius: var(--r-ctl); }
 .card .big { font: 700 var(--fs-xl) var(--greek); }
-.card dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 12px 0; font-size: 14px; }
+.card dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: var(--sp-3) 0; font-size: var(--fs-sm); }
 .card dt { color: var(--ink-2); }
 .card dd { margin: 0; }
-.card .btn { border: 1px solid var(--rule); background: transparent; border-radius: 8px; padding: 6px 10px; cursor: pointer; width: 100%; margin-top: 6px; }
-.note { margin-top: 28px; font-size: 13px; color: var(--ink-2); max-width: 80ch; }
+.card .btn { border: 1px solid var(--rule); background: transparent; border-radius: var(--r-ctl); min-height: var(--ctl); padding: 0 var(--sp-3); cursor: pointer; width: 100%; margin-top: var(--sp-2); }
+.note { margin-top: var(--sp-6); font-size: var(--fs-sm); color: var(--ink-2); max-width: 80ch; }
 .text, .card { border-radius: var(--r-lg); }
 /* The passage at a glance (shape()), under the text: a column per verse, a square per word */
 .shape-box { margin-top: var(--sp-6); }
 .shape-key { margin: 0 0 var(--sp-3); max-width: 70ch; font-size: var(--fs-sm); color: var(--ink-2); }
 .shape { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sp-2) 3px; }
-.shape .sv { display: grid; grid-auto-rows: 6px; gap: 2px; width: 12px; padding: 3px; margin: 0; min-height: var(--tap); align-content: start; background: none; border: 0; border-radius: 3px; cursor: pointer; }
+.shape .sv { display: grid; grid-auto-rows: 6px; gap: 2px; width: 12px; padding: 3px; margin: 0; min-height: var(--tap); align-content: start; background: none; border: 0; border-radius: var(--r-ctl); cursor: pointer; }
 .shape .sv:hover { background: var(--accent-soft); }
 .shape .sv i { display: block; width: 6px; height: 6px; border-radius: 1px; background: var(--rule); }
 .shape .sv i[style] { background: var(--c); }
@@ -89,15 +88,16 @@ button:focus-visible, select:focus-visible, .w:focus-visible { outline: 2px soli
   <div class="row">
     <label class="label" for="psg">Passage</label>
     <select id="psg"></select>
-    <label class="label" for="gl"><input type="checkbox" id="gl" checked> English under each word</label>
-  </div>
-  <div class="row" id="anyrow" hidden>
-    <label class="label" for="abook">Or any chapter</label>
-    <select id="abook" aria-label="Book"></select>
-    <select id="achap" aria-label="Chapter"></select>
+    <span class="any" id="anyrow" hidden>
+      <label class="label" for="abook">Book</label>
+      <select id="abook"></select>
+      <label class="label" for="achap">Chapter</label>
+      <select id="achap"></select>
+    </span>
   </div>
   <p class="label" id="astatus" role="status" style="margin:8px 0 0"></p>
-  <div class="row" id="lenses" aria-label="Lenses"></div>
+  <div class="row"><div class="lenses" id="lenses" role="group" aria-label="Lenses"></div>
+    <label class="label gl-toggle" for="gl"><input type="checkbox" id="gl" checked> English under each word</label></div>
   <div class="builder" id="builder" hidden>
     <span class="label">New lens</span>
     <span id="bsel"></span>
@@ -212,15 +212,17 @@ function paint() {
 function select(vi, wi) {
   state.sel = [vi, wi]; paint();
   const w = DATA.passages[state.p].verses[vi][1][wi], m = w[6];
-  const rows = [['Lemma', `<span style="font-family:var(--greek);font-size:17px">${esc(w[5])}</span> <span class="label">${esc(w[4])}</span>`],
-    ['Gloss', esc(w[2])], ['BSB', esc(w[3] || 'not aligned')], ['Part', esc(m.pos)]]
+  const rows = [['Lemma', `<span style="font-family:var(--greek);font-size:var(--fs-lg)">${esc(w[5])}</span> <span class="label">${esc(w[4])}</span>`],
+    ['Gloss', `<span lang="en">${esc(w[2])}</span>`], ['BSB', w[3] ? `<span lang="en">${esc(w[3])}</span>` : 'not aligned'], ['Part', esc(m.pos)]]
     .concat(['language', 'type', 'stem', 'form', 'tense', 'voice', 'mood', 'person', 'case', 'number', 'gender', 'state', 'prefix'].filter(k => m[k]).map(k => [k[0].toUpperCase() + k.slice(1), esc(m[k])]))
     .concat([['Code', `<span style="font-family:var(--mono)">${esc(m.code)}</span>`]]);
-  $('card').innerHTML = `<div class="label">${esc(DATA.passages[state.p].verses[vi][0])}</div><div class="big">${esc(w[0])}</div><div style="color:var(--ink-2)">${esc(w[1])}</div>` +
+  $('card').classList.add('picked');
+  $('card').innerHTML = `<div class="top"><span class="label">${esc(DATA.passages[state.p].verses[vi][0])}</span><button type="button" class="close" id="lx" aria-label="Close">×</button></div><div class="big">${esc(w[0])}</div><div style="color:var(--ink-2)">${esc(w[1])}</div>` +
     `<dl>${rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>` +
     `<button class="btn" id="lw">Color every ${esc(w[5])}</button>` +
     (m.pos === 'verb' && m.mood ? `<button class="btn" id="lf">Color every ${esc(m.tense)} ${esc(m.mood)}</button>` : '') +
     (m.pos === 'verb' && m.stem ? `<button class="btn" id="lh">Color every ${esc(m.stem)} ${esc(m.form)}</button>` : '');
+  $('lx').onclick = () => { $('card').classList.remove('picked'); state.sel = null; paint(); };
   $('lw').onclick = () => { lenses.push({ name: w[5], where: { strongs: w[4] }, on: true }); renderLenses(); paint(); };
   if ($('lh')) $('lh').onclick = () => { lenses.push({ name: `${m.stem} ${m.form}`, where: { pos: 'verb', stem: m.stem, form: m.form }, on: true }); renderLenses(); paint(); };
   if ($('lf')) $('lf').onclick = () => { lenses.push({ name: `${m.tense} ${m.mood}`, where: { pos: 'verb', tense: m.tense, mood: m.mood }, on: true }); renderLenses(); paint(); };
@@ -230,7 +232,7 @@ $('b-go').onclick = () => {
   if (!Object.keys(where).length) return;
   lenses.push({ name: Object.values(where).join(' '), where, on: true }); $('builder').hidden = true; renderLenses(); paint();
 };
-$('psg').onchange = e => { state.p = +e.target.value; state.sel = null; (window.OWS ? OWS.swap : f => f())(() => { setLanguage(); renderLenses(); renderText(); }); const s = DATA.passages[state.p].spec; if (/^\w+\.\d+$/.test(s)) history.replaceState(null, '', '#' + s); else history.replaceState(null, '', location.pathname + location.search); };
+$('psg').onchange = e => { state.p = +e.target.value; state.sel = null; $('card').classList.remove('picked'); (window.OWS ? OWS.swap : f => f())(() => { setLanguage(); renderLenses(); renderText(); }); const s = DATA.passages[state.p].spec; if (/^\w+\.\d+$/.test(s)) history.replaceState(null, '', '#' + s); else history.replaceState(null, '', location.pathname + location.search); };
 // Any New Testament chapter (website build): one small file per chapter, added to the passage list when opened.
 let ABOOKS = [], arun = 0;
 function chapOptions() { const b = ABOOKS.find(x => x.c === $('abook').value); $('achap').innerHTML = '<option value="">Chapter</option>' + Array.from({ length: b.ch }, (_, i) => `<option>${i + 1}</option>`).join(''); }
@@ -254,7 +256,7 @@ async function openChapter(code, ch) {
     }
   }
   if (mine !== arun) return true;
-  st.textContent = ''; state.p = i; state.sel = null; setLanguage(); renderPicker(); renderLenses(); renderText();
+  st.textContent = ''; state.p = i; state.sel = null; $('card').classList.remove('picked'); setLanguage(); renderPicker(); renderLenses(); renderText();
   $('abook').value = code; chapOptions(); $('achap').value = String(ch);
   history.replaceState(null, '', '#' + spec);
   return true;
