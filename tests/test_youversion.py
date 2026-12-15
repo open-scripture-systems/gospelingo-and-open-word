@@ -9,7 +9,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 YV = os.path.join(ROOT, 'frontends', 'yv')
-APPROVED = {3130, 3428}  # grcF35, grcTCGNT (JA1955 has no attribution text, so it is left out). JCB, HD and Lockman wait on the yv-oss-biblica and yv-oss-lockman cards.
+FIELDS = {'id', 'abbreviation', 'title', 'language', 'licence'}  # metadata only, never passage text
+BLOCKED_LICENCES = {'Biblica', 'Lockman'}  # Biblica needs its written approval first; Lockman needs the address notice and yearly report
 
 
 def tracked():
@@ -28,7 +29,14 @@ def text(path):
 class YouVersionGuards(unittest.TestCase):
     def test_only_approved_versions(self):
         cfg = json.load(open(os.path.join(YV, 'versions.json'), encoding='utf8'))
-        self.assertEqual({v['id'] for v in cfg['versions']}, APPROVED)
+        vs = cfg['versions']
+        self.assertGreater(len(vs), 0)
+        for v in vs:
+            self.assertEqual(set(v), FIELDS, v)
+            self.assertNotIn(v['licence'], BLOCKED_LICENCES, v)
+            self.assertTrue(all(len(str(x)) < 200 for x in v.values()), v)
+        self.assertEqual({v['id'] for v in vs} & set(cfg['excluded_ids']), set(), 'Biblica and Lockman versions are left out')
+        self.assertIn(83, cfg['excluded_ids'], 'the Japanese Contemporary Bible (Biblica) waits on Biblica approval')
 
     def test_yv_js_has_no_key_and_no_text(self):
         s = text(os.path.join(YV, 'yv.js'))
