@@ -720,7 +720,11 @@ class SiteTests(unittest.TestCase):
         self.assertIn('<meta property="og:title" content="Freedom Bible Review | Open Scripture Systems">', s)
         self.assertIn('フリーダム・バイブルの訂正案 | みことば工房', s)
         self.assertLess(s.index('owsja'), s.index('<!-- ows-seo -->'))  # the language is set before the Japanese title swap runs
-        self.assertIn('.a2bar{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;max-width:var(--page-max)', s)  # header as wide as on every page
+        # the site's own header, footer and colors since 2026-12-15, so it reads like every other page
+        self.assertIn('<nav class="a2bar" aria-label="Site"><a class="brandname" href="../">', s)
+        self.assertIn('<!-- ows-chrome: design/chrome.css -->', s)
+        self.assertIn('class="ows-foot"', s)
+        self.assertNotIn('--bg:#f5f6f8', s)  # the page's own palette gave way to the tokens
         ja = open(os.path.join(SITE, 'ja', 'jpnm-review', 'index.html'), encoding='utf8').read()
         self.assertIn('<title>フリーダム・バイブルの訂正案 | みことば工房</title>', ja)
 
