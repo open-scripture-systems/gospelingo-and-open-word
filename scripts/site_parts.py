@@ -278,7 +278,7 @@ CONTROLS_CSS = """<style>
   min-height: var(--ctl); min-width: var(--tap); padding: 0 var(--ctl-pad); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0;
   border-radius: var(--r-ctl); }
 .owsglobe::after, .owsbig-btn::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, var(--tap)); height: max(100%, var(--tap)); transform: translate(-50%, -50%); }
-.owsglobe-ic { display: block; flex: none; }
+.owsglobe-ic { display: block; flex: none; width: 18px !important; height: 18px !important; }  /* a page's own svg { width: 100% } must not reach it (the Factbook) */
 .owsglobe[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
 /* the language menu: a list of the languages, each in its own language, under the globe; the current one checked */
 .owslang-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; list-style: none; margin: 0; padding: 4px; min-width: 11em;
@@ -400,7 +400,7 @@ FEEDBACK = """<!-- ows-feedback -->
 <style>
 .owsfb-btn { position: fixed; z-index: 50; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   font: 600 14px system-ui, -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif; color: var(--ows-fab-ink); background: var(--ows-fab-bg); border: 1px solid var(--ows-fab-ink);
-  border-radius: var(--r-ctl, 4px); padding: 8px 14px; min-height: 40px; cursor: pointer; box-shadow: 0 2px 10px var(--ows-shadow); }
+  border-radius: var(--r-ctl, 4px); padding: 0 14px; min-height: var(--ctl, 40px); cursor: pointer; box-shadow: 0 2px 10px var(--ows-shadow); }
 .owsfb-btn:focus-visible, .owsfb button:focus-visible, .owsfb textarea:focus-visible, .owsfb input:focus-visible { outline: 3px solid var(--ows-fab-focus); outline-offset: 2px; }
 .owsfb { position: fixed; z-index: 51; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   width: min(380px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; box-sizing: border-box; padding: 16px;
