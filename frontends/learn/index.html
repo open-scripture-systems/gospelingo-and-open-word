@@ -626,7 +626,7 @@ __COMMON__
   }
   function creditFull() {
     var one = function (b, changes) { return '<p class="lr-small">' + esc(typeof b.full === 'string' ? b.full : B(b.full)) + '. ' + licenceLink(b) + '.</p>' + (changes ? '<p class="lr-small">' + esc(B(b.changes)) + '</p>' : ''); };
-    var links = MX && PAIRS.wfw_credit ? '<p class="lr-small">' + esc(B(PAIRS.wfw_credit)) + ' <a href="https://huggingface.co/datasets/bcv-commons/part-alignments" rel="noopener">bcv-commons</a></p>' : '';  /* the word links of a pair */
+    var links = MX && PAIRS.wfw_credit ? '<p class="lr-small">' + esc(B(PAIRS.wfw_credit)) + ' <a href="../sources/">' + T('sources') + '</a></p>' : '';  /* the word links of a pair */
     return '<div class="lr-credit" data-credit>' + one(DATA.bible, true) + (MX ? one(CUR.help, false) : '') + links + '</div>';
   }
   function hearNote(v) {
