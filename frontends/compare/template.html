@@ -11,7 +11,7 @@ h1 { margin: 0; }
 .lede { margin: 8px 0 0; color: var(--ink-2); max-width: 64ch; }
 .bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin-top: 18px; }
 .bar label.f { display: grid; gap: 2px; font: 500 14px var(--a2-ui); color: var(--ink-2); }
-.wrap select, .nav { font: 500 var(--fs-md) var(--a2-ui); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 10px; min-height: var(--ctl); }
+.wrap select, .nav { font: 500 var(--fs-md) var(--a2-ui); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 4px 10px; min-height: var(--ctl); }
 .nav { cursor: pointer; }
 .nav:disabled { opacity: .45; cursor: not-allowed; }
 .opts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font: 14px var(--a2-ui); color: var(--ink-2); }
@@ -44,30 +44,29 @@ summary { cursor: pointer; font: 500 14px var(--a2-ui); color: var(--ink-2); min
 .tag { display: block; font: 14px var(--mono); color: var(--ink-2); }
 .na { color: var(--ink-2); font-size: 14px; }
 .note { margin-top: 28px; font-size: 14px; color: var(--ink-2); max-width: 80ch; }
-.ows-tool-head select, .ows-tool-head .nav { min-height: var(--tap); border-color: var(--deep-rule); }
-.ows-tool-head .bar label.f, .ows-tool-head .opts, .ows-tool-head .status, .ows-tool-head .sum { color: var(--deep-muted); }
-.ows-tool-head .sum b { color: var(--on-deep); }
-.ows-tool-head .status button { color: var(--on-deep); }
 .card { border-radius: var(--r-lg); }
 .card.target { border-color: var(--signal); box-shadow: inset 4px 0 0 var(--signal); border-width: 1px; }
 /* How different each verse is: a bar per translation beside its percentage, and the chapter at a glance in the head,
    one bar per verse as high as its largest difference (press one to bring the verse into view). */
 .meter { display: inline-block; width: 6em; height: 6px; margin-right: 8px; vertical-align: middle; border-radius: var(--r-pill); background: var(--rule); overflow: hidden; }
 .meter i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
-.glance { display: flex; align-items: flex-end; gap: 3px; height: 72px; margin-top: var(--sp-4); }
+.glance { display: flex; align-items: flex-end; gap: 3px; height: 72px; margin-top: var(--sp-2); }
 .glance button { flex: 1 1 0; max-width: 18px; min-width: 4px; height: 100%; display: flex; align-items: flex-end; padding: 0; margin: 0; background: none; border: 0; border-radius: 2px; cursor: pointer; }
-.glance button i { display: block; width: 100%; min-height: 3px; border-radius: 2px 2px 0 0; background: var(--deep-rule); }
+.glance-key { margin: var(--sp-4) 0 0; font-size: var(--fs-sm); color: var(--ink-2); }
+.glance button i { display: block; width: 100%; min-height: 3px; border-radius: 2px 2px 0 0; background: var(--ink-2); opacity: .45; }
 .glance button.on i { background: var(--signal); }
-.glance button:hover i { background: var(--on-deep); }
+.glance button:hover i { opacity: 1; }
+.glance button.on i { opacity: 1; }
 .peek-scope { display: contents; } /* the verse peek (design/kit.js) is on for every Reader link in this tool */
 </style>
 
 <div class="wrap">
 <div class="peek-scope" data-ows-peek>
   <section class="ows-tool-head" aria-labelledby="h-tool">
-  <p class="kicker">Read and compare</p>
   <h1 id="h-tool">Compare Translations</h1>
-  <p class="lede">See how three open English translations of the New Testament say the same verse, and trace any difference back to the Greek word behind it.</p>
+  <p class="lede">Three open English translations of each verse side by side, traced back to the Greek.</p>
+  </section>
+  <div class="tool-controls">
   <div class="bar">
     <label class="f">Book <select id="book"></select></label>
     <label class="f">Chapter <select id="chap"></select></label>
@@ -81,8 +80,9 @@ summary { cursor: pointer; font: 500 14px var(--a2-ui); color: var(--ink-2); min
   </div>
   <p class="status" id="status" role="status"></p>
   <p class="sum" id="sum"></p>
+  <p class="glance-key" id="glance-key" hidden>Each bar is a verse; the taller it is, the more the translations differ in wording. Click a bar to go to that verse.</p>
   <div class="glance" id="glance" aria-hidden="true"></div>
-  </section>
+  </div>
   <div id="text"></div>
   <p class="note">A free study aid from open data and a work in progress. New Testament only for now, because that is where these translations are aligned to the Greek here. BSB: Berean Standard Bible (public domain). ULT and UST: unfoldingWord Literal and Simplified Texts (CC BY-SA 4.0); their curly braces mark words the translators supplied. Greek: STEPBible TAGNT (CC BY 4.0, Tyndale House Cambridge). Differences are found with the open-source jsdiff library (BSD 3-Clause). For more translations side by side, STEPBible's compare view at stepbible.org covers many more versions. Underlined words are ones not found, in order, in the translation you compare against. The percentage is a rough measure of wording, not of meaning: a simplified translation will score high on purpose, and a high score does not mean a translation is wrong. Not affiliated with any Bible software company.</p>
 </div>
@@ -170,6 +170,7 @@ function render() {
     const known = others.map(o => ds[o].pct).filter(x => x != null);
     return { v, ds, score: known.length ? Math.max(...known) : -1 };
   });
+  $('glance-key').hidden = !verses.length;
   $('glance').innerHTML = verses.map(({ v, score }) => `<button type="button" tabindex="-1" data-v="${v[0]}" title="${esc(book(cur.b).n)} ${cur.c}:${v[0]}"${v[0] === cur.v ? ' class="on"' : ''}><i style="height:${Math.max(4, score)}%"></i></button>`).join('');
   if ($('sortD').checked) verses = verses.slice().sort((a, b) => b.score - a.score);
   $('sum').innerHTML = `In ${esc(book(cur.b).n)} ${cur.c}, compared with the <b>${NAMES[base]}</b>: ` + others.map(o => `<b>${NAMES[o]}</b> averages ${totals[o][1] ? Math.round(totals[o][0] / totals[o][1]) : 0}% different wording`).join(', ') + '.';

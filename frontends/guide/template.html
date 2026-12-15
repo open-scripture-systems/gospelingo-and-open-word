@@ -26,7 +26,7 @@ body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--body);
 h1 { font: 700 var(--fs-h1)/1.1 var(--greek); margin: 0; text-wrap: balance; }
 h2 { font: 700 var(--fs-lg) var(--greek); margin: 0 0 8px; }
 .lede { margin: 6px 0 0; color: var(--ink-2); max-width: 64ch; }
-.label { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-2); }
+.label { font-size: var(--fs-sm); color: var(--ink-2); }
 .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 18px; }
 .wrap select { font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; }
 select:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -45,22 +45,19 @@ select:focus-visible, button:focus-visible { outline: 2px solid var(--focus); ou
 .words { margin-top: 24px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
 .tbl { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14px; }
-th { text-align: left; font: 500 11px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2);
+th { text-align: left; font: 600 var(--fs-sm) var(--body); color: var(--ink-2);
   padding: 6px 8px; border-bottom: 1px solid var(--rule); }
 td { padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 #astatus button { font: inherit; color: var(--accent, inherit); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 tr.vrow a, .vnote a, td.l a { color: var(--accent, inherit); }
 tr.vrow td { font: 600 12px var(--mono); color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); }
-td.g { font: var(--fs-lg) var(--greek); white-space: nowrap; }
+td.g { font: var(--fs-md) var(--greek); white-space: nowrap; }
 td.g small { display: block; font: italic 12.5px var(--greek); color: var(--ink-2); }
 td.l .gk { font-size: 15px; }
-.tag { display: inline-block; font: 600 10.5px var(--body); text-transform: uppercase; letter-spacing: .06em; padding: 1px 6px;
+.tag { display: inline-block; font: 600 var(--fs-sm) var(--body); padding: 1px 6px;
   border-radius: 4px; margin: 2px 4px 0 0; color: var(--ink); background: color-mix(in srgb, var(--k) 18%, var(--sheet)); border: 1px solid var(--k); }
 td.p { font-size: 13px; color: var(--ink-2); }
 .note { margin-top: 28px; font-size: 13px; color: var(--ink-2); max-width: 80ch; }
-.ows-tool-head .row select { min-height: var(--tap); border-color: var(--deep-rule); }
-.ows-tool-head .printbtn { background: transparent; color: var(--on-deep); border-color: var(--deep-rule); }
-.ows-tool-head .printbtn:hover { background: var(--feature-tile); }
 .box, .words { border-radius: var(--r-lg); }
 .box h2, .words h2 { font-family: var(--display); font-weight: 600; }
 /* A rare or repeated word: press it and every place it stands is marked in the table below, the first one brought into view */
@@ -72,7 +69,7 @@ td.p { font-size: 13px; color: var(--ink-2); }
 .trace-out { margin: 0 0 var(--sp-2); min-height: 1.5em; font-size: var(--fs-sm); color: var(--ink-2); }
 tbody tr.is-trace td { background: var(--accent-soft); transition: background-color var(--motion-slow) ease; }
 tbody tr.is-trace td.g { box-shadow: inset 3px 0 0 var(--signal); }
-.printbtn { font: inherit; font-size: 14px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 999px; padding: 8px 16px; min-height: var(--tap); cursor: pointer; }
+.printbtn { font: inherit; font-size: 14px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 16px; min-height: var(--ctl); cursor: pointer; }
 .printhead { display: none; }
 /* The printed study sheet: the passage, what to notice and every word, in black on white, with where it came from. */
 @media print {
@@ -103,9 +100,10 @@ tbody tr.is-trace td.g { box-shadow: inset 3px 0 0 var(--signal); }
 <div class="wrap">
 <div class="peek-scope" data-ows-peek>
   <section class="ows-tool-head" aria-labelledby="h-tool">
-  <p class="kicker">Study a passage</p>
   <h1 id="h-tool">Passage Workbench</h1>
-  <p class="lede">Start a passage with what is worth slowing down for: rare words, words the author repeats, and places where Greek editions read differently. Then every word, in order, with its parse and three open translations.</p>
+  <p class="lede">Rare words, repeated words and edition differences first, then every word with its parse.</p>
+  </section>
+  <div class="tool-controls">
   <div class="row">
     <label class="label" for="psg">Passage</label>
     <select id="psg"></select>
@@ -118,9 +116,9 @@ tbody tr.is-trace td.g { box-shadow: inset 3px 0 0 var(--signal); }
     <select id="afrom" aria-label="From verse" hidden></select>
     <select id="ato" aria-label="To verse" hidden></select>
   </div>
-  <p class="label" id="astatus" role="status" style="text-transform:none;letter-spacing:0;font-size:14px;margin:8px 0 0"></p>
+  <p class="label" id="astatus" role="status" style="margin:8px 0 0"></p>
   <div class="row noprint"><button type="button" class="printbtn" id="print">Print this study sheet</button></div>
-  </section>
+  </div>
   <p class="printhead" id="printhead"></p>
 
   <div class="notice">

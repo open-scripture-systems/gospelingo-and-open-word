@@ -25,7 +25,7 @@ body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--body);
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 h1 { font: 700 var(--fs-h1)/1.1 var(--greek); margin: 0; text-wrap: balance; }
 .lede { margin: 6px 0 0; color: var(--ink-2); max-width: 64ch; }
-.label { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-2); }
+.label { font-size: var(--fs-sm); color: var(--ink-2); }
 .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 18px; }
 .wrap select, .wrap button { font: inherit; color: var(--ink); }
 .wrap select { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; }
@@ -50,7 +50,7 @@ button:focus-visible, select:focus-visible, .w:focus-visible { outline: 2px soli
 .vref a { color: var(--accent, inherit); }
 .w { display: inline-flex; flex-direction: column; align-items: center; padding: 2px 5px 3px; border-radius: 6px; cursor: pointer;
   border-bottom: 3px solid transparent; transition: background-color .15s ease; }
-.w .g { font: var(--fs-lg)/1.3 var(--greek); }
+.w .g { font: var(--fs-md)/1.3 var(--greek); }
 .w .e { font-size: 11.5px; color: var(--ink-2); line-height: 1.2; max-width: 9em; text-align: center; }
 .plain .w .e { display: none; }
 .w.hit { background: color-mix(in srgb, var(--c) 18%, transparent); border-bottom-color: var(--c); }
@@ -63,18 +63,14 @@ button:focus-visible, select:focus-visible, .w:focus-visible { outline: 2px soli
 .card dd { margin: 0; }
 .card .btn { border: 1px solid var(--rule); background: transparent; border-radius: 8px; padding: 6px 10px; cursor: pointer; width: 100%; margin-top: 6px; }
 .note { margin-top: 28px; font-size: 13px; color: var(--ink-2); max-width: 80ch; }
-.ows-tool-head .row select { min-height: var(--tap); border-color: var(--deep-rule); }
-.ows-tool-head .lens { min-height: var(--tap); background: var(--feature-tile); border-color: var(--deep-rule); color: var(--on-deep); }
-.ows-tool-head .lens[aria-pressed="false"] { background: transparent; color: var(--deep-muted); }
-.ows-tool-head .lens .n, .ows-tool-head .lens .x { color: var(--deep-muted); }
-.ows-tool-head .add { min-height: var(--tap); color: var(--on-deep); border-color: var(--deep-rule); }
-.ows-tool-head .builder { color: var(--ink); }
 .text, .card { border-radius: var(--r-lg); }
-/* The passage at a glance (shape()): on the deep navy, a column per verse */
-.shape { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sp-2) 3px; margin-top: var(--sp-5); }
+/* The passage at a glance (shape()), under the text: a column per verse, a square per word */
+.shape-box { margin-top: var(--sp-6); }
+.shape-key { margin: 0 0 var(--sp-3); max-width: 70ch; font-size: var(--fs-sm); color: var(--ink-2); }
+.shape { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sp-2) 3px; }
 .shape .sv { display: grid; grid-auto-rows: 6px; gap: 2px; width: 12px; padding: 3px; margin: 0; min-height: var(--tap); align-content: start; background: none; border: 0; border-radius: 3px; cursor: pointer; }
-.shape .sv:hover { background: var(--feature-tile); }
-.shape .sv i { display: block; width: 6px; height: 6px; border-radius: 1px; background: var(--deep-rule); }
+.shape .sv:hover { background: var(--accent-soft); }
+.shape .sv i { display: block; width: 6px; height: 6px; border-radius: 1px; background: var(--rule); }
 .shape .sv i[style] { background: var(--c); }
 @media (max-width: 600px) { .shape .sv { width: 10px; padding: 2px; } .shape .sv i { width: 6px; } }
 .note a { color: inherit; }
@@ -85,9 +81,10 @@ button:focus-visible, select:focus-visible, .w:focus-visible { outline: 2px soli
 <div class="wrap">
 <div class="peek-scope" data-ows-peek>
   <section class="ows-tool-head" aria-labelledby="h-tool">
-  <p class="kicker">Study a passage</p>
   <h1 id="h-tool">Grammar Lens</h1>
-  <p class="lede">Turn on a lens to color every word that fits it. Commands, aorist verbs, a single word: see the shape of a passage at a glance. Tap any word for its parse. Works for Greek and, on any Old Testament chapter, Hebrew.</p>
+  <p class="lede">Turn on a lens to color every word that fits it. Tap a word for its parse.</p>
+  </section>
+  <div class="tool-controls">
 
   <div class="row">
     <label class="label" for="psg">Passage</label>
@@ -99,20 +96,25 @@ button:focus-visible, select:focus-visible, .w:focus-visible { outline: 2px soli
     <select id="abook" aria-label="Book"></select>
     <select id="achap" aria-label="Chapter"></select>
   </div>
-  <p class="label" id="astatus" role="status" style="text-transform:none;letter-spacing:0;font-size:14px;margin:8px 0 0"></p>
+  <p class="label" id="astatus" role="status" style="margin:8px 0 0"></p>
   <div class="row" id="lenses" aria-label="Lenses"></div>
   <div class="builder" id="builder" hidden>
     <span class="label">New lens</span>
     <span id="bsel"></span>
     <button class="add" id="b-go">Add lens</button>
   </div>
-  <div class="shape" id="shape" aria-hidden="true"></div>
-  </section>
+  </div>
 
   <div class="grid">
     <section class="text" id="text" aria-label="Passage text"></section>
     <aside class="card" id="card" aria-live="polite"><div class="label">Selected word</div><p>Tap a word to see its lemma, gloss and parse.</p></aside>
   </div>
+
+  <section class="shape-box" aria-labelledby="h-shape">
+    <h2 id="h-shape">The passage at a glance</h2>
+    <p class="shape-key">One column for each verse, one square for each word in order. A square takes the color of the first lens that fits it; grey squares fit none. Click a column to go to its verse.</p>
+    <div class="shape" id="shape" aria-hidden="true"></div>
+  </section>
 
   <p class="note">A free study aid from open data. Greek text, lemmas and morphology: STEPBible TAGNT (CC BY 4.0, Tyndale House Cambridge). English under each word: Berean Standard Bible (public domain), shown where it aligns one to one. Hebrew and Aramaic text and parsing: STEPBible TAHOT (CC BY 4.0), with ETCBC morphology read by the OpenScriptures Hebrew morphology code table and STEPBible's own additions to it; any code neither list defines is shown as "other" with the raw code, not guessed. Not affiliated with any Bible software company.</p>
 </div>

@@ -16,8 +16,8 @@ PAGES = [  # (template folder, data file, output folder, replacements)
     ('study', 'lexicon.json', 'study', {}),
     ('study', 'hlexicon.json', 'hstudy', {
         '/*TITLE*/Greek Word Study': 'Hebrew Word Study', '/*H1*/Greek Word Study': 'Hebrew Word Study',
-        '/*LEDE*/Every word of the Greek New Testament: where it appears, the forms it takes, how open English translations carry it, and other Greek words they translate the same way.':
-            'Every word of the Hebrew Old Testament: where it appears, the forms it takes, how open English renderings carry it, and other Hebrew words they translate the same way.',
+        '/*LEDE*/Where a Greek word appears, the forms it takes, and how open translations carry it.':
+            'Where a Hebrew word appears, the forms it takes, and how open translations carry it.',
         '/*PH*/σκηνόω, skenoo, dwell, G4637': 'חֶסֶד, hesed, kindness, H2617',
         '/*SRC*/' + HE_SRC_GREEK: HE_SRC, 'lists other Greek words': 'lists other Hebrew words',
         'Find a word: Greek, English gloss': 'Find a word: Hebrew, English gloss'}),
