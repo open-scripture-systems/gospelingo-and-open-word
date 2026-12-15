@@ -154,9 +154,9 @@ function wordByWord(spec, box) {
     const ws = (row[2] || row[1].map((_, i) => i)).map(one).filter(w => w.g);
     const heb = ws.some(w => /[\u0590-\u05ff]/.test(w.g)), lang = heb ? 'hbo' : 'grc';
     box.dir = heb ? 'rtl' : 'ltr';
-    box.insertAdjacentHTML('beforeend', `<div class="ows-il"><ol class="ows-il-words" translate="no">${ws.map((w, i) =>
-      `<li><button type="button" class="ows-il-w" aria-pressed="false" style="--i:${i}" data-n="${i}"><span class="g" lang="${lang}">${esc(w.g)}</span><span class="e" lang="en" dir="ltr">${esc(w.e || '\u00a0')}</span></button></li>`).join('')}</ol>
-      <div class="ows-il-out" role="status" aria-live="polite" dir="ltr"><p>${heb ? 'Press a Hebrew word to see what it is and where else it stands in this verse.' : 'Press a Greek word to see what it is and where else it stands in this verse.'}</p></div></div>`);
+    box.insertAdjacentHTML('beforeend', `<div class="ows-il" data-ows-pick><ol class="ows-il-words" translate="no">${ws.map((w, i) =>
+      `<li><button type="button" class="ows-il-w" aria-pressed="false" style="--i:${i}" data-n="${i}" data-ows-key="${esc(String(w.s || 'n' + i).slice(0, 5))}"><span class="g" lang="${lang}">${esc(w.g)}</span><span class="e" lang="en" dir="ltr">${esc(w.e || '\u00a0')}</span></button></li>`).join('')}</ol>
+      <div class="ows-il-out" data-ows-out role="status" aria-live="polite" dir="ltr"><p>${heb ? 'Press a Hebrew word to see what it is and where else it stands in this verse.' : 'Press a Greek word to see what it is and where else it stands in this verse.'}</p></div></div>`);
     box.hidden = false;
     const out = box.querySelector('.ows-il-out'), btns = [...box.querySelectorAll('.ows-il-w')];
     box.querySelector('.ows-il-words').addEventListener('click', e => {
