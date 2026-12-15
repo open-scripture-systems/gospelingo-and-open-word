@@ -394,6 +394,9 @@ def main():
             json.dump({'sha': src, 'flags': flags(), 'time': time.strftime('%Y-%m-%d %H:%M %Z'), 'site': STAGE_SITE}, f)
         print('staged %s at %s and every permanent link answers there' % (src[:7], STAGE_SITE))
         return
+    if not names.strip():  # a release of checks or tests only: the live site already has every file (2026-12-15, train 18)
+        print('the live site already matches this build: nothing to push')
+        return
     head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=live, capture_output=True, text=True).stdout.strip()
     run('git', '-c', 'user.name=VadneyK', '-c', 'user.email=VadneyK@users.noreply.github.com', 'commit', '-q', '-m',
         msg, cwd=live)
