@@ -6,7 +6,7 @@
    motion; nothing loops, nothing plays by itself, nothing bounces; nothing is hidden until a script shows it (a section
    that has not risen yet is fully visible), so a page without scripts, a screenshot and a screen reader see everything;
    only transform and opacity move, so nothing shifts the layout. scripts/build_site.py puts this file inline on every
-   page (with the tokens) and in the Study Workspace; MOTION_JS in scripts/site_parts.py runs the reveals. */
+   page (with the tokens) and in the Study Workspace; design/kit.js (KIT_JS in scripts/site_parts.py) runs the reveals. */
 
 /* Page to page: the browser's own cross-document View Transitions (Chrome and Edge 126+, Safari 18.2+). A browser without
    them simply opens the next page, as before. The header bar keeps its place while the page under it changes. */
@@ -16,7 +16,7 @@
   .a2bar { view-transition-name: ows-bar; }
 }
 
-/* A section rises once as it comes into view (MOTION_JS adds .ows-rise-in; the first screen is never animated). */
+/* A section rises once as it comes into view (design/kit.js adds .ows-rise-in to data-ows-rise and the shared parts; the first screen is never animated). */
 .ows-rise-in { animation: ows-rise var(--motion-slow) ease both; }
 /* The larger parts of a band (a product with its picture, the verse to try) come a little further and slower. */
 .ows-product.ows-rise-in, .ows-cols > li.ows-rise-in { animation: ows-lift var(--motion-reveal) cubic-bezier(.2, .7, .2, 1) both; }
@@ -33,6 +33,9 @@
    beside it (WCAG 2.2.2), it stops while it is off screen, and with less motion asked for it does not turn at all. */
 .ows-orbit-turn { animation: ows-turn var(--motion-orbit) linear infinite; will-change: transform; }
 .ows-orbit.is-paused .ows-orbit-turn, .ows-orbit.is-away .ows-orbit-turn { animation-play-state: paused; }
+/* Any loop of the interaction kit (data-ows-loop, design/kit.js) stops while its pause button is pressed or while it is off
+   screen. A page's own loop needs this pause button: motion longer than five seconds must be pausable (WCAG 2.2.2). */
+[data-ows-loop].is-paused, [data-ows-loop].is-paused *, [data-ows-loop].is-away, [data-ows-loop].is-away * { animation-play-state: paused !important; }
 
 /* Pressed: a control gives a little under the finger or the mouse, and comes back. */
 .ows-btn, .ows-choice, .ows-tile, .ows-step, .ows-card, .owslang-btn, .owsbig-btn {

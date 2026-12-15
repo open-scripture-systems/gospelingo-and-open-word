@@ -559,8 +559,10 @@ def main():
         weight = f' About {size / 1e6:.1f} MB to download the first time.' if size > 300000 else ''
         loading = (f'<p class="owsload" id="ows-load" role="status">Loading the data for this tool.{weight}</p>\n'
                    '<noscript><p class="owsload">This tool needs JavaScript turned on. このツールには JavaScript が必要です。</p></noscript>\n')
-        # Styles go before any content so the page never flashes the wrong colors while the data downloads
-        s = (HEAD + TEXT_EARLY + LANG_EARLY + meta(folder, title) + ICON + fonts(home) + head + CHROME_CSS + TOOL_BAR_CSS + (site_parts.RINGMARK_STYLE if folder == 'workshop' else '') + site_parts.MOTION_STYLE + TEXT_CSS +
+        # Styles go before any content so the page never flashes the wrong colors while the data downloads. Every tool page
+        # carries the design system's components (design/components.css, ows- classes only, page rules under .ows-page) so a
+        # tool can use the parts of the other pages (2026-12-15, the study pages' request); the ring mark with a letter is one.
+        s = (HEAD + TEXT_EARLY + LANG_EARLY + meta(folder, title) + ICON + fonts(home) + head + CHROME_CSS + TOOL_BAR_CSS + site_parts.COMPONENTS_STYLE + site_parts.MOTION_STYLE + TEXT_CSS +
              (site_parts.site_bar(home, folder) if folder == 'workshop' else ERROR + site_parts.site_bar(home, folder) + loading) +
              landmark(s[i:]) + site_parts.site_foot(home, by_line(folder), with_ws) + ('' if folder == 'workshop' else FAILSAFE) + TEXT_JS + site_parts.MOTION_JS + LANG_JS.replace('__HOME__', home) +
              site_parts.feedback(folder, preview) + site_parts.updates_banner(home) + '\n</html>\n')

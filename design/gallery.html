@@ -198,8 +198,8 @@
   <div class="demo">
     <div class="ows-horizon">
       <div class="ows-in"><h3 class="ows-call"><span>First line of the call.</span> <span>Second line.</span></h3></div>
-      <div class="ows-orbit" aria-hidden="true"><div class="ows-orbit-turn"><img class="ows-orbit-day" src="../brand/oss-mark.svg" width="640" height="640" alt="" decoding="async"><img class="ows-orbit-night" src="../brand/oss-mark-dark.svg" width="640" height="640" alt="" decoding="async"></div></div>
-      <button type="button" class="ows-orbit-pause" id="g-pause" aria-pressed="false" hidden>Pause the ring</button>
+      <div class="ows-orbit" id="g-orbit" data-ows-loop aria-hidden="true"><div class="ows-orbit-turn"><img class="ows-orbit-day" src="../brand/oss-mark.svg" width="640" height="640" alt="" decoding="async"><img class="ows-orbit-night" src="../brand/oss-mark-dark.svg" width="640" height="640" alt="" decoding="async"></div></div>
+      <button type="button" class="ows-orbit-pause" data-ows-pause="#g-orbit" aria-pressed="false" hidden><span class="ows-on">Pause the ring</span><span class="ows-off">Turn the ring</span></button>
     </div>
   </div>
 
@@ -218,19 +218,19 @@
   <h2 id="interlinear">One verse to try</h2>
   <p>On the deep band: each Greek word is a button with its reading and the English under it. Press one: it is marked, and the other places of the same word are underlined.</p>
   <div class="demo"><div class="ows-band ows-band-deep"><div class="ows-in">
-    <div class="ows-il" id="g-il">
+    <div class="ows-il" id="g-il" data-ows-pick>
       <p class="ows-il-ref">John 1:1, the first words</p>
       <ol class="ows-il-words" translate="no">
-        <li><button type="button" class="ows-il-w" aria-pressed="false" data-s="G1722"><span class="g" lang="grc">Ἐν</span><span class="t">En</span><span class="e">In</span></button></li>
-        <li><button type="button" class="ows-il-w" aria-pressed="false" data-s="G0746"><span class="g" lang="grc">ἀρχῇ</span><span class="t">archē</span><span class="e">the beginning</span></button></li>
-        <li><button type="button" class="ows-il-w" aria-pressed="false" data-s="G1510"><span class="g" lang="grc">ἦν</span><span class="t">ēn</span><span class="e">was</span></button></li>
-        <li><button type="button" class="ows-il-w" aria-pressed="false" data-s="G3588"><span class="g" lang="grc">ὁ</span><span class="t">ho</span><span class="e">the</span></button></li>
-        <li><button type="button" class="ows-il-w" aria-pressed="false" data-s="G3056"><span class="g" lang="grc">Λόγος</span><span class="t">Logos</span><span class="e">Word</span></button></li>
-        <li><button type="button" class="ows-il-w" aria-pressed="false" data-s="G2532"><span class="g" lang="grc">καὶ</span><span class="t">kai</span><span class="e">and</span></button></li>
-        <li><button type="button" class="ows-il-w" aria-pressed="false" data-s="G3588"><span class="g" lang="grc">ὁ</span><span class="t">ho</span><span class="e">the</span></button></li>
-        <li><button type="button" class="ows-il-w" aria-pressed="false" data-s="G3056"><span class="g" lang="grc">Λόγος</span><span class="t">Logos</span><span class="e">Word</span></button></li>
+        <li><button type="button" class="ows-il-w" aria-pressed="false" data-ows-key="G1722"><span class="g" lang="grc">Ἐν</span><span class="t">En</span><span class="e">In</span></button></li>
+        <li><button type="button" class="ows-il-w" aria-pressed="false" data-ows-key="G0746"><span class="g" lang="grc">ἀρχῇ</span><span class="t">archē</span><span class="e">the beginning</span></button></li>
+        <li><button type="button" class="ows-il-w" aria-pressed="false" data-ows-key="G1510"><span class="g" lang="grc">ἦν</span><span class="t">ēn</span><span class="e">was</span></button></li>
+        <li><button type="button" class="ows-il-w" aria-pressed="false" data-ows-key="G3588"><span class="g" lang="grc">ὁ</span><span class="t">ho</span><span class="e">the</span></button></li>
+        <li><button type="button" class="ows-il-w" aria-pressed="false" data-ows-key="G3056"><span class="g" lang="grc">Λόγος</span><span class="t">Logos</span><span class="e">Word</span></button></li>
+        <li><button type="button" class="ows-il-w" aria-pressed="false" data-ows-key="G2532"><span class="g" lang="grc">καὶ</span><span class="t">kai</span><span class="e">and</span></button></li>
+        <li><button type="button" class="ows-il-w" aria-pressed="false" data-ows-key="G3588"><span class="g" lang="grc">ὁ</span><span class="t">ho</span><span class="e">the</span></button></li>
+        <li><button type="button" class="ows-il-w" aria-pressed="false" data-ows-key="G3056"><span class="g" lang="grc">Λόγος</span><span class="t">Logos</span><span class="e">Word</span></button></li>
       </ol>
-      <div class="ows-il-out" role="status" aria-live="polite"><p>Press a Greek word.</p></div>
+      <div class="ows-il-out" data-ows-out role="status" aria-live="polite"><p>Press a Greek word.</p></div>
       <p class="ows-il-src">Greek and English: the Berean interlinear tables and the Berean Standard Bible, public domain.</p>
     </div>
   </div></div></div>
@@ -357,6 +357,23 @@
     <div class="ows-row" style="margin-top: 12px"><a class="ows-btn" href="#feature">Open it</a></div>
   </div>
 
+  <h2 id="kit">Interaction kit</h2>
+  <p>Parts a page turns on with one data attribute, run by one shared script on every page (design/kit.js). Without the script each part is still whole and readable.</p>
+  <h3>Tabs</h3>
+  <div class="demo" data-ows-tabs>
+    <div role="tablist" aria-label="Example tabs"><button type="button" role="tab" id="g-tab-a" aria-controls="g-panel-a" aria-selected="true">Greek</button><button type="button" role="tab" id="g-tab-b" aria-controls="g-panel-b" aria-selected="false">Hebrew</button><button type="button" role="tab" id="g-tab-c" aria-controls="g-panel-c" aria-selected="false">Aramaic</button></div>
+    <div role="tabpanel" id="g-panel-a" aria-labelledby="g-tab-a"><p>The New Testament was written in Greek.</p></div>
+    <div role="tabpanel" id="g-panel-b" aria-labelledby="g-tab-b"><p>Most of the Old Testament was written in Hebrew.</p></div>
+    <div role="tabpanel" id="g-panel-c" aria-labelledby="g-tab-c"><p>A few chapters of Daniel and Ezra were written in Aramaic.</p></div>
+  </div>
+  <h3>Filter</h3>
+  <div class="demo">
+    <label data-ows-filter-box><span>Find a book</span> <input type="search" data-ows-filter="#g-books" autocomplete="off"> <span data-ows-count>5</span></label>
+    <ul id="g-books"><li>Matthew</li><li>Mark</li><li>Luke</li><li>John</li><li>Acts</li></ul>
+  </div>
+  <h3>Progress</h3>
+  <p>The bar fills as it scrolls up the screen.</p>
+  <div class="demo"><div class="ows-progress" data-ows-progress aria-hidden="true"><span style="width: calc(var(--ows-progress, 1) * 100%)"></span></div></div>
   <h2 id="motion">Motion</h2>
   <p>Press and hold a button or a choice: it gives a little. Below, a tile rises as it moves when you press it, and the bar grows. Further down any page, each section rises once as it comes into view, and a marker stroke grows behind a link under a pointer. With less motion asked for in the device settings, none of this moves.</p>
   <p class="ows-ring"><picture><source srcset="../brand/oss-mark-sm-dark.svg" media="(prefers-color-scheme: dark)"><img src="../brand/oss-mark-sm.svg" width="112" height="112" alt="Open Scripture Systems logo"></picture></p>
@@ -373,26 +390,10 @@
     document.getElementById('g-grow').addEventListener('click', function () { var w = parseFloat(bar.style.width); bar.style.width = (w >= 100 ? 20 : w + 20) + '%'; });
     function move(e) { var t = e.target.closest && e.target.closest('.ows-tile'); if (!t) return; (t.parentNode === p ? a : p).appendChild(t); t.focus(); }
     a.addEventListener('click', move); p.addEventListener('click', move);
-    /* the horizon example: the pause button shows only where the ring turns */
-    var pause = document.getElementById('g-pause'), orbit = pause.parentNode.querySelector('.ows-orbit');
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      pause.hidden = false;
-      pause.addEventListener('click', function () {
-        var on = orbit.classList.toggle('is-paused');
-        pause.setAttribute('aria-pressed', on ? 'true' : 'false'); pause.textContent = on ? 'Turn the ring' : 'Pause the ring';
-      });
-    }
-    /* the verse example: pressing a word marks it and the other places of the same word */
-    var il = document.getElementById('g-il'), out = il.querySelector('.ows-il-out p');
-    il.addEventListener('click', function (e) {
-      var w = e.target.closest && e.target.closest('.ows-il-w'); if (!w) return;
-      var all = il.querySelectorAll('.ows-il-w'), n = 0;
-      for (var i = 0; i < all.length; i++) {
-        var same = all[i].getAttribute('data-s') === w.getAttribute('data-s');
-        all[i].setAttribute('aria-pressed', all[i] === w ? 'true' : 'false');
-        all[i].classList.toggle('is-same', same && all[i] !== w); if (same) n++;
-      }
-      out.textContent = w.querySelector('.g').textContent + ' (' + w.querySelector('.t').textContent + '): ' + n + (n === 1 ? ' place' : ' places') + ' in these words.';
+    /* the verse example, on the kit's pick (design/kit.js): this only writes what the pressed word is */
+    document.getElementById('g-il').addEventListener('ows-pick', function (e) {
+      var w = e.detail.item, n = e.detail.count;
+      e.detail.out.querySelector('p').textContent = w.querySelector('.g').textContent + ' (' + w.querySelector('.t').textContent + '): ' + n + (n === 1 ? ' place' : ' places') + ' in these words.';
     });
   })();
   </script>
