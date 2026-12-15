@@ -121,6 +121,7 @@
   "The passage at a glance": "箇所を一目で",
   "One column for each verse, one square for each word in order. A square takes the color of the first lens that fits it; grey squares fit none. Click a column to go to its verse.": "1列が1節、1つの四角が1語で、順番どおりに並んでいます。四角は当てはまる最初のレンズの色になり、灰色はどれにも当てはまりません。列をクリックすると、その節に移ります。",
   "Each bar is a verse; the taller it is, the more the translations differ in wording. Click a bar to go to that verse.": "1本の棒が1節です。高いほど、訳ごとの言い回しの違いが大きいことを示します。棒をクリックすると、その節に移ります。",
+  "No English word for this one": "この語に当たる英語はありません",
   "Word by word": "1語ずつ",
   "Press a Greek word to see what it is and where else it stands in this verse.": "ギリシア語の語を押すと、その語の説明と、この節のほかの箇所が分かります。",
   "Press a Hebrew word to see what it is and where else it stands in this verse.": "ヘブライ語の語を押すと、その語の説明と、この節のほかの箇所が分かります。",

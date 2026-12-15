@@ -151,6 +151,7 @@
   "The passage at a glance": "经文一览",
   "One column for each verse, one square for each word in order. A square takes the color of the first lens that fits it; grey squares fit none. Click a column to go to its verse.": "每一列是一节经文，每个方块是一个词，按顺序排列。方块显示第一个符合它的透镜的颜色；灰色表示都不符合。点一列可跳到该节。",
   "Each bar is a verse; the taller it is, the more the translations differ in wording. Click a bar to go to that verse.": "每根柱子是一节经文；越高表示各译本措辞差异越大。点一根柱子可跳到该节。",
+  "No English word for this one": "这个词没有对应的英文",
   "Word by word": "逐词",
   "Press a Hebrew word to see what it is and where else it stands in this verse.": "按一个希伯来文词，看看它是什么词，以及它在这节经文里还出现在哪里。",
   "Marked in 1 place below.": "已在下面 1 处标出。",
