@@ -190,7 +190,7 @@ function shape(P) {
 function renderText() {
   const P = DATA.passages[state.p], rtl = P.he ? ' dir="rtl"' : '', gl = P.he ? ' lang="he"' : ' lang="grc"';
   $('text').innerHTML = P.verses.map((v, vi) => `<div class="verse"${rtl}><div class="vref" dir="ltr"><a href="../reader/#${v[0].replace(/[ :]/g, '.')}">${esc(v[0])}</a></div>` +
-    v[1].map((w, wi) => `<span class="w" tabindex="0" role="button" data-v="${vi}" data-w="${wi}"><span class="g"${gl}>${esc(w[0])}</span> <span class="e" dir="ltr">${esc(w[3] || w[2])}</span></span>`).join('') + '</div>').join('');
+    v[1].map((w, wi) => `<span class="w" tabindex="0" role="button" data-v="${vi}" data-w="${wi}"><span class="g"${gl}>${esc(w[0])}</span> <span class="e" dir="ltr" lang="en">${esc(w[3] || w[2])}</span></span>`).join('') + '</div>').join('');
   $('text').querySelectorAll('.w').forEach(el => {
     const pick = () => select(+el.dataset.v, +el.dataset.w);
     el.addEventListener('click', pick);

@@ -67,6 +67,28 @@ Larger text is the reader's choice, kept on this device for the whole site. It g
 quarter and a tool or product by 15 percent (`--ows-big-zoom`), so a tool's panes still fit. No page opens in larger
 text unless the reader chose it.
 
+## What real tools measure (2026-12-15)
+
+Measured in headless Chromium on 2026-12-15 (computed sizes of the first header, its first link, the first h1, the
+median paragraph over 40 characters and the median one-line control), at 1280 and 790 pixels. Logos web and the Linear
+app need a sign-in, so Biblia (Faithlife's public web reader, the makers of Logos) and Linear's docs stand in for them.
+A dash is a size the page did not expose (STEPBible draws its reader in one app frame; YouVersion's and Linear's
+"header" is a full-height sidebar).
+
+| Tool | Header 1280 / 790 | Links | Title (h1) | Body | Controls |
+|---|---|---|---|---|---|
+| GitHub (repository page) | 68 / 52 | 14 | 32 | 16 | 30 / 32 |
+| Biblia (Faithlife) | 53 / 53 | 18 | 28 | 19 (the Bible text) | 38 |
+| Blue Letter Bible | 31 / 153 (menus open in rows) | 11 to 13 | 14 | 12 to 13 | 23 / 35 |
+| YouVersion web | sidebar / 72 | 13 | 39 | 14 | 56 (round icon buttons) |
+| Linear docs | sidebar | 16 | 40 | 14 | 32 |
+| STEPBible | none | none | none | none | 26 |
+| This site's Reader on staging before this change | 58 / 93 (two rows) | 17 | 32 / 24 | 14 | 40 |
+
+What the tree takes from it: a working header of about 52 pixels with 14 pixel links and 32 pixel buttons (GitHub); a
+tool's title at 20 to 24 pixels and its body at 15 to 16 (between GitHub and Linear; the Bible text itself may read
+larger, as Biblia's does); controls of 32 to 36 pixels (GitHub, Linear); a landing page keeps its display type.
+
 ## Principles
 
 1. **The reader first, in every language of the site.** Every page works in English and Japanese, and in larger text,

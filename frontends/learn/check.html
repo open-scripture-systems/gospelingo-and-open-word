@@ -107,7 +107,7 @@ __COMMON__
 window.owsLearn.ready('../', function () {
   'use strict';
   var C = window.owsLearn, JA = C.JA, esc = C.esc, B = C.B;
-  /* this page's own words come in English and Japanese; in any other language of the menu their English is marked as English */
+  /* this page's own words come in two languages; in any other language of the menu their English is marked as English */
   function EB(x) { return JA ? esc(B(x)) : '<span lang="en">' + esc(B(x)) + '</span>'; }
   var DATA = JSON.parse(document.getElementById('lc-data').textContent), LNG = DATA.language, TL = ' lang="' + LNG.code + '"';
   var S = {

@@ -244,13 +244,13 @@ function render(b, stay) {
   shown = {};
   $('text').innerHTML = `<h2 class="ch">${esc(b.n === 'Psalms' ? 'Psalm' : b.n)} ${cur.c}</h2>` + data.v.map(([v, rows, order]) => {
     // a heading may carry a numeric character reference from the source (Psalm 119: "&#1488; ALEPH"): show the letter
-    const head = data.h[v] ? `<h2>${esc(String(data.h[v]).replace(/&#(\d+);/g, (m, n) => ' ' + String.fromCodePoint(+n)).replace(/\s+/g, ' '))}</h2>` : '';
+    const head = data.h[v] ? `<h2 lang="en">${esc(String(data.h[v]).replace(/&#(\d+);/g, (m, n) => ' ' + String.fromCodePoint(+n)).replace(/\s+/g, ' '))}</h2>` : '';
     // original order: every word of the Greek or Hebrew verse in its own order; a word with no English of its own shows a dot
     const list = shown[v] = ord && order ? order.map(o => typeof o === 'number' ? rows[o] : [''].concat(o)) : rows;
     // which English-order row each shown word is (the same in both lines), so the two can be lit together
     const rowOf = i => ord && order ? (typeof order[i] === 'number' ? order[i] : -1) : i;
     const eline = ord && order ? `<p class="eline" dir="ltr" lang="en">${rows.map((w, r) => w[0] ? `<span class="ew" data-v="${v}" data-r="${r}">${esc(w[0])}</span>` : '').filter(Boolean).join(' ')}</p>` : '';
-    const words = list.map((w, i) => `<button class="w" type="button" aria-pressed="false" data-v="${v}" data-i="${i}" data-r="${rowOf(i)}"${w[4] ? ` data-ows-key="${esc(w[4])}"` : ''}><span class="e" dir="ltr">${w[0] ? esc(w[0]) : '·'}</span> <span class="o" lang="${lang}"${dir}>${esc(w[1])}</span> <span class="t" dir="ltr">${esc(w[2])}</span></button>`).join('');
+    const words = list.map((w, i) => `<button class="w" type="button" aria-pressed="false" data-v="${v}" data-i="${i}" data-r="${rowOf(i)}"${w[4] ? ` data-ows-key="${esc(w[4])}"` : ''}><span class="e" dir="ltr" lang="en">${w[0] ? esc(w[0]) : '·'}</span> <span class="o" lang="${lang}"${dir}>${esc(w[1])}</span> <span class="t" dir="ltr">${esc(w[2])}</span></button>`).join('');
     return `${head}<div class="verse${v === cur.v ? ' target' : ''}" id="v${v}"${ord ? dir : ''}><a class="vn" href="#${cur.b}.${cur.c}.${v}" aria-label="Verse ${v}">${v}</a>${words}${eline}</div>`;
   }).join('');
   closeDetail();
