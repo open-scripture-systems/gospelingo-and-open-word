@@ -176,8 +176,8 @@ td.gk { font-size: var(--fs-md); }
     <div class="stack">
       <section class="box" id="sensebox" aria-labelledby="h-sense" hidden><h2 id="h-sense">Senses</h2><div class="label" id="sensesub">by meaning, with how often each occurs</div>
         <ul class="senses" id="senses" lang="en"></ul>
-        <p class="lexcredit" id="sensecredit-g">UBS Dictionary of New Testament Greek, © United Bible Societies, 2023. Adapted from Semantic Dictionary of Biblical Greek: © United Bible Societies 2018-2023, which is adapted from Greek-English Lexicon of the New Testament: Based on Semantic Domains, Eds. J P Louw, Eugene Albert Nida © United Bible Societies 1988, 1989. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, from <a href="https://github.com/ubsicap/ubs-open-license">ubs-open-license</a>. Shown here: domain, definition, glosses and the number of references; the comments are left out.</p>
-        <p class="lexcredit" id="sensecredit-h" hidden>UBS Dictionary of Biblical Hebrew © United Bible Societies, 2026. Adapted from Semantic Dictionary of Biblical Hebrew © 2000-2026 United Bible Societies. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, from <a href="https://github.com/ubsicap/ubs-open-license">ubs-open-license</a>. Shown here: domain, definition, glosses and the number of references; the comments are left out.</p>
+        <p class="lexcredit" id="sensecredit-g" lang="en">UBS Dictionary of New Testament Greek, © United Bible Societies, 2023. Adapted from Semantic Dictionary of Biblical Greek: © United Bible Societies 2018-2023, which is adapted from Greek-English Lexicon of the New Testament: Based on Semantic Domains, Eds. J P Louw, Eugene Albert Nida © United Bible Societies 1988, 1989. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, from <a href="https://github.com/ubsicap/ubs-open-license">ubs-open-license</a>. Shown here: domain, definition, glosses and the number of references; the comments are left out.</p>
+        <p class="lexcredit" id="sensecredit-h" lang="en" hidden>UBS Dictionary of Biblical Hebrew © United Bible Societies, 2026. Adapted from Semantic Dictionary of Biblical Hebrew © 2000-2026 United Bible Societies. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, from <a href="https://github.com/ubsicap/ubs-open-license">ubs-open-license</a>. Shown here: domain, definition, glosses and the number of references; the comments are left out.</p>
       </section>
       <section class="box" id="lexbox" aria-labelledby="h-lex" hidden><h2 id="h-lex">Lexicon</h2><div class="label" id="lexsub">Abbott-Smith, in English</div>
         <div class="lex" id="lex" lang="en"></div>
@@ -309,21 +309,21 @@ function paint(k) {
   if (wheel) $('wlink').innerHTML = `<a href="../wheel/#${k}/${wheel}">See every occurrence of this word side by side in the Word Wheel</a>`;
   try { localStorage.setItem(STORE, k); } catch (e) {}
   const [lem, gloss, occ, by, forms, rings, same, cls, relation, kin, root] = L[k];
-  $('head').innerHTML = `<h2 class="big">${esc(lem)}</h2><span class="gl">${esc(gloss)}</span><span class="num">${k} · ${occ.length}× in ${HE ? 'the Old Testament' : 'the NT'}</span>` +
+  $('head').innerHTML = `<h2 class="big">${esc(lem)}</h2><span class="gl" lang="en">${esc(gloss)}</span><span class="num">${k} · ${occ.length}× in ${HE ? 'the Old Testament' : 'the NT'}</span>` +
     (cls && wordClass(cls) ? `<span class="num parse">${esc(wordClass(cls))}</span>` : '');
   // Hebrew page: what STEPBible ties this entry to, and the other entries of the same word
-  const jump = (o, extra) => `<button type="button" data-k="${o}"><span class="gk" lang="he">${esc(IDX[o][0])}</span> ${esc(IDX[o][1])}${extra || ''}</button>`;
+  const jump = (o, extra) => `<button type="button" data-k="${o}"><span class="gk" lang="he">${esc(IDX[o][0])}</span> <span lang="en">${esc(IDX[o][1])}</span>${extra || ''}</button>`;
   const rel = relation && IDX[relation[1]] && WREL[relation[0]];
   $('wrel').hidden = !rel;
   $('wrel').innerHTML = rel ? `<span>${rel}</span> ${jump(relation[1], ` (${relation[1]})`)}` : '';
   const kins = (kin || []).filter(([o]) => IDX[o]);
   $('kinbox').hidden = !kins.length;
-  $('kin').innerHTML = kins.map(([o, lang]) => `<li><button data-k="${o}"><span><span class="gk" lang="he" style="font-size:var(--fs-md)">${esc(IDX[o][0])}</span> ${esc(IDX[o][1])}${lang === 'A' ? ' <span class="num parse">Aramaic</span>' : ''}</span><span class="num">${IDX[o][2]}×</span></button></li>`).join('');
+  $('kin').innerHTML = kins.map(([o, lang]) => `<li><button data-k="${o}"><span><span class="gk" lang="he" style="font-size:var(--fs-md)">${esc(IDX[o][0])}</span> <span lang="en">${esc(IDX[o][1])}</span>${lang === 'A' ? ' <span class="num parse">Aramaic</span>' : ''}</span><span class="num">${IDX[o][2]}×</span></button></li>`).join('');
   // Hebrew page: the other words filed under the same root (a noun and its verb, for example), each with its part of speech
   const roots = (root && root[1] || []).filter(([o]) => IDX[o]);
   $('rootbox').hidden = !roots.length;
   $('rootline').innerHTML = roots.length ? `<span class="label">Root</span> <span class="gk" lang="he" style="font-size:var(--fs-md);font-weight:700">${esc(root[0])}</span>` : '';
-  $('roots').innerHTML = roots.map(([o, pos]) => `<li><button data-k="${o}"><span><span class="gk" lang="he" style="font-size:var(--fs-md)">${esc(IDX[o][0])}</span> ${esc(IDX[o][1])} <span class="num parse">${esc(pos)}</span></span><span class="num">${IDX[o][2]}×</span></button></li>`).join('');
+  $('roots').innerHTML = roots.map(([o, pos]) => `<li><button data-k="${o}"><span><span class="gk" lang="he" style="font-size:var(--fs-md)">${esc(IDX[o][0])}</span> <span lang="en">${esc(IDX[o][1])}</span> <span class="num parse">${esc(pos)}</span></span><span class="num">${IDX[o][2]}×</span></button></li>`).join('');
   document.querySelectorAll('#wrel button, #kin button, #roots button').forEach(b => b.onclick = () => { show(b.dataset.k); scrollTo({ top: 0, behavior: 'smooth' }); });
   // senses (UBS dictionaries, CC BY-SA 4.0, their own files beside the page: ubs/<first three characters>.json)
   senseBox(k);
@@ -355,7 +355,7 @@ function paint(k) {
   // same
   const main = rings.BSB[0][0];
   $('same-sub').textContent = main ? `other words the BSB renders “${main}”` : 'no BSB rendering to compare';
-  $('same').innerHTML = same.length ? same.filter(([o]) => IDX[o]).map(([o, n]) => `<li><button data-k="${o}"><span><span class="gk" style="font-size:var(--fs-md)">${esc(IDX[o][0])}</span> ${esc(IDX[o][1])}</span><span class="num">${n} of ${IDX[o][2]}</span></button></li>`).join('') : '<li class="num">none found</li>';
+  $('same').innerHTML = same.length ? same.filter(([o]) => IDX[o]).map(([o, n]) => `<li><button data-k="${o}"><span><span class="gk" style="font-size:var(--fs-md)">${esc(IDX[o][0])}</span> <span lang="en">${esc(IDX[o][1])}</span></span><span class="num">${n} of ${IDX[o][2]}</span></button></li>`).join('') : '<li class="num">none found</li>';
   $('same').querySelectorAll('button').forEach(b => b.onclick = () => { show(b.dataset.k); scrollTo({ top: 0, behavior: 'smooth' }); });
   drawRings();
   showJa(k);
@@ -520,7 +520,7 @@ function noResult(v) {
 function renderRes() {
   const ul = $('res');
   ul.hidden = !hits.length; $('q').setAttribute('aria-expanded', String(!!hits.length));
-  ul.innerHTML = hits.map((k, i) => `<li role="option" id="o${i}" aria-selected="${i === hi}" data-k="${k}"><span><span class="gk" style="font-size:var(--fs-md)">${esc(IDX[k][0])}</span> ${esc(IDX[k][1])}</span><span class="num">${k} · ${IDX[k][2]}×</span></li>`).join('');
+  ul.innerHTML = hits.map((k, i) => `<li role="option" id="o${i}" aria-selected="${i === hi}" data-k="${k}"><span><span class="gk" style="font-size:var(--fs-md)">${esc(IDX[k][0])}</span> <span lang="en">${esc(IDX[k][1])}</span></span><span class="num">${k} · ${IDX[k][2]}×</span></li>`).join('');
   ul.querySelectorAll('li').forEach(li => li.onmousedown = e => { e.preventDefault(); choose(li.dataset.k); });
 }
 function choose(k) { hits = []; renderRes(); $('q').value = ''; noResult(''); show(k); }

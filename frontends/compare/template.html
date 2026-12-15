@@ -157,7 +157,7 @@ function greekList(words, v) {
   const rows = words.map(w => {
     const gk = w[1] ? `<a href="../word-study/#${esc(w[1])}" lang="grc">${esc(w[0])}</a>` : `<span lang="grc">${esc(w[0])}</span>`;
     const dd = i => w[i] ? esc(w[i]) : '<span class="na">not aligned</span>';
-    return `<div class="row${w[5] ? ' diff' : ''}"><div class="gk">${gk}${w[5] ? '<span class="tag">translated differently</span>' : ''}</div><dl><dt>BSB</dt><dd>${dd(2)}</dd><dt>ULT</dt><dd>${dd(3)}</dd><dt>UST</dt><dd>${dd(4)}</dd></dl></div>`;
+    return `<div class="row${w[5] ? ' diff' : ''}"><div class="gk">${gk}${w[5] ? '<span class="tag">translated differently</span>' : ''}</div><dl><dt>BSB</dt><dd lang="en">${dd(2)}</dd><dt>ULT</dt><dd lang="en">${dd(3)}</dd><dt>UST</dt><dd lang="en">${dd(4)}</dd></dl></div>`;
   }).join('');
   return `<details${v === cur.v ? ' open' : ''}><summary>Through the Greek: ${diff} of ${words.length} words translated differently</summary><div class="list">${rows}</div></details>`;
 }
@@ -177,9 +177,9 @@ function render() {
   $('text').innerHTML = verses.map(({ v, ds }) => {
     const lines = [1, 2, 3].map(t => {
       if (!v[t]) return `<div class="tr"><span class="who" title="${FULL[NAMES[t]]}">${NAMES[t]}</span><span class="na">Not in this translation's text.</span></div>`;
-      if (t === base) return `<div class="tr"><span class="who" title="${FULL[NAMES[t]]}">${NAMES[t]}</span><span>${esc(v[t])}</span></div>`;
+      if (t === base) return `<div class="tr"><span class="who" title="${FULL[NAMES[t]]}">${NAMES[t]}</span><span lang="en">${esc(v[t])}</span></div>`;
       const d = ds[t];
-      return `<div class="tr"><span class="who" title="${FULL[NAMES[t]]}">${NAMES[t]}</span><span>${d.pct == null ? esc(v[t]) : marked(d)}</span>${d.pct == null ? '' : `<span class="pct"><span class="meter" aria-hidden="true"><i style="width:${Math.max(2, d.pct)}%"></i></span>${d.pct}% different wording</span>`}</div>`;
+      return `<div class="tr"><span class="who" title="${FULL[NAMES[t]]}">${NAMES[t]}</span><span lang="en">${d.pct == null ? esc(v[t]) : marked(d)}</span>${d.pct == null ? '' : `<span class="pct"><span class="meter" aria-hidden="true"><i style="width:${Math.max(2, d.pct)}%"></i></span>${d.pct}% different wording</span>`}</div>`;
     }).join('');
     return `<article class="card${v[0] === cur.v ? ' target' : ''}" id="v${v[0]}"><a class="ref" href="../reader/#${cur.b}.${cur.c}.${v[0]}" aria-label="${esc(book(cur.b).n)} ${cur.c}:${v[0]}, open in the Interlinear Reader">${esc(book(cur.b).n)} ${cur.c}:${v[0]}</a>${lines}${greekList(v[4], v[0])}</article>`;
   }).join('');

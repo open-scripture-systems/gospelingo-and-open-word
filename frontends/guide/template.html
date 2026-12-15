@@ -156,8 +156,8 @@ let VIEW = null;  // a verse range cut from the loaded chapter, or null for the 
 function render() { (window.OWS ? OWS.swap : f => f())(paint); }
 function paint() {
   const g = VIEW || DATA[cur];
-  $('rare').innerHTML = g.rare.length ? g.rare.map(x => `<li><button type="button" class="trace" aria-pressed="false" data-l="${esc(x.lemma)}"><span><span class="gk">${esc(x.lemma)}</span> ${esc(x.gloss)}</span><span class="num">${x.nt_count}× NT</span></button></li>`).join('') : '<li class="empty">None in this passage.</li>';
-  $('rep').innerHTML = g.repeated.length ? g.repeated.map(x => `<li><button type="button" class="trace" aria-pressed="false" data-l="${esc(x.lemma)}"><span><span class="gk">${esc(x.lemma)}</span> ${esc(x.gloss)}</span><span class="num">${x.passage_count}× here</span></button></li>`).join('') : '<li class="empty">No content word appears 3 times.</li>';
+  $('rare').innerHTML = g.rare.length ? g.rare.map(x => `<li><button type="button" class="trace" aria-pressed="false" data-l="${esc(x.lemma)}"><span><span class="gk">${esc(x.lemma)}</span> <span lang="en">${esc(x.gloss)}</span></span><span class="num">${x.nt_count}× NT</span></button></li>`).join('') : '<li class="empty">None in this passage.</li>';
+  $('rep').innerHTML = g.repeated.length ? g.repeated.map(x => `<li><button type="button" class="trace" aria-pressed="false" data-l="${esc(x.lemma)}"><span><span class="gk">${esc(x.lemma)}</span> <span lang="en">${esc(x.gloss)}</span></span><span class="num">${x.passage_count}× here</span></button></li>`).join('') : '<li class="empty">No content word appears 3 times.</li>';
   $('var').innerHTML = g.textual_notes.length ? g.textual_notes.map(n => `<li class="vnote"><span class="num">${rlink(n.ref)}</span>${esc(n.text)}</li>`).join('') : '<li class="empty">All eight editions agree here.</li>';
   const rows = [];
   g.verses.forEach(v => {
@@ -167,9 +167,9 @@ function paint() {
         (w.passage_count >= 3 && ['noun', 'verb', 'adjective'].includes(w.morph.pos) ? `<span class="tag" style="--k:var(--rep)">${w.passage_count}× here</span>` : '') +
         (w.not_in.length || w.instead ? '<span class="tag" style="--k:var(--var)">editions</span>' : '');
       rows.push(`<tr data-l="${esc(w.lemma)}"><td class="g">${esc(w.greek)}<small>${esc(w.translit)}</small></td>` +
-        `<td class="l">${/^G\d/.test(w.strongs || '') ? `<a class="gk" href="../word-study/#${esc(w.strongs)}">${esc(w.lemma)}</a>` : `<span class="gk">${esc(w.lemma)}</span>`} <span class="num">${esc(w.strongs)} · ${w.nt_count}× NT</span><br>${esc(w.lex_gloss)} ${tags}</td>` +
+        `<td class="l">${/^G\d/.test(w.strongs || '') ? `<a class="gk" href="../word-study/#${esc(w.strongs)}">${esc(w.lemma)}</a>` : `<span class="gk">${esc(w.lemma)}</span>`} <span class="num">${esc(w.strongs)} · ${w.nt_count}× NT</span><br><span lang="en">${esc(w.lex_gloss)}</span> ${tags}</td>` +
         `<td class="p">${esc(parse(w.morph))}</td>` +
-        ['BSB', 'ULT', 'UST'].map(k => `<td>${w.renderings[k] ? esc(w.renderings[k]) : '<span class="label">not aligned</span>'}</td>`).join('') + '</tr>');
+        ['BSB', 'ULT', 'UST'].map(k => `<td>${w.renderings[k] ? `<span lang="en">${esc(w.renderings[k])}</span>` : '<span class="label">not aligned</span>'}</td>`).join('') + '</tr>');
     });
   });
   $('tbl').tBodies[0].innerHTML = rows.join('');
