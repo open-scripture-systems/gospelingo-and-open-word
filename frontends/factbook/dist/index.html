@@ -133,6 +133,7 @@ button.who:hover { background: var(--accent-soft); }
 .card svg { display: block; width: 100%; height: auto; overflow: visible; }
 .plot .pt { fill: var(--ink-2); opacity: .4; cursor: pointer; transition: opacity var(--motion-fast) ease; }
 .plot .pt:hover { opacity: .6; }
+.plot .hit { fill: transparent; cursor: pointer; }
 .plot .co { fill: var(--place); stroke: var(--sheet); stroke-width: 2; cursor: pointer; transform-box: fill-box; transform-origin: center;
   animation: fb-pop var(--motion-slow) cubic-bezier(.2, .7, .2, 1) both; }
 .plot .me { fill: var(--mark-hit); stroke: var(--ink); stroke-width: 2; }
@@ -265,7 +266,7 @@ function show(i, keepBook) {
     ${PLACES.length ? `<div class="part" data-ows-rise><h2>${k === 'place' ? 'Places' : 'Places named in the same verses'}</h2>
       <div class="mapbar"><p class="label">${coPlaces.length ? 'Larger dots share more verses. Point at a dot for its name, press it to open it.' : 'No places are named in the same verses.'}</p>
         <div class="views" role="group" aria-label="Map view">${[['fit', 'These places'], ['near', 'Galilee and Judea'], ['all', 'Whole region']].map(([v, t]) => `<button type="button" data-view="${v}" aria-pressed="${v === view}">${t}</button>`).join('')}</div></div>
-      <div class="plotbox"><svg id="plot" class="plot" role="group" aria-label="${esc(coPlaces.slice(0, 12).map(c => E[c[0]][0]).join(', ') || name)}"></svg><span class="tip" id="tip" hidden></span></div>
+      <div class="plotbox"><svg id="plot" class="plot" role="group" aria-label="${esc(coPlaces.slice(0, 12).map(c => E[c[0]][0]).join(', ') || name)}"></svg><span class="tip" id="tip" lang="en" hidden></span></div>
       <ul class="key" aria-label="Map key">${coPlaces.length ? `<li><svg viewBox="0 0 44 18" aria-hidden="true"><circle class="co" cx="6" cy="9" r="4"/><circle class="co" cx="17" cy="9" r="6"/><circle class="co" cx="34" cy="9" r="8.5"/></svg>Named in the same verses: size is the verses shared</li>` : ''}${E[i][5] != null ? `<li><svg viewBox="0 0 18 18" aria-hidden="true"><circle class="me" cx="9" cy="9" r="6.5"/></svg>${esc(name)}</li>` : ''}<li><svg viewBox="0 0 18 18" aria-hidden="true"><circle class="pt" cx="9" cy="9" r="3.5"/></svg>Other New Testament places</li></ul></div>` : ''}
     <div class="part" data-ows-rise><h2 id="every">Every mention</h2><ul class="refs" id="refs" tabindex="0" aria-labelledby="every"></ul></div>`;
   drawRefs();
@@ -324,7 +325,8 @@ function drawPlot(i, co) {
   // drawn at the width it is shown at (up to 720), so the names keep their size on a phone
   const W = Math.round(Math.max(320, Math.min(720, svg.parentNode.clientWidth || 720))), H = Math.round(W * (W < 520 ? .9 : .61));
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const k = Math.cos((a0 + a1) / 2 * Math.PI / 180), s = Math.min(W / ((o1 - o0) * k || 1), H / (a1 - a0 || 1));
+  // P keeps the outer dots and their names off the edge of the box
+  const P = 18, k = Math.cos((a0 + a1) / 2 * Math.PI / 180), s = Math.min((W - 2 * P) / ((o1 - o0) * k || 1), (H - 2 * P) / (a1 - a0 || 1));
   // the frame grows to fill the box, so the land runs to the edges
   const cx = (o0 + o1) / 2, cy = (a0 + a1) / 2;
   o0 = cx - W / 2 / (k * s); o1 = cx + W / 2 / (k * s); a0 = cy - H / 2 / s; a1 = cy + H / 2 / s;
@@ -340,20 +342,24 @@ function drawPlot(i, co) {
   }
   const near = new Map(co), top = co.length ? co[0][1] : 1, tip = $('tip');
   const radius = n => 4.5 + 12 * Math.sqrt(n / top);
-  const pin = (c, j) => {
-    const n = near.get(j);
-    c.setAttribute('tabindex', '0'); c.setAttribute('role', 'button'); c.setAttribute('aria-label', E[j][0] + (n ? ', ' + n : ''));
-    c.addEventListener('click', () => show(j));
+  // Each dot gets a wider see-through ring to catch a finger (a grey dot is 7px). Only the places named with this
+  // entry are in the tab order; the grey ones stay one tap away without making a keyboard user step through all 140.
+  const pin = (c, j, inTab) => {
+    const n = near.get(j), hit = el('circle', { cx: c.getAttribute('cx'), cy: c.getAttribute('cy'), r: Math.max(+c.getAttribute('r') + 5, 11), class: 'hit', 'aria-hidden': 'true' }, null);
+    svg.insertBefore(hit, c);
+    c.setAttribute('tabindex', inTab ? '0' : '-1'); c.setAttribute('role', 'button'); c.setAttribute('aria-label', E[j][0] + (n ? ', ' + n : ''));
+    c.addEventListener('click', () => show(j)); hit.addEventListener('click', () => show(j));
     c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(j); } });
-    const on = () => { const r = svg.getBoundingClientRect(), f = r.width / W; tip.hidden = false; tip.textContent = E[j][0] + (n ? ' · ' + n : '');
+    const on = () => { const r = svg.getBoundingClientRect(), f = r.width / W; tip.hidden = false; tip.textContent = E[j][0] + (n ? ', ' + n : '');
       tip.style.left = (+c.getAttribute('cx') * f) + 'px'; tip.style.top = (+c.getAttribute('cy') * f) + 'px'; };
-    c.addEventListener('pointerenter', on); c.addEventListener('focus', on);
-    c.addEventListener('pointerleave', () => tip.hidden = true); c.addEventListener('blur', () => tip.hidden = true);
+    c.addEventListener('pointerenter', on); c.addEventListener('focus', on); hit.addEventListener('pointerenter', on);
+    c.addEventListener('pointerleave', () => tip.hidden = true); hit.addEventListener('pointerleave', () => tip.hidden = true); c.addEventListener('blur', () => tip.hidden = true);
   };
   // Labels: this place first, then the places named with it by verses shared, then the regions, each kept clear of
   // the ones already placed (a box per label, measured in the drawing's units).
   const boxes = [], fits = b => b[0] >= 2 && b[2] <= W - 2 && b[1] >= 2 && b[3] <= H - 2 && !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-  const labels = el('g', {}, null), wide = 7.4;
+  // place names are TIPNR's English names (no translated name list yet), so they are marked English
+  const labels = el('g', { lang: 'en' }, null), wide = 7.4;
   const label = (px, py, r, text, cls) => {
     const w = text.length * wide, h = 16;
     for (const [dx, anchor] of [[r + 5, 'start'], [-(r + 5), 'end']]) {
@@ -367,12 +373,12 @@ function drawPlot(i, co) {
     }
     return false;
   };
-  PLACES.filter(j => !near.has(j) && j !== i && inside(j)).forEach(j => pin(el('circle', { cx: x(E[j][6]), cy: y(E[j][5]), r: 3.5, class: 'pt' }, svg), j));
+  PLACES.filter(j => !near.has(j) && j !== i && inside(j)).forEach(j => pin(el('circle', { cx: x(E[j][6]), cy: y(E[j][5]), r: 3.5, class: 'pt' }, svg), j, false));
   co.slice().reverse().forEach(([j, n], q) => {
     if (E[j][5] == null || !inside(j, 1)) return;
-    const c = el('circle', { cx: x(E[j][6]), cy: y(E[j][5]), r: radius(n).toFixed(1), class: 'co', style: `animation-delay:${Math.min(q, 30) * 18}ms` }, svg); pin(c, j);
+    const c = el('circle', { cx: x(E[j][6]), cy: y(E[j][5]), r: radius(n).toFixed(1), class: 'co', style: `animation-delay:${Math.min(q, 30) * 18}ms` }, svg); pin(c, j, true);
   });
-  if (E[i][5] != null && inside(i)) { const c = el('circle', { cx: x(E[i][6]), cy: y(E[i][5]), r: 8, class: 'me' }, svg); pin(c, i); }
+  if (E[i][5] != null && inside(i)) { const c = el('circle', { cx: x(E[i][6]), cy: y(E[i][5]), r: 8, class: 'me' }, svg); pin(c, i, true); }
   // the dots themselves are taken, so no label covers one
   [...svg.querySelectorAll('.co, .me')].forEach(c => { const r = +c.getAttribute('r'), cx0 = +c.getAttribute('cx'), cy0 = +c.getAttribute('cy'); boxes.push([cx0 - r, cy0 - r, cx0 + r, cy0 + r]); });
   if (E[i][5] != null && inside(i)) label(x(E[i][6]), y(E[i][5]), 8, E[i][0]);
