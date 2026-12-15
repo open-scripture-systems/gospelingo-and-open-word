@@ -26,6 +26,11 @@ class Tiers(unittest.TestCase):
         self.assertIn('--ctl: 34px', tool)
         self.assertIn('--ows-big-zoom: 1.15', tool)
 
+    def test_the_shared_tool_chrome_sizes_h1_from_the_tier(self):
+        src = open(os.path.join(ROOT, 'scripts', 'build_site.py'), encoding='utf8').read()
+        self.assertIn('h1 { font-size: var(--fs-h1) !important', src)
+        self.assertNotIn('clamp(30px, 5vw, 46px) !important', src)
+
     @unittest.skipUnless(os.path.exists(os.path.join(SITE, 'index.html')), 'needs the built site (make pages)')
     def test_every_built_page_names_one_tier(self):
         seen = {}
@@ -45,7 +50,8 @@ class Tiers(unittest.TestCase):
             self.assertEqual(s.count('charset='), 1, rel)
             seen[rel] = tiers[0]
         self.assertEqual(seen['index.html'], 'landing')
-        self.assertEqual(seen[os.path.join('workspace', 'index.html')], 'product')
+        if os.path.join('workspace', 'index.html') in seen:  # a build with --no-workspace has none
+            self.assertEqual(seen[os.path.join('workspace', 'index.html')], 'product')
         self.assertEqual(seen[os.path.join('word-study', 'index.html')], 'tool')
         self.assertEqual(seen[os.path.join('sources', 'index.html')], 'project')
         # no page fell through to the default: each built folder is named in the map

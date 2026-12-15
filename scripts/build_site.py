@@ -48,7 +48,7 @@ CHROME_CSS = site_parts.TOKENS_STYLE + site_parts.CHROME_STYLE + """
 <style>
 body { font-family: var(--body); }
 h1, h2 { font-family: var(--display) !important; font-weight: 650 !important; letter-spacing: -0.01em; }
-h1 { font-size: clamp(30px, 5vw, 46px) !important; line-height: 1.05 !important; }
+h1 { font-size: var(--fs-h1) !important; line-height: 1.1 !important; }  /* from the page's tier (design/tiers/) */
 .panel, .box, .text, .words, .card, .cond { border-radius: var(--r-md) !important; }
 .label, .eyebrow, th { font-family: var(--a2-ui) !important; }
 /* The loading line sits over the top padding of the page instead of in the flow, so the page does not jump up when it
