@@ -609,3 +609,16 @@ html.owsbig.romaji .rm { font-size: 12px; }
   .pane { animation: none; }
   .rail button.item:active, .rail a.item:active, .seg button:active, .chips button:active, .dv-tab:active, .vc button.vc-o:active { transform: none; }
 }
+
+/* A laptop window (721 to 900 pixels): the top bar stays one row, as every working header does (design/chrome.css,
+   "The working header"): the layout menu keeps its own width, the search takes what is left, the language and
+   larger-text buttons stay last. Under 721 pixels the two rows above apply. */
+@media (min-width: 721px) and (max-width: 900px) {
+  .top { flex-wrap: nowrap; }
+  .top::after { display: none; }
+  .lay { flex: 0 1 auto; }
+  .lay .ows-select { width: auto; max-width: 11em; }
+  #cmd { flex: 1 1 0; min-width: 120px; }
+  .chap #chLabel { max-width: 12vw; }
+  .wsctl { order: 6; }
+}
