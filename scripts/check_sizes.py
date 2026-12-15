@@ -1,5 +1,5 @@
 """The page gate of the design system's tree (design/README.md, "The tree"): every built page that is not a landing page is
-opened in headless Chromium at 1280 and 390 pixels with larger text off, and fails when it is bigger than its tier allows.
+opened in headless Chromium at 1280, 790 and 390 pixels with larger text off, and fails when it is bigger than its tier allows.
 
 The group's owner, 2026-12-15, on tool pages that opened like landing pages: "Bro, text is way too big. What is going on
 here? It's way too confusing." So a page fails when, with larger text off:
@@ -7,7 +7,9 @@ here? It's way too confusing." So a page fails when, with larger text off:
     Hebrew, with their accents and vowel points, over 18 px),
   - an h1 is over its tier's largest h1 (tool 24 px, product 28 px, project 36 px),
   - a one-line control (button, select, text field) is taller than its tier's control height (tool 34 px, product 40 px,
-    project 44 px; a product on a phone 44 px), with 2 px for borders.
+    project 44 px; a product on a phone 44 px), with 2 px for borders,
+  - the header is over 60 px tall from 721 px up, its links over 14 px, or its language and larger-text buttons over
+    32 px (design/chrome.css, "The working header").
 A landing page, or a page that only sends the browser on to one, is not checked.
 Every page loads in every language of the menu (English, Japanese, Spanish, Chinese; the group's owner, 2026-12-15: "make
 them all work in all languages"), and in Japanese, Spanish and Chinese a page fails when visible text is still English
@@ -42,6 +44,8 @@ LIMITS = {  # tier: (running text, h1, control)
 SLACK_TEXT, SLACK_H1, SLACK_CTL = 0.5, 0.5, 2
 # The design system's own page shows the sizes of every tier on purpose (a specimen sheet), so it is not checked.
 EXEMPT = ('design',)
+# The working header on every page that is not a landing page (design/chrome.css): one row from 721 pixels up.
+HEADER_MAX, NAV_MAX, HEADER_BTN_MAX = 60, 14, 32
 ORIGINAL = 18  # Greek and Hebrew with their accents and vowel points read at up to 18 px
 
 MEASURE = r"""
@@ -54,6 +58,9 @@ MEASURE = r"""
     const p = el.parentElement; return (p && p !== document.body ? (p.id ? '#' + p.id : p.tagName.toLowerCase() + (p.classList[0] ? '.' + p.classList[0] : '')) + ' > ' : '') + s; };
   const words = el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 1);
   const out = { tier, text: [], h1: [], ctl: [] };
+  const bar = document.querySelector('body > header'), nav = document.querySelector('.a2links a'), hb = [...document.querySelectorAll('.a2bar .owsglobe, .a2bar .owsbig-btn')];
+  out.head = { h: bar ? Math.round(bar.getBoundingClientRect().height) : 0, nav: nav ? parseFloat(getComputedStyle(nav).fontSize) : 0,
+    btn: Math.max(0, ...hb.map(b => Math.round(b.getBoundingClientRect().height))) };
   for (const el of document.body.querySelectorAll('*')) {
     if (!seen(el)) continue;
     const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize);
@@ -157,7 +164,7 @@ def launch(pw):
         return pw.chromium.launch(executable_path=str(shells[-1]), args=['--mute-audio'])
 
 
-def check(site, only=(), widths=(1280, 390), langs=('en', 'ja', 'es', 'zh'), narrow=('en', 'ja')):
+def check(site, only=(), widths=(1280, 790, 390), langs=('en', 'ja', 'es', 'zh'), narrow=('en', 'ja')):
     from playwright.sync_api import sync_playwright
 
     class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -173,13 +180,13 @@ def check(site, only=(), widths=(1280, 390), langs=('en', 'ja', 'es', 'zh'), nar
         for w in widths:
             ctx = browser.new_context(viewport={'width': w, 'height': 900})
             ctx.route('https://**/*', lambda r: r.abort())  # nothing from outside the built site during a test
-            # every language at the widest width; the phone width in English and Japanese (the layout is the same in all)
-            todo = [(rel, lang) for rel in pages(site, only, ('en',), landing=bool(axe)) for lang in langs if w >= 1000 or lang in narrow]
+            # every language at 1280 and 790 (a laptop window); the phone width in English and Japanese
+            todo = [(rel, lang) for rel in pages(site, only, ('en',), landing=bool(axe)) for lang in langs if w >= 700 or lang in narrow]
             for rel, lang in todo:
                 page = ctx.new_page()
                 try:
                     # each page in each language of the menu, as the menu opens it (the language layer, ?lang=)
-                    page.goto(base + rel + ('' if lang == 'en' else '?lang=' + lang), wait_until='load', timeout=30000)
+                    page.goto(base + rel + '?lang=' + lang, wait_until='load', timeout=30000)  # always named: the menu's choice is kept per site
                     page.wait_for_timeout(500)
                     m = page.evaluate(MEASURE)
                     page.wait_for_timeout(300 if lang == 'en' else 700)
@@ -206,6 +213,13 @@ def check(site, only=(), widths=(1280, 390), langs=('en', 'ja', 'es', 'zh'), nar
                 if m['tier'] == 'product' and w <= 600:
                     ctl_max = 44  # a product is used on a phone like an app: 44 pixel touch targets
                 where = '%s @%d %s [%s]' % ('/' + rel, w, lang, m['tier'])
+                hd = m['head']
+                if hd['h'] and w > 720 and hd['h'] > HEADER_MAX:
+                    problems.append('%s: header %dpx tall > %dpx' % (where, hd['h'], HEADER_MAX))
+                if hd['nav'] > NAV_MAX + SLACK_TEXT:
+                    problems.append('%s: header links %gpx > %dpx' % (where, hd['nav'], NAV_MAX))
+                if hd['btn'] > HEADER_BTN_MAX + SLACK_CTL:
+                    problems.append('%s: language and larger-text buttons %dpx > %dpx' % (where, hd['btn'], HEADER_BTN_MAX))
                 bad = [t for t in m['text'] if t[1] > (ORIGINAL if t[2] else text_max) + SLACK_TEXT]
                 if bad:
                     worst = max(bad, key=lambda t: t[1])
@@ -227,7 +241,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('site', nargs='?', default=str(ROOT / 'site'))
     ap.add_argument('--only', default='')
-    ap.add_argument('--widths', default='1280,390')
+    ap.add_argument('--widths', default='1280,790,390')
     ap.add_argument('--langs', default='en,ja,es,zh')
     ap.add_argument('--narrow-langs', default='en,ja')
     ap.add_argument('--json', action='store_true')
