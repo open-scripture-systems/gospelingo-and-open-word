@@ -130,6 +130,10 @@ const COL = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)'];
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const strip = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// Book names in the page language: the site's translator rewrites <option> text with its own book names, so a hidden
+// list of options gives the translated name without a second copy of the names here.
+const BN = b => { const o = document.querySelector(`#bknames option[data-b="${b}"]`); return (o && o.textContent) || NAMES[b]; };
+document.body.insertAdjacentHTML('beforeend', `<datalist id="bknames">${Object.entries(NAMES).map(([k, v]) => `<option data-b="${k}">${v}</option>`).join('')}</datalist>`);
 const ref = n => `${NAMES[D.books[Math.floor(n / 1e6)]]} ${Math.floor(n / 1e3) % 1e3}:${n % 1e3}`;
 // Two builds share this page. The single-file build has every verse in D.verses. The website build has the word and
 // name counts (D.lc, D.ec) and loads the verses one book at a time from data/<book>.json, searching what has arrived.
@@ -248,7 +252,7 @@ function run() {
   $('charts').hidden = !res.length;
   const used = D.books.map((b, i) => [b, by[i], i]).filter(x => x[1]), max = Math.max(1, ...used.map(x => x[1])), bars = $('bars');
   bars.classList.toggle('picked', BOOK >= 0);
-  bars.innerHTML = used.map(([b, n, i]) => `<li><button type="button" data-b="${i}" aria-pressed="${i === BOOK}" title="${esc(NAMES[b])}"><span class="sr">${esc(NAMES[b])}</span><span aria-hidden="true">${esc(b)}</span><span class="track" aria-hidden="true"><span class="fill" style="--f:0" data-f="${Math.max(0.02, n / max).toFixed(3)}"></span></span><span class="n">${n}</span></button></li>`).join('');
+  bars.innerHTML = used.map(([b, n, i]) => `<li><button type="button" data-b="${i}" aria-pressed="${i === BOOK}" title="${esc(BN(b))}"><span class="sr">${esc(BN(b))}</span><span class="code" aria-hidden="true">${esc(b)}</span><span class="track" aria-hidden="true"><span class="fill" style="--f:0" data-f="${Math.max(0.02, n / max).toFixed(3)}"></span></span><span class="n">${n}</span></button></li>`).join('');
   // the bars grow to their length after they are drawn (a transform, so nothing else moves; none with less motion asked for)
   requestAnimationFrame(() => requestAnimationFrame(() => bars.querySelectorAll('.fill').forEach(f => f.style.setProperty('--f', f.dataset.f))));
   bars.querySelectorAll('button').forEach(b => b.onclick = () => {
@@ -266,7 +270,7 @@ function run() {
 // The verses (of the pressed book only, when a bar is pressed), each with the Greek word that met each condition
 function renderVerses() {
   const all = window.__res || [], cs = window.__cs || [], res = BOOK < 0 ? all : all.filter(([v]) => Math.floor(v[0] / 1e6) === BOOK);
-  $('vbook').textContent = BOOK < 0 ? '' : NAMES[D.books[BOOK]];
+  $('vbook').textContent = BOOK < 0 ? '' : BN(D.books[BOOK]);
   $('allbooks').hidden = BOOK < 0;
   $('verses').innerHTML = res.slice(0, shown).map(([v, found]) => {
     const hits = found.map((k, ci) => `<li style="--k:${COL[conds.indexOf(cs[ci]) % 4]}"><span class="gk" lang="grc">${esc(D.lemmas[v[2][k]][1])}</span></li>`).join('');
