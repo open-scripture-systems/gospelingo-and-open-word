@@ -22,13 +22,15 @@ class Analytics(unittest.TestCase):
             stub = os.path.join(tmp, 'b', 'index.html')
             os.makedirs(os.path.dirname(page)); os.makedirs(os.path.dirname(stub))
             open(page, 'w').write('<!doctype html><html><head></head><body><p>x</p></body></html>')
+            bare = os.path.join(tmp, 'c', 'index.html'); os.makedirs(os.path.dirname(bare))
+            open(bare, 'w').write('<!doctype html><html lang="en"><title>c</title><p>no closing tags')
             open(stub, 'w').write('<!doctype html><html><head><script>location.replace("../a/")</script></head><body></body></html>')
             yv = os.path.join(tmp, 'reader', 'index.html'); os.makedirs(os.path.dirname(yv))
             open(yv, 'w').write('<!doctype html><html><head><script src="../yv/yv.js"></script></head><body><p>x</p></body></html>')
             real = site_parts.analytics_token
             site_parts.analytics_token = lambda: 'abc123'
             try:
-                self.assertEqual(site_parts.add_beacon(tmp), 1)
+                self.assertEqual(site_parts.add_beacon(tmp), 2)
                 self.assertEqual(site_parts.add_beacon(tmp), 0)  # a second build pass adds nothing
             finally:
                 site_parts.analytics_token = real
@@ -36,6 +38,7 @@ class Analytics(unittest.TestCase):
             self.assertEqual(s.count('static.cloudflareinsights.com/beacon.min.js'), 1)
             self.assertIn('data-cf-beacon=\'{"token": "abc123"}\'></script>\n</body>', s)
             self.assertNotIn('cloudflareinsights', open(stub).read())
+            self.assertEqual(open(bare).read().count('beacon.min.js'), 1)
             self.assertNotIn('cloudflareinsights', open(yv).read())  # no analytics where YouVersion text is shown
 
     @unittest.skipUnless(os.path.isdir(SITE), 'needs the built site (make pages)')
@@ -47,7 +50,7 @@ class Analytics(unittest.TestCase):
             for name in files:
                 if name.endswith('.html'):
                     s = open(os.path.join(d, name), encoding='utf8').read()
-                    if '</body>' in s and not ('location.replace(' in s[:3000] and len(s) < 4000) and site_parts.YV_SCRIPT not in s and s.count('beacon.min.js') != 1:
+                    if '<html' in s[:500].lower() and not ('location.replace(' in s[:3000] and len(s) < 4000) and site_parts.YV_SCRIPT not in s and s.count('beacon.min.js') != 1:
                         missing.append(os.path.relpath(os.path.join(d, name), SITE))
         self.assertFalse(missing, missing[:10])
         reader = open(os.path.join(SITE, 'reader', 'index.html'), encoding='utf8').read()

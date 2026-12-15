@@ -1042,10 +1042,16 @@ def add_beacon(site_dir):
             path = os.path.join(d, name)
             with open(path, encoding='utf8') as f:
                 page = f.read()
-            if 'location.replace(' in page[:3000] and len(page) < 4000 or 'cloudflareinsights' in page or '</body>' not in page \
-                    or YV_SCRIPT in page:
+            if 'location.replace(' in page[:3000] and len(page) < 4000 or 'cloudflareinsights' in page or YV_SCRIPT in page \
+                    or '<html' not in page[:500].lower():
                 continue
-            i = page.rindex('</body>')
+            # before </body>, or </html>, or at the end: several pages leave out the optional closing tags
+            low = page.lower()
+            i = low.rfind('</body>')
+            if i < 0:
+                i = low.rfind('</html>')
+            if i < 0:
+                i = len(page.rstrip())
             with open(path, 'w', encoding='utf8') as f:
                 f.write(page[:i] + tag + '\n' + page[i:])
             n += 1
