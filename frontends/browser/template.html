@@ -38,11 +38,11 @@ html:lang(ja) :is(h1, h2), html.owsja :is(h1, h2) { font-family: var(--display),
 .cond .gram > summary { display: inline-flex; font: 600 var(--fs-sm) var(--font-ui); color: var(--ink-2); }
 .cond .gram .ows-count { margin-left: var(--sp-1); min-width: 22px; padding: 0 6px; border-radius: var(--r-pill); background: var(--k); color: var(--sheet); text-align: center; }
 .cond .gsel { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-2); margin-top: var(--sp-2); }
-.cond .x { width: var(--tap); height: var(--tap); border: 0; border-radius: var(--r-ctl); background: none; color: var(--ink-2); font-size: 22px; line-height: 1; cursor: pointer; align-self: start; }
+.cond .x { width: var(--tap); height: var(--tap); border: 0; border-radius: var(--r-ctl); background: none; color: var(--ink-2); font-size: var(--fs-lg); line-height: 1; cursor: pointer; align-self: start; }
 .cond .x:hover { background: var(--accent-soft); color: var(--ink); }
 .pick { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); padding: 0 var(--sp-1) 0 var(--sp-3); border-radius: var(--r-pill); background: var(--sheet); border: 2px solid var(--k); font-weight: 600; }
 .pick .gk { font-size: 1.15em; }
-.pick button { border: 0; background: none; color: var(--ink-2); cursor: pointer; padding: 0; min-width: 36px; min-height: 36px; border-radius: var(--r-pill); font-size: 18px; }
+.pick button { border: 0; background: none; color: var(--ink-2); cursor: pointer; padding: 0; min-width: var(--ctl); min-height: var(--ctl); border-radius: var(--r-pill); font-size: var(--fs-md); }
 .pick button:hover { background: var(--accent-soft); color: var(--ink); }
 .drop { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); list-style: none; margin: 0; padding: var(--sp-1); background: var(--sheet);
   border: 1px solid var(--field-line); border-radius: var(--r-md); box-shadow: 0 8px 24px var(--ows-shadow); max-height: 300px; overflow: auto; }
@@ -59,7 +59,7 @@ html:lang(ja) :is(h1, h2), html.owsja :is(h1, h2) { font-family: var(--display),
 #lstatus:empty { display: none; }
 #lstatus button { font: inherit; color: var(--on-deep); background: none; border: 0; padding: 0; min-height: var(--tap); text-decoration: underline; cursor: pointer; }
 .summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-4); }
-.summary .big { font: 600 clamp(48px, 7vw, 88px)/1 var(--display); letter-spacing: var(--track-display); font-variant-numeric: tabular-nums; border-bottom: 4px solid var(--signal); }
+.summary .big { font: 600 calc(var(--fs-h1) * 1.6)/1 var(--display); letter-spacing: var(--track-display); font-variant-numeric: tabular-nums; border-bottom: 4px solid var(--signal); }
 .summary .num { font-size: var(--fs-lede); white-space: normal; }
 .summary .none { flex-basis: 100%; margin: var(--sp-2) 0 0; color: var(--on-deep); }
 .grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--sp-6) clamp(24px, 5vw, 64px); margin-top: var(--sp-6); }
