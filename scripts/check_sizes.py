@@ -94,7 +94,8 @@ LEFTOVER = r"""
     const t = n.textContent.replace(/\s+/g, ' ').trim(), el = n.parentElement;
     if (t.length < 12 || !el || el.closest(skip)) continue;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') continue;
-    const words = t.match(/[A-Za-z]+/g) || [], stops = new Set(words.filter(w => STOP.test(w)).map(w => w.toLowerCase()));
+    // whole words in any script, so Spanish "así" is not read as English "as"; a licence name (CC BY 4.0) is not prose
+    const words = (t.replace(/CC[ -]BY(-SA)?[ -]?[0-9.]*/g, ' ').match(/\p{L}+/gu) || []).filter(w => /^[A-Za-z]+$/.test(w)), stops = new Set(words.filter(w => STOP.test(w)).map(w => w.toLowerCase()));
     // English prose: several English function words, at least one word in five, mostly in sentence case. A title or a
     // name (most words capitalised: "UBS Dictionary of Biblical Hebrew") is not prose; Spanish with a credit in it is not.
     const caps = words.filter(w => /^[A-Z]/.test(w)).length, sw = words.filter(w => STOP.test(w)).length;
