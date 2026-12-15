@@ -14,7 +14,8 @@
 body { background: var(--paper); color: var(--ink); font: var(--fs-base)/1.6 var(--body); }
 .wrap { max-width: var(--page-max); margin: 0 auto; padding-block: var(--sp-6) var(--sp-8);
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1 { font: 650 var(--fs-h1)/var(--lh-display) var(--display); letter-spacing: var(--track-display); margin: 0; max-width: 18ch; }
+h1 { font: 650 var(--fs-h1)/var(--lh-display) var(--display); letter-spacing: var(--track-display); margin: 0; max-width: none; text-wrap: balance; }
+h1:lang(ja) { word-break: auto-phrase; }
 h2 { font: 650 var(--fs-h3)/1.2 var(--display); margin: 0 0 var(--sp-3); }
 .lede { margin: var(--sp-4) 0 0; color: var(--ink-2); max-width: var(--measure); font-size: var(--fs-md); }
 .label { font: 600 var(--fs-sm)/1.4 var(--font-ui); color: var(--ink-2); }
@@ -64,7 +65,7 @@ button, input { font: inherit; color: inherit; }
 .title .big { font: 650 var(--fs-h2)/var(--lh-tight) var(--display); letter-spacing: var(--track-display); }
 .kind { color: var(--k); border-color: var(--k); }
 .hero { display: flex; align-items: baseline; gap: var(--sp-2); }
-.hero b { font: 650 var(--fs-xl)/1 var(--display); font-variant-numeric: tabular-nums; }
+.hero b { font: 650 var(--fs-md)/1 var(--display); font-variant-numeric: tabular-nums; }
 .brief { font: italic var(--fs-md)/1.5 var(--greek); color: var(--ink-2); margin: 0; }
 .short { margin: 0; max-width: var(--measure); }
 .gnames { margin: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); align-items: baseline; }
@@ -96,8 +97,8 @@ button, input { font: inherit; color: inherit; }
 
 /* Family: parents above, the person with brothers, sisters and spouse, children below. */
 .fam { display: grid; gap: var(--sp-2); }
-.fam-row { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: var(--sp-3); align-items: center; }
-.fam-row > .label { text-align: right; }
+.fam-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-3); align-items: center; }
+.fam-row > .label { text-align: left; }
 .fam-row ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .fam-self { font-weight: 650; }
 .who { display: inline-flex; align-items: center; gap: 6px; min-height: var(--ctl); padding: 2px 10px; border: 1px solid var(--rule); border-radius: var(--r-ctl); background: var(--sheet); }
@@ -142,10 +143,11 @@ button.who:hover { background: var(--accent-soft); }
 @keyframes fb-pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: none; } }
 .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--paper); font: 600 var(--fs-sm)/1.3 var(--font-ui); padding: 4px 8px; border-radius: var(--r-sm); white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); }
 
-.refs { font: var(--fs-sm)/1.7 var(--mono); color: var(--ink-2); max-height: 20em; overflow: auto; margin: 0; padding: 0; list-style: none; }
+.refs { font: var(--fs-sm)/1.7 var(--body); color: var(--ink-2); max-height: 20em; overflow: auto; margin: 0; padding: 0; list-style: none; }
 .refs li { padding: var(--sp-1) 0; border-bottom: 1px solid var(--rule); }
 .refs b { font: 600 var(--fs-sm) var(--body); color: var(--ink); margin-right: var(--sp-2); }
-.refs a { color: var(--accent); }
+.refs a { color: var(--accent); text-decoration: none; }
+.refs a:hover, .refs a:focus-visible { text-decoration: underline; }
 .showall { min-height: var(--ctl); padding: 0 var(--ctl-pad); border: 1px solid var(--field-line); border-radius: var(--r-ctl); background: var(--sheet); cursor: pointer; margin-left: var(--sp-2); position: relative; }
 .showall::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, var(--tap)); height: max(100%, var(--tap)); transform: translate(-50%, -50%); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -155,7 +157,7 @@ button.who:hover { background: var(--accent-soft); }
 </style>
 
 <div class="wrap">
-  <h1>New Testament People and Places</h1>
+  <h1>New Testament people and places</h1>
   <p class="lede">The people, places and things the New Testament names, each with a short description, family links, and every verse where the Greek text names them.</p>
   <ul class="kinds" id="kinds" aria-label="Show"></ul>
   <div class="grid">
@@ -203,7 +205,7 @@ function matches(q) {
 }
 function renderKinds(ids) {
   const n = { all: ids.length, person: 0, place: 0, other: 0 }; ids.forEach(i => n[E[i][1]]++);
-  $('kinds').innerHTML = ['all', 'person', 'place', 'other'].map(k => `<li><button type="button" aria-pressed="${k === kind}" data-k="${k}" style="--k:var(--${k === 'all' ? 'ink' : k})"><b>${n[k]}</b><span>${k === 'all' ? '' : '<i class="dot" style="--k:var(--' + k + ')"></i>'}<span>${k === 'all' ? 'All' : KIND[k]}</span></span></button></li>`).join('');
+  $('kinds').innerHTML = ['all', 'person', 'place', 'other'].map(k => `<li><button type="button" aria-pressed="${k === kind}" data-k="${k}" style="--k:var(--${k === 'all' ? 'ink' : k})"><b>${n[k]}</b><span>${k === 'all' ? '' : '<i class="dot" style="--k:var(--' + k + ')"></i>'}<span class="label">${k === 'all' ? 'All' : KIND[k]}</span></span></button></li>`).join('');
 }
 $('kinds').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { kind = b.dataset.k; renderList(); } });
 function renderList() {
@@ -259,7 +261,7 @@ function show(i, keepBook) {
     </div>
     <div class="part" data-ows-rise><h2>Where the NT names ${esc(name)}</h2>
       <ul class="strip" id="strip" data-ows-size="display" style="--k:var(--${k})">${B.map((b, j) => `<li><button type="button" data-b="${j}" aria-pressed="false" ${by[j] ? '' : 'disabled'} aria-label="${b} ${NAMES[b]}: ${by[j]}"><span class="col"><span class="bar" style="--h:0" data-h="${(by[j] / max).toFixed(3)}"></span></span><span class="c" aria-hidden="true">${b}</span></button></li>`).join('')}</ul>
-      <ul class="groups" aria-hidden="true"><li>Gospels</li><li>Acts</li><li>Paul's letters</li><li>Other letters</li><li>Rev</li></ul>
+      <ul class="groups" aria-hidden="true"><li class="label">Gospels</li><li class="label">Acts</li><li>Paul's letters</li><li>Other letters</li><li class="label">Rev</li></ul>
       <p class="readout" id="readout"><span>Press a book to list only its mentions.</span></p></div>
     ${fam}
     ${coPeople.length ? `<div class="part" data-ows-rise><h2>Named in the same verses</h2><ul class="with">${coPeople.map(([j, n]) => `<li><button type="button" class="who" data-go="${j}"><span class="dot" style="--k:var(--${E[j][1]})"></span>${esc(E[j][0])}<span class="num">${n}</span></button></li>`).join('')}</ul></div>` : ''}
