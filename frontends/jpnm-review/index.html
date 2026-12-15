@@ -146,9 +146,9 @@ textarea.jp{font-size:1rem}
       <div class="tbl" tabindex="0"><table>
         <tr><th>Part</th><th>Example</th><th>What it tells you</th></tr>
         <tr><td>The word</td><td class="gr">ἀποστέλλω</td><td>As written in the Greek text.</td></tr>
-        <tr><td>Sound</td><td><i>apostellō</i></td><td>How to say it. ō is a long o.</td></tr>
+        <tr><td class="label">Sound</td><td><i lang="grc-Latn">apostellō</i></td><td>How to say it. ō is a long o.</td></tr>
         <tr><td>Strong's number</td><td>G649</td><td>A dictionary number. The same number means the same dictionary word, whatever ending it has.</td></tr>
-        <tr><td>Grammar code</td><td>V-PAI-1S</td><td>Verb, Present, Active, Indicative, 1st person Singular: "I send". Tap any word on a card and the code is spelled out.</td></tr>
+        <tr><td>Grammar code</td><td translate="no">V-PAI-1S</td><td>Verb, Present, Active, Indicative, 1st person Singular: "I send". Tap any word on a card and the code is spelled out.</td></tr>
       </table></div>
     </section>
     <section>
@@ -266,7 +266,7 @@ function glossed(text,map){
     out.push(text.slice(last,m.index));
     out.push(el("span",{cls:"gr",text:m[0]}));
     var g=map&&map[m[0]];
-    if(g&&g.en) out.push(el("span",{cls:"en",text:" ‘"+g.en+"’"}));
+    if(g&&g.en) out.push(el("span",{cls:"en",lang:"en",text:" ‘"+g.en+"’"}));
     last=re.lastIndex;
   }
   out.push(text.slice(last));
@@ -306,7 +306,7 @@ function steps(r){
     el("p",{text:"Tap a yellow word below. Its meaning and grammar are spelled out, with the closest Japanese form. Ask: does the Japanese say what this word says?"})])]));
   // 4. other translations
   ol.appendChild(el("li",null,[el("div",null,[el("h3",{text:"Compare with other translations"}),
-    el("p",null,[el("span",{cls:"muted",text:"WEB (eBible's English, mostly Byzantine): "}),r.web||"none"]),
+    el("p",null,[el("span",{cls:"muted",text:"WEB (eBible's English, mostly Byzantine): "}),el("span",{lang:"en",text:r.web||"none"})]),
     el("p",{cls:"jp"},[el("span",{cls:"muted",text:"口語訳 (critical text): "}),r.kougo||"none"]),
     el("p",{cls:"muted",text:"If the WEB reads like the current Japanese, send the row as a question instead of a correction."})])]));
   // 5. your call
@@ -323,7 +323,7 @@ function interlinear(r){
     if(!w.byz&&!w.na) return;
     var cls="w"+(cited.indexOf(w.s)>=0?" cite":"")+(w.byz&&!w.na?" byz":"")+(w.na&&!w.byz?" na":"");
     var b=el("button",{cls:cls,type:"button","aria-pressed":"false",title:w.na&&!w.byz?"Only in the critical text, not in the Byzantine":w.byz&&!w.na?"Only in the Byzantine":""},[
-      el("span",{cls:"g",text:w.g.replace(/¶/g,"")}),el("span",{cls:"t",text:w.tr||""}),el("span",{cls:"e",text:(w.gl||"").replace(/[<>]/g,"")}),(w.na&&!w.byz)?el("span",{cls:"sr",text:", only in the critical text"}):(w.byz&&!w.na)?el("span",{cls:"sr",text:", only in the Byzantine"}):null]);
+      el("span",{cls:"g",text:w.g.replace(/¶/g,"")}),el("span",{cls:"t",lang:"grc-Latn",text:w.tr||""}),el("span",{cls:"e",lang:"en",text:(w.gl||"").replace(/[<>]/g,"")}),(w.na&&!w.byz)?el("span",{cls:"sr",text:", only in the critical text"}):(w.byz&&!w.na)?el("span",{cls:"sr",text:", only in the Byzantine"}):null]);
     b.addEventListener("click",function(){
       if(current) current.setAttribute("aria-pressed","false");
       if(current===b){current=null;detail.hidden=true;return}
@@ -332,7 +332,8 @@ function interlinear(r){
       var t=el("table");
       [["Dictionary form",w.lem],["Meaning",w.lg],["In this verse",enOf(w)],["Strong's","G"+w.s],["How common",w.n?"used "+w.n+" times in the New Testament":""],["Grammar code",w.m]].concat(decode(w.m))
         .concat([["In which text",w.byz&&w.na?"both texts":w.byz?"Byzantine only":"critical text only"]])
-        .concat(w.var?[["Other reading",w.var]]:[]).forEach(function(p){if(p[1])t.appendChild(el("tr",null,[el("td",{text:p[0]}),el("td",{text:p[1]})]))});
+        .concat(w.var?[["Other reading",w.var]]:[])/* the labels and the which-text and how-common values are interface words; the rest is English data */
+        .forEach(function(p){if(p[1])t.appendChild(el("tr",null,[el("td",{cls:"label",text:p[0]}),/^(In which text|How common)$/.test(p[0])?el("td",{text:p[1]}):el("td",{lang:"en",text:p[1]})]))});
       detail.appendChild(el("div",{cls:"big",text:w.g.replace(/¶/g,"")}));
       detail.appendChild(t);
       detail.appendChild(el("p",null,[el("a",{href:wsLink(w.s),target:"_blank",rel:"noopener",text:"Open the full Word Study entry for G"+w.s}),
@@ -347,7 +348,7 @@ function interlinear(r){
     el("div",{cls:"legend"},[el("span",{cls:"lc",text:"named in the reason"}),el("span",{cls:"lb",text:"only in the Byzantine (the Freedom Bible's master text)"}),el("span",{cls:"ln"},[el("s",{text:"crossed out"}),": only in the critical text (NA28)"])]),
     (r.words.some(function(w){return w.na&&!w.byz})?el("p",{cls:"muted",text:"A crossed-out word is not in the Byzantine Greek the Freedom Bible follows. It appears only in the critical text that 口語訳 and most modern Bibles use. It is shown so you can see the difference, and the Japanese should not include it."}):null),
     box,detail,
-    el("details",null,[el("summary",{text:"Robinson-Pierpont line (the master text, with Strong's and codes)"}),el("p",{cls:"gr",text:r.rp||""})])]);
+    el("details",null,[el("summary",{text:"Robinson-Pierpont line (the master text, with Strong's and codes)"}),el("p",{cls:"gr",lang:"grc",text:r.rp||""})])]);
 }
 
 /* ---------- decision ---------- */
@@ -392,15 +393,15 @@ function card(r){
   var c=el("article",{cls:"card",id:"row-"+r.id});
   var st=status(r.id);
   c.appendChild(el("div",{cls:"head"},[el("span",{cls:"ref",text:"Mark "+r.ch+":"+r.v}),
-    el("span",{cls:"chip",text:catLabel(r.cat)}),el("span",{cls:"chip "+confCls(r.conf),text:confLabel(r.conf)}),
+    el("span",{cls:"chip",lang:"en",text:catLabel(r.cat)}),el("span",{cls:"chip "+confCls(r.conf),lang:"en",text:confLabel(r.conf)}),
     st!=="open"?el("span",{cls:"chip st-"+st,text:st}):null]));
   var dl=el("dl",{cls:"pair"},[
     el("dt",{text:"Verse now"}),el("dd",{cls:"jp"},markIn(r.jpnm.split("\n")[0],r.current,"cur")),
     el("dt",{text:"Current"}),el("dd",{cls:"jp"},[el("mark",{cls:"cur",text:r.current})]),
     el("dt",{text:"Better"}),el("dd",{cls:"jp"},[el("mark",{cls:"new",text:r.better})]),
     r.alt?el("dt",{text:"Or"}):null,
-    r.alt?el("dd",null,[el("mark",{cls:"new jp",text:r.alt}),el("span",{cls:"muted"},[" ("].concat(glossed(r.alt_when,r.gloss)).concat([")"]))]):null,
-    el("dt",{text:"Reason"}),el("dd",null,glossed(r.reason,r.gloss))]);
+    r.alt?el("dd",null,[el("mark",{cls:"new jp",text:r.alt}),el("span",{cls:"muted",lang:"en"},[" ("].concat(glossed(r.alt_when,r.gloss)).concat([")"]))]):null,
+    el("dt",{text:"Reason"}),el("dd",{lang:"en"},glossed(r.reason,r.gloss))]);
   c.appendChild(dl);
   if(r.notes&&r.notes.length) c.appendChild(el("details",null,[el("summary",{text:"Footnotes in the Freedom Bible for this verse"})].concat(r.notes.map(function(n){return el("p",{cls:"jp",text:n})}))));
   c.appendChild(el("div",{cls:"wrap",style:"gap:10px"},[el("h3",{text:"How this was reached"}),steps(r)]));
@@ -422,7 +423,7 @@ function render(){
 /* ---------- alphabet ---------- */
 var AL=[["Α α","alpha","a","ア"],["Β β","beta","b","バ"],["Γ γ","gamma","g","ガ"],["Δ δ","delta","d","ダ"],["Ε ε","epsilon","e (short)","エ"],["Ζ ζ","zeta","z (dz)","ズ"],["Η η","eta","ē (long e)","エー"],["Θ θ","theta","th","ス (th)"],["Ι ι","iota","i","イ"],["Κ κ","kappa","k","カ"],["Λ λ","lambda","l","ラ (l)"],["Μ μ","mu","m","マ"],["Ν ν","nu","n","ナ"],["Ξ ξ","xi","x (ks)","クス"],["Ο ο","omicron","o (short)","オ"],["Π π","pi","p","パ"],["Ρ ρ","rho","r","ラ (r)"],["Σ σ ς","sigma","s","サ"],["Τ τ","tau","t","タ"],["Υ υ","upsilon","u / y","ユ"],["Φ φ","phi","ph (f)","ファ"],["Χ χ","chi","ch (kh)","カ (kh)"],["Ψ ψ","psi","ps","プス"],["Ω ω","omega","ō (long o)","オー"]];
 var ab=document.getElementById("alpha");
-AL.forEach(function(a){ab.appendChild(el("div",null,[el("span",{cls:"gl",text:a[0]}),el("span",{text:a[1]}),el("small",{text:a[2]+" ・ "+a[3]})]))});
+AL.forEach(function(a){ab.appendChild(el("div",null,[el("span",{cls:"gl",text:a[0]}),el("span",{lang:"grc-Latn",text:a[1]}),el("small",{lang:"grc-Latn",text:a[2]+" ・ "+a[3]})]))});
 
 /* ---------- tabs and filters ---------- */
 function show(which){

@@ -130,7 +130,7 @@ def main():
     s = swap(s, "</div>\n\n<script>", FOOT + "\n<script>")
     s = swap(s, '<div class="bar">', '<div class="bar" hidden>')
     s = swap(s, "c.appendChild(decisionBox(r,c));",
-             'if(r.review_note) c.appendChild(el("div",{cls:"rnote"},[el("h3",{text:"My note"}),el("p",{text:r.review_note})]));')
+             'if(r.review_note) c.appendChild(el("div",{cls:"rnote"},[el("h3",{text:"My note"}),el("p",{lang:"en",text:r.review_note})]));')
     s = swap(s, '<option value="check-with-a-native-reader">Native reader</option>', '<option value="check-with-a-native-reader">Needs my check</option>')
     s = swap(s, 'return c==="check-with-a-native-reader"?"native reader":c', 'return c==="check-with-a-native-reader"?"needs my check":c')
     s = swap(s, '<p class="empty">Loading the Mark rows…</p>', '<p class="empty">Loading the Mark 1 rows…</p>')
