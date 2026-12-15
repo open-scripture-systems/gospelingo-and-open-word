@@ -1,4 +1,4 @@
-"""The size gate of the design system's tree (design/README.md, "The tree"): every built page that is not a landing page is
+"""The page gate of the design system's tree (design/README.md, "The tree"): every built page that is not a landing page is
 opened in headless Chromium at 1280 and 390 pixels with larger text off, and fails when it is bigger than its tier allows.
 
 The group's owner, 2026-12-15, on tool pages that opened like landing pages: "Bro, text is way too big. What is going on
@@ -9,6 +9,14 @@ here? It's way too confusing." So a page fails when, with larger text off:
   - a one-line control (button, select, text field) is taller than its tier's control height (tool 34 px, product 40 px,
     project 44 px; a product on a phone 44 px), with 2 px for borders.
 A landing page, or a page that only sends the browser on to one, is not checked.
+Every page loads in every language of the menu (English, Japanese, Spanish, Chinese; the group's owner, 2026-12-15: "make
+them all work in all languages"), and in Japanese, Spanish and Chinese a page fails when visible text is still English
+(a run of English words outside an element marked lang="en", translate="no" or a Bible text's own language: mark English
+Bible text and names with lang="en", which screen readers need anyway), when the page scrolls sideways, or when a
+button's or label's words are cut off.
+Smaller is not always better: where axe-core is on this machine (AXE_PATH, or the layout-check skill's copy), every
+page, landing pages too, also fails on axe's target-size rule (WCAG 2.2: a target at least 24 by 24 pixels, or spaced),
+the check the release preview runs, so make check catches a control or link shrunk too far.
 An element that is the subject of a tool (the Greek word being studied, a verse shown big on purpose) may opt out with
 data-ows-size="display"; use it rarely.
 
@@ -67,7 +75,53 @@ MEASURE = r"""
 """
 
 
-def pages(site, only, langs):
+def axe_source():
+    for path in (os.environ.get('AXE_PATH', ''),
+                 str(Path.home() / '.claude' / 'skills' / 'layout-check' / 'node_modules' / 'axe-core' / 'axe.min.js'),
+                 str(ROOT / 'node_modules' / 'axe-core' / 'axe.min.js')):
+        if path and os.path.exists(path):
+            return open(path, encoding='utf8').read()
+    return None
+
+
+LEFTOVER = r"""
+(() => {
+  const STOP = /^(the|and|of|to|with|your|this|for|is|are|from|in|on|an|by|you|what|which|each|that|it|or|be|can|how|we|our|not|all|more|here|about|its|has|have|will|one|at|as)$/i;
+  const skip = 'script, style, noscript, template, svg, code, pre, [translate="no"], [hidden], [aria-hidden="true"], .ows-en, [lang]:not([lang="ja"]):not([lang^="es"]):not([lang^="zh"]):not([lang^="fr"]):not(html)';
+  const found = new Set(), walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = walk.nextNode())) {
+    const t = n.textContent.replace(/\s+/g, ' ').trim(), el = n.parentElement;
+    if (t.length < 12 || !el || el.closest(skip)) continue;
+    const r = el.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') continue;
+    const words = t.match(/[A-Za-z]+/g) || [], stops = new Set(words.filter(w => STOP.test(w)).map(w => w.toLowerCase()));
+    if (words.length >= 4 && stops.size >= 2 && words.join('').length > t.replace(/\s/g, '').length * 0.6) found.add(t.slice(0, 60));
+  }
+  return [...found];
+})()
+"""
+
+SPILL = r"""
+(() => {
+  const out = [];
+  if (document.documentElement.scrollWidth > innerWidth + 1) out.push('the page scrolls sideways (' + document.documentElement.scrollWidth + ' px wide)');
+  for (const el of document.querySelectorAll('button, label, a.ows-btn, .owsglobe, select')) {
+    const r = el.getBoundingClientRect(); if (!r.width || el.closest('[hidden]')) continue;
+    const cs = getComputedStyle(el);
+    if (el.scrollWidth > el.clientWidth + 1 && (cs.overflow !== 'visible' || cs.textOverflow === 'ellipsis' || el.tagName === 'SELECT' && false))
+      out.push('cut off: ' + el.tagName.toLowerCase() + ' "' + (el.innerText || '').trim().slice(0, 30) + '"');
+  }
+  return out.slice(0, 5);
+})()
+"""
+
+TARGETS = r"""
+(async () => { const r = await axe.run(document, { runOnly: { type: 'rule', values: ['target-size'] } });
+  return r.violations.flatMap(v => v.nodes.map(n => n.target.join(' '))); })()
+"""
+
+
+def pages(site, only, langs, landing=False):
     found = []
     for top, _dirs, files in os.walk(site):
         if 'index.html' not in files:
@@ -82,7 +136,7 @@ def pages(site, only, langs):
         if (only and folder not in only) or folder in EXEMPT:
             continue
         head = open(os.path.join(top, 'index.html'), encoding='utf8').read(6000)
-        if 'ows-tier-' not in head or 'ows-tier-landing' in head:
+        if 'ows-tier-' not in head or ('ows-tier-landing' in head and not landing):
             continue
         found.append(rel)
     return sorted(found)
@@ -98,7 +152,7 @@ def launch(pw):
         return pw.chromium.launch(executable_path=str(shells[-1]), args=['--mute-audio'])
 
 
-def check(site, only=(), widths=(1280, 390), langs=('en', 'ja')):
+def check(site, only=(), widths=(1280, 390), langs=('en', 'ja', 'es', 'zh'), narrow=('en', 'ja')):
     from playwright.sync_api import sync_playwright
 
     class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -108,28 +162,45 @@ def check(site, only=(), widths=(1280, 390), langs=('en', 'ja')):
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     base = 'http://127.0.0.1:%d/' % httpd.server_address[1]
     problems = []
+    axe = axe_source()
     with sync_playwright() as pw:
         browser = launch(pw)
         for w in widths:
             ctx = browser.new_context(viewport={'width': w, 'height': 900})
-            ctx.route('https://**/*', lambda r: r.abort())  # no analytics, fonts or data from outside in a test
-            for rel in pages(site, only, langs):
+            ctx.route('https://**/*', lambda r: r.abort())  # nothing from outside the built site during a test
+            # every language at the widest width; the phone width in English and Japanese (the layout is the same in all)
+            todo = [(rel, lang) for rel in pages(site, only, ('en',), landing=bool(axe)) for lang in langs if w >= 1000 or lang in narrow]
+            for rel, lang in todo:
                 page = ctx.new_page()
                 try:
-                    page.goto(base + rel, wait_until='load', timeout=30000)
+                    # each page in each language of the menu, as the menu opens it (the language layer, ?lang=)
+                    page.goto(base + rel + ('' if lang == 'en' else '?lang=' + lang), wait_until='load', timeout=30000)
                     page.wait_for_timeout(500)
                     m = page.evaluate(MEASURE)
+                    page.wait_for_timeout(300 if lang == 'en' else 700)
+                    english = page.evaluate(LEFTOVER) if lang != 'en' else []
+                    spill = page.evaluate(SPILL)
+                    small = []
+                    if axe:
+                        page.add_script_tag(content=axe)
+                        small = page.evaluate(TARGETS)
                 except Exception as e:  # a page that cannot load is a failure too
-                    problems.append('%s @%d: did not load (%s)' % (rel or '/', w, str(e).splitlines()[0][:80]))
+                    problems.append('%s @%d %s: did not load (%s)' % (rel or '/', w, lang, str(e).splitlines()[0][:80]))
                     page.close()
                     continue
                 page.close()
+                if english:
+                    problems.append('%s @%d: English left in %s (%d): %s' % ('/' + rel, w, lang, len(english), ' | '.join(english[:4])))
+                if spill:
+                    problems.append('%s @%d %s: %s' % ('/' + rel, w, lang, '; '.join(spill)))
+                if small:
+                    problems.append('%s @%d %s: targets under 24 px (axe target-size): %s' % ('/' + rel, w, lang, ' | '.join(small[:4])))
                 if m['tier'] in ('', 'landing'):
                     continue  # a landing page, or a page that sent the browser on to one
                 text_max, h1_max, ctl_max = LIMITS.get(m['tier'], LIMITS['tool'])
                 if m['tier'] == 'product' and w <= 600:
                     ctl_max = 44  # a product is used on a phone like an app: 44 pixel touch targets
-                where = '%s @%d [%s]' % ('/' + rel, w, m['tier'])
+                where = '%s @%d %s [%s]' % ('/' + rel, w, lang, m['tier'])
                 bad = [t for t in m['text'] if t[1] > (ORIGINAL if t[2] else text_max) + SLACK_TEXT]
                 if bad:
                     worst = max(bad, key=lambda t: t[1])
@@ -152,11 +223,12 @@ def main():
     ap.add_argument('site', nargs='?', default=str(ROOT / 'site'))
     ap.add_argument('--only', default='')
     ap.add_argument('--widths', default='1280,390')
-    ap.add_argument('--langs', default='en,ja')
+    ap.add_argument('--langs', default='en,ja,es,zh')
+    ap.add_argument('--narrow-langs', default='en,ja')
     ap.add_argument('--json', action='store_true')
     a = ap.parse_args()
     only = tuple(x for x in a.only.split(',') if x)
-    problems = check(a.site, only, tuple(int(x) for x in a.widths.split(',')), tuple(a.langs.split(',')))
+    problems = check(a.site, only, tuple(int(x) for x in a.widths.split(',')), tuple(a.langs.split(',')), tuple(a.narrow_langs.split(',')))
     if a.json:
         print(json.dumps(problems, ensure_ascii=False, indent=1))
     else:
