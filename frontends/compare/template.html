@@ -3,16 +3,15 @@
 <title>Compare Translations</title>
 <style>
 /* Layout: one card per verse. Three open translations stacked, words that differ from the chosen one underlined, and under each verse the same words traced through the Greek. */
-:root { --greek: "Gentium Book Plus", "Gentium Plus", "Times New Roman", serif; --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
 * { box-sizing: border-box; }
-body { background: var(--paper); color: var(--ink); font: 16px/1.55 var(--body); }
+body { background: var(--paper); color: var(--ink); font: var(--fs-body)/1.55 var(--body); }
 .wrap { max-width: 900px; margin: 0 auto; padding-block: 24px 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 h1 { margin: 0; }
 .lede { margin: 8px 0 0; color: var(--ink-2); max-width: 64ch; }
 .bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin-top: 18px; }
 .bar label.f { display: grid; gap: 2px; font: 500 14px var(--a2-ui); color: var(--ink-2); }
-select, .nav { font: 500 16px var(--a2-ui); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 10px; min-height: 42px; }
+select, .nav { font: 500 var(--fs-md) var(--a2-ui); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 10px; min-height: var(--ctl); }
 .nav { cursor: pointer; }
 .nav:disabled { opacity: .45; cursor: not-allowed; }
 .opts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font: 14px var(--a2-ui); color: var(--ink-2); }
@@ -37,7 +36,7 @@ summary { cursor: pointer; font: 500 14px var(--a2-ui); color: var(--ink-2); min
 .row:last-child { border-bottom: 0; }
 .row.same-only { opacity: 1; }
 .only-diff .row:not(.diff) { display: none; }
-.gk { font: 17px/1.4 var(--greek); flex: 0 0 7.5em; min-width: min-content; }
+.gk { font: var(--fs-md)/1.4 var(--greek); flex: 0 0 7.5em; min-width: min-content; }
 .gk a { color: var(--accent); }
 .row dl { flex: 1 1 11em; min-width: 0; margin: 0; display: grid; grid-template-columns: 3.4em minmax(0, 1fr); gap: 0 8px; font-size: 14px; }
 .row dt { font: 14px/1.7 var(--mono); color: var(--ink-2); }
@@ -45,10 +44,29 @@ summary { cursor: pointer; font: 500 14px var(--a2-ui); color: var(--ink-2); min
 .tag { display: block; font: 14px var(--mono); color: var(--ink-2); }
 .na { color: var(--ink-2); font-size: 14px; }
 .note { margin-top: 28px; font-size: 14px; color: var(--ink-2); max-width: 80ch; }
+.ows-tool-head select, .ows-tool-head .nav { min-height: var(--tap); border-color: var(--deep-rule); }
+.ows-tool-head .bar label.f, .ows-tool-head .opts, .ows-tool-head .status, .ows-tool-head .sum { color: var(--deep-muted); }
+.ows-tool-head .sum b { color: var(--on-deep); }
+.ows-tool-head .status button { color: var(--on-deep); }
+.card { border-radius: var(--r-lg); }
+.card.target { border-color: var(--signal); box-shadow: inset 4px 0 0 var(--signal); border-width: 1px; }
+/* How different each verse is: a bar per translation beside its percentage, and the chapter at a glance in the head,
+   one bar per verse as high as its largest difference (press one to bring the verse into view). */
+.meter { display: inline-block; width: 6em; height: 6px; margin-right: 8px; vertical-align: middle; border-radius: var(--r-pill); background: var(--rule); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.glance { display: flex; align-items: flex-end; gap: 3px; height: 72px; margin-top: var(--sp-4); }
+.glance button { flex: 1 1 0; max-width: 18px; min-width: 4px; height: 100%; display: flex; align-items: flex-end; padding: 0; margin: 0; background: none; border: 0; border-radius: 2px; cursor: pointer; }
+.glance button i { display: block; width: 100%; min-height: 3px; border-radius: 2px 2px 0 0; background: var(--deep-rule); }
+.glance button.on i { background: var(--signal); }
+.glance button:hover i { background: var(--on-deep); }
+.peek-scope { display: contents; } /* the verse peek (design/kit.js) is on for every Reader link in this tool */
 </style>
 
 <div class="wrap">
-  <h1>Compare Translations</h1>
+<div class="peek-scope" data-ows-peek>
+  <section class="ows-tool-head" aria-labelledby="h-tool">
+  <p class="kicker">Read and compare</p>
+  <h1 id="h-tool">Compare Translations</h1>
   <p class="lede">See how three open English translations of the New Testament say the same verse, and trace any difference back to the Greek word behind it.</p>
   <div class="bar">
     <label class="f">Book <select id="book"></select></label>
@@ -63,8 +81,11 @@ summary { cursor: pointer; font: 500 14px var(--a2-ui); color: var(--ink-2); min
   </div>
   <p class="status" id="status" role="status"></p>
   <p class="sum" id="sum"></p>
+  <div class="glance" id="glance" aria-hidden="true"></div>
+  </section>
   <div id="text"></div>
   <p class="note">A free study aid from open data and a work in progress. New Testament only for now, because that is where these translations are aligned to the Greek here. BSB: Berean Standard Bible (public domain). ULT and UST: unfoldingWord Literal and Simplified Texts (CC BY-SA 4.0); their curly braces mark words the translators supplied. Greek: STEPBible TAGNT (CC BY 4.0, Tyndale House Cambridge). Differences are found with the open-source jsdiff library (BSD 3-Clause). For more translations side by side, STEPBible's compare view at stepbible.org covers many more versions. Underlined words are ones not found, in order, in the translation you compare against. The percentage is a rough measure of wording, not of meaning: a simplified translation will score high on purpose, and a high score does not mean a translation is wrong. Not affiliated with any Bible software company.</p>
+</div>
 </div>
 
 <script src="diff.min.js"></script>
@@ -149,6 +170,7 @@ function render() {
     const known = others.map(o => ds[o].pct).filter(x => x != null);
     return { v, ds, score: known.length ? Math.max(...known) : -1 };
   });
+  $('glance').innerHTML = verses.map(({ v, score }) => `<button type="button" tabindex="-1" data-v="${v[0]}" title="${esc(book(cur.b).n)} ${cur.c}:${v[0]}"${v[0] === cur.v ? ' class="on"' : ''}><i style="height:${Math.max(4, score)}%"></i></button>`).join('');
   if ($('sortD').checked) verses = verses.slice().sort((a, b) => b.score - a.score);
   $('sum').innerHTML = `In ${esc(book(cur.b).n)} ${cur.c}, compared with the <b>${NAMES[base]}</b>: ` + others.map(o => `<b>${NAMES[o]}</b> averages ${totals[o][1] ? Math.round(totals[o][0] / totals[o][1]) : 0}% different wording`).join(', ') + '.';
   $('text').innerHTML = verses.map(({ v, ds }) => {
@@ -156,7 +178,7 @@ function render() {
       if (!v[t]) return `<div class="tr"><span class="who" title="${FULL[NAMES[t]]}">${NAMES[t]}</span><span class="na">Not in this translation's text.</span></div>`;
       if (t === base) return `<div class="tr"><span class="who" title="${FULL[NAMES[t]]}">${NAMES[t]}</span><span>${esc(v[t])}</span></div>`;
       const d = ds[t];
-      return `<div class="tr"><span class="who" title="${FULL[NAMES[t]]}">${NAMES[t]}</span><span>${d.pct == null ? esc(v[t]) : marked(d)}</span>${d.pct == null ? '' : `<span class="pct">${d.pct}% different wording</span>`}</div>`;
+      return `<div class="tr"><span class="who" title="${FULL[NAMES[t]]}">${NAMES[t]}</span><span>${d.pct == null ? esc(v[t]) : marked(d)}</span>${d.pct == null ? '' : `<span class="pct"><span class="meter" aria-hidden="true"><i style="width:${Math.max(2, d.pct)}%"></i></span>${d.pct}% different wording</span>`}</div>`;
     }).join('');
     return `<article class="card${v[0] === cur.v ? ' target' : ''}" id="v${v[0]}"><a class="ref" href="../reader/#${cur.b}.${cur.c}.${v[0]}" aria-label="${esc(book(cur.b).n)} ${cur.c}:${v[0]}, open in the Interlinear Reader">${esc(book(cur.b).n)} ${cur.c}:${v[0]}</a>${lines}${greekList(v[4], v[0])}</article>`;
   }).join('');
@@ -174,8 +196,13 @@ const onlyDiff = () => $('text').classList.toggle('only-diff', $('onlyD').checke
 
 $('book').onchange = () => load({ b: $('book').value, c: 1, v: 0 });
 $('chap').onchange = () => load({ b: cur.b, c: +$('chap').value, v: 0 });
-$('base').onchange = () => { if (data) render(); };
-$('sortD').onchange = () => { if (data) render(); };
+// A new base translation or order cross-fades in (design/motion.css, through OWS.swap)
+$('base').onchange = () => { if (data) (window.OWS ? OWS.swap : f => f())(render); };
+$('sortD').onchange = () => { if (data) (window.OWS ? OWS.swap : f => f())(render); };
+$('glance').addEventListener('click', e => {
+  const b = e.target.closest('button'), el = b && $('v' + b.dataset.v); if (!el) return;
+  el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
 $('onlyD').onchange = onlyDiff;
 $('prev').onclick = () => step(-1);
 $('next').onclick = () => step(1);

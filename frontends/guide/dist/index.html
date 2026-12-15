@@ -23,8 +23,8 @@
 body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--body); }
 .wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1 { font: 700 28px/1.1 var(--greek); margin: 0; text-wrap: balance; }
-h2 { font: 700 18px var(--greek); margin: 0 0 8px; }
+h1 { font: 700 var(--fs-h1)/1.1 var(--greek); margin: 0; text-wrap: balance; }
+h2 { font: 700 var(--fs-lg) var(--greek); margin: 0 0 8px; }
 .lede { margin: 6px 0 0; color: var(--ink-2); max-width: 64ch; }
 .label { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-2); }
 .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 18px; }
@@ -37,7 +37,7 @@ select:focus-visible, button:focus-visible { outline: 2px solid var(--focus); ou
 .box h2::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--k); }
 .box ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .box li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: baseline; }
-.gk { font-family: var(--greek); font-size: 17px; }
+.gk { font-family: var(--greek); font-size: var(--fs-md); }
 .num { font: 12px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .empty { color: var(--ink-2); font-size: 14px; }
 .vnote { font-size: 14px; display: block !important; }
@@ -51,14 +51,28 @@ td { padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top
 #astatus button { font: inherit; color: var(--accent, inherit); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 tr.vrow a, .vnote a, td.l a { color: var(--accent, inherit); }
 tr.vrow td { font: 600 12px var(--mono); color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); }
-td.g { font: 18px var(--greek); white-space: nowrap; }
+td.g { font: var(--fs-lg) var(--greek); white-space: nowrap; }
 td.g small { display: block; font: italic 12.5px var(--greek); color: var(--ink-2); }
 td.l .gk { font-size: 15px; }
 .tag { display: inline-block; font: 600 10.5px var(--body); text-transform: uppercase; letter-spacing: .06em; padding: 1px 6px;
   border-radius: 4px; margin: 2px 4px 0 0; color: var(--ink); background: color-mix(in srgb, var(--k) 18%, var(--sheet)); border: 1px solid var(--k); }
 td.p { font-size: 13px; color: var(--ink-2); }
 .note { margin-top: 28px; font-size: 13px; color: var(--ink-2); max-width: 80ch; }
-.printbtn { font: inherit; font-size: 14px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 999px; padding: 8px 16px; min-height: 44px; cursor: pointer; }
+.ows-tool-head .row select { min-height: var(--tap); border-color: var(--deep-rule); }
+.ows-tool-head .printbtn { background: transparent; color: var(--on-deep); border-color: var(--deep-rule); }
+.ows-tool-head .printbtn:hover { background: var(--feature-tile); }
+.box, .words { border-radius: var(--r-lg); }
+.box h2, .words h2 { font-family: var(--display); font-weight: 600; }
+/* A rare or repeated word: press it and every place it stands is marked in the table below, the first one brought into view */
+.box ul .trace { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: baseline; min-height: var(--tap); padding: 4px 8px; margin: 0 -8px;
+  font: inherit; color: var(--ink); text-align: left; background: none; border: 0; border-radius: var(--r-md); cursor: pointer; transition: background-color var(--motion-fast) ease; }
+.box li:has(> .trace) { display: block; }
+.box ul .trace:hover { background: var(--accent-soft); }
+.box ul .trace[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--signal); }
+.trace-out { margin: 0 0 var(--sp-2); min-height: 1.5em; font-size: var(--fs-sm); color: var(--ink-2); }
+tbody tr.is-trace td { background: var(--accent-soft); transition: background-color var(--motion-slow) ease; }
+tbody tr.is-trace td.g { box-shadow: inset 3px 0 0 var(--signal); }
+.printbtn { font: inherit; font-size: 14px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 999px; padding: 8px 16px; min-height: var(--tap); cursor: pointer; }
 .printhead { display: none; }
 /* The printed study sheet: the passage, what to notice and every word, in black on white, with where it came from. */
 @media print {
@@ -83,10 +97,14 @@ td.p { font-size: 13px; color: var(--ink-2); }
   a { color: inherit; text-decoration: none; }
   .note { margin-top: 12px; font-size: 8.5pt; max-width: none; }
 }
+.peek-scope { display: contents; } /* the verse peek (design/kit.js) is on for every Reader link in this tool */
 </style>
 
 <div class="wrap">
-  <h1>Passage Workbench</h1>
+<div class="peek-scope" data-ows-peek>
+  <section class="ows-tool-head" aria-labelledby="h-tool">
+  <p class="kicker">Study a passage</p>
+  <h1 id="h-tool">Passage Workbench</h1>
   <p class="lede">Start a passage with what is worth slowing down for: rare words, words the author repeats, and places where Greek editions read differently. Then every word, in order, with its parse and three open translations.</p>
   <div class="row">
     <label class="label" for="psg">Passage</label>
@@ -102,6 +120,7 @@ td.p { font-size: 13px; color: var(--ink-2); }
   </div>
   <p class="label" id="astatus" role="status" style="text-transform:none;letter-spacing:0;font-size:14px;margin:8px 0 0"></p>
   <div class="row noprint"><button type="button" class="printbtn" id="print">Print this study sheet</button></div>
+  </section>
   <p class="printhead" id="printhead"></p>
 
   <div class="notice">
@@ -112,10 +131,12 @@ td.p { font-size: 13px; color: var(--ink-2); }
 
   <section class="words" aria-labelledby="h-words">
     <h2 id="h-words">Every word</h2>
+    <p class="trace-out" id="trace-out" role="status" aria-live="polite"></p>
     <div class="tbl" tabindex="0" role="region" aria-label="Every word, scrollable"><table id="tbl"><thead><tr><th>Greek</th><th>Lemma</th><th>Parse</th><th>BSB</th><th>ULT</th><th>UST</th></tr></thead><tbody></tbody></table></div>
   </section>
 
   <p class="note">A free study aid from open data and a work in progress. Greek text, lemmas, morphology and edition data: STEPBible TAGNT (CC BY 4.0, Tyndale House Cambridge). English: Berean Standard Bible (public domain), unfoldingWord Literal and Simplified Texts (CC BY-SA 4.0). Counts are NA28 words as tagged by STEPBible. Edition abbreviations: NA28 and NA27 Nestle-Aland, Tyn Tyndale House GNT, SBL SBL GNT, WH Westcott and Hort, Treg Tregelles, TR Textus Receptus, Byz Byzantine. It does not include commentary, and it is not affiliated with any Bible software company.</p>
+</div>
 </div>
 
 <script>
@@ -133,10 +154,12 @@ function parse(m) {
   return ['tense', 'voice', 'mood', 'person', 'case', 'number', 'gender'].filter(k => m[k]).map(k => m[k]).join(' ') || m.pos;
 }
 let VIEW = null;  // a verse range cut from the loaded chapter, or null for the whole passage
-function render() {
+// A new passage or verse range cross-fades in (design/motion.css, through OWS.swap).
+function render() { (window.OWS ? OWS.swap : f => f())(paint); }
+function paint() {
   const g = VIEW || DATA[cur];
-  $('rare').innerHTML = g.rare.length ? g.rare.map(x => `<li><span><span class="gk">${esc(x.lemma)}</span> ${esc(x.gloss)}</span><span class="num">${x.nt_count}× NT</span></li>`).join('') : '<li class="empty">None in this passage.</li>';
-  $('rep').innerHTML = g.repeated.length ? g.repeated.map(x => `<li><span><span class="gk">${esc(x.lemma)}</span> ${esc(x.gloss)}</span><span class="num">${x.passage_count}× here</span></li>`).join('') : '<li class="empty">No content word appears 3 times.</li>';
+  $('rare').innerHTML = g.rare.length ? g.rare.map(x => `<li><button type="button" class="trace" aria-pressed="false" data-l="${esc(x.lemma)}"><span><span class="gk">${esc(x.lemma)}</span> ${esc(x.gloss)}</span><span class="num">${x.nt_count}× NT</span></button></li>`).join('') : '<li class="empty">None in this passage.</li>';
+  $('rep').innerHTML = g.repeated.length ? g.repeated.map(x => `<li><button type="button" class="trace" aria-pressed="false" data-l="${esc(x.lemma)}"><span><span class="gk">${esc(x.lemma)}</span> ${esc(x.gloss)}</span><span class="num">${x.passage_count}× here</span></button></li>`).join('') : '<li class="empty">No content word appears 3 times.</li>';
   $('var').innerHTML = g.textual_notes.length ? g.textual_notes.map(n => `<li class="vnote"><span class="num">${rlink(n.ref)}</span>${esc(n.text)}</li>`).join('') : '<li class="empty">All eight editions agree here.</li>';
   const rows = [];
   g.verses.forEach(v => {
@@ -145,19 +168,29 @@ function render() {
       const tags = (w.rare ? '<span class="tag" style="--k:var(--rare)">rare</span>' : '') +
         (w.passage_count >= 3 && ['noun', 'verb', 'adjective'].includes(w.morph.pos) ? `<span class="tag" style="--k:var(--rep)">${w.passage_count}× here</span>` : '') +
         (w.not_in.length || w.instead ? '<span class="tag" style="--k:var(--var)">editions</span>' : '');
-      rows.push(`<tr><td class="g">${esc(w.greek)}<small>${esc(w.translit)}</small></td>` +
+      rows.push(`<tr data-l="${esc(w.lemma)}"><td class="g">${esc(w.greek)}<small>${esc(w.translit)}</small></td>` +
         `<td class="l">${/^G\d/.test(w.strongs || '') ? `<a class="gk" href="../word-study/#${esc(w.strongs)}">${esc(w.lemma)}</a>` : `<span class="gk">${esc(w.lemma)}</span>`} <span class="num">${esc(w.strongs)} · ${w.nt_count}× NT</span><br>${esc(w.lex_gloss)} ${tags}</td>` +
         `<td class="p">${esc(parse(w.morph))}</td>` +
         ['BSB', 'ULT', 'UST'].map(k => `<td>${w.renderings[k] ? esc(w.renderings[k]) : '<span class="label">not aligned</span>'}</td>`).join('') + '</tr>');
     });
   });
   $('tbl').tBodies[0].innerHTML = rows.join('');
+  $('trace-out').textContent = '';
   // printed sheets say what passage they are and where they came from
   $('printhead').textContent = `${g.name} · ${location.href.split('?')[0]} · printed ${new Date().toISOString().slice(0, 10)}`;
 }
 $('print').onclick = () => print();
 function picker() { $('psg').innerHTML = DATA.map((g, i) => `<option value="${i}">${esc(g.name)}</option>`).join(''); $('psg').value = cur; }
 picker();
+// Trace: press a rare or repeated word to mark every row of it in "Every word"; press again to clear.
+document.querySelector('.notice').addEventListener('click', e => {
+  const b = e.target.closest('.trace'); if (!b) return;
+  const on = b.getAttribute('aria-pressed') !== 'true', l = b.dataset.l;
+  document.querySelectorAll('.trace').forEach(x => x.setAttribute('aria-pressed', String(on && x === b)));
+  const hit = [...$('tbl').tBodies[0].rows].filter(r => { const t = on && r.dataset.l === l; r.classList.toggle('is-trace', t); return t; });
+  $('trace-out').innerHTML = on ? `<span class="gk">${esc(l)}</span> · <span>${hit.length === 1 ? 'Marked in 1 place below.' : `Marked in ${hit.length} places below.`}</span>` : '';
+  if (on && hit[0]) hit[0].scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
 $('psg').onchange = e => { VIEW = null; ['vlabel', 'afrom', 'ato'].forEach(id => { $(id).hidden = true; }); cur = +e.target.value; try { if (cur < PRESETS) localStorage.setItem('pw-psg', cur); } catch (err) {}
   history.replaceState(null, '', /^\w+\.\d+$/.test(DATA[cur].range) ? '#' + DATA[cur].range : location.pathname + location.search); render(); };
 render();

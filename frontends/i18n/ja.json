@@ -112,6 +112,12 @@
   "One example of what this can look like is the Acts2 Network Way of Life, which some of us live by. Yours does not need to match it exactly.": "その一つの例が <1>Acts2 Network の Way of Life</1> で、私たちの中にはこれに沿って生きている人もいます。あなたの歩みがこれとまったく同じである必要はありません。"
  },
  "text": {
+  "Word by word": "1語ずつ",
+  "Press a Greek word to see what it is and where else it stands in this verse.": "ギリシア語の語を押すと、その語の説明と、この節のほかの箇所が分かります。",
+  "Press a Hebrew word to see what it is and where else it stands in this verse.": "ヘブライ語の語を押すと、その語の説明と、この節のほかの箇所が分かります。",
+  "This word stands once in this verse.": "この語は、この節に 1 回だけ出てきます。",
+  "Marked in 1 place below.": "下の表の 1 か所に印をつけました。",
+  "Verse": "節",
   "The home page now shows more and says less: our two projects as large marks you can press, a three-step picture, and LinkedIn and GitHub as buttons with their own marks, here and at the foot of every page. Nothing was removed: the detail is behind “What is inside” and on the Read page. The mark of Open Logos is now the ring with an O in it (it was a W for a few hours).": "ホームを、読むより見るページにしました。二つの取り組みを押せる大きな印で示し、三つの段階を絵にし、LinkedIn と GitHub はそれぞれの印のボタンにしました。このボタンは、どのページの下にもあります。消したものはありません。詳しい説明は「中身を見る」と「じっくり読む」のページにあります。Open Logos の印は、輪の中に O になりました（数時間だけ W でした）。",
   "Two projects": "二つの取り組み",
   "Gospelingo": "ゴスペリンゴ",
@@ -1250,6 +1256,18 @@
   "English words each translation uses": "それぞれの訳が使う英語の語の数"
  },
  "patterns": [
+  [
+   "^This word stands (\\d+) times in this verse\\.$",
+   "この語は、この節に $1 回出てきます。"
+  ],
+  [
+   "^Strong's ([GH]\\d+[A-Za-z]?)\\.$",
+   "ストロング番号 $1。"
+  ],
+  [
+   "^Marked in (\\d+) places below\\.$",
+   "下の表の $1 か所に印をつけました。"
+  ],
   [
    "^Could not load the list of books\\. Check your connection and$",
    "書の一覧を読み込めませんでした。接続を確認して、"

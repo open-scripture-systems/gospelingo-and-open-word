@@ -23,12 +23,12 @@
 body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--body); }
 .wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1 { font: 700 28px/1.1 var(--greek); margin: 0; }
-h2 { font: 700 18px var(--greek); margin: 0 0 8px; }
+h1 { font: 700 var(--fs-h1)/1.1 var(--greek); margin: 0; }
+h2 { font: 700 var(--fs-lg) var(--greek); margin: 0 0 8px; }
 .lede { margin: 6px 0 0; color: var(--ink-2); max-width: 64ch; }
 .label { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-2); }
 .search { position: relative; margin-top: 18px; max-width: 560px; }
-.search input { width: 100%; font: 16px var(--body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; }
+.search input { width: 100%; font: var(--fs-md) var(--body); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; }
 .search input:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .results { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); background: var(--sheet); border: 1px solid var(--rule);
   border-radius: 10px; list-style: none; margin: 0; padding: 4px; max-height: 320px; overflow: auto; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
@@ -38,18 +38,27 @@ h2 { font: 700 18px var(--greek); margin: 0 0 8px; }
 .wstatus a { color: var(--bar); }
 .wstatus button { font: inherit; color: var(--bar); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .nores { margin: 6px 0 0; font-size: 14px; color: var(--ink-2); }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-1); margin-top: var(--sp-4); }
+.ows-tool-head .ows-il-w .g { font-size: var(--fs-lg); }
+.ows-tool-head .search { max-width: 640px; margin-top: var(--sp-5); }
+.ows-tool-head .search input { min-height: var(--tap); border-color: var(--deep-rule); border-radius: var(--r-pill); padding: 10px 18px; }
+.ows-tool-head .wstatus { color: var(--deep-muted); }
+.ows-tool-head .wstatus a, .ows-tool-head .wstatus button { color: var(--on-deep); }
+.ows-tool-head .nores { color: var(--deep-muted); }
+.ows-tool-head .results { color: var(--ink); }
 .chip { border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; padding: 3px 10px; cursor: pointer; font: inherit; color: var(--ink); }
-.chip .gk { font-size: 16px; }
+.chip .gk { font-size: var(--fs-md); }
 .gk { font-family: var(--greek); }
 .num { font: 12px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .head .num { white-space: normal; }
 .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-top: 24px; }
-.head .big { font: 700 40px/1.1 var(--greek); }
-.head .gl { font: italic 20px var(--greek); color: var(--ink-2); }
+.head .big { font: 700 calc(var(--fs-h1) * 1.25)/1.1 var(--greek); }
+.head .gl { font: italic var(--fs-lg) var(--greek); color: var(--ink-2); }
 .grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; margin-top: 18px; align-items: start; }
 @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
-.box { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; min-width: 0; }
+.box { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-lg); padding: clamp(16px, 2vw, 24px); min-width: 0; }
+.box h2 { font: 600 var(--fs-h3)/1.25 var(--display); }
+html.owsja .box h2 { font-family: var(--display), var(--ja-sans); }
 .stack { display: grid; gap: 20px; min-width: 0; }
 svg { display: block; width: 100%; height: auto; }
 .bars text { font: 10px var(--mono); fill: var(--ink-2); }
@@ -68,7 +77,7 @@ svg { display: block; width: 100%; height: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
 td, th { padding: 5px 6px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
 th { font: 500 11px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); }
-td.gk { font-size: 17px; }
+td.gk { font-size: var(--fs-md); }
 .same { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
 .same button { width: 100%; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; border: 0; background: none; padding: 5px 6px; border-radius: 6px; cursor: pointer; font: inherit; color: var(--ink); }
 .rootline { margin: 6px 0 8px; display: flex; align-items: baseline; gap: 8px; }
@@ -77,7 +86,7 @@ td.gk { font-size: 17px; }
 .lex.open { max-height: none; }
 .lex a { color: var(--bar); }
 .lex .lx-syn { display: block; margin-top: 8px; padding-left: 10px; border-left: 3px solid var(--rule); color: var(--ink-2); }
-.lexmore { font: inherit; font-size: 14px; color: var(--bar); background: none; border: 0; padding: 10px 0; min-height: 44px; text-align: left; text-decoration: underline; cursor: pointer; }
+.lexmore { font: inherit; font-size: 14px; color: var(--bar); background: none; border: 0; padding: 10px 0; min-height: var(--tap); text-align: left; text-decoration: underline; cursor: pointer; }
 .lex hr { border: 0; border-top: 1px solid var(--rule); margin: 10px 0; }
 .senses { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 10px; }
 .senses li { border-top: 1px solid var(--rule); padding-top: 8px; }
@@ -85,7 +94,7 @@ td.gk { font-size: 17px; }
 .senses .dom { font: 600 14px var(--body); }
 .senses .gl { font-weight: 600; }
 .senses .def { display: block; color: var(--ink-2); font-size: 14px; }
-.senses .svbtn { font: inherit; font-size: 14px; color: var(--bar); background: none; border: 0; padding: 8px 0; min-height: 44px; text-align: left; text-decoration: underline; cursor: pointer; }
+.senses .svbtn { font: inherit; font-size: 14px; color: var(--bar); background: none; border: 0; padding: 8px 0; min-height: var(--tap); text-align: left; text-decoration: underline; cursor: pointer; }
 .senses .sv { font: 13px var(--mono); color: var(--ink-2); max-height: 9.5em; overflow: auto; }
 .senses .sv a { color: var(--bar); }
 .lexcredit { margin: 8px 0 0; font-size: 14px; color: var(--ink-2); }
@@ -96,12 +105,12 @@ td.gk { font-size: 17px; }
 .jatag { display: inline-block; margin: 0 0 4px; font: 600 13px var(--body); color: var(--draft-ink, var(--ink)); }
 .janote { margin: 0 0 6px; font-size: 14px; color: var(--draft-ink, var(--ink)); }
 .jabox svg { max-width: 360px; margin: 0 auto; }
-.jabox .legend .jw, .jabox .refs b { font-size: 16px; }
-.jabox .legend > div[role="button"] { min-height: 44px; }
+.jabox .legend .jw, .jabox .refs b { font-size: var(--fs-md); }
+.jabox .legend > div[role="button"] { min-height: var(--tap); }
 .jabox .legend > div { grid-template-columns: 12px minmax(0, 1fr) auto; } .jabox .legend .num { grid-column: auto; }
-.jabox .more a { display: inline-block; padding: 10px 0; min-height: 44px; color: var(--bar); }
+.jabox .more a { display: inline-block; padding: 10px 0; min-height: var(--tap); color: var(--bar); }
 @media (prefers-reduced-motion: reduce) { .slice { transition: none; } }
-.printbtn { font: inherit; font-size: 14px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 999px; padding: 8px 16px; min-height: 44px; cursor: pointer; margin-top: 12px; }
+.printbtn { font: inherit; font-size: 14px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 999px; padding: 8px 16px; min-height: var(--tap); cursor: pointer; margin-top: 12px; }
 .printhead { display: none; }
 /* The printed word sheet: the word, its whole lexicon entry, where it appears, its forms and its renderings, black on white. */
 @media print {
@@ -110,7 +119,7 @@ td.gk { font-size: 17px; }
   html:root:not([data-print]) { --paper: #ffffff; --sheet: #ffffff; --ink: #1c1917; --ink-2: #473c39; --rule: rgba(71, 60, 57, 0.18); --accent: #0069a8; --bar: #0069a8; color-scheme: light; }
   body { background: var(--paper); font-size: 10.5pt; line-height: 1.35; }
   .sw, svg * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }  /* the legend swatches are backgrounds */
-  .a2bar, footer, .a2foot, .owsfb, .owsfb-btn, .owsup, .owsja-note, #ows-load, .search, .chips, .wstatus, .lede, .lexmore, .printbtn, #same-sub + .same button .num { display: none !important; }
+  .a2bar, footer, .a2foot, .owsfb, .owsfb-btn, .owsup, .owsja-note, #ows-load, .search, .chips, .kicker, .wstatus, .lede, .lexmore, .printbtn, #same-sub + .same button .num { display: none !important; }
   .wrap { max-width: none; padding: 0; }
   h1 { font-size: 16pt; }
   .printhead { display: block; margin: 2px 0 0; font-size: 9pt; color: var(--ink-2); }
@@ -127,10 +136,14 @@ td.gk { font-size: 17px; }
   a { color: inherit; text-decoration: none; }
   .note { margin-top: 10px; font-size: 8pt; max-width: none; }
 }
+.peek-scope { display: contents; } /* the verse peek (design/kit.js) is on for every Reader link in this tool */
 </style>
 
 <div class="wrap">
-  <h1>/*H1*/Greek Word Study</h1>
+<div class="peek-scope" data-ows-peek>
+  <section class="ows-tool-head" aria-labelledby="h-tool">
+  <p class="kicker">Study a word</p>
+  <h1 id="h-tool">/*H1*/Greek Word Study</h1>
   <p class="lede">/*LEDE*/Every word of the Greek New Testament: where it appears, the forms it takes, how open English translations carry it, and other Greek words they translate the same way.</p>
   <div class="search">
     <label class="label" for="q">Find a word: Greek, English gloss, or Strong's number</label>
@@ -138,9 +151,10 @@ td.gk { font-size: 17px; }
     <ul class="results" id="res" role="listbox" hidden></ul>
     <p class="nores" id="nores" role="status" hidden></p>
   </div>
-  <div class="chips" id="chips" aria-label="Examples"></div>
+  <ol class="chips ows-il-words" id="chips" aria-label="Examples" translate="no"></ol>
   <p class="wstatus" id="wstatus" role="status"></p>
   <p class="wstatus" id="wlink" hidden></p>
+  </section>
 
   <div class="head" id="head"></div>
   <p class="printhead" id="printhead"></p>
@@ -182,6 +196,7 @@ td.gk { font-size: 17px; }
     </div>
   </div>
   <p class="note">A free study aid from open data and a work in progress. /*SRC*/Greek words, lemmas, glosses and morphology: STEPBible TAGNT (CC BY 4.0, Tyndale House Cambridge), NA28 words. Renderings: Berean Standard Bible (public domain), unfoldingWord Literal and Simplified Texts (CC BY-SA 4.0), STEPBible glosses. Lexicon entries: Abbott-Smith (1922) through STEPBible TBESG (CC BY 4.0), markup simplified. Renderings are grouped by their main English word. "Translated the same way" lists other Greek words the BSB renders with the same main word; it is a starting point for comparison, not a claim that the words mean the same. Not affiliated with any Bible software company.</p>
+</div>
 </div>
 
 <script>
@@ -286,7 +301,12 @@ async function show(k) {
   }
   if (mine !== showRun) return;
   st.textContent = '';
+  (window.OWS ? OWS.swap : f => f())(() => paint(k));
+}
+function paint(k) {
   cur = k; sel = null;
+  (window.OWS = window.OWS || {}).peekMark = k;  // the verse peek marks this word in the verses it shows
+  document.querySelectorAll('#chips .ows-il-w').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
   const wheel = { G4637: 'NT', G1343: 'NT', G1342: 'NT', H2617A: 'OT' }[k];
   $('wlink').hidden = !wheel;
   if (wheel) $('wlink').innerHTML = `<a href="../wheel/#${k}/${wheel}">See every occurrence of this word side by side in the Word Wheel</a>`;
@@ -375,7 +395,7 @@ function drawRings() {
     });
     el('text', { x: cx, y: cy - r1 + band / 2 + 4, 'text-anchor': 'middle', class: 'ringname', 'pointer-events': 'none' }, svg).textContent = v;
   });
-  const t = el('text', { x: cx, y: cy + 6, 'text-anchor': 'middle', style: 'font: 700 22px var(--greek); fill: var(--ink)' }, svg); t.textContent = L[cur][0];
+  const t = el('text', { x: cx, y: cy + 6, 'text-anchor': 'middle', style: 'font: 700 var(--fs-xl) var(--greek); fill: var(--ink)' }, svg); t.textContent = L[cur][0];
   svg.classList.toggle('dim', !!sel);
   $('legend').innerHTML = cm.order.slice(0, 9).map(l => {
     const per = LEG.map(v => { const [top, idx] = rings[v], j = top.indexOf(l); return `${v} ${j < 0 ? 0 : idx.filter(i => i === j).length}`; }).join(' · ');
@@ -467,7 +487,7 @@ function drawJa() {
     a = a1;
   });
   el('text', { x: cx, y: cy - r1 + (r1 - r0) / 2 + 4, 'text-anchor': 'middle', class: 'ringname', 'pointer-events': 'none', lang: 'ja' }, svg).textContent = JA_NAME;
-  el('text', { x: cx, y: cy + 2, 'text-anchor': 'middle', style: 'font: 700 22px var(--greek); fill: var(--ink)' }, svg).textContent = L[cur][0];
+  el('text', { x: cx, y: cy + 2, 'text-anchor': 'middle', style: 'font: 700 var(--fs-xl) var(--greek); fill: var(--ink)' }, svg).textContent = L[cur][0];
   el('text', { x: cx, y: cy + 24, 'text-anchor': 'middle', style: 'font: 12px var(--mono); fill: var(--ink-2)' }, svg).textContent = N + '×';
   svg.classList.toggle('dim', jaSel !== null);
   $('ja-legend').innerHTML = slices.filter(s => s.i !== undefined).map(s =>
@@ -517,7 +537,7 @@ $('q').addEventListener('keydown', e => {
 $('q').addEventListener('blur', () => setTimeout(() => { hits = []; renderRes(); }, 100));
 const RING_NAMES = { BSB: 'Berean Standard Bible', ULT: 'unfoldingWord Literal', UST: 'unfoldingWord Simplified', TAGNT: 'STEPBible gloss', TAHOT: 'STEPBible gloss' };
 $('key').textContent = 'Rings, outside to inside: ' + LEG.map(v => `${v} (${RING_NAMES[v] || v})`).join(', ') + '.';
-$('chips').innerHTML = (DATA.chips || ['G4637', 'G1343', 'G0026', 'G5485', 'G4102', 'G3056', 'G2222', 'G1680']).filter(k => IDX[k]).map(k => `<button class="chip" data-k="${k}"><span class="gk">${esc(IDX[k][0])}</span> <span class="num">${esc(IDX[k][1])}</span></button>`).join('');
+$('chips').innerHTML = (DATA.chips || ['G4637', 'G1343', 'G0026', 'G5485', 'G4102', 'G3056', 'G2222', 'G1680']).filter(k => IDX[k]).map((k, i) => `<li><button type="button" class="ows-il-w" style="--i:${i}" aria-pressed="false" data-k="${k}"><span class="g" lang="${HE ? 'hbo' : 'grc'}">${esc(IDX[k][0])}</span><span class="e">${esc(IDX[k][1])}</span></button></li>`).join('');
 $('chips').querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.k));
 addEventListener('hashchange', () => { const k = location.hash.slice(1); if (IDX[k] && k !== cur) show(k); });
 // From the Go box on the workshop page: #q=<text> opens the search with that text (one match opens it at once)

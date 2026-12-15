@@ -23,7 +23,7 @@
 body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--body); }
 .wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1 { font: 700 28px/1.1 var(--greek); margin: 0; text-wrap: balance; }
+h1 { font: 700 var(--fs-h1)/1.1 var(--greek); margin: 0; text-wrap: balance; }
 .lede { margin: 6px 0 0; color: var(--ink-2); max-width: 64ch; }
 .label { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-2); }
 .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 18px; }
@@ -50,25 +50,43 @@ button:focus-visible, select:focus-visible, .w:focus-visible { outline: 2px soli
 .vref a { color: var(--accent, inherit); }
 .w { display: inline-flex; flex-direction: column; align-items: center; padding: 2px 5px 3px; border-radius: 6px; cursor: pointer;
   border-bottom: 3px solid transparent; transition: background-color .15s ease; }
-.w .g { font: 19px/1.3 var(--greek); }
+.w .g { font: var(--fs-lg)/1.3 var(--greek); }
 .w .e { font-size: 11.5px; color: var(--ink-2); line-height: 1.2; max-width: 9em; text-align: center; }
 .plain .w .e { display: none; }
 .w.hit { background: color-mix(in srgb, var(--c) 18%, transparent); border-bottom-color: var(--c); }
 .w.sel { outline: 2px solid var(--ink); outline-offset: 1px; }
 .card { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); background: var(--sheet); border: 1px solid var(--rule);
   border-radius: 12px; padding: 16px; min-width: 0; }
-.card .big { font: 700 26px var(--greek); }
+.card .big { font: 700 var(--fs-xl) var(--greek); }
 .card dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 12px 0; font-size: 14px; }
 .card dt { color: var(--ink-2); }
 .card dd { margin: 0; }
 .card .btn { border: 1px solid var(--rule); background: transparent; border-radius: 8px; padding: 6px 10px; cursor: pointer; width: 100%; margin-top: 6px; }
 .note { margin-top: 28px; font-size: 13px; color: var(--ink-2); max-width: 80ch; }
+.ows-tool-head .row select { min-height: var(--tap); border-color: var(--deep-rule); }
+.ows-tool-head .lens { min-height: var(--tap); background: var(--feature-tile); border-color: var(--deep-rule); color: var(--on-deep); }
+.ows-tool-head .lens[aria-pressed="false"] { background: transparent; color: var(--deep-muted); }
+.ows-tool-head .lens .n, .ows-tool-head .lens .x { color: var(--deep-muted); }
+.ows-tool-head .add { min-height: var(--tap); color: var(--on-deep); border-color: var(--deep-rule); }
+.ows-tool-head .builder { color: var(--ink); }
+.text, .card { border-radius: var(--r-lg); }
+/* The passage at a glance (shape()): on the deep navy, a column per verse */
+.shape { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sp-2) 3px; margin-top: var(--sp-5); }
+.shape .sv { display: grid; grid-auto-rows: 6px; gap: 2px; width: 12px; padding: 3px; margin: 0; min-height: var(--tap); align-content: start; background: none; border: 0; border-radius: 3px; cursor: pointer; }
+.shape .sv:hover { background: var(--feature-tile); }
+.shape .sv i { display: block; width: 6px; height: 6px; border-radius: 1px; background: var(--deep-rule); }
+.shape .sv i[style] { background: var(--c); }
+@media (max-width: 600px) { .shape .sv { width: 10px; padding: 2px; } .shape .sv i { width: 6px; } }
 .note a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .w { transition: none; } }
+.peek-scope { display: contents; } /* the verse peek (design/kit.js) is on for every Reader link in this tool */
 </style>
 
 <div class="wrap">
-  <h1>Grammar Lens</h1>
+<div class="peek-scope" data-ows-peek>
+  <section class="ows-tool-head" aria-labelledby="h-tool">
+  <p class="kicker">Study a passage</p>
+  <h1 id="h-tool">Grammar Lens</h1>
   <p class="lede">Turn on a lens to color every word that fits it. Commands, aorist verbs, a single word: see the shape of a passage at a glance. Tap any word for its parse. Works for Greek and, on any Old Testament chapter, Hebrew.</p>
 
   <div class="row">
@@ -88,6 +106,8 @@ button:focus-visible, select:focus-visible, .w:focus-visible { outline: 2px soli
     <span id="bsel"></span>
     <button class="add" id="b-go">Add lens</button>
   </div>
+  <div class="shape" id="shape" aria-hidden="true"></div>
+  </section>
 
   <div class="grid">
     <section class="text" id="text" aria-label="Passage text"></section>
@@ -95,6 +115,7 @@ button:focus-visible, select:focus-visible, .w:focus-visible { outline: 2px soli
   </div>
 
   <p class="note">A free study aid from open data. Greek text, lemmas and morphology: STEPBible TAGNT (CC BY 4.0, Tyndale House Cambridge). English under each word: Berean Standard Bible (public domain), shown where it aligns one to one. Hebrew and Aramaic text and parsing: STEPBible TAHOT (CC BY 4.0), with ETCBC morphology read by the OpenScriptures Hebrew morphology code table and STEPBible's own additions to it; any code neither list defines is shown as "other" with the raw code, not guessed. Not affiliated with any Bible software company.</p>
+</div>
 </div>
 
 <script>
@@ -157,6 +178,13 @@ function renderLenses() {
   $('lenses').querySelectorAll('[data-x]').forEach(b => b.onclick = () => { lenses.splice(+b.dataset.x, 1); renderLenses(); paint(); });
   $('add').onclick = () => { $('builder').hidden = !$('builder').hidden; };
 }
+// The passage at a glance: a column per verse, a square per word in reading order, colored by the lens that marks it.
+// Press a column to bring its verse into view. A picture for the eye: the verses themselves stay the way in for the keyboard and screen readers.
+function shape(P) {
+  const on = lenses.map(l => l.on);
+  $('shape').innerHTML = P.verses.map((v, vi) => `<button type="button" class="sv" tabindex="-1" data-v="${vi}" title="${esc(v[0])}">` +
+    v[1].map(w => { const i = lenses.findIndex((l, k) => on[k] && match(w, l.where)); return i >= 0 ? `<i style="--c:${colorOf(i)}"></i>` : '<i></i>'; }).join('') + '</button>').join('');
+}
 function renderText() {
   const P = DATA.passages[state.p], rtl = P.he ? ' dir="rtl"' : '', gl = P.he ? ' lang="he"' : ' lang="grc"';
   $('text').innerHTML = P.verses.map((v, vi) => `<div class="verse"${rtl}><div class="vref" dir="ltr"><a href="../reader/#${v[0].replace(/[ :]/g, '.')}">${esc(v[0])}</a></div>` +
@@ -170,6 +198,7 @@ function renderText() {
 }
 function paint() {
   const P = DATA.passages[state.p];
+  shape(P);
   $('text').querySelectorAll('.w').forEach(el => {
     const w = P.verses[+el.dataset.v][1][+el.dataset.w];
     const i = lenses.findIndex(l => l.on && match(w, l.where));
@@ -199,7 +228,7 @@ $('b-go').onclick = () => {
   if (!Object.keys(where).length) return;
   lenses.push({ name: Object.values(where).join(' '), where, on: true }); $('builder').hidden = true; renderLenses(); paint();
 };
-$('psg').onchange = e => { state.p = +e.target.value; state.sel = null; setLanguage(); renderLenses(); renderText(); const s = DATA.passages[state.p].spec; if (/^\w+\.\d+$/.test(s)) history.replaceState(null, '', '#' + s); else history.replaceState(null, '', location.pathname + location.search); };
+$('psg').onchange = e => { state.p = +e.target.value; state.sel = null; (window.OWS ? OWS.swap : f => f())(() => { setLanguage(); renderLenses(); renderText(); }); const s = DATA.passages[state.p].spec; if (/^\w+\.\d+$/.test(s)) history.replaceState(null, '', '#' + s); else history.replaceState(null, '', location.pathname + location.search); };
 // Any New Testament chapter (website build): one small file per chapter, added to the passage list when opened.
 let ABOOKS = [], arun = 0;
 function chapOptions() { const b = ABOOKS.find(x => x.c === $('abook').value); $('achap').innerHTML = '<option value="">Chapter</option>' + Array.from({ length: b.ch }, (_, i) => `<option>${i + 1}</option>`).join(''); }
@@ -235,6 +264,12 @@ fetch('data/index.json').then(r => r.ok ? r.json() : Promise.reject()).then(list
   $('achap').onchange = () => { if ($('achap').value) openChapter($('abook').value, +$('achap').value); };
   $('anyrow').hidden = false; fromHash(); addEventListener('hashchange', fromHash);
 }).catch(() => {});
+$('shape').addEventListener('click', e => {
+  const b = e.target.closest('.sv'); if (!b) return;
+  const v = $('text').querySelectorAll('.verse')[+b.dataset.v]; if (!v) return;
+  v.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const w = v.querySelector('.w.hit') || v.querySelector('.w'); if (w) w.focus({ preventScroll: true });
+});
 $('gl').onchange = e => $('text').classList.toggle('plain', !e.target.checked);
 setLanguage(); renderPicker(); renderLenses(); renderText();
 </script>

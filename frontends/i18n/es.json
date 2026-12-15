@@ -142,6 +142,10 @@
   "About 5 minutes. The person who builds it walks through the Study Workspace: John 3 in Japanese with the Greek and English beside it, and tapping a word to see where it is used. English captions are in the video; nothing plays until you press play. 日本語版 (Japanese version)": "Unos 5 minutos. La persona que lo construye recorre el espacio de estudio: Juan 3 en japonés con el griego y el inglés al lado, y toca una palabra para ver dónde se usa. El video tiene subtítulos en inglés; nada se reproduce hasta que pulsas reproducir. <1>日本語版 (versión en japonés)</1>"
  },
  "text": {
+  "Word by word": "Palabra por palabra",
+  "Press a Hebrew word to see what it is and where else it stands in this verse.": "Presiona una palabra hebrea para ver qué es y en qué otro lugar de este versículo aparece.",
+  "Marked in 1 place below.": "Marcada en 1 lugar abajo.",
+  "Verse": "Versículo",
   "The home page now shows more and says less: our two projects as large marks you can press, a three-step picture, and LinkedIn and GitHub as buttons with their own marks, here and at the foot of every page. Nothing was removed: the detail is behind “What is inside” and on the Read page. The mark of Open Logos is now the ring with an O in it (it was a W for a few hours).": "La página de inicio ahora muestra más y dice menos: nuestros dos proyectos como símbolos grandes que se pueden presionar, una imagen de tres pasos, y LinkedIn y GitHub como botones con sus propios símbolos, aquí y al pie de cada página. No se quitó nada: los detalles están en “Qué hay dentro” y en la página Leer. El símbolo de Open Logos ahora es el anillo con una O adentro (fue una W durante unas horas).",
   "Two projects": "Dos proyectos",
   "Gospelingo": "Gospelingo",
@@ -1391,6 +1395,14 @@
   "English words each translation uses": "Palabras inglesas que usa cada traducción"
  },
  "patterns": [
+  [
+   "^Strong's ([GH]\\d+[A-Za-z]?)\\.$",
+   "Número de Strong $1."
+  ],
+  [
+   "^Marked in (\\d+) places below\\.$",
+   "Marcada en $1 lugares abajo."
+  ],
   [
    "^Could not load the list of books\\. Check your connection and$",
    "No se pudo cargar la lista de libros. Revisa tu conexión y"
