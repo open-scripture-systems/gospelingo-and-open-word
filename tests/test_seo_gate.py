@@ -18,9 +18,9 @@ SITE = os.path.join(ROOT, 'site')
 LIVE = 'https://open-scripture-systems.github.io/'
 GATE = {'http-200', 'title', 'meta-description', 'canonical', 'hreflang-self', 'hreflang-reciprocal', 'hreflang-x-default',
         'sitemap', 'robots-sitemap-line', 'robots-host-root', 'llms-txt', 'llms-txt-no-em-dash', 'html-parse'}
-# Indexable pages that sitemap.xml leaves out on 2026-12-15, reported to the master, not changed here: whether each joins
-# the sitemap or gets noindex is a decision about the page. A page added to this list needs the same report.
-NOT_IN_SITEMAP_2026_12_15 = {'design/', 'jpnm-review/', 'lab/', 'learn/check/'}
+# An indexable page left out of sitemap.xml needs a reason here. On 2026-12-15 design/, jpnm-review/ and learn/check/
+# joined the sitemap and lab/ (a redirect to the home page) got noindex.
+NOT_IN_SITEMAP = set()
 
 
 def built_pages():
@@ -43,7 +43,7 @@ def sitemap():
 @unittest.skipUnless(os.path.exists(os.path.join(SITE, 'sitemap.xml')), 'needs the built site (make pages)')
 class SeoGate(unittest.TestCase):
     def test_every_indexable_page_is_in_the_sitemap(self):
-        missing = {p for p in built_pages() if LIVE + p not in sitemap()} - NOT_IN_SITEMAP_2026_12_15
+        missing = {p for p in built_pages() if LIVE + p not in sitemap()} - NOT_IN_SITEMAP
         self.assertFalse(missing, 'indexable pages missing from sitemap.xml: %s' % sorted(missing))
 
     def test_titles_and_descriptions_are_unique(self):

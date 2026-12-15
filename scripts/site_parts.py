@@ -880,10 +880,12 @@ def write_crawl_files(site, describe_en, with_workspace=True, draft=False, ja='k
     """sitemap.xml, robots.txt and llms.txt. Since the move to open-scripture-systems.github.io (2026-11-19) this site is the
     root of its host, so crawlers do read robots.txt here (before, it was a project path under another owner's host)."""
     open(os.path.join(site, 'robots.txt'), 'w', encoding='utf8').write('User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n' % SITE_URL)
-    # /lab/ itself only redirects to the home page, so it is not listed; the learning app is
+    # /lab/ itself only redirects to the home page, so it is not listed (and says noindex); the learning app is.
     folders = ['', 'languages', 'languages/nagoya', 'languages/mikawa', 'workshop', 'join', 'read', 'revival', 'why', 'gospel-japanese', 'learn', 'lessons', 'tract', 'tools', 'projects', 'screen-guide', 'lab/translation-benchmark', 'lab/translation-system'] + (['workspace'] if with_workspace else []) + [f for f, _, _ in TOOLS]
     rows = []
-    for f in folders:
+    # design/, jpnm-review/ and learn/check/ are public pages too, in the sitemap since 2026-12-15 (tests/test_seo_gate.py);
+    # llms.txt below keeps to the tools and pages about the group
+    for f in folders + ['design', 'jpnm-review', 'learn/check']:
         u = SITE_URL + (f + '/' if f else '')
         others = [c for c in CODES if c != 'en']
         alts = ''.join('    <xhtml:link rel="alternate" hreflang="%s" href="%s"/>\n' % (h, u + q)
