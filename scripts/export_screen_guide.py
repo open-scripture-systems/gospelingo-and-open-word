@@ -32,6 +32,7 @@ TEXTS = os.path.join(ROOT, 'data', 'bench-texts')  # jpnm.jsonl (bench/text/engi
 MAX_VERSES = 3  # a longer passage shows its first verses and "..."
 
 
+JPNM_USFM = os.path.join(ROOT, 'data', 'raw', 'jpnm', 'usfm')  # the Freedom Bible (public domain), from eBible
 BSB_TABLES = os.path.join(ROOT, 'data', 'raw', 'bsb.tsv')  # the Berean interlinear tables (public domain), one row a word
 
 
@@ -89,8 +90,16 @@ def verse_texts(texts, only=None):
     out = {'bsb': {r: no_dash(t) for r, t in bsb_verses().items()}}
     if only == 'bsb':
         return out
-    with open(os.path.join(texts, 'jpnm.jsonl'), encoding='utf8') as f:
-        out['jpnm'] = {r['ref']: no_dash(r['text']) for r in map(json.loads, f)}
+    if os.path.isdir(JPNM_USFM):
+        # Read from the source files themselves: the JSONL copy of 2026-11-25 came from an older edition (8,326 verses
+        # differ), so Mark 2:22 showed "the wine" for "the new wine"; Kentaro chose today's main text (2026-12-14)
+        sys.path.insert(0, ROOT)
+        from bench.text.engine import importers
+        rows = [dict(r, text=re.sub(r'\s+', '', r['text'])) for r in importers.usfm_folder(JPNM_USFM, '*.usfm')]
+    else:
+        with open(os.path.join(texts, 'jpnm.jsonl'), encoding='utf8') as f:
+            rows = list(map(json.loads, f))
+    out['jpnm'] = {r['ref']: no_dash(r['text']) for r in rows}
     return out
 
 
@@ -116,6 +125,37 @@ def passage(ref, verses):
     return text + (' ...' if len(refs) > MAX_VERSES or (c, v) < (c2, v2) else '')
 
 
+def set_sayings(raw, V):
+    """Set every saying with a Gospel reference to the BSB and Freedom Bible text of that reference; returns how many changed."""
+    n = 0
+    for e in raw.get('episodes', []) + [{'scenes': raw.get('unplaced_scenes') or []}]:
+        for sc in e['scenes']:
+            for j in sc.get('jesus_words') or []:
+                if not j.get('ref'):
+                    continue
+                en, ja = passage(j['ref'], V['bsb']), passage(j['ref'], V['jpnm'])
+                if not en or not ja:
+                    raise SystemExit('no BSB or jpnm text for %s in %s' % (j['ref'], sc['id']))
+                n += (j.get('saying'), j.get('saying_ja')) != (en, ja)
+                j['saying'], j['saying_ja'], j['text'] = en, ja, 'bsb/jpnm'
+    return n
+
+
+def resay(texts=TEXTS):
+    """Refresh the sayings in bench/screen/data/ from the texts, leaving every other field as it is (no hub copy)."""
+    V = verse_texts(texts)
+    for _, name in HUB_FILES:
+        path = os.path.join(DATA, name)
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding='utf8') as f:
+            raw = json.load(f)
+        n = set_sayings(raw, V)
+        with open(path, 'w', encoding='utf8') as f:
+            f.write(json.dumps(raw, ensure_ascii=False, indent=1) + '\n')
+        print(name, n, 'sayings changed')
+
+
 def sync(hub, texts=TEXTS):
     """Copy the hub files, leaving out the hub's own working notes (which machine built it, its private file paths).
 
@@ -133,15 +173,7 @@ def sync(hub, texts=TEXTS):
         # The page says so for every season; a later file that was checked on screen sets this to true in the hub.
         raw.setdefault('watched_by_project', False)
         raw['work'].pop('study', None)
-        for e in raw.get('episodes', []) + [{'scenes': raw.get('unplaced_scenes') or []}]:
-            for sc in e['scenes']:
-                for j in sc.get('jesus_words') or []:
-                    if not j.get('ref'):
-                        continue
-                    en, ja = passage(j['ref'], V['bsb']), passage(j['ref'], V['jpnm'])
-                    if not en or not ja:
-                        raise SystemExit('no BSB or jpnm text for %s in %s' % (j['ref'], sc['id']))
-                    j['saying'], j['saying_ja'], j['text'] = en, ja, 'bsb/jpnm'
+        set_sayings(raw, V)
         text = json.dumps(raw, ensure_ascii=False, indent=1).replace(' on K5 M1 Air', '').replace(' on K5', '')
         # Angel's episode pages carry a long id in the address; the series page lists the same episodes and synopses
         text = re.sub(r'https://www\.angel\.com/watch/testament-series/episode/[0-9a-f-]+/[^"]*', 'https://www.angel.com/watch/testament-series', text)
@@ -282,6 +314,8 @@ def build(out):
 if __name__ == '__main__':
     if sys.argv[1:2] == ['--sync']:
         sync(sys.argv[2], *sys.argv[3:4])
+    elif sys.argv[1:2] == ['--resay']:
+        resay(*sys.argv[2:3])
     else:  # with no folder (make pages runs every export script so): build into a temporary folder, to check the data
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
