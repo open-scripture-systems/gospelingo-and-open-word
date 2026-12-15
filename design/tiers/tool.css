@@ -8,12 +8,12 @@ html.ows-tier-tool {
   --fs-lg: 18px;
   --fs-xl: 22px;
   --fs-body: 15px;
-  --fs-lede: 16px;
-  --fs-display: clamp(24px, 2.6vw, 32px);
-  --fs-h1: clamp(24px, 2.6vw, 32px);
-  --fs-h2: 20px;
-  --fs-h3: 17px;
-  --fs-statement: clamp(24px, 2.6vw, 32px);
+  --fs-lede: 15px;
+  --fs-display: clamp(20px, 1.8vw, 24px);
+  --fs-h1: clamp(20px, 1.8vw, 24px);
+  --fs-h2: 18px;
+  --fs-h3: 16px;
+  --fs-statement: clamp(20px, 1.8vw, 24px);
   --ctl: 34px;
   --ctl-pad: 10px;
   --gap-ctl: 6px;
@@ -22,3 +22,6 @@ html.ows-tier-tool {
 }
 @media (pointer: fine) { html.ows-tier-tool { --tap: 34px; } }
 @media (max-width: 600px) { html.ows-tier-tool { --ctl: 34px; --ctl-pad: 8px; --gap-ctl: 4px; } }
+/* Labels in a tool are plain words in sentence case: no capitals, no letter spacing (2026-12-15). */
+html.ows-tier-tool .label, html.ows-tier-tool .eyebrow, html.ows-tier-tool .kicker, html.ows-tier-tool th,
+html.ows-tier-product .label, html.ows-tier-product .eyebrow, html.ows-tier-product .kicker { text-transform: none !important; letter-spacing: 0 !important; }

@@ -38,14 +38,15 @@ tokens.css (root: color light and dark, fonts, spacing, radius, motion, the type
 |
 +-- tiers/landing.css   landing   the front door: big display type, the story in bands, the horizon's motion
 |                                 home, Tools, Projects, Join
-+-- tiers/product.css   product   the beta products: app chrome, medium type, 40 px controls
++-- tiers/product.css   product   the beta products: app chrome, 16 px type, 40 px controls, a 28 px title
 |                                 Study Workspace (Open Word), the Open Word page (workshop), Gospelingo (learn,
 |                                 learn/check), Gospel in Japanese lessons (gospel-japanese)
-+-- tiers/tool.css      tool      working screens: 15 px body, 34 px controls with a mouse, dense panes
++-- tiers/tool.css      tool      working screens: 15 px body, 34 px controls with a mouse, dense panes, a 24 px title;
+|                                 the page starts with the tool (a title row, one line of help, the controls), no hero
 |                                 Word Study, Hebrew Word Study, Passage Companion, Passage Workbench, Grammar Lens,
 |                                 Compare, Interlinear Reader, Finder, Factbook, Word Wheel, Screen Guide, the
 |                                 Freedom Bible review pages (jpnm-review, review-send)
-+-- tiers/project.css   project   reading pages: 18 px body, a 68 character line, headings that guide
++-- tiers/project.css   project   reading pages: 16 px body, a 68 character line, a 36 px title, headings that guide
                                   Why, the story (read), Lab and its pages, Languages and its dialect pages,
                                   Lessons, Revival, Sources, Updates, this design system (design), the tract card
 ```
@@ -54,6 +55,13 @@ How it is applied: `site_parts.TIERS` maps every folder to its tier (the same li
 (`site_parts.apply_tiers`) writes `class="ows-tier-<tier>"` on `<html>` and puts the tier's file inline on every built
 page, in every language. A new page gets a tier in `site_parts.TIERS` in the same change; `tests/test_tiers.py` fails a
 page with none or two.
+
+The size gate (`scripts/check_sizes.py`, run by `tests/test_page_sizes.py` in `make check`) opens every page that is not
+a landing page in headless Chromium at 1280 and 390 pixels, in English and Japanese, with larger text off, and fails
+when running text is over 16 px (Greek and Hebrew over 18 px), an h1 is over its tier's title size or a one-line
+control is taller than its tier's controls. The group's owner, 2026-12-15, on a tool page that opened like a landing
+page: "Bro, text is way too big. What is going on here? It's way too confusing." Run it on a page before sending it:
+`python3 scripts/check_sizes.py --only word-study`.
 
 Larger text is the reader's choice, kept on this device for the whole site. It grows a landing or project page by a
 quarter and a tool or product by 15 percent (`--ows-big-zoom`), so a tool's panes still fit. No page opens in larger

@@ -7,14 +7,15 @@ html.ows-tier-product {
   --fs-lg: 20px;
   --fs-xl: 24px;
   --fs-body: 16px;
-  --fs-lede: clamp(17px, 1.5vw, 19px);
-  --fs-display: clamp(26px, 3.2vw, 36px);
-  --fs-h1: clamp(28px, 3.4vw, 40px);
-  --fs-h2: clamp(22px, 2.4vw, 28px);
+  --fs-lede: 16px;
+  --fs-display: clamp(22px, 2.2vw, 28px);
+  --fs-h1: clamp(22px, 2.2vw, 28px);
+  --fs-h2: 20px;
   --fs-h3: 18px;
   --ctl: 40px;
   --ctl-pad: 10px;
   --lh-body: 1.55;
   --ows-big-zoom: 1.15;
 }
-@media (max-width: 600px) { html.ows-tier-product { --ctl: 36px; --ctl-pad: 8px; } }
+@media (max-width: 600px) { html.ows-tier-product { --ctl-pad: 8px; } }  /* 40 px controls on a phone too: a product is used there like an app */
+html.ows-tier-product .label, html.ows-tier-product .eyebrow, html.ows-tier-product .kicker { text-transform: none !important; letter-spacing: 0 !important; }

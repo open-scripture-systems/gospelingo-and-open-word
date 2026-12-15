@@ -11,7 +11,7 @@ body { background: var(--paper); color: var(--ink); font: 16px/1.6 var(--body); 
 .wrap { max-width: 760px; margin: 0 auto; padding-block: 40px 56px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 h1 { font: 700 34px/1.1 var(--greek); margin: 0; }
-.verse { font: italic 19px/1.5 var(--greek); color: var(--ink-2); margin: 14px 0 0; }
+.verse { font: italic 16px/1.6 var(--greek); color: var(--ink-2); margin: 14px 0 0; }
 .verse span { font-style: normal; font-size: 14px; font-family: var(--body); }
 p.lede { margin: 18px 0 0; max-width: 62ch; }
 ul { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 10px; }
@@ -62,8 +62,8 @@ html:not([lang="ja"]) .demo-ja { display: none; }
 .go { margin: 22px 0 0; max-width: 620px; }
 .go label { display: block; font: 600 var(--fs-sm, 14px) var(--font-ui, var(--body)); color: var(--ink-2); margin-bottom: 6px; }
 .go .gorow { display: flex; gap: var(--gap-ctl, 8px); }
-.go input { flex: 1; min-width: 0; min-height: var(--tap, 44px); font: var(--fs-base, 16px) var(--body); color: var(--ink); background: var(--sheet); border: 1px solid var(--field-line, var(--rule)); border-radius: var(--r-pill, 999px); padding: 0 16px; }
-.go button { min-height: var(--tap, 44px); padding: 0 var(--ctl-pad, 14px); font: 600 var(--fs-sm, 14px) var(--font-ui, var(--body)); color: var(--on-brand); background: var(--brand); border: 0; border-radius: var(--r-pill, 999px); cursor: pointer; }
+.go input { flex: 1; min-width: 0; min-height: var(--ctl, 40px); font: var(--fs-base, 16px) var(--body); color: var(--ink); background: var(--sheet); border: 1px solid var(--field-line, var(--rule)); border-radius: var(--r-pill, 999px); padding: 0 16px; }
+.go button { min-height: var(--ctl, 40px); padding: 0 var(--ctl-pad, 14px); font: 600 var(--fs-sm, 14px) var(--font-ui, var(--body)); color: var(--on-brand); background: var(--brand); border: 0; border-radius: var(--r-pill, 999px); cursor: pointer; }
 .go input:focus-visible, .go button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .go .gohint { margin: 6px 0 0; font-size: var(--fs-sm, 14px); color: var(--ink-2); }
 </style>
