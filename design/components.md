@@ -613,6 +613,17 @@ Authoring Practices tabs pattern.
   panel's `#id` opens it. Without the script every panel shows, one after another.
 - **Filter:** `<input type="search" data-ows-filter="#list-id">` hides the list's children whose text lacks a typed word;
   a `[data-ows-count]` in the same `label` or `form` (or `[data-ows-filter-box]`) shows how many are left.
+- **Rise for parts added later:** a part marked `data-ows-rise` that a page adds after it opens rises too; `OWS.rise(el)`
+  does the same for a part without the mark.
+- **Filter by other spellings:** a list child's `data-ows-text` is matched as well as its text (a name without accents).
+- **Swap:** `OWS.swap(fn)` runs `fn` (a change of state in a tool: a new word, chapter or order) inside the browser's
+  View Transition, so the old state cross-fades into the new; without them, or with less motion asked for, it just runs.
+- **Verse peek:** inside a `data-ows-peek` part, a link to a verse of the Interlinear Reader (`reader/#Book.C.V`) shows
+  that verse word by word in a card (`.ows-peek`) from the Reader's own data: after a short wait under a mouse, on
+  keyboard focus, on a first tap (a second tap follows the link); Escape, scrolling or a press outside closes it. On a
+  narrow screen the card is a sheet at the bottom. `OWS.peekMark = 'G3056'` marks that word in it.
+- **Tool head:** `.ows-tool-head` is a tool's name (`h1`), a `.kicker` over it, a `.lede` under it and the tool's main
+  controls, on the deep navy like the verse to try. Tokens only.
 - **Script helpers:** `OWS.lang()` gives the page's language (en, ja, es, zh, fr), `OWS.calm` is true when less motion is
   asked for, and `OWS.onScroll(fn)` runs `fn` once a frame while the page scrolls or resizes. The kit's script comes after the page's content, so a page
   script that uses `OWS` runs on `DOMContentLoaded`; an `ows-pick` listener can be added at any time.

@@ -1,0 +1,13 @@
+/* Tier: project (design/README.md, "The tree"). Pages a person reads from top to bottom: why a project exists, its
+   story, research, languages, lessons, updates, sources, this design system. Reading type: a body a little larger than
+   a tool's, a measured line, headings that guide rather than announce. */
+html.ows-tier-project {
+  --fs-body: 18px;
+  --fs-lede: clamp(18px, 1.6vw, 21px);
+  --fs-h1: clamp(30px, 3.8vw, 46px);
+  --fs-h2: clamp(24px, 2.6vw, 32px);
+  --fs-h3: clamp(18px, 1.6vw, 21px);
+  --fs-statement: clamp(30px, 3.8vw, 46px);
+  --measure: 68ch;
+  --ows-big-zoom: 1.25;
+}

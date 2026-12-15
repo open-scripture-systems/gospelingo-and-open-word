@@ -1,0 +1,4 @@
+/* Tier: landing (design/README.md, "The tree"). The group's front door and the pages that invite: home, Tools, Projects,
+   Join. Big display type, the story told in bands, the horizon's motion. The root scale in tokens.css is written for this
+   tier, so it changes nothing; it is here so every page names its tier and the tree has four leaves. */
+html.ows-tier-landing { --ows-big-zoom: 1.25; }

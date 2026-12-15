@@ -1354,7 +1354,26 @@
   "Only here in this chapter.": "本章只在此处出现。",
   "Results": "结果",
   "Show every book": "显示所有书卷",
-  "No verse meets every condition. Remove a condition, or pick an example above.": "没有经文符合所有条件。请删除一个条件，或选择上面的示例。"
+  "No verse meets every condition. Remove a condition, or pick an example above.": "没有经文符合所有条件。请删除一个条件，或选择上面的示例。",
+  "Interaction kit": "交互组件",
+  "Parts a page turns on with one data attribute, run by one shared script on every page (design/kit.js). Without the script each part is still whole and readable.": "页面只需一个 data 属性就能启用的部件，由每个页面共用的一个脚本（design/kit.js）驱动。没有脚本时，每个部件仍然完整可读。",
+  "Tabs": "标签页",
+  "Example tabs": "标签页示例",
+  "The New Testament was written in Greek.": "新约是用希腊文写成的。",
+  "Most of the Old Testament was written in Hebrew.": "旧约大部分是用希伯来文写成的。",
+  "A few chapters of Daniel and Ezra were written in Aramaic.": "但以理书和以斯拉记中有几章是用亚兰文写成的。",
+  "Filter": "筛选",
+  "Find a book": "查找书卷",
+  "Progress": "进度",
+  "The bar fills as it scrolls up the screen.": "这条进度条随着它在屏幕上向上移动而逐渐填满。",
+  "Tool head": "工具标题区",
+  "Study tool": "学习工具",
+  "Every place a Greek word appears, its forms and how English carries it.": "一个希腊文词出现的每一处、它的各种形式，以及英文如何翻译它。",
+  "Verse peek": "经节预览",
+  "Point at, focus or tap a verse link to see the verse word by word.": "指向、聚焦或轻点经节链接，就能逐词查看那节经文。",
+  "Filter by other spellings": "按其他拼写筛选",
+  "Find a name": "查找名字",
+  "Verse": "经节"
  },
  "patterns": [
   [

@@ -1354,7 +1354,26 @@
   "Only here in this chapter.": "Seulement ici dans ce chapitre.",
   "Results": "Résultats",
   "Show every book": "Afficher tous les livres",
-  "No verse meets every condition. Remove a condition, or pick an example above.": "Aucun verset ne remplit toutes les conditions. Retirez une condition ou choisissez un exemple ci-dessus."
+  "No verse meets every condition. Remove a condition, or pick an example above.": "Aucun verset ne remplit toutes les conditions. Retirez une condition ou choisissez un exemple ci-dessus.",
+  "Interaction kit": "Kit d’interaction",
+  "Parts a page turns on with one data attribute, run by one shared script on every page (design/kit.js). Without the script each part is still whole and readable.": "Des éléments qu’une page active avec un seul attribut data, animés par un script commun à toutes les pages (design/kit.js). Sans le script, chaque élément reste complet et lisible.",
+  "Tabs": "Onglets",
+  "Example tabs": "Exemple d’onglets",
+  "The New Testament was written in Greek.": "Le Nouveau Testament a été écrit en grec.",
+  "Most of the Old Testament was written in Hebrew.": "La plus grande partie de l’Ancien Testament a été écrite en hébreu.",
+  "A few chapters of Daniel and Ezra were written in Aramaic.": "Quelques chapitres de Daniel et d’Esdras ont été écrits en araméen.",
+  "Filter": "Filtre",
+  "Find a book": "Trouver un livre",
+  "Progress": "Progression",
+  "The bar fills as it scrolls up the screen.": "La barre se remplit à mesure qu’elle remonte dans l’écran.",
+  "Tool head": "En-tête d’outil",
+  "Study tool": "Outil d’étude",
+  "Every place a Greek word appears, its forms and how English carries it.": "Chaque endroit où paraît un mot grec, ses formes et la façon dont l’anglais le rend.",
+  "Verse peek": "Aperçu du verset",
+  "Point at, focus or tap a verse link to see the verse word by word.": "Pointez, mettez le focus ou touchez un lien de verset pour voir le verset mot à mot.",
+  "Filter by other spellings": "Filtrer par d’autres graphies",
+  "Find a name": "Trouver un nom",
+  "Verse": "Verset"
  },
  "patterns": [
   [

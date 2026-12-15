@@ -492,4 +492,31 @@ html.owsja [data-ows-tabs] [role="tab"] { font-family: var(--body), var(--ja-san
 [data-ows-filter] { width: 100%; max-width: 32rem; min-height: var(--ctl); padding: 0 var(--sp-3); border: 1px solid var(--field-line); border-radius: var(--r-ctl);
   background: var(--ows-field-bg); color: var(--ink); font: 400 var(--fs-base)/1.2 var(--body); }
 [data-ows-count] { font-variant-numeric: tabular-nums; }
+/* Tool head: a tool's name, what it is for and its main controls on the deep navy, like the verse to try on the home page
+   (from the study pages, 2026-12-15). Inside it: .kicker, h1, .lede, then the controls. */
+.ows-tool-head { margin-top: 0; padding: clamp(16px, 2.4vw, 28px); border-radius: var(--r-xl); background: var(--deep); color: var(--on-deep); }
+.ows-tool-head .kicker { margin: 0 0 var(--sp-2); font: 600 var(--fs-sm)/1.3 var(--font-ui, var(--body)); letter-spacing: .06em; color: var(--deep-muted); }
+.ows-tool-head h1 { margin: 0; max-width: 22ch; font: 600 var(--fs-h1)/1.1 var(--display); letter-spacing: var(--track-display, 0); color: var(--on-deep); text-wrap: balance; }
+.ows-tool-head .lede { margin: var(--sp-3) 0 0; max-width: 62ch; font-size: var(--fs-base); line-height: 1.5; color: var(--deep-muted); }
+.ows-tool-head .label, .ows-tool-head label { color: var(--deep-muted); }
+.ows-tool-head a { color: var(--on-deep); text-underline-offset: 4px; }
+.ows-tool-head :focus-visible { outline-color: var(--signal) !important; }
+html.owsja .ows-tool-head h1 { font-family: var(--display), var(--ja-sans); line-height: 1.3; max-width: 16em; }
+/* Verse peek (design/kit.js, data-ows-peek): a card by the link on a wide screen, a sheet at the bottom on a narrow one. */
+.ows-peek { position: fixed; z-index: 40; width: min(30rem, calc(100vw - 24px)); max-height: min(60vh, 26rem); overflow: auto; padding: var(--sp-4) var(--sp-5);
+  border-radius: var(--r-lg); background: var(--deep); color: var(--on-deep); box-shadow: 0 12px 32px var(--ows-shadow-strong); }
+.ows-peek[hidden] { display: none; }
+.ows-peek .ows-peek-ref { margin: 0; font: 600 var(--fs-sm)/1.4 var(--font-ui, var(--body)); color: var(--deep-muted); }
+.ows-peek .ows-peek-en { margin: var(--sp-2) 0 0; font: var(--fs-base)/1.5 var(--body); color: var(--on-deep); }
+.ows-peek .ows-il-words { margin-top: var(--sp-3); }
+.ows-peek .ows-il-w { cursor: default; min-height: 0; padding: var(--sp-1) var(--sp-2); }
+.ows-peek .ows-il-w .g { font-size: var(--fs-md); }
+.ows-peek .ows-il-w .e { font-size: var(--fs-sm); color: var(--deep-muted); }
+.ows-peek .ows-il-w.is-hit { background: var(--feature-tile); border-bottom-color: var(--signal); }
+.ows-peek .ows-peek-go { margin: var(--sp-3) 0 0; font-size: var(--fs-sm); }
+.ows-peek .ows-peek-go a { display: inline-block; padding: var(--sp-2) 0; color: var(--on-deep); font-weight: 600; text-underline-offset: 4px; }
+.ows-peek .ows-peek-go a:focus-visible { outline: var(--focus-width, 2px) solid var(--signal); outline-offset: 2px; }
+.ows-peek[dir="rtl"] .ows-il-words { direction: rtl; }
+@media (max-width: 700px) { .ows-peek { left: 12px !important; right: 12px; top: auto !important; bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: auto; } }
+@media print { .ows-peek { display: none !important; } .ows-tool-head { background: none; color: var(--ink); padding: 0; border-radius: 0; } .ows-tool-head h1 { color: var(--ink); } }
 /* ---- end of the interaction kit ---- */

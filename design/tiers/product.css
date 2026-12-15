@@ -1,0 +1,20 @@
+/* Tier: product (design/README.md, "The tree"). The two beta products and their own pages: the Study Workspace and the
+   Open Word page, Gospelingo and its lessons. App chrome and medium type: a person works here for a while, so controls
+   are smaller than on the landing pages but still roomy for a finger. */
+html.ows-tier-product {
+  --fs-base: 15px;
+  --fs-md: 16px;
+  --fs-lg: 20px;
+  --fs-xl: 24px;
+  --fs-body: 16px;
+  --fs-lede: clamp(17px, 1.5vw, 19px);
+  --fs-display: clamp(26px, 3.2vw, 36px);
+  --fs-h1: clamp(28px, 3.4vw, 40px);
+  --fs-h2: clamp(22px, 2.4vw, 28px);
+  --fs-h3: 18px;
+  --ctl: 40px;
+  --ctl-pad: 10px;
+  --lh-body: 1.55;
+  --ows-big-zoom: 1.15;
+}
+@media (max-width: 600px) { html.ows-tier-product { --ctl: 36px; --ctl-pad: 8px; } }

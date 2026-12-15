@@ -57,6 +57,8 @@ body > footer { margin-top: var(--sp-8); border-top: 1px solid var(--ink); backg
   color: var(--ink); font-weight: 600; text-decoration: none; }
 .ows-foot .ows-social a:hover { background: var(--accent-soft); }
 .ows-ic { display: block; flex: none; color: var(--other-mark); }
+/* a tool page may size every svg of its own (the Factbook: svg { width: 100% }); the chrome's icons keep their size */
+footer svg.ows-ic { width: 22px; height: 22px; }
 html.owsja body > footer { font-family: var(--body), var(--ja-sans); }
 @media (max-width: 800px) { .ows-foot { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 480px) { .ows-foot-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

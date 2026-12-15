@@ -1213,7 +1213,26 @@
   "Results": "結果",
   "Show every book": "すべての書を表示",
   "No verse meets every condition. Remove a condition, or pick an example above.": "すべての条件を満たす節はありません。条件を一つ外すか、上の例を選んでください。",
-  "Turn the ring": "輪を回す"
+  "Turn the ring": "輪を回す",
+  "Interaction kit": "インタラクション・キット",
+  "Parts a page turns on with one data attribute, run by one shared script on every page (design/kit.js). Without the script each part is still whole and readable.": "ページが data 属性ひとつで使える部品です。すべてのページにある共通のスクリプト（design/kit.js）が動かします。スクリプトがなくても、どの部品もそのまま読めます。",
+  "Tabs": "タブ",
+  "Example tabs": "タブの例",
+  "The New Testament was written in Greek.": "新約聖書はギリシア語で書かれました。",
+  "Most of the Old Testament was written in Hebrew.": "旧約聖書の大部分はヘブライ語で書かれました。",
+  "A few chapters of Daniel and Ezra were written in Aramaic.": "ダニエル書とエズラ記の数章は、アラム語で書かれました。",
+  "Filter": "絞り込み",
+  "Find a book": "書名を探す",
+  "Progress": "進み具合",
+  "The bar fills as it scrolls up the screen.": "画面を上に進むにつれて、バーが満ちていきます。",
+  "Tool head": "ツールの見出し",
+  "Study tool": "学習ツール",
+  "Every place a Greek word appears, its forms and how English carries it.": "ギリシア語の語が出てくるすべての箇所、その語形、英語での訳し方。",
+  "Verse peek": "節のプレビュー",
+  "Point at, focus or tap a verse link to see the verse word by word.": "節へのリンクにポインターを置くか、フォーカスするか、タップすると、その節を一語ずつ見られます。",
+  "Filter by other spellings": "別のつづりで絞り込む",
+  "Find a name": "名前を探す",
+  "Verse": "節"
  },
  "patterns": [
   [
