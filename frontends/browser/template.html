@@ -274,7 +274,7 @@ function renderVerses() {
   $('allbooks').hidden = BOOK < 0;
   $('verses').innerHTML = res.slice(0, shown).map(([v, found]) => {
     const hits = found.map((k, ci) => `<li style="--k:${COL[conds.indexOf(cs[ci]) % 4]}"><span class="gk" lang="grc">${esc(D.lemmas[v[2][k]][1])}</span></li>`).join('');
-    return `<li><a class="r" href="../reader/#${D.books[Math.floor(v[0] / 1e6)]}.${Math.floor(v[0] / 1e3) % 1e3}.${v[0] % 1e3}">${esc(ref(v[0]))}</a><div><span class="txt">${esc(v[1]) || '<span class="num">no BSB text</span>'}</span><ul class="hits">${hits}</ul></div></li>`;
+    return `<li><a class="r" href="../reader/#${D.books[Math.floor(v[0] / 1e6)]}.${Math.floor(v[0] / 1e3) % 1e3}.${v[0] % 1e3}">${esc(ref(v[0]))}</a><div><span class="txt" lang="en">${esc(v[1]) || '<span class="num">no BSB text</span>'}</span><ul class="hits">${hits}</ul></div></li>`;
   }).join('');
   $('more').hidden = res.length <= shown; $('more').textContent = `Show more (${res.length - shown} left)`;
 }
