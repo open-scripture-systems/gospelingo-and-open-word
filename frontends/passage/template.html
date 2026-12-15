@@ -124,15 +124,15 @@ function render() {
   $('title').textContent = g.title;
   $('text').innerHTML = g.verses.map((v, i) => {
     const ot = v.xrefs.some(x => x.testament === 'OT'), nt = v.notes.length;
-    return `<span class="v${i === sel ? ' on' : ''}" tabindex="0" role="button" data-i="${i}"><sup>${esc(v.ref.split(':').pop())}</sup>${esc(v.text)}<span class="dots">${ot ? '<i style="--k:var(--ot)" title="Old Testament echo"></i>' : ''}${nt ? '<i style="--k:var(--note)" title="translation note"></i>' : ''}</span></span>`;
+    return `<span class="v${i === sel ? ' on' : ''}" tabindex="0" role="button" data-i="${i}"><sup>${esc(v.ref.split(':').pop())}</sup><span lang="en">${esc(v.text)}</span><span class="dots">${ot ? '<i style="--k:var(--ot)" title="Old Testament echo"></i>' : ''}${nt ? '<i style="--k:var(--note)" title="translation note"></i>' : ''}</span></span>`;
   }).join('');
   $('text').querySelectorAll('.v').forEach(el => {
     const go = () => { sel = +el.dataset.i; (window.OWS ? OWS.swap : f => f())(render); if (innerWidth < 860) $('margin').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
     el.onclick = go; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
   });
   const v = g.verses[sel];
-  const xr = v.xrefs.length ? `<ul class="xr">${v.xrefs.map(x => `<li style="--k:var(--${x.testament === 'OT' ? 'ot' : 'nt'})"><div class="r">${rlink(x.ref)} <span class="num">${x.votes} votes</span></div><div class="t">${esc(x.text)}</div></li>`).join('')}</ul>` : '<p class="empty">No cross references with reader votes for this verse.</p>';
-  const nts = v.notes.length ? `<ul class="notes">${v.notes.map(n => `<li>${n.quote ? `<span class="q">${esc(n.quote)}</span>` : ''}${n.topic ? `<span class="topic">${esc(n.topic)}</span>` : ''}<div>${esc(n.note)}</div></li>`).join('')}</ul>` : `<p class="empty">${DATA[cur].ot ? 'Translation notes here cover the New Testament only.' : 'No translation notes for this verse.'}</p>`;
+  const xr = v.xrefs.length ? `<ul class="xr">${v.xrefs.map(x => `<li style="--k:var(--${x.testament === 'OT' ? 'ot' : 'nt'})"><div class="r">${rlink(x.ref)} <span class="num">${x.votes} votes</span></div><div class="t" lang="en">${esc(x.text)}</div></li>`).join('')}</ul>` : '<p class="empty">No cross references with reader votes for this verse.</p>';
+  const nts = v.notes.length ? `<ul class="notes">${v.notes.map(n => `<li>${n.quote ? `<span class="q" lang="en">${esc(n.quote)}</span>` : ''}${n.topic ? `<span class="topic">${esc(n.topic)}</span>` : ''}<div lang="en">${esc(n.note)}</div></li>`).join('')}</ul>` : `<p class="empty">${DATA[cur].ot ? 'Translation notes here cover the New Testament only.' : 'No translation notes for this verse.'}</p>`;
   const nm = v.named.length ? `<div class="names">${v.named.map(e => `<span>${esc(e.name)} <small>${esc(e.kind)}</small></span>`).join('')}</div>` : `<p class="empty">${DATA[cur].ot ? 'People and places are tagged for the New Testament only.' : 'No people or places named in this verse.'}</p>`;
   const here = at(v.ref);
   const ilId = 'il-' + cur + '-' + sel;
