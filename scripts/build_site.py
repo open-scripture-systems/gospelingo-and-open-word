@@ -686,6 +686,7 @@ def main():
         s = open(os.path.join(F, 'home', 'review-send.html'), encoding='utf8').read()
         conf = {'endpoint': cfg['endpoint'], 'fields': cfg['fields']}
         s = s.replace('__FBCONF__', json.dumps(conf, ensure_ascii=False).replace('</', '<\\/'))
+        s = s.replace('</head>', site_parts.TOKENS_STYLE + '</head>', 1)  # on the design tree: tokens here, the tool tier from apply_tiers
         os.makedirs(os.path.join(SITE, 'review-send'), exist_ok=True)
         open(os.path.join(SITE, 'review-send', 'index.html'), 'w', encoding='utf8').write(s)
     # The public Freedom Bible review page is built from its own source here, so every release carries the current header
