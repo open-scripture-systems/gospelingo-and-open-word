@@ -1,9 +1,14 @@
-# Copy to wrangler.toml (kept out of git) and fill the KV namespace id from `wrangler kv namespace create STATE`.
-# The app key is a secret: `wrangler secret put APP_KEY`. Then set SYNC_URL in frontends/yv/sync.js to the Worker URL.
+# Copy to wrangler.toml (kept out of git). Create the database with `npx wrangler d1 create ows-sync`, put its id
+# below, apply schema.sql (see that file), and set the app key as a secret:
+#   security find-generic-password -a open-scripture-systems -s youversion-platform-app-key -w | npx wrangler secret put APP_KEY
+# Then `npx wrangler deploy` and set SYNC_URL in frontends/yv/sync.js to the Worker URL.
 name = "ows-sync"
 main = "worker.js"
 compatibility_date = "2026-12-01"
+workers_dev = true
+# account_id = "<the Open Scripture Systems account>"
 
-[[kv_namespaces]]
-binding = "STATE"
-id = "<kv namespace id>"
+[[d1_databases]]
+binding = "DB"
+database_name = "ows-sync"
+database_id = "<d1 database id>"

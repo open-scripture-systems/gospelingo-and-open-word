@@ -157,6 +157,20 @@ console.log(JSON.stringify(r));
 """)
         self.assertEqual(out, [{'a': '2', 'b': 'new here', 'c': '3'}, {'x': 'y'}, {'x': 'mine'}])
 
+    def test_second_device_keeps_the_first_devices_progress(self):
+        # Device A saved its lessons and reader place. Device B is a new browser that wrote its own defaults on its
+        # first visit, then signs in: its first sync has no base, so the store wins and A's progress survives.
+        s = text(SYNC)
+        body = re.search(r'(function merge\(local, base, remote\) \{.*?\n  \})', s, re.S).group(1)
+        out = self.node(body + """
+const saved = {'ows-learn': 'A lessons', 'reader-at': 'Jhn.3', 'ows-lang': 'ja'};
+const b = merge({'ows-lang': 'en', 'reader-at': 'Jhn.1', 'reader-opts': 'defaults'}, null, saved);
+const b2 = merge(b, b, Object.assign({}, b, {'ows-learn': 'A lessons, one more'}));  // later: A adds a lesson
+console.log(JSON.stringify([b, b2]));
+""")
+        self.assertEqual(out[0], {'ows-learn': 'A lessons', 'reader-at': 'Jhn.3', 'ows-lang': 'ja', 'reader-opts': 'defaults'})
+        self.assertEqual(out[1]['ows-learn'], 'A lessons, one more')
+
     def test_token_check(self):
         out = self.node("""
 import { verify } from './worker.mjs';
@@ -181,6 +195,51 @@ console.log(JSON.stringify(out));
         self.assertEqual(out, {'good': 'u1', 'issuer': 'rejected:issuer', 'audience': 'rejected:audience', 'expired': 'rejected:expired',
                                'signature': 'rejected:signature', 'kid': 'rejected:kid'})
 
+
+    def test_store_round_trip(self):
+        # The Worker's fetch with an in-memory D1 and a stubbed JWKS fetch: a forged or expired token gets 401, PUT
+        # then GET gives the record back, keys outside the saved list and non-string values are refused, DELETE removes
+        # it, and two readers never see each other's record.
+        out = self.node("""
+import worker from './worker.mjs';
+const b64 = (u8) => Buffer.from(u8).toString('base64url');
+const gen = () => crypto.subtle.generateKey({name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1,0,1]), hash: 'SHA-256'}, true, ['sign', 'verify']);
+const kp = await gen(), other = await gen();
+const pub = await crypto.subtle.exportKey('jwk', kp.publicKey);
+globalThis.fetch = async () => ({ ok: true, json: async () => ({ keys: [{ ...pub, kid: 'k1' }] }) });
+async function token(claims, key = kp.privateKey) {
+  const h = b64(Buffer.from(JSON.stringify({alg: 'RS256', kid: 'k1'}))), p = b64(Buffer.from(JSON.stringify(claims)));
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(h + '.' + p));
+  return h + '.' + p + '.' + b64(new Uint8Array(sig));
+}
+const rows = new Map();
+const DB = { prepare(sql) { return { bind(...a) { return {
+  first: async () => rows.has(a[0]) ? { body: rows.get(a[0]) } : null,
+  run: async () => { if (/^INSERT/.test(sql)) rows.set(a[0], a[1]); else if (/^DELETE/.test(sql)) rows.delete(a[0]); return {}; } }; } }; } };
+const env = { APP_KEY: 'APP', DB };
+const now = Math.floor(Date.now() / 1000), base = { iss: 'https://api.youversion.com/auth/token', aud: 'APP', exp: now + 600 };
+const A = await token({ ...base, sub: 'a', yvp_id: 'a' }), B = await token({ ...base, sub: 'b', yvp_id: 'b' });
+const call = async (method, tok, body) => { const r = await worker.fetch(new Request('https://x.workers.dev/v1/state', { method, headers: { Authorization: 'Bearer ' + tok, Origin: 'https://open-scripture-systems.github.io', 'Content-Type': 'application/json' }, body }), env); return [r.status, method === 'GET' && r.status === 200 ? (await r.json()).keys : null]; };
+const out = {
+  forged: (await call('GET', await token({ ...base, sub: 'a' }, other.privateKey)))[0],
+  expired: (await call('GET', await token({ ...base, sub: 'a', exp: now - 3600 })))[0],
+  none: (await call('GET', A))[0],
+  put: (await call('PUT', A, JSON.stringify({ v: 1, keys: { 'ows-learn': 'L', 'reader-at': 'Jhn.3' } })))[0],
+  get: await call('GET', A),
+  other_reader: (await call('GET', B))[0],
+  unknown_key: (await call('PUT', A, JSON.stringify({ v: 1, keys: { 'secret': 'x' } })))[0],
+  not_string: (await call('PUT', A, JSON.stringify({ v: 1, keys: { 'ows-learn': 5 } })))[0],
+  del: (await call('DELETE', A))[0],
+  after_delete: (await call('GET', A))[0] };
+console.log(JSON.stringify(out));
+""")
+        self.assertEqual(out, {'forged': 401, 'expired': 401, 'none': 404, 'put': 204, 'get': [200, {'ows-learn': 'L', 'reader-at': 'Jhn.3'}],
+                               'other_reader': 404, 'unknown_key': 400, 'not_string': 400, 'del': 204, 'after_delete': 404})
+
+    def test_store_and_page_list_the_same_keys(self):
+        w = re.search(r"const KEYS = (\[[^\]]*\])", text(WORKER)).group(1)
+        c = re.search(r"var SYNC_KEYS = (\[[^\]]*\])", text(SYNC)).group(1)
+        self.assertEqual(json.loads(w.replace("'", '"')), json.loads(c.replace("'", '"')))
 
 if __name__ == '__main__':
     unittest.main()
