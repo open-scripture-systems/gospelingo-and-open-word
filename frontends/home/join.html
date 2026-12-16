@@ -2,9 +2,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Join us</title>
 <style>
-/* Layout: a page a volunteer can read on a phone, on the site grid. A 30-second summary as a ruled list, what the
-   work is as ruled rows, who decides, what we believe, then the form on a sheet panel with the one main button.
-   Every part comes from design/ (reading page, .ows-defs, .ows-cards-split, .ows-panel). */
+/* Layout: a page a volunteer can read on a phone, on the site grid. First the goal in one sentence (.ows-statement),
+   then the two doors side by side (.ows-split of two .ows-track, one above the other on a phone), each with its one
+   button to the application. Then a 30-second summary as a ruled list, what the work is as ruled rows, who decides,
+   what we believe, then the form on a sheet panel with the one main button. Every part comes from design/ (reading
+   page, .ows-statement, .ows-split, .ows-track, .ows-defs, .ows-cards-split, .ows-panel). The minimums and the name of
+   the student door are filled in by the build (site_parts.JOIN_TERMS). */
 * { box-sizing: border-box; }
 .soon { font-weight: 650; }
 html.owsja a.form-en, html:not(.owsja) a.form-ja { display: none; }
@@ -13,8 +16,34 @@ html.owsja a.form-en, html:not(.owsja) a.form-ja { display: none; }
 <body class="ows-page">
 <div class="wrap">
   <h1>Join us</h1>
+  <div class="ows-statement">
+    <p class="ows-statement-main">Our goal is revival in Japan.</p>
+    <p>To equip the churches in Japan, we have Open Word. To equip people to be missionaries in Japan, we have Gospelingo.</p>
+  </div>
+
+  <h2 id="paths">Two ways to join</h2>
+  <div class="ows-split">
+    <section class="ows-track" id="between-jobs" aria-labelledby="door-between"><h3 id="door-between">Between jobs</h3>
+      <p>For people who are laid off or between jobs, do not need to earn as much right now, and want to do something else for Jesus.</p>
+      <p>You take one of <a href="#roles">the roles below</a>: Japanese word link reviewer, Greek reviewer, designer, engineer or project owner.</p>
+      <p>The timeframe is open. We agree on it together by talking it through.</p>
+      <p>The minimum is __MIN_WEEKS__ weeks, at __MIN_HOURS__ hours a week.</p>
+      <p>What you get: real work that serves the churches of Japan and the people sent there.</p>
+      <p>This is unpaid volunteer work.</p>
+      <a class="ows-btn" href="./apply/?path=between-jobs">Apply between jobs</a></section>
+    <section class="ows-track" id="student" aria-labelledby="door-student"><h3 id="door-student">__STUDENT_NAME__</h3>
+      <p>For college students, master's students and other students who want internship experience.</p>
+      <p>You take one of <a href="#roles">the roles below</a>: Japanese word link reviewer, Greek reviewer, designer, engineer or project owner.</p>
+      <p>The term is fixed. We agree on it together at the start.</p>
+      <p>The minimum is __MIN_WEEKS__ weeks, at __MIN_HOURS__ hours a week.</p>
+      <p>What you can list on your resume: an internship with Open Scripture Systems, your role by name, the agreed period and your mentor.</p>
+      <p>When you finish the agreed term, the project lead gives you a word of recommendation.</p>
+      <p>This is unpaid volunteer work.</p>
+      <a class="ows-btn" href="./apply/?path=student">Apply as a student</a></section>
+  </div>
+
   <p class="ows-lede">We are looking for people who read Japanese, people who read Greek, and designers, to help make open Bible translations and study tools trustworthy and easy to use.</p>
-  <p>This is volunteer work. There is no minimum amount of time, and you can stop whenever you need to.</p>
+  <p>This is unpaid volunteer work, and you can stop whenever you need to. Outside the two ways above, there is no minimum amount of time.</p>
   <p id="start">New here? Start with the short walk, or read the whole story first.</p>
   <p class="ows-row"><a class="ows-go" href="../#glance">See what we are building</a><a class="ows-go" href="../read/">Read the whole story</a></p>
 

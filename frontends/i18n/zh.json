@@ -143,7 +143,8 @@
   "Suggested corrections to the Japanese Freedom Bible (jpnm), measured against the Robinson-Pierpont Byzantine Greek that eBible.org names as its master text. These are the Mark 1 rows sent to eBible so far. Each card shows the Japanese, the steps behind the suggestion, and the Greek word by word, so anyone can check it.": "这是对日语 Freedom Bible（<1>jpnm</1>）的修改建议，对照的是 eBible.org 称为其底本的 Robinson-Pierpont 拜占庭希腊文本。这些是目前已发给 eBible 的马可福音第1章各行。每张卡片都列出日文、建议背后的步骤和逐字的希腊文，任何人都可以核对。",
   "I reviewed, edited and finalized every row shown here, and I take responsibility for it. They are offered as suggestions for the editor to weigh. Greek data: STEPBible TAGNT (CC BY 4.0).": "这里显示的每一行都由我审阅、编辑并定稿，我对此负责。这些只是供编者斟酌的建议。希腊文数据：<1>STEPBible TAGNT</1>（CC BY 4.0）。",
   "This is not an eBible.org page. Built from open data; see sources and licences.": "这不是 eBible.org 的页面。用开放数据制作；请参阅<1>来源与许可</1>。",
-  "Greek New Testament manuscripts differ by a few words in many verses. The Byzantine text follows the majority of later manuscripts; eBible.org says the Freedom Bible follows it. The critical text (Nestle-Aland, NA28) follows a smaller group of older manuscripts; 口語訳, 新改訳 and most modern Bibles follow it. Many rows here are places where the Japanese reads like the critical text instead of the Byzantine. The cards mark words found only in one text: a dashed green box is Byzantine only, a struck-through red box is critical text only. That marking comes from STEPBible's tagged Greek (TAGNT), not from the AI.": "新约希腊文抄本在许多经节中有几个词的差异。<1>拜占庭文本</1>依循多数较晚的抄本；eBible.org 说 Freedom Bible 依循它。<2>校勘文本</2>（Nestle-Aland，NA28）依循较少但较古老的抄本；口語訳、新改訳和大多数现代圣经依循它。这里很多行是日文读起来像校勘文本而不是拜占庭文本的地方。卡片会标出只在一种文本中出现的词：绿色虚线框表示只在拜占庭文本中，带删除线的红框表示只在校勘文本中。这些标记来自 STEPBible 标注的希腊文（TAGNT），而不是来自 AI。"
+  "Greek New Testament manuscripts differ by a few words in many verses. The Byzantine text follows the majority of later manuscripts; eBible.org says the Freedom Bible follows it. The critical text (Nestle-Aland, NA28) follows a smaller group of older manuscripts; 口語訳, 新改訳 and most modern Bibles follow it. Many rows here are places where the Japanese reads like the critical text instead of the Byzantine. The cards mark words found only in one text: a dashed green box is Byzantine only, a struck-through red box is critical text only. That marking comes from STEPBible's tagged Greek (TAGNT), not from the AI.": "新约希腊文抄本在许多经节中有几个词的差异。<1>拜占庭文本</1>依循多数较晚的抄本；eBible.org 说 Freedom Bible 依循它。<2>校勘文本</2>（Nestle-Aland，NA28）依循较少但较古老的抄本；口語訳、新改訳和大多数现代圣经依循它。这里很多行是日文读起来像校勘文本而不是拜占庭文本的地方。卡片会标出只在一种文本中出现的词：绿色虚线框表示只在拜占庭文本中，带删除线的红框表示只在校勘文本中。这些标记来自 STEPBible 标注的希腊文（TAGNT），而不是来自 AI。",
+  "You take one of the roles below: Japanese word link reviewer, Greek reviewer, designer, engineer or project owner.": "你承担<1>下面的一个角色</1>：日语词语链接审阅、希腊文审阅、设计师、工程师或项目负责人。"
  },
  "text": {
   "Where a Greek word appears, the forms it takes, and how open translations carry it.": "一个希腊文词出现在哪里、有哪些形式、各公开译本如何翻译它。",
@@ -1588,7 +1589,39 @@
   "Apply as a project owner": "申请做项目负责人",
   "Apply as an engineer": "申请做工程师",
   "Apply to advise or partner": "申请提供建议或合作",
-  "Apply to connect us": "申请帮忙引荐"
+  "Apply to connect us": "申请帮忙引荐",
+  "Our goal is revival in Japan.": "我们的目标是日本的复兴。",
+  "To equip the churches in Japan, we have Open Word. To equip people to be missionaries in Japan, we have Gospelingo.": "为了装备日本的教会，我们有 Open Word。为了装备人在日本做宣教士，我们有 Gospelingo。",
+  "Two ways to join": "两种参与方式",
+  "Between jobs": "待业期间",
+  "Volunteer internship": "志愿实习",
+  "For people who are laid off or between jobs, do not need to earn as much right now, and want to do something else for Jesus.": "适合被裁员或正在待业、眼下不需要挣那么多钱、又想为耶稣做些别的事的人。",
+  "The timeframe is open. We agree on it together by talking it through.": "时间长短不固定，由我们一起商量决定。",
+  "What you get: real work that serves the churches of Japan and the people sent there.": "你会得到：一份实实在在的工作，服事日本的教会和被差往日本的人。",
+  "This is unpaid volunteer work.": "这是没有报酬的志愿服事。",
+  "Apply between jobs": "以待业身份申请",
+  "For college students, master's students and other students who want internship experience.": "适合想要实习经验的大学生、硕士生和其他学生。",
+  "The term is fixed. We agree on it together at the start.": "期限是固定的，在开始时由我们一起商定。",
+  "What you can list on your resume: an internship with Open Scripture Systems, your role by name, the agreed period and your mentor.": "你可以写进简历的内容：在 Open Scripture Systems 的实习、你的角色名称、商定的期限和你的导师。",
+  "When you finish the agreed term, the project lead gives you a word of recommendation.": "完成商定的期限后，项目负责人会为你写几句推荐的话。",
+  "Apply as a student": "以学生身份申请",
+  "This is unpaid volunteer work, and you can stop whenever you need to. Outside the two ways above, there is no minimum amount of time.": "这是没有报酬的志愿服事，有需要时可以随时停下。除了上面两种方式，没有最低时间要求。",
+  "It is long on purpose, so that we can get to know you. This is unpaid volunteer work.": "表格特意做得比较长，好让我们认识你。这是没有报酬的志愿服事。",
+  "Which describes you?": "哪一项符合你的情况？",
+  "Neither, something else": "都不是，是其他情况",
+  "Choose the second one if you are a student who wants internship experience.": "如果你是想要实习经验的学生，请选第二项。",
+  "Your school and programme": "你的学校和专业",
+  "The term you want, in weeks": "你希望的期限（周数）",
+  "Hours a week you can give": "你每周能投入的小时数",
+  "Do you need the period fixed in writing for a resume?": "你需要把期限以书面形式确定下来，用于简历吗？",
+  "About how many weeks or months do you expect to have?": "你预计大约有几周或几个月的时间？",
+  "Please write a number.": "请填写一个数字。",
+  "Two doors": "两扇门",
+  "Two ways into the same thing, for two kinds of people: two tracks in one split, the same height, one above the other on a phone.": "通向同一件事的两个入口，面向两类人：两个轨道放在一个分栏里，高度相同，在手机上一上一下排列。",
+  "Who it is for, in one line.": "面向谁，用一行说明。",
+  "What it asks.": "它的要求。",
+  "One way in": "一个入口",
+  "Another way in": "另一个入口"
  },
  "patterns": [
   [
@@ -1858,6 +1891,18 @@
   [
    "^Word link (\\d)$",
    "链接 $1"
+  ],
+  [
+   "^The minimum is (\\d+) weeks, at (\\d+) hours a week\\.$",
+   "最少$1周，每周$2小时。"
+  ],
+  [
+   "^The minimum is (\\d+) weeks\\.$",
+   "最少$1周。"
+  ],
+  [
+   "^The minimum is (\\d+) hours a week\\.$",
+   "最少每周$1小时。"
   ]
  ],
  "books": {

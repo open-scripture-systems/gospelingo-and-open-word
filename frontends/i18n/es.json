@@ -143,7 +143,8 @@
   "Suggested corrections to the Japanese Freedom Bible (jpnm), measured against the Robinson-Pierpont Byzantine Greek that eBible.org names as its master text. These are the Mark 1 rows sent to eBible so far. Each card shows the Japanese, the steps behind the suggestion, and the Greek word by word, so anyone can check it.": "Correcciones sugeridas a la Freedom Bible japonesa (<1>jpnm</1>), medidas con el griego bizantino de Robinson-Pierpont, que eBible.org señala como su texto base. Son las filas de Marcos 1 enviadas a eBible hasta ahora. Cada tarjeta muestra el japonés, los pasos detrás de la sugerencia y el griego palabra por palabra, para que cualquiera pueda comprobarlo.",
   "I reviewed, edited and finalized every row shown here, and I take responsibility for it. They are offered as suggestions for the editor to weigh. Greek data: STEPBible TAGNT (CC BY 4.0).": "Revisé, edité y terminé cada fila que se muestra aquí, y me hago responsable de ello. Se ofrecen como sugerencias para que el editor las valore. Datos griegos: <1>STEPBible TAGNT</1> (CC BY 4.0).",
   "This is not an eBible.org page. Built from open data; see sources and licences.": "Esta no es una página de eBible.org. Hecha con datos abiertos; vea <1>fuentes y licencias</1>.",
-  "Greek New Testament manuscripts differ by a few words in many verses. The Byzantine text follows the majority of later manuscripts; eBible.org says the Freedom Bible follows it. The critical text (Nestle-Aland, NA28) follows a smaller group of older manuscripts; 口語訳, 新改訳 and most modern Bibles follow it. Many rows here are places where the Japanese reads like the critical text instead of the Byzantine. The cards mark words found only in one text: a dashed green box is Byzantine only, a struck-through red box is critical text only. That marking comes from STEPBible's tagged Greek (TAGNT), not from the AI.": "Los manuscritos griegos del Nuevo Testamento difieren en unas pocas palabras en muchos versículos. El <1>texto bizantino</1> sigue a la mayoría de los manuscritos posteriores; eBible.org dice que la Freedom Bible lo sigue. El <2>texto crítico</2> (Nestle-Aland, NA28) sigue a un grupo más pequeño de manuscritos más antiguos; la 口語訳, la 新改訳 y la mayoría de las Biblias modernas lo siguen. Muchas filas aquí son lugares donde el japonés se lee como el texto crítico en vez del bizantino. Las tarjetas marcan las palabras que solo están en un texto: un recuadro verde discontinuo es solo bizantino; un recuadro rojo tachado es solo del texto crítico. Esa marca viene del griego etiquetado de STEPBible (TAGNT), no de la IA."
+  "Greek New Testament manuscripts differ by a few words in many verses. The Byzantine text follows the majority of later manuscripts; eBible.org says the Freedom Bible follows it. The critical text (Nestle-Aland, NA28) follows a smaller group of older manuscripts; 口語訳, 新改訳 and most modern Bibles follow it. Many rows here are places where the Japanese reads like the critical text instead of the Byzantine. The cards mark words found only in one text: a dashed green box is Byzantine only, a struck-through red box is critical text only. That marking comes from STEPBible's tagged Greek (TAGNT), not from the AI.": "Los manuscritos griegos del Nuevo Testamento difieren en unas pocas palabras en muchos versículos. El <1>texto bizantino</1> sigue a la mayoría de los manuscritos posteriores; eBible.org dice que la Freedom Bible lo sigue. El <2>texto crítico</2> (Nestle-Aland, NA28) sigue a un grupo más pequeño de manuscritos más antiguos; la 口語訳, la 新改訳 y la mayoría de las Biblias modernas lo siguen. Muchas filas aquí son lugares donde el japonés se lee como el texto crítico en vez del bizantino. Las tarjetas marcan las palabras que solo están en un texto: un recuadro verde discontinuo es solo bizantino; un recuadro rojo tachado es solo del texto crítico. Esa marca viene del griego etiquetado de STEPBible (TAGNT), no de la IA.",
+  "You take one of the roles below: Japanese word link reviewer, Greek reviewer, designer, engineer or project owner.": "Tomas una de <1>las funciones de abajo</1>: revisor de enlaces de palabras en japonés, revisor de griego, diseñador, ingeniero o responsable de un proyecto."
  },
  "text": {
   "Where a Greek word appears, the forms it takes, and how open translations carry it.": "Dónde aparece una palabra griega, las formas que toma y cómo la vierten las traducciones abiertas.",
@@ -1588,7 +1589,39 @@
   "Apply as a project owner": "Postularme como responsable de un proyecto",
   "Apply as an engineer": "Postularme como ingeniero",
   "Apply to advise or partner": "Postularme para asesorar o colaborar",
-  "Apply to connect us": "Postularme para ponernos en contacto"
+  "Apply to connect us": "Postularme para ponernos en contacto",
+  "Our goal is revival in Japan.": "Nuestra meta es un avivamiento en Japón.",
+  "To equip the churches in Japan, we have Open Word. To equip people to be missionaries in Japan, we have Gospelingo.": "Para equipar a las iglesias de Japón tenemos Open Word. Para equipar a quienes serán misioneros en Japón tenemos Gospelingo.",
+  "Two ways to join": "Dos maneras de unirte",
+  "Between jobs": "Entre dos trabajos",
+  "Volunteer internship": "Pasantía voluntaria",
+  "For people who are laid off or between jobs, do not need to earn as much right now, and want to do something else for Jesus.": "Para quienes fueron despedidos o están entre dos trabajos, no necesitan ganar tanto por ahora y quieren hacer otra cosa para Jesús.",
+  "The timeframe is open. We agree on it together by talking it through.": "El plazo es abierto. Lo acordamos juntos, conversándolo.",
+  "What you get: real work that serves the churches of Japan and the people sent there.": "Lo que recibes: trabajo real que sirve a las iglesias de Japón y a quienes son enviados allí.",
+  "This is unpaid volunteer work.": "Es un trabajo voluntario sin pago.",
+  "Apply between jobs": "Postularme entre dos trabajos",
+  "For college students, master's students and other students who want internship experience.": "Para estudiantes universitarios, de maestría y otros estudiantes que quieren experiencia de pasantía.",
+  "The term is fixed. We agree on it together at the start.": "El periodo es fijo. Lo acordamos juntos al comienzo.",
+  "What you can list on your resume: an internship with Open Scripture Systems, your role by name, the agreed period and your mentor.": "Lo que puedes poner en tu currículum: una pasantía en Open Scripture Systems, el nombre de tu función, el periodo acordado y tu mentor.",
+  "When you finish the agreed term, the project lead gives you a word of recommendation.": "Cuando terminas el periodo acordado, el responsable del proyecto te da unas palabras de recomendación.",
+  "Apply as a student": "Postularme como estudiante",
+  "This is unpaid volunteer work, and you can stop whenever you need to. Outside the two ways above, there is no minimum amount of time.": "Es un trabajo voluntario sin pago, y puedes dejarlo cuando lo necesites. Fuera de las dos maneras de arriba, no hay un mínimo de tiempo.",
+  "It is long on purpose, so that we can get to know you. This is unpaid volunteer work.": "Es larga a propósito, para que podamos conocerte. Es un trabajo voluntario sin pago.",
+  "Which describes you?": "¿Cuál te describe?",
+  "Neither, something else": "Ninguna de las dos, otra cosa",
+  "Choose the second one if you are a student who wants internship experience.": "Elige la segunda si eres estudiante y quieres experiencia de pasantía.",
+  "Your school and programme": "Tu centro de estudios y tu programa",
+  "The term you want, in weeks": "El periodo que quieres, en semanas",
+  "Hours a week you can give": "Horas por semana que puedes dar",
+  "Do you need the period fixed in writing for a resume?": "¿Necesitas que el periodo quede fijado por escrito para un currículum?",
+  "About how many weeks or months do you expect to have?": "¿Cuántas semanas o meses calculas que tendrás, más o menos?",
+  "Please write a number.": "Escribe un número.",
+  "Two doors": "Dos puertas",
+  "Two ways into the same thing, for two kinds of people: two tracks in one split, the same height, one above the other on a phone.": "Dos entradas a lo mismo, para dos tipos de personas: dos pistas en una división, a la misma altura, una encima de la otra en un teléfono.",
+  "Who it is for, in one line.": "Para quién es, en una línea.",
+  "What it asks.": "Lo que pide.",
+  "One way in": "Una entrada",
+  "Another way in": "Otra entrada"
  },
  "patterns": [
   [
@@ -1858,6 +1891,18 @@
   [
    "^Word link (\\d)$",
    "Enlace $1"
+  ],
+  [
+   "^The minimum is (\\d+) weeks, at (\\d+) hours a week\\.$",
+   "El mínimo es de $1 semanas, a $2 horas por semana."
+  ],
+  [
+   "^The minimum is (\\d+) weeks\\.$",
+   "El mínimo es de $1 semanas."
+  ],
+  [
+   "^The minimum is (\\d+) hours a week\\.$",
+   "El mínimo es de $1 horas por semana."
   ]
  ],
  "books": {

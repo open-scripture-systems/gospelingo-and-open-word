@@ -113,7 +113,8 @@
   "Suggested corrections to the Japanese Freedom Bible (jpnm), measured against the Robinson-Pierpont Byzantine Greek that eBible.org names as its master text. These are the Mark 1 rows sent to eBible so far. Each card shows the Japanese, the steps behind the suggestion, and the Greek word by word, so anyone can check it.": "日本語フリーダム・バイブル（<1>jpnm</1>）への訂正案です。eBible.org が底本としている Robinson-Pierpont のビザンチン本文のギリシア語と照らし合わせています。これまでに eBible に送ったマルコ1章の行です。各カードには日本語、提案の根拠となる手順、ギリシア語の逐語を載せているので、だれでも確かめられます。",
   "I reviewed, edited and finalized every row shown here, and I take responsibility for it. They are offered as suggestions for the editor to weigh. Greek data: STEPBible TAGNT (CC BY 4.0).": "ここに表示している行は、すべて私が確認し、手を入れ、仕上げました。その責任は私にあります。編集者に判断していただくための提案です。ギリシア語データ：<1>STEPBible TAGNT</1>（CC BY 4.0）。",
   "This is not an eBible.org page. Built from open data; see sources and licences.": "このページは eBible.org のページではありません。オープンデータで作っています。<1>出典とライセンス</1>をご覧ください。",
-  "Greek New Testament manuscripts differ by a few words in many verses. The Byzantine text follows the majority of later manuscripts; eBible.org says the Freedom Bible follows it. The critical text (Nestle-Aland, NA28) follows a smaller group of older manuscripts; 口語訳, 新改訳 and most modern Bibles follow it. Many rows here are places where the Japanese reads like the critical text instead of the Byzantine. The cards mark words found only in one text: a dashed green box is Byzantine only, a struck-through red box is critical text only. That marking comes from STEPBible's tagged Greek (TAGNT), not from the AI.": "新約聖書のギリシア語写本は、多くの節で数語ずつ違います。<1>ビザンチン本文</1>は後の時代の多数の写本に従うもので、eBible.org によるとフリーダム・バイブルはこれに従っています。<2>批評本文</2>（Nestle-Aland、NA28）は、より古い少数の写本に従うもので、口語訳、新改訳、多くの現代の聖書がこれに従っています。ここにある行の多くは、日本語がビザンチン本文ではなく批評本文のように読める箇所です。カードでは、一方の本文にしかない語に印を付けています。緑の破線の枠はビザンチン本文だけ、取り消し線のある赤い枠は批評本文だけにある語です。この印は AI ではなく、STEPBible のタグ付きギリシア語（TAGNT）によるものです。"
+  "Greek New Testament manuscripts differ by a few words in many verses. The Byzantine text follows the majority of later manuscripts; eBible.org says the Freedom Bible follows it. The critical text (Nestle-Aland, NA28) follows a smaller group of older manuscripts; 口語訳, 新改訳 and most modern Bibles follow it. Many rows here are places where the Japanese reads like the critical text instead of the Byzantine. The cards mark words found only in one text: a dashed green box is Byzantine only, a struck-through red box is critical text only. That marking comes from STEPBible's tagged Greek (TAGNT), not from the AI.": "新約聖書のギリシア語写本は、多くの節で数語ずつ違います。<1>ビザンチン本文</1>は後の時代の多数の写本に従うもので、eBible.org によるとフリーダム・バイブルはこれに従っています。<2>批評本文</2>（Nestle-Aland、NA28）は、より古い少数の写本に従うもので、口語訳、新改訳、多くの現代の聖書がこれに従っています。ここにある行の多くは、日本語がビザンチン本文ではなく批評本文のように読める箇所です。カードでは、一方の本文にしかない語に印を付けています。緑の破線の枠はビザンチン本文だけ、取り消し線のある赤い枠は批評本文だけにある語です。この印は AI ではなく、STEPBible のタグ付きギリシア語（TAGNT）によるものです。",
+  "You take one of the roles below: Japanese word link reviewer, Greek reviewer, designer, engineer or project owner.": "<1>下の役割</1>から一つを担当します。日本語の単語リンクの確認、ギリシア語の確認、デザイナー、エンジニア、取り組みの責任者です。"
  },
  "text": {
   "Where a Greek word appears, the forms it takes, and how open translations carry it.": "ギリシャ語の単語が出てくる箇所、その形、そして公開されている訳での訳し方。",
@@ -1449,7 +1450,39 @@
   "Apply as a project owner": "取り組みの責任者として応募する",
   "Apply as an engineer": "エンジニアとして応募する",
   "Apply to advise or partner": "助言や協力のために応募する",
-  "Apply to connect us": "人や団体を紹介するために応募する"
+  "Apply to connect us": "人や団体を紹介するために応募する",
+  "Our goal is revival in Japan.": "私たちの目標は、日本のリバイバルです。",
+  "To equip the churches in Japan, we have Open Word. To equip people to be missionaries in Japan, we have Gospelingo.": "日本の教会を整えるために「みんなのみことば」があります。日本で宣教師として仕える人を整えるために「ゴスペリンゴ」があります。",
+  "Two ways to join": "参加の二つの道",
+  "Between jobs": "離職中の方",
+  "Volunteer internship": "ボランティア・インターン",
+  "For people who are laid off or between jobs, do not need to earn as much right now, and want to do something else for Jesus.": "解雇や退職で仕事を離れていて、今はそれほど収入を必要とせず、イエスさまのために何か別のことをしたい方へ。",
+  "The timeframe is open. We agree on it together by talking it through.": "期間は決まっていません。話し合って、一緒に決めます。",
+  "What you get: real work that serves the churches of Japan and the people sent there.": "得られるもの：日本の教会と、日本へ遣わされる人たちに仕える、実際の働きです。",
+  "This is unpaid volunteer work.": "報酬のないボランティアの働きです。",
+  "Apply between jobs": "離職中の方として応募する",
+  "For college students, master's students and other students who want internship experience.": "インターンシップの経験を積みたい大学生、大学院生、そのほかの学生の方へ。",
+  "The term is fixed. We agree on it together at the start.": "期間は、はじめに話し合って決め、その期間で行います。",
+  "What you can list on your resume: an internship with Open Scripture Systems, your role by name, the agreed period and your mentor.": "履歴書に書けること：みことば工房でのインターンシップ、役割の名前、決めた期間、メンターの名前。",
+  "When you finish the agreed term, the project lead gives you a word of recommendation.": "決めた期間を終えた方には、代表者から推薦のことばをお出しします。",
+  "Apply as a student": "学生として応募する",
+  "This is unpaid volunteer work, and you can stop whenever you need to. Outside the two ways above, there is no minimum amount of time.": "報酬のないボランティアの働きで、必要なときはいつでもやめられます。上の二つの道のほかには、決まった時間の約束はありません。",
+  "It is long on purpose, so that we can get to know you. This is unpaid volunteer work.": "あなたのことをよく知るために、あえて長いフォームにしています。報酬のないボランティアの働きです。",
+  "Which describes you?": "あなたに当てはまるのはどれですか。",
+  "Neither, something else": "どちらでもありません（そのほか）",
+  "Choose the second one if you are a student who wants internship experience.": "インターンシップの経験を積みたい学生の方は、二つ目を選んでください。",
+  "Your school and programme": "学校名と課程（学部や専攻）",
+  "The term you want, in weeks": "希望する期間（週の数）",
+  "Hours a week you can give": "週に使える時間（時間の数）",
+  "Do you need the period fixed in writing for a resume?": "履歴書のために、期間を書面で確定する必要がありますか。",
+  "About how many weeks or months do you expect to have?": "どのくらいの期間、活動できそうですか（何週間、または何か月）。",
+  "Please write a number.": "数字を入力してください。",
+  "Two doors": "二つの入口",
+  "Two ways into the same thing, for two kinds of people: two tracks in one split, the same height, one above the other on a phone.": "同じものへの二つの入口です。二種類の人に向けて、二つのトラックを一つの二段組みに同じ高さで並べます。スマートフォンでは上下に並びます。",
+  "Who it is for, in one line.": "だれのためのものかを、一行で。",
+  "What it asks.": "何を求めるか。",
+  "One way in": "一つ目の入口",
+  "Another way in": "もう一つの入口"
  },
  "patterns": [
   [
@@ -1715,6 +1748,18 @@
   [
    "^Word link (\\d)$",
    "リンク $1"
+  ],
+  [
+   "^The minimum is (\\d+) weeks, at (\\d+) hours a week\\.$",
+   "最低$1週間、週に$2時間からです。"
+  ],
+  [
+   "^The minimum is (\\d+) weeks\\.$",
+   "最低$1週間です。"
+  ],
+  [
+   "^The minimum is (\\d+) hours a week\\.$",
+   "最低、週に$1時間です。"
   ]
  ],
  "books": {

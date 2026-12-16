@@ -5,6 +5,7 @@ Put all the stuff in there, the verification of language and all that too." And 
 comprehensive. Do the same thing as we put on the form." So the page is long, carries the whole statement of faith of
 the Join page (one copy, read from join.html at build time), and sends nothing until its store is connected
 (frontends/apply.json). These tests read the sources and the page as the build fills it; they need no built site."""
+import html as html_mod
 import html.parser
 import json
 import os
@@ -225,9 +226,9 @@ class Form(unittest.TestCase):
         used = set(' '.join(re.findall(r'data-roles="([^"]+)"', s)).split())
         self.assertEqual(sorted(used), sorted(ROLES))  # every role opens something of its own
         whens = re.findall(r'<\w+[^>]*\bdata-when="([^"]+)"', s)
-        self.assertEqual(len(whens), 8)
+        self.assertEqual(len(whens), 11)  # eight of the first page, and three of the path a person comes by
         for when in whens:
-            name, value = re.match(r'^(\w+)~?=(\w+)$', when).groups()
+            name, value = re.match(r'^(\w+)~?=([\w-]+)$', when).groups()
             self.assertIn('name="%s" value="%s"' % (name, value), s, when)
 
     def test_the_language_questions(self):
@@ -261,6 +262,8 @@ class Form(unittest.TestCase):
 
     def test_it_promises_no_date_reply_or_meeting(self):
         s = page()
+        # the questions about the path ask a person for a number of weeks; they are held to their own test (Paths)
+        s = s[:s.index('<div id="ap-path">')] + s[s.index('<p>We do not ask for your address'):]
         text = re.sub(r'<[^>]+>', ' ', re.sub(r'<(script|style)>.*?</\1>', ' ', s[s.index('<div class="wrap">'):], flags=re.S))
         for word in (r'within \d', r'\bdays?\b', r'\bweeks\b', 'we will reply', 'get back to you', 'interview', r'\bcall\b', 'meeting', 'soon'):
             self.assertIsNone(re.search(word, text, re.I), word)
@@ -336,15 +339,17 @@ class Languages(unittest.TestCase):
         said = re.findall(r"(?:mark\(c, |textContent = )'([^']+)'", script)
         self.assertGreaterEqual(len(said), 10)
         join = re.findall(r'href="\./apply/\?role=[a-z-]+">([^<]+)</a>', read('frontends', 'home', 'join.html'))
-        return w.found + said + join + ['Apply to volunteer', site_parts.APPLY_CLOSED]
+        return w.found + said + join + ['Apply to volunteer', site_parts.APPLY_CLOSED] + Paths.door_words()
 
     def test_every_string_has_all_five_languages(self):
         shown = self.shown()
-        self.assertGreater(len(set(shown)), 120)
+        self.assertGreater(len(set(shown)), 140)
         for code in CODES:
             d = site_parts.strings(code)
             pats = [re.compile(p[0]) for p in d['patterns']]
             for k in shown:
+                if isinstance(k, tuple):
+                    continue  # a paragraph with a link in it: Paths.test_every_string_of_the_doors_has_all_five_languages
                 if re.match(r'^John \d+:\d+$', k):
                     self.assertIn('John', d['books'], code)  # a reference is written from the language's book names
                     continue
@@ -372,10 +377,183 @@ class Languages(unittest.TestCase):
         self.assertEqual(ja['Applications are not open yet. Nothing is sent from this page.'], '応募の受付は、まだ始まっていません。このページからは何も送信されません。')
 
 
+class Paths(unittest.TestCase):
+    """The two doors of the Join page and the question that follows them on the application page. The group's owner,
+    2026-12-16: "people who are laid off and don't need to make as much money and want to do something else for Jesus"
+    and "college students, master students, or just students who want internship experience, and they can write it in
+    the resume as an internship"; "I'm down to give a word of recommendation"; "It's probably 4 weeks minimum, and then
+    probably 5 hours a week minimum"; "Maybe we should say it's a volunteer internship"."""
+    DOORS = (('between-jobs', 'Apply between jobs'), ('student', 'Apply as a student'))
+    UNDER = 'This is unpaid volunteer work, and you can stop whenever you need to. Outside the two ways above, there is no minimum amount of time.'
+
+    @staticmethod
+    def join():
+        return site_parts.join_terms(read('frontends', 'home', 'join.html'))
+
+    @classmethod
+    def doors(cls):
+        s = cls.join()
+        return re.findall(r'<section class="ows-track" id="([a-z-]+)" aria-labelledby="([a-z-]+)"><h3 id="\2">([^<]+)</h3>(.*?)</section>', s, re.S)
+
+    @classmethod
+    def door_words(cls):
+        """Every piece of text of the goal and the two doors, as the language script meets it (a paragraph with a link
+        in it is one block)."""
+        s = cls.join()
+        part = s[s.index('<div class="ows-statement">'):s.index('<p class="ows-lede">')]
+        out = [cls.UNDER]
+        for tag, inner in re.findall(r'<(p|h2|h3|a)\b[^>]*>(.*?)</\1>', part, re.S):
+            if tag == 'p' and '<a ' in inner:
+                out.append(('block', norm(re.sub(r'<[^>]+>', '', inner))))
+            elif '<' not in inner:
+                out.append(norm(html_mod.unescape(inner)))
+        return out
+
+    def test_the_goal_is_said_first_and_plainly(self):
+        s = self.join()
+        self.assertIn('<p class="ows-statement-main">Our goal is revival in Japan.</p>', s)
+        self.assertIn('<p>To equip the churches in Japan, we have Open Word. To equip people to be missionaries in Japan, we have Gospelingo.</p>', s)
+        self.assertEqual(s.count('class="ows-statement"'), 1)  # design/components.md, Statement box: one a page
+        self.assertLess(s.index('<h1>'), s.index('class="ows-statement"'))
+        self.assertLess(s.index('class="ows-statement"'), s.index('ows-btn'))  # before any button
+        self.assertLess(s.index('class="ows-statement"'), s.index('<div class="ows-split">'))
+        self.assertLess(s.index('<div class="ows-split">'), s.index('<h2 id="short">'))
+
+    def test_there_are_two_doors_each_with_one_button_to_the_application(self):
+        doors = self.doors()
+        self.assertEqual([d[0] for d in doors], ['between-jobs', 'student'])
+        self.assertEqual([d[2] for d in doors], ['Between jobs', site_parts.JOIN_TERMS['student_name']])
+        for (slug, _, _, body), (want, words) in zip(doors, self.DOORS):
+            self.assertEqual(re.findall(r'<a class="ows-btn" href="([^"]+)">([^<]+)</a>', body), [('./apply/?path=' + want, words)])
+            self.assertEqual(body.count('<p>This is unpaid volunteer work.</p>'), 1, slug)
+            self.assertEqual(body.count('<a href="#roles">the roles below</a>: Japanese word link reviewer, Greek reviewer, designer, engineer or project owner.'), 1, slug)
+        s = self.join()
+        self.assertIn('<h2 id="roles">', s)
+        self.assertEqual(s.count('href="./apply/?path='), 2)
+        # built from parts the design system has; the page brings no look of its own for them
+        css = read('design', 'components.css')
+        for cls in ('.ows-split {', '.ows-track {', '.ows-statement {'):
+            self.assertIn(cls, css)
+        own = re.search(r'<style>(.*?)</style>', read('frontends', 'home', 'join.html'), re.S).group(1)
+        self.assertEqual([r.strip() for r in re.findall(r'^([^/\s][^{]*)\{', own, re.M)], ['*', '.soon', 'html.owsja a.form-en, html:not(.owsja) a.form-ja'])
+
+    def test_each_door_says_its_time_and_the_student_door_what_can_be_listed(self):
+        between, student = [d[3] for d in self.doors()]
+        self.assertIn('<p>The timeframe is open. We agree on it together by talking it through.</p>', between)
+        self.assertIn('<p>The term is fixed. We agree on it together at the start.</p>', student)
+        self.assertIn('<p>What you can list on your resume: an internship with Open Scripture Systems, your role by name, the agreed period and your mentor.</p>', student)
+        self.assertIn('<p>When you finish the agreed term, the project lead gives you a word of recommendation.</p>', student)
+        self.assertNotIn('recommendation', between)
+
+    def test_the_doors_promise_nothing_else(self):
+        s = self.join()
+        text = norm(re.sub(r'<[^>]+>', ' ', s[s.index('<div class="ows-statement">'):s.index('<h2 id="short">')]))
+        for word in (r'\bpa(?:y|id)\b(?<!unpaid)', 'salary', 'stipend', 'certificate', r'\bjob offer', 'hire', 'we will reply', 'get back to you', r'within \d', r'\bdays?\b',
+                     'interview', r'\bcall\b', 'meeting', 'soon', r'20\d\d', 'Kentaro', 'guarantee'):
+            self.assertIsNone(re.search(word, text, re.I), word)
+        self.assertEqual(text.count('unpaid'), 3)  # each door, and the line under them
+        self.assertIn('<p>%s</p>' % self.UNDER, s)
+
+    def test_the_minimums_and_the_name_of_the_student_door_are_written_in_one_place(self):
+        t = site_parts.JOIN_TERMS
+        self.assertEqual(sorted(t), ['min_hours', 'min_weeks', 'student_name'])
+        self.assertIsInstance(t['min_weeks'], int)
+        self.assertIsInstance(t['min_hours'], int)
+        join, src = read('frontends', 'home', 'join.html'), read('frontends', 'home', 'join-apply.html')
+        self.assertEqual(join.count('<p>The minimum is __MIN_WEEKS__ weeks, at __MIN_HOURS__ hours a week.</p>'), 2)
+        self.assertEqual((join.count('__STUDENT_NAME__'), src.count('__STUDENT_NAME__')), (1, 1))
+        self.assertEqual((src.count('__MIN_WEEKS__'), src.count('__MIN_HOURS__')), (3, 4))
+        for source in (join, src):  # no number of weeks or hours and no copy of the name is typed into a page
+            self.assertIsNone(re.search(r'minimum is \d|\d+ weeks| min="[1-9]', source))
+            self.assertNotIn(t['student_name'], source)
+        self.assertIn('site_parts.join_terms(s)', read('scripts', 'build_site.py'))
+        built = self.join()
+        self.assertEqual(built.count('<p>The minimum is %d weeks, at %d hours a week.</p>' % (t['min_weeks'], t['min_hours'])), 2)
+        self.assertNotIn('__', re.sub(r'__(FORM|SOCIAL)__', '', built))
+        ap = page()
+        self.assertIsNone(re.search(r'__[A-Z_]+__', ap))
+        self.assertEqual(ap.count('The minimum is %d weeks.' % t['min_weeks']), 2)
+        self.assertEqual(ap.count('The minimum is %d hours a week.' % t['min_hours']), 2)
+        self.assertEqual(len(re.findall(r'name="(?:student|between)_hours"[^>]* min="%d"' % t['min_hours'], ap)), 2)
+        self.assertRegex(ap, r'name="student_weeks"[^>]* min="%d"' % t['min_weeks'])
+        # a strings file holds the numbers as patterns, so a new number needs no new translation
+        for code in CODES:
+            d = site_parts.strings(code)
+            pats = [(re.compile(a), b) for a, b in d['patterns']]
+            for line in ('The minimum is 12 weeks, at 9 hours a week.', 'The minimum is 12 weeks.', 'The minimum is 9 hours a week.'):
+                hit = [b for a, b in pats if a.match(line)]
+                self.assertEqual(len(hit), 1, (code, line))
+                self.assertIn('$1', hit[0])
+            self.assertTrue(d['text'].get(t['student_name']), code)
+            for k, v in d['text'].items():
+                if 'minimum' in k.lower() and 'The minimum is' in k:
+                    self.fail((code, k))  # never as a fixed string
+
+    def test_the_application_asks_the_path_first_and_takes_it_from_the_link(self):
+        s = page()
+        self.assertEqual(re.findall(r'name="path" value="([a-z-]+)" required', s), ['between-jobs', 'student', 'other'])
+        self.assertIn('<legend>Which describes you?</legend>', s)
+        self.assertIn('value="student" required> %s</label>' % site_parts.JOIN_TERMS['student_name'], s)
+        self.assertLess(s.index('<h2 id="you">'), s.index('name="path"'))
+        self.assertLess(s.index('name="path"'), s.index('name="name"'))  # near the top: the first question
+        self.assertIn("var PATHS = ['between-jobs', 'student', 'other'];", s)
+        self.assertIn(r"/[?&]path=([a-z-]+)/.exec(location.search)", s)
+        self.assertIn(r"/[?&]role=([a-z-]+)/.exec(location.search)", s)  # the two work together: each reads its own name
+
+    def test_each_path_opens_its_own_questions(self):
+        s = page()
+        student = s[s.index('<div data-when="path=student">'):s.index('<div data-when="path=between-jobs">')]
+        between = s[s.index('<div data-when="path=between-jobs">'):s.index('<p>We do not ask for your address')]
+        self.assertEqual(re.findall(r'<(?:input|select|textarea)\b[^>]*\bname="(\w+)"', student), ['student_school', 'student_weeks', 'student_hours', 'student_written', 'student_written'])
+        self.assertEqual(re.findall(r'<(?:input|select|textarea)\b[^>]*\bname="(\w+)"', between), ['between_length', 'between_hours'])
+        for part in (student, between):
+            self.assertEqual(part.count('required'), len(re.findall(r'<input', part)))
+        self.assertIn('<legend>Do you need the period fixed in writing for a resume?</legend>', student)
+        self.assertEqual(re.findall(r'name="student_written" value="(\w+)"', student), ['yes', 'no'])
+        # the older question about time is for a person on neither path, and it alone says there is no minimum
+        self.assertIn('<div class="ows-field" data-when="path=other"><label for="ap-time">About how much time can you give?</label>', s)
+        self.assertNotIn('no minimum amount of time', s)
+        self.assertEqual(s.count('There is no minimum.'), 1)
+        self.assertIn("'Please write a number.'", s)
+
+    def test_the_new_questions_are_the_last_keys_of_the_store(self):
+        new = ['path', 'student_school', 'student_weeks', 'student_hours', 'student_written', 'between_length', 'between_hours']
+        self.assertEqual(list(site_parts.APPLY_FIELDS[-7:]), new)
+        self.assertEqual(site_parts.APPLY_FIELDS[43], 'page_lang')  # the first 44 did not move
+        self.assertEqual(len(site_parts.APPLY_FIELDS), 51)
+        cfg = json.loads(read('frontends', 'apply.json'))
+        self.assertEqual(list(cfg['fields'])[-7:], new)
+        self.assertEqual(list(cfg['fields'])[:44], list(site_parts.APPLY_FIELDS[:44]))
+
+    def test_every_string_of_the_doors_has_all_five_languages(self):
+        words = self.door_words()
+        self.assertGreaterEqual(len(words), 20)
+        self.assertEqual(len([w for w in words if isinstance(w, tuple)]), 2)
+        for code in CODES:
+            d = site_parts.strings(code)
+            pats = [re.compile(p[0]) for p in d['patterns']]
+            for w in words:
+                if isinstance(w, tuple):
+                    got = d['blocks'].get(w[1])
+                    self.assertTrue(got and '<1>' in got, (code, w))
+                else:
+                    got = d['text'].get(w) or (any(p.match(w) for p in pats) and 'pattern')
+                    self.assertTrue(got, (code, w))
+                self.assertIsNone(DASH.search(got), (code, w))
+
+    def test_the_japanese_of_the_doors(self):
+        ja = site_parts.strings('ja')
+        self.assertEqual(ja['text']['Our goal is revival in Japan.'], '私たちの目標は、日本のリバイバルです。')
+        self.assertEqual(ja['text']['Volunteer internship'], 'ボランティア・インターン')
+        self.assertTrue(ja['text']['Which describes you?'].endswith('ですか。'))
+        for v in list(ja['text'].values()) + list(ja['blocks'].values()):
+            self.assertNotIn(chr(0x5065) + '太郎', v)  # the owner's name is never written with this first character
+
+
 class NoDashes(unittest.TestCase):
     def test_the_new_files_hold_no_em_or_en_dash(self):
         for parts in (('frontends', 'home', 'join-apply.html'), ('frontends', 'apply.json'), ('frontends', 'apply-samples.json'), ('scripts', 'apply_samples.py'),
-                      ('tests', 'test_join_apply.py')):
+                      ('tests', 'test_join_apply.py'), ('frontends', 'home', 'join.html')):
             self.assertIsNone(DASH.search(read(*parts)), parts)
         self.assertIsNone(DASH.search(page()))
 

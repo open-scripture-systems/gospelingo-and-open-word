@@ -418,7 +418,23 @@ APPLY_FIELDS = (
     'time', 'start', 'ref1', 'ref2',                                          # 7. Time and references
     'agreements', 'anything_else',                                            # 8. Agreements
     'page_lang',                                                              # the language the page was read in
+    # added 2026-12-16, after the first 44, so that no earlier question moves: the path a person comes by (asked first on the page)
+    'path', 'student_school', 'student_weeks', 'student_hours', 'student_written', 'between_length', 'between_hours',
 )
+# The two doors of the Join page (between jobs, student) and the same question on the application page. The numbers and
+# the name of the student door are written here and nowhere else: both pages hold only the marks below, and each strings
+# file reads the numbers back with a pattern. To change a minimum, change it here. To change the name of the student
+# door, change it here and change the same key in each frontends/i18n/<code>.json.
+JOIN_TERMS = {'min_weeks': 4, 'min_hours': 5, 'student_name': 'Volunteer internship'}
+JOIN_MARKS = (('__MIN_WEEKS__', 'min_weeks'), ('__MIN_HOURS__', 'min_hours'), ('__STUDENT_NAME__', 'student_name'))
+
+
+def join_terms(s):
+    """A page with the minimums and the name of the student door filled in (JOIN_TERMS)."""
+    for mark, key in JOIN_MARKS:
+        assert mark in s, mark
+        s = s.replace(mark, html.escape(str(JOIN_TERMS[key])))
+    return s
 APPLY_CLOSED = 'Applications are not open yet. Nothing is sent from this page.'
 
 
@@ -506,6 +522,7 @@ def apply_page(s, cfg=None, kougo=True):
     button = '<p class="ows-row"><button type="submit" class="ows-btn ows-btn-main" id="ap-send"%s>Send my application</button></p>'
     submit = button % '' if is_open else ('<p class="soon" id="ap-closed">%s</p>\n    ' % APPLY_CLOSED + button % ' disabled aria-describedby="ap-closed"')
     conf = {'endpoint': cfg['endpoint'], 'fields': cfg['fields']} if is_open else {'endpoint': '', 'fields': {}}
+    s = join_terms(s)
     for mark, part in (('__SAFETY__', safety), ('__FAITH__', faith), ('__SAMPLE_LINKS__', links), ('__SAMPLE_VERSE__', verse), ('__SUBMIT__', submit),
                        ('__APPLY_CONF__', json.dumps(conf, ensure_ascii=False).replace('</', '<\\/'))):
         assert s.count(mark) == 1, mark

@@ -359,6 +359,10 @@ html.owsbig .ows-page p, html.owsbig .ows-page li, html.owsbig .ows-page td { li
 .ows-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8) clamp(32px, 6vw, 96px); align-items: start; }
 .ows-split-wide { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 @media (max-width: 900px) { .ows-split, .ows-split-wide { grid-template-columns: minmax(0, 1fr); } }
+/* two doors under a heading of a reading page (Join us): two .ows-track in one .ows-split, set off from the heading; one above the other on a phone */
+.ows-page h2 + .ows-split { margin-top: var(--sp-5); }
+.ows-split > .ows-track { align-self: stretch; }
+@media (max-width: 900px) { .ows-split:has(> .ows-track) { gap: var(--sp-5); } }
 
 /* ---- The statement: the one sentence that says what the group is, as the title of the home page. ---- */
 .ows-hero { padding-block: clamp(32px, 6vw, 88px) var(--band); }

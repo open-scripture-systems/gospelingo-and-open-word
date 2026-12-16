@@ -6,7 +6,8 @@
    design/ (Form: .ows-field, .ows-input, .ows-select, .ows-checks), the sample task uses the verse block and the word
    chip, and the one button is on the sheet panel at the end. The build fills in the statement of faith and the safety
    note from join.html, the sample task from frontends/apply-samples.json and the address of the store from
-   frontends/apply.json (site_parts.apply_page). The page script shows the parts that fit the role and the languages. */
+   frontends/apply.json (site_parts.apply_page), and the minimums and the name of the student door from
+   site_parts.JOIN_TERMS. The page script shows the parts that fit the path, the role and the languages. */
 * { box-sizing: border-box; }
 .soon { font-weight: 650; }
 /* a field no person sees or reaches, left empty by people (there is no captcha) */
@@ -17,7 +18,7 @@
 <div class="wrap">
   <h1>Apply to volunteer</h1>
   <p class="ows-lede">This is the full application. It asks about you, your church, your languages and your experience, and it has a short sample task for your role.</p>
-  <p>It is long on purpose, so that we can get to know you. This is unpaid volunteer work, and there is no minimum amount of time.</p>
+  <p>It is long on purpose, so that we can get to know you. This is unpaid volunteer work.</p>
   <p>Every question needs an answer unless it says optional. Choose your language at the top right before you start, because changing it later empties the form.</p>
   <p class="ows-row"><a class="ows-go" href="../#roles">Read about the roles first</a></p>
   __SAFETY__
@@ -25,6 +26,42 @@
 
   <form class="ows-form" id="ap-form" novalidate>
   <h2 id="you">1. You</h2>
+  <div id="ap-path">
+  <fieldset class="ows-field">
+    <legend>Which describes you?</legend>
+    <div class="ows-checks">
+      <label class="ows-check"><input type="radio" name="path" value="between-jobs" required> Between jobs</label>
+      <label class="ows-check"><input type="radio" name="path" value="student" required> __STUDENT_NAME__</label>
+      <label class="ows-check"><input type="radio" name="path" value="other" required> Neither, something else</label>
+    </div>
+    <p class="ows-hint">Choose the second one if you are a student who wants internship experience.</p>
+  </fieldset>
+  <div data-when="path=student">
+    <div class="ows-field"><label for="ap-school">Your school and programme</label>
+      <input class="ows-input" id="ap-school" name="student_school" type="text" maxlength="300" required></div>
+    <div class="ows-field"><label for="ap-st-weeks">The term you want, in weeks</label>
+      <p class="ows-hint" id="ap-st-weeks-hint">The minimum is __MIN_WEEKS__ weeks.</p>
+      <input class="ows-input" id="ap-st-weeks" name="student_weeks" type="number" inputmode="numeric" min="__MIN_WEEKS__" max="999" aria-describedby="ap-st-weeks-hint" required></div>
+    <div class="ows-field"><label for="ap-st-hours">Hours a week you can give</label>
+      <p class="ows-hint" id="ap-st-hours-hint">The minimum is __MIN_HOURS__ hours a week.</p>
+      <input class="ows-input" id="ap-st-hours" name="student_hours" type="number" inputmode="numeric" min="__MIN_HOURS__" max="99" aria-describedby="ap-st-hours-hint" required></div>
+    <fieldset class="ows-field">
+      <legend>Do you need the period fixed in writing for a resume?</legend>
+      <div class="ows-checks">
+        <label class="ows-check"><input type="radio" name="student_written" value="yes" required> Yes</label>
+        <label class="ows-check"><input type="radio" name="student_written" value="no" required> No</label>
+      </div>
+    </fieldset>
+  </div>
+  <div data-when="path=between-jobs">
+    <div class="ows-field"><label for="ap-bt-length">About how many weeks or months do you expect to have?</label>
+      <p class="ows-hint" id="ap-bt-length-hint">The minimum is __MIN_WEEKS__ weeks.</p>
+      <input class="ows-input" id="ap-bt-length" name="between_length" type="text" maxlength="200" aria-describedby="ap-bt-length-hint" required></div>
+    <div class="ows-field"><label for="ap-bt-hours">Hours a week you can give</label>
+      <p class="ows-hint" id="ap-bt-hours-hint">The minimum is __MIN_HOURS__ hours a week.</p>
+      <input class="ows-input" id="ap-bt-hours" name="between_hours" type="number" inputmode="numeric" min="__MIN_HOURS__" max="99" aria-describedby="ap-bt-hours-hint" required></div>
+  </div>
+  </div>
   <p>We do not ask for your address, phone number, birthday or any ID.</p>
   <div class="ows-field"><label for="ap-name">Full name</label>
     <input class="ows-input" id="ap-name" name="name" type="text" autocomplete="name" maxlength="200" required></div>
@@ -196,7 +233,7 @@
   </div>
 
   <h2 id="time">7. Time and references</h2>
-  <div class="ows-field"><label for="ap-time">About how much time can you give?</label>
+  <div class="ows-field" data-when="path=other"><label for="ap-time">About how much time can you give?</label>
     <p class="ows-hint" id="ap-time-hint">There is no minimum.</p>
     <select class="ows-select" id="ap-time" name="time" aria-describedby="ap-time-hint" required>
       <option value="">Choose one</option>
@@ -266,6 +303,10 @@
   /* ?role=<slug> picks the role a link on the Join page named */
   var want = /[?&]role=([a-z-]+)/.exec(location.search);
   if (want && ROLES.indexOf(want[1]) >= 0) all('input[name="role"]').forEach(function (i) { i.checked = i.value === want[1]; });
+  /* ?path=<slug> picks the door of the Join page a person came by; it works together with ?role= */
+  var PATHS = ['between-jobs', 'student', 'other'];
+  var door = /[?&]path=([a-z-]+)/.exec(location.search);
+  if (door && PATHS.indexOf(door[1]) >= 0) all('input[name="path"]').forEach(function (i) { i.checked = i.value === door[1]; });
   /* Parts that fit the role (data-roles) and the answers so far (data-when="name=value", or name~=value for a tick box).
      A part that is not shown is switched off, so it is neither asked for nor sent. */
   function fits(el) {
@@ -316,7 +357,8 @@
       if (!v) { if (c.required) bad.push(mark(c, 'Please answer this question.') || c); return; }
       if (c.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) bad.push(mark(c, 'Please check this email address.') || c);
       else if (c.type === 'url' && !/^https?:\/\/\S+\.\S+/.test(v)) bad.push(mark(c, 'Please write the whole link, starting with https://') || c);
-      else if (c.type === 'number' && !/^\d{1,2}$/.test(v)) bad.push(mark(c, 'Please write a number of years.') || c);
+      else if (c.type === 'number' && /_years$/.test(c.name) && !/^\d{1,2}$/.test(v)) bad.push(mark(c, 'Please write a number of years.') || c);
+      else if (c.type === 'number' && !/^\d{1,3}$/.test(v)) bad.push(mark(c, 'Please write a number.') || c);
     });
     return bad;
   }
@@ -326,8 +368,9 @@
     var a = {}, r = role();
     ['name', 'email', 'country', 'profile', 'role_other', 'heard', 'church', 'faith_question', 'experience', 'work_links', 'portfolio', 'code',
      'ja_years', 'ja_cefr', 'ja_jlpt', 'en_years', 'en_cefr', 'grc_years', 'grc_level', 'hbo_years', 'hbo_level', 'languages_other',
-     'greek_suggestion', 'design_screen', 'design_changes', 'led_link', 'first_step', 'time', 'start', 'anything_else'].forEach(function (n) { a[n] = one(n); });
-    ['role', 'faith', 'ja_native', 'en_native'].forEach(function (n) { a[n] = picked(n)[0] || ''; });
+     'greek_suggestion', 'design_screen', 'design_changes', 'led_link', 'first_step', 'time', 'start', 'anything_else',
+     'student_school', 'student_weeks', 'student_hours', 'between_length', 'between_hours'].forEach(function (n) { a[n] = one(n); });
+    ['role', 'faith', 'ja_native', 'en_native', 'path', 'student_written'].forEach(function (n) { a[n] = picked(n)[0] || ''; });
     a.languages = picked('languages').join(', ');
     a.agreements = picked('agree').join(', ');
     for (var i = 1; i <= 5; i++) { var v = picked('link' + i)[0]; a['link' + i] = v ? v + ': ' + one('link' + i + '_why') : ''; }

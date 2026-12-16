@@ -198,6 +198,22 @@ Ruled rows in a narrow column: a name and what is under it, one above the other.
 projects and the ways to help on the home page, two lists side by side in `.ows-split`. On the deep and signal bands
 the rules take the band's ink.
 
+## Two doors
+
+```html
+<h2 id="paths">Two ways to join</h2>
+<div class="ows-split">
+  <section class="ows-track" aria-labelledby="door-a"><h3 id="door-a">Between jobs</h3>
+    <p>Who it is for.</p> <p>What it asks.</p>
+    <a class="ows-btn" href="./apply/?path=between-jobs">Apply between jobs</a></section>
+  <section class="ows-track" aria-labelledby="door-b"><h3 id="door-b">Volunteer internship</h3> ... </section>
+</div>
+```
+
+Two ways into the same thing, for two kinds of people (the Join page): two tracks (Learning parts, Track) in one split,
+side by side and the same height, one above the other under 900 pixels. Each has a name, a few one-line paragraphs and
+one button that says where it goes; neither button is the main one. Two only: three or more things are ruled rows.
+
 ## Columns
 
 ```html

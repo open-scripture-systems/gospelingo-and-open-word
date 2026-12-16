@@ -641,6 +641,7 @@ def main():
             s = s.replace('__STRONGS__', '../workspace/?word=G746#kougo-draft' if with_ws else '../join/')  # one word's draft renderings in Word Study
         else:  # the form's address is in frontends/join.json; until it is there the page says the form is not open yet
             assert s.count('__FORM__') == 1
+            s = site_parts.join_terms(s)  # the minimums of the two doors and the name of the student door (site_parts.JOIN_TERMS)
             # two forms, one per language: the page shows the one that matches the language it is read in (html.owsja)
             s = s.replace('__FORM__', ('<a class="ows-btn ows-btn-main form-en" href="%s">Open the form</a>'
                                        '<a class="ows-btn ows-btn-main form-ja" lang="ja" href="%s">フォームを開く</a>' % tuple(html.escape(u) for u in form)) if all(form) else
