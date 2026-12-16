@@ -159,7 +159,7 @@ def push_stage(live, head, repo=None):
         with open(os.path.join(live, '.git', 'objects', 'info', 'alternates'), 'w') as f:
             f.write(os.path.join(os.path.abspath(cache), 'objects') + '\n')
     run('git', 'add', '-A', cwd=live)
-    run('git', '-c', 'user.name=VadneyK', '-c', 'user.email=VadneyK@users.noreply.github.com', 'commit', '-q', '-m',
+    run('git', '-c', 'user.name=Open Scripture Systems', '-c', 'user.email=VadneyK@users.noreply.github.com', 'commit', '-q', '-m',
         'staging of gospelingo-and-open-word %s' % head[:7], cwd=live)
     run('git', *CRED, 'push', '-q', '--force', repo, 'main', cwd=live)
     pushed = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=live, capture_output=True, text=True).stdout.strip()
@@ -398,7 +398,7 @@ def main():
         print('the live site already matches this build: nothing to push')
         return
     head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=live, capture_output=True, text=True).stdout.strip()
-    run('git', '-c', 'user.name=VadneyK', '-c', 'user.email=VadneyK@users.noreply.github.com', 'commit', '-q', '-m',
+    run('git', '-c', 'user.name=Open Scripture Systems', '-c', 'user.email=VadneyK@users.noreply.github.com', 'commit', '-q', '-m',
         msg, cwd=live)
     run('git', *CRED, 'push', '-q', 'origin', 'main', cwd=live)
     pushed = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=live, capture_output=True, text=True).stdout.strip()
