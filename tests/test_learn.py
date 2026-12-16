@@ -1189,3 +1189,74 @@ class TestOpeningLine(unittest.TestCase):
             self.assertNotIn('lr-jaonly', m.group(1))  # shown for the Urdu course too
         self.assertIn('Japanese came first, then Urdu, Spanish and Mandarin Chinese, and an English course for Japanese speakers.', APP)
         self.assertNotIn('Japanese friend', APP + read('scripts', 'build_site.py').split("'learn':")[1].split('\n')[0])
+
+
+class TestLessonFirst(unittest.TestCase):
+    """A first visit opens on a lesson, not on questions (UX findings, 2026-12-16). In a browser: scripts/learn_walk.py, first_visit."""
+
+    def route(self):
+        r = APP[APP.index('  function route() {'):]
+        return r[:r.index('\n  }\n')]
+
+    def test_a_first_visit_lands_on_the_first_lesson_with_no_setup_screen(self):
+        r = self.route()
+        self.assertIn("if (h === 'start') return onboard();", r)  # the setup screens open only where they are asked for
+        self.assertEqual(r.count('onboard()'), 1)
+        self.assertNotIn('!P.setup.minutes || h ===', r)  # nothing saved no longer means the setup screens
+        first = r[r.index('if (!P.setup || !P.setup.minutes) {'):r.index("if (h === 'first')")]
+        self.assertIn('if (firstVisit()) return;', first)  # the defaults are saved; true: the page loads again for another course
+        self.assertIn("if (!h) h = 'first';", first)
+        self.assertIn("if (h === 'first') return go(DATA.reading.concat(DATA.speaking).some(function (x) { return P.done[x.id]; }) ? '#home' : '#lesson/' + FIRST);", r)
+        self.assertLess(r.index("if (h === 'start')"), r.index('firstVisit()'))
+
+    def test_the_defaults_come_from_the_same_place_as_the_setup_screens(self):
+        fv = APP[APP.index('  function firstVisit() {'):]
+        fv = fv[:fv.index('\n  }\n')]
+        self.assertIn('var ch = choices();', fv)
+        self.assertIn('ch.pick.minutes = 5;', fv)
+        self.assertIn('return ch.keep(true);', fv)
+        ob = APP[APP.index('  function onboard() {'):APP.index('  /* ---------- home: the three tracks')]
+        self.assertIn('var ch = choices(),', ob)
+        self.assertIn('if (ch.keep()) return;', ob)
+        for name in ('function fitLang()', 'function fitTo()', 'var from0 = '):  # written once, in choices()
+            self.assertEqual(APP.count(name), 1, name)
+            self.assertNotIn(name, ob)
+        self.assertIn("if (auto) P.setup.auto = true; else keepSafe();", APP)
+        self.assertIn("if (!kept) {", APP)  # nothing can be saved (private mode): no reload that would come back to the same place
+
+    def test_minutes_a_day_is_asked_once_at_the_end_of_the_first_lesson(self):
+        self.assertIn("      if (P.setup && P.setup.auto) askMinutes(app);\n", APP)
+        ask = APP[APP.index('  function askMinutes(el) {'):]
+        ask = ask[:ask.index('\n  }\n')]
+        self.assertIn('delete P.setup.auto; save();', ask)  # once
+        self.assertIn("T('q4')", ask)
+        self.assertIn('[5, 10, 15]', ask)
+        self.assertIn("P.setup.minutes = +b.getAttribute('data-v'); save();", ask)
+
+    def test_one_change_link_in_the_lesson_bar_and_on_the_home(self):
+        self.assertIn("function changeLink() { return '<a class=\"lr-link\" href=\"#start\">' + T('change') + '</a>'; }", APP)
+        self.assertEqual(APP.count('changeLink()'), 3)  # written once, used in the lesson bar and on the home
+        self.assertIn("T('leave') + '</a>' + scriptControl() + changeLink() + '</div>'", APP)
+        self.assertIn("continueBlock() + '<p>' + changeLink() + '</p>'", APP)
+        self.assertEqual(APP.count('href="#start"'), 1)
+
+    def test_the_purpose_is_said_once_and_about_waits_behind_a_link(self):
+        self.assertNotIn('purpose', APP.split('<script id="lr-data"')[1])  # not again inside the setup screens
+        self.assertNotIn('s.lead', APP)
+        for code in ('es', 'zh', 'fr'):
+            self.assertNotIn('"index:purpose"', read('frontends', 'learn', 'ui-%s.json' % code))
+        self.assertEqual(APP.count('unreached nations'), 1)  # the About text, closed until asked for
+        self.assertIn('<details class="ows-more lr-chrome lr-jaonly" id="about">\n  <summary><span class="ows-en" data-ui="index:html.about">About</span><span class="ows-ja" lang="ja">このページについて</span></summary>', APP)
+        self.assertNotIn('<details class="ows-more lr-chrome lr-jaonly" id="about" open', APP)
+        self.assertIn("if (h === 'about') { var ab = document.getElementById('about'); if (ab) ab.open = true; }", APP)
+
+    def test_a_language_is_named_once_when_both_names_are_the_same(self):
+        self.assertIn("sub = (here.toLowerCase() !== name.own.toLowerCase() ? esc(here) : '') + (more || '');", APP)
+        self.assertIn("'<b lang=\"' + esc(code) + '\" translate=\"no\">' + esc(name.own) + '</b>'", APP)  # the site's translation leaves a language's own name alone
+        self.assertIn('h: langName(x.code, x.name) }; })', APP)
+        self.assertNotIn("esc(x.name.own) + '</b><span class=\"lr-small\">' + esc(B(x.name))", APP)
+
+    def test_a_build_the_verse_answer_is_read_from_the_tiles(self):
+        # the tiles carry data-t; read from another attribute, every order question was judged wrong and no lesson could end
+        self.assertIn("var got = [].map.call(ans.querySelectorAll('.ows-tile'), function (b) { return b.getAttribute('data-t'); });", APP)
+        self.assertIn('class="ows-tile" data-t="', APP)
