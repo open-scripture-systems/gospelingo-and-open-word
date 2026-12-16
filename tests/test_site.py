@@ -686,7 +686,7 @@ class SiteTests(unittest.TestCase):
     def test_japanese_strings_match_the_pages(self):
         import html
         ja = json.load(open(os.path.join(SITE, 'i18n', 'ja.json'), encoding='utf8'))
-        raw = ' '.join(page(f) for f in GROUP + LAB + TOOLS + ['sources', 'updates', 'design', 'revival', 'why', 'languages', 'read', 'jpnm-review', 'tools', 'projects', 'screen-guide'])
+        raw = ' '.join(page(f) for f in GROUP + LAB + TOOLS + ['sources', 'updates', 'design', 'revival', 'why', 'languages', 'read', 'jpnm-review', 'tools', 'projects', 'screen-guide', 'join/apply'])
         flat = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', raw)))
         raw = html.unescape(raw)
         for key in ja['blocks']:

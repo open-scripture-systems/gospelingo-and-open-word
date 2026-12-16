@@ -348,6 +348,42 @@ One choice from a list too long to show: a Bible version, a book, a chapter, a l
 language). The closed control shows the current choice, so nothing else needs to say it. Not for several choices at
 once (use toggle buttons or checkboxes inside a menu) and not for commands (use buttons).
 
+## Form
+
+```html
+<form class="ows-form" novalidate>
+  <div class="ows-field"><label for="ap-name">Full name</label>
+    <input class="ows-input" id="ap-name" name="name" type="text" autocomplete="name" required></div>
+  <div class="ows-field"><label for="ap-work">Links to your work (optional)</label>
+    <p class="ows-hint" id="ap-work-hint">One link on each line. We do not take files.</p>
+    <textarea class="ows-input" id="ap-work" name="work_links" aria-describedby="ap-work-hint"></textarea></div>
+  <fieldset class="ows-field">
+    <legend>Do you agree with this statement of faith?</legend>
+    <div class="ows-checks">
+      <label class="ows-check"><input type="radio" name="faith" value="yes" required> Yes</label>
+      <label class="ows-check"><input type="radio" name="faith" value="no" required> No</label>
+    </div>
+  </fieldset>
+</form>
+```
+
+A page of questions a person answers and sends (the volunteer application, `/join/apply/`). Not for one search box (use
+the filter of the interaction kit) and not for a choice that acts at once (use a select or buttons).
+
+- A question is `ows-field`: a `<div>` with a `<label for>` and its control, or a `<fieldset>` with a `<legend>` and a
+  group of choices. A hint is `<p class="ows-hint">` between the label and the control, tied to it with
+  `aria-describedby`.
+- `ows-input` is a text field or a text box: as wide as the measure, `--tap` high, 16 pixel text so a phone does not
+  zoom in. One choice from a long list is `ows-select`. Choices to tick are `ows-check` rows inside `ows-checks`: the
+  whole row is the label, so it is the touch target, and the native box is 24 pixels.
+- Every question needs an answer unless its label ends with "(optional)". Say that once at the top of the page; do not
+  mark each required one with a star.
+- A question left wrong gets `aria-invalid="true"` on its control and one `<p class="ows-error">` under it that says
+  what to do in words. The color of the border is never the only sign. Move the focus to the first one.
+- The button that sends is the one `ows-btn-main` of the page, in the `ows-panel` at the end, with the line that says
+  where the answers go. While nothing can be sent it is `disabled`, and a sentence beside it says why.
+- Use no placeholder text as a label, and take no files: ask for a link.
+
 ## Menu that opens in place
 
 ```html

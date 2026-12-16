@@ -278,6 +278,26 @@
     <li>Group a long list (versions by language). Put the few things most readers use in the open, and the rest behind one menu with a plain name. One level only.</li>
   </ul>
 
+  <h2 id="form">Form</h2>
+  <p>A page of questions a person answers and sends, such as the volunteer application. Each question is a label, an optional hint, and one control as wide as the line.</p>
+  <form class="ows-form" action="#form" onsubmit="return false">
+    <div class="ows-field"><label for="g-name">Full name</label>
+      <input class="ows-input" id="g-name" type="text" autocomplete="off"></div>
+    <div class="ows-field"><label for="g-link">Links to your work (optional)</label>
+      <p class="ows-hint" id="g-link-hint">One link on each line. We do not take files.</p>
+      <textarea class="ows-input" id="g-link" aria-describedby="g-link-hint"></textarea></div>
+    <fieldset class="ows-field">
+      <legend>Which languages do you read?</legend>
+      <div class="ows-checks">
+        <label class="ows-check"><input type="checkbox" name="g-lang"> Japanese</label>
+        <label class="ows-check"><input type="checkbox" name="g-lang"> English</label>
+      </div>
+    </fieldset>
+    <div class="ows-field"><label for="g-mail">Email address</label>
+      <input class="ows-input" id="g-mail" type="email" autocomplete="off" aria-invalid="true" aria-describedby="g-mail-err" value="name at example">
+      <p class="ows-error" id="g-mail-err">Please check this email address.</p></div>
+  </form>
+
   <h2 id="tables">Tables</h2>
   <div class="ows-table-wrap" role="region" tabindex="0" aria-labelledby="tables">
     <table class="ows-table">

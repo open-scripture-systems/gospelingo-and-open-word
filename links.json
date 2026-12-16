@@ -193,7 +193,12 @@
   "fr/learn/check/",
   "es/screen-guide/",
   "zh/screen-guide/",
-  "fr/screen-guide/"
+  "fr/screen-guide/",
+  "join/apply/",
+  "ja/join/apply/",
+  "es/join/apply/",
+  "zh/join/apply/",
+  "fr/join/apply/"
  ],
  "not_live_yet": [
   "projects/",
@@ -315,7 +320,12 @@
   "fr/learn/check/",
   "es/screen-guide/",
   "zh/screen-guide/",
-  "fr/screen-guide/"
+  "fr/screen-guide/",
+  "join/apply/",
+  "ja/join/apply/",
+  "es/join/apply/",
+  "zh/join/apply/",
+  "fr/join/apply/"
  ],
  "artifacts": [
   {
