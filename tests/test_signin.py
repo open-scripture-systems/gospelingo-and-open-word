@@ -26,6 +26,15 @@ def text(p):
 
 
 class Source(unittest.TestCase):
+    def test_the_preview_flag_does_nothing_on_the_live_site(self):
+        # Kentaro, 2026-12-16: a remembered ?signin=1 showed an unapproved banner on his ordinary visit of the live home page.
+        s = open(SYNC, encoding='utf8').read()
+        body = s[s.index('function enabled()'):s.index('function enabled()') + 200]
+        self.assertIn('if (!preview()) return false;', body)
+        self.assertLess(body.index('if (!preview()) return false;'), body.index('localStorage'))
+        self.assertIn("/^\\/staging\\//.test(location.pathname)", s)
+        self.assertNotIn("className = 'ows-signin'", s)
+
     def test_sign_in_is_one_nav_item_and_not_a_banner(self):
         # Kentaro, 2026-12-16: "This needs to be in the Open Scripture Systems beta products, tools, projects, join us line."
         s = open(SYNC, encoding='utf8').read()

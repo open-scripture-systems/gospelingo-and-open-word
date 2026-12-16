@@ -57,7 +57,12 @@
   function store(k, v) { try { if (v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { /* private mode: nothing kept */ } }
   function read(k) { try { var s = localStorage.getItem(k); return s && s.charAt(0) === '{' ? JSON.parse(s) : s; } catch (e) { return null; } }
 
+  // A preview flag works on staging and on a developer's machine only (Kentaro, 2026-12-16: a remembered ?signin=1 put
+  // an unapproved banner on his ordinary visit of the live home page). On the live site nothing here is drawn in any
+  // state until this gate is taken away in a release he approved.
+  function preview() { return /^\/staging\//.test(location.pathname) || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname); }
   function enabled() {
+    if (!preview()) return false;
     try {
       var q = new URLSearchParams(location.search).get('signin');
       if (q === '1') localStorage.setItem(FLAG, '1');
@@ -307,6 +312,7 @@
   window.OWSSignin = { start: start, callback: callback, sync: sync, signOut: signOut, enabled: enabled, _merge: merge, _verify: verifyIdToken, redirectUri: redirectUri, SYNC_KEYS: SYNC_KEYS };
 
   function run() {
+    if (!preview() && /\/signin\/$/.test(location.pathname)) { location.replace(root()); return; }
     if (/\/auth\/$/.test(location.pathname)) {
       var msg = document.getElementById('authmsg');
       var say = function (s) { if (msg) msg.textContent = s; };
