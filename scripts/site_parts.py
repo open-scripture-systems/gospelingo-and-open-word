@@ -131,7 +131,7 @@ with open(os.path.join(DESIGN, 'chrome.css'), encoding='utf8') as _f:
 TIERS = {
     'landing': ('', 'join', 'projects', 'tools'),
     'product': ('workspace', 'learn', 'workshop', 'gospel-japanese'),
-    'project': ('why', 'read', 'lab', 'languages', 'lessons', 'revival', 'sources', 'updates', 'design', 'tract', 'auth',
+    'project': ('why', 'read', 'lab', 'languages', 'lessons', 'revival', 'sources', 'updates', 'design', 'tract', 'auth', 'signin',
                 'join/apply'),  # the long application: a page to read and fill in, not a front door like join/ above it
     'tool': ('companion', 'compare', 'factbook', 'finder', 'hebrew', 'lens', 'reader', 'wheel', 'word-study', 'workbench',
              'screen-guide', 'jpnm-review', 'review-send', 'kougo-concordance', 'kougo-review'),
@@ -876,7 +876,7 @@ def check_permanent(site):
 # ---------- Search and AI answer engines (no tracking involved) ----------
 SITE_URL = 'https://open-scripture-systems.github.io/'
 NAME_JA = {f: ja for f, _, ja in TOOLS}
-NAME_JA.update({'auth': 'サインイン', 'join/apply': 'ボランティア応募フォーム', 'projects': 'プロジェクト', 'screen-guide': '聖書ドラマ視聴ガイド', '': 'みことば工房', 'workshop': 'みんなのみことば', 'join': '参加する', 'workspace': 'スタディ・ワークスペース', 'jpnm-review': 'フリーダム・バイブルの訂正案', 'design': 'デザインシステム', 'gospel-japanese': '福音を伝える日本語', 'revival': 'リバイバルの歴史から言えること', 'why': 'それぞれの取り組みの理由', 'read': '全体を読む', 'languages': '地域のことば', 'lessons': 'あなたのことばで福音のレッスンを', 'tract': '新しい友だちに渡すカード', 'tools': 'ツール', 'languages/nagoya': '名古屋弁の下書き', 'languages/mikawa': '西三河弁の下書き',
+NAME_JA.update({'auth': 'サインイン', 'signin': 'サインインについて', 'join/apply': 'ボランティア応募フォーム', 'projects': 'プロジェクト', 'screen-guide': '聖書ドラマ視聴ガイド', '': 'みことば工房', 'workshop': 'みんなのみことば', 'join': '参加する', 'workspace': 'スタディ・ワークスペース', 'jpnm-review': 'フリーダム・バイブルの訂正案', 'design': 'デザインシステム', 'gospel-japanese': '福音を伝える日本語', 'revival': 'リバイバルの歴史から言えること', 'why': 'それぞれの取り組みの理由', 'read': '全体を読む', 'languages': '地域のことば', 'lessons': 'あなたのことばで福音のレッスンを', 'tract': '新しい友だちに渡すカード', 'tools': 'ツール', 'languages/nagoya': '名古屋弁の下書き', 'languages/mikawa': '西三河弁の下書き',
                 'lab': 'ラボ', 'lab/translation-benchmark': '翻訳ベンチマーク', 'lab/translation-system': '翻訳システム'})
 TITLE = {  # folder -> (English title, Japanese title); the brand comes last so the tool name is read first
     '': ('Open Scripture Systems | Opening up Scripture, for any language', 'みことば工房 | どの言語の人にも、聖書を開く'),
@@ -898,6 +898,7 @@ TITLE = {  # folder -> (English title, Japanese title); the brand comes last so 
     'tools': ('Tools | Open Scripture Systems', 'ツール | みことば工房'),
     'projects': ('Projects | Open Scripture Systems', 'プロジェクト | みことば工房'),
     'auth': ('Signing in | Open Scripture Systems', 'サインイン中 | みことば工房'),
+    'signin': ('Sign in to keep your progress | Open Scripture Systems', 'サインインして進み具合を保存 | みことば工房'),
     'join/apply': ('Apply to volunteer | Open Scripture Systems', 'ボランティア応募フォーム | みことば工房'),
     'screen-guide': ('Screen Guide: The Chosen and Testament, scene by scene | Open Scripture Systems', '聖書ドラマ視聴ガイド：「チョーズン」と「テスタメント」を場面ごとに | みことば工房'),
     'why': ('Why we build each project | Open Scripture Systems', 'それぞれの取り組みの理由 | みことば工房'),
@@ -907,6 +908,7 @@ TITLE = {  # folder -> (English title, Japanese title); the brand comes last so 
 }
 DESCRIBE_JA = {
     'auth': 'YouVersion での任意のサインインを完了しています。',
+    'signin': 'YouVersion での任意のサインインで保存されるもの、保存されないもの、削除の方法。',
     'join/apply': 'みことば工房のボランティア応募フォームです。日本語の確認、ギリシア語の確認、デザイン、エンジニア、取り組みの責任者の役割に応募できます。信仰と教会、読める言語、経験についての質問と、役割ごとの短い課題があります。',
     'learn': learn_pack.NAME_JA + '：聖書と福音の語学レッスン（無料）。イエス・キリストを指し示す語学コース。ほかの国の言葉で聖書を読み、その言葉を話す友だちと福音について話し、公開されている聖書翻訳の確認を手伝えるように学びます。アカウント不要。下書き。',
     'learn/check': '日本語がよく読める方へ。レッスンのフレーズ、聖句の区切り、ことばを一つずつ確かめ、どう聞こえるかを知らせるページです。お名前は不要です。',
@@ -964,7 +966,7 @@ NAME_EN = dict({f: en for f, en, _ in TOOLS}, **{
     '': 'Open Scripture Systems', 'workshop': 'Open Word', 'join': 'Join us', 'workspace': 'Study Workspace', 'jpnm-review': 'Freedom Bible Review',
     'design': 'Design system', 'gospel-japanese': 'Gospel Japanese', 'revival': 'What history shows about revival', 'why': 'Why we build each project',
     'read': 'Read: the whole story', 'languages': 'Local languages and dialects', 'lessons': 'Gospel lessons in your language',
-    'tract': 'A card for a new friend', 'tools': 'Tools', 'projects': 'Projects', 'auth': 'Signing in', 'join/apply': 'Apply to volunteer', 'screen-guide': 'Screen Guide', 'languages/nagoya': 'Draft in the Nagoya dialect',
+    'tract': 'A card for a new friend', 'tools': 'Tools', 'projects': 'Projects', 'auth': 'Signing in', 'signin': 'Sign in', 'join/apply': 'Apply to volunteer', 'screen-guide': 'Screen Guide', 'languages/nagoya': 'Draft in the Nagoya dialect',
     'languages/mikawa': 'Draft in the West Mikawa dialect', 'lab': 'Lab', 'lab/translation-benchmark': 'Translation Benchmark',
     'lab/translation-system': 'Translation System', 'learn': learn_pack.NAME, 'learn/check': 'Help check the lessons'})
 

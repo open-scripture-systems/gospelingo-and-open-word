@@ -413,11 +413,13 @@ OTHER_PAGES = (('design/gallery.html', 'design'), ('frontends/gospel-japanese/in
                ('frontends/home/revival.html', 'revival'), ('frontends/home/why.html', 'why'), ('frontends/home/languages.html', 'languages'),
                ('frontends/home/lessons.html', 'lessons'), ('frontends/home/read.html', 'read'), ('frontends/home/tract.html', 'tract'), ('frontends/home/tools.html', 'tools'), ('frontends/home/projects.html', 'projects'),
                ('frontends/home/screen-guide.html', 'screen-guide'),  # a tool (2026-12-14): its scenes are data, written by export_screen_guide.build() below
+               ('frontends/home/signin.html', 'signin'),  # what the optional sign-in saves, shown before a reader goes to YouVersion
                ('frontends/home/auth.html', 'auth'),  # the return address of the optional Sign in with YouVersion (frontends/yv/sync.js)
                ('frontends/home/join-apply.html', 'join/apply'),  # the full volunteer application; its answers go to a Google Form (frontends/apply.json)
                ('frontends/learn/index.html', 'learn'), ('frontends/learn/check.html', 'learn/check')) + tuple((None, f) for f in dialect_pages.PAGES)  # made from the runs' hand-over files
 DESCRIBE = {  # folder -> what the page says when the link is shared
     'auth': 'Finishing the optional sign-in with YouVersion.',
+    'signin': 'What the optional sign-in with YouVersion saves, what it does not, and how to delete it.',
     'join/apply': 'The full volunteer application of Open Scripture Systems, for Japanese reviewers, Greek reviewers, designers, engineers and project owners: your church and the statement of faith, the languages you read, your experience, and a short sample task for your role.',
     '': 'Opening up Scripture, for any language. Open Scripture Systems is a digital software language ministry group building open source tools to equip the body of Christ to connect across language barriers. Free and open. We began with Japanese.',
     'workshop': 'Open Word is a free study space for the Bible beside its Greek and Hebrew. No account, no cost. Every source and its licence is listed on the sources page.',
@@ -622,7 +624,7 @@ def main():
                 mark = '<script id="l%s-data" type="application/json">' % ('c' if folder == 'learn/check' else 'r')
                 assert s.count(mark) == 1, folder  # kept in the page (inert, before its data) and loaded by it only when Urdu is shown; the site audit of 2026-12-09 found it loading for every learner
                 s = s.replace(mark, '<template id="ows-urdu-fonts">' + site_parts.urdu_fonts('../' * (folder.count('/') + 1)) + '</template>\n' + mark)
-        elif folder in ('revival', 'why', 'languages', 'lessons', 'tract', 'tools', 'projects', 'screen-guide', 'auth') or folder in dialect_pages.PAGES:  # plain text with links to its sources; nothing to fill in
+        elif folder in ('revival', 'why', 'languages', 'lessons', 'tract', 'tools', 'projects', 'screen-guide', 'auth', 'signin') or folder in dialect_pages.PAGES:  # plain text with links to its sources; nothing to fill in
             pass
         elif folder == 'join/apply':  # the statement of faith and the safety note of join.html, the sample task, and where the answers go
             s = site_parts.apply_page(s, kougo=ja == 'kougo')

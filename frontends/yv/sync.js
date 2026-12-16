@@ -23,25 +23,29 @@
   var SYNC_URL = '';
   // The local storage keys that hold a reader's own progress and settings. Review and checking pages are left out.
   var SYNC_KEYS = ['ows-learn', 'ows-lang', 'ows-text', 'ww-state', 'reader-opts', 'reader-at', 'pw-psg', 'pc-psg'];
-  var FLAG = 'ows-signin', SESSION = 'ows-yv-session', BASE = 'ows-yv-base', PENDING = 'ows-yv-pending';
+  var SAVED = 'ows-yv-saved', FLAG = 'ows-signin', SESSION = 'ows-yv-session', BASE = 'ows-yv-base', PENDING = 'ows-yv-pending';
 
   var WORDS = {
     en: { signin: 'Sign in with YouVersion to keep your progress on every device', nav: 'Sign in', navin: 'Signed in',
           signedin: 'Signed in with YouVersion. Your progress is kept with your account.', signout: 'Sign out', erase: 'Delete my saved progress',
           working: 'Finishing sign-in…', failed: 'Sign-in did not finish. Nothing was changed on this device.', back: 'Go back',
-          notset: 'Sign-in is not set up on this copy of the site.', erased: 'Your saved progress was deleted from the store.' },
+          notset: 'Sign-in is not set up on this copy of the site.', erased: 'Your saved progress was deleted from the store.',
+          what: "What is saved", off: "You are signed in. Saving across devices is not turned on yet, so your progress stays on this device for now.", on: "You are signed in. Your progress is saved to your account.", last: "Last saved: ", pre: "Saving across devices is not turned on yet. Signing in today works, but nothing is saved to your account until it is.", h: "Sign in to keep your progress", lede: "Signing in is optional. Everything on this site works without an account. Sign in only if you want your progress and settings on more than one device.", savedh: "What is saved", s1: "Your Gospelingo lessons: what you have finished and what is due for review", s2: "Your Open Word workspace: the passage, word and layout you left open", s3: "Your Interlinear Reader settings and the chapter you were reading", s4: "Your language and text size", noth: "What is not saved", n1: "Your name, email or anything else from your YouVersion account. We ask YouVersion for an ID only.", n2: "Bible text, or what you read in YouVersion", n3: "Anything for ads or tracking", dele: "You can sign out or delete what is saved at any time, from the \"Signed in\" menu at the top of every page.", go: "Continue to YouVersion", goback: "Go back without signing in" },
     ja: { signin: 'YouVersion でサインインすると、どの端末でも進み具合が続きます', nav: 'サインイン', navin: 'サインイン済み',
           signedin: 'YouVersion でサインインしています。進み具合はアカウントに保存されます。', signout: 'サインアウト', erase: '保存した進み具合を削除する',
           working: 'サインインを完了しています…', failed: 'サインインが完了しませんでした。この端末では何も変わっていません。', back: '戻る',
-          notset: 'このサイトではサインインが設定されていません。', erased: '保存した進み具合を削除しました。' },
+          notset: 'このサイトではサインインが設定されていません。', erased: '保存した進み具合を削除しました。',
+          what: "保存されるもの", off: "サインインしています。端末をまたいだ保存はまだ有効になっていないため、進み具合は今のところこの端末だけに残ります。", on: "サインインしています。進み具合はアカウントに保存されています。", last: "最後の保存：", pre: "端末をまたいだ保存は、まだ有効になっていません。今日サインインはできますが、有効になるまでアカウントには何も保存されません。", h: "サインインして進み具合を保存", lede: "サインインは任意です。このサイトはアカウントなしですべて使えます。進み具合や設定を複数の端末で使いたいときだけサインインしてください。", savedh: "保存されるもの", s1: "Gospelingo のレッスン：終えたものと、復習の時期が来たもの", s2: "Open Word のワークスペース：開いていた箇所、単語、レイアウト", s3: "インターリニア・リーダーの設定と、読んでいた章", s4: "言語と文字の大きさ", noth: "保存されないもの", n1: "お名前、メールアドレスなど、YouVersion アカウントの情報。YouVersion からは ID だけを受け取ります。", n2: "聖書の本文や、YouVersion で読んだ内容", n3: "広告や追跡のための情報", dele: "サインアウトと保存内容の削除は、各ページ上部の「サインイン済み」メニューからいつでもできます。", go: "YouVersion へ進む", goback: "サインインせずに戻る" },
     es: { signin: 'Inicia sesión con YouVersion para conservar tu progreso en todos tus dispositivos', nav: 'Iniciar sesión', navin: 'Sesión iniciada',
           signedin: 'Sesión iniciada con YouVersion. Tu progreso se guarda con tu cuenta.', signout: 'Cerrar sesión', erase: 'Borrar mi progreso guardado',
           working: 'Terminando el inicio de sesión…', failed: 'El inicio de sesión no terminó. No se cambió nada en este dispositivo.', back: 'Volver',
-          notset: 'El inicio de sesión no está configurado en esta copia del sitio.', erased: 'Se borró tu progreso guardado.' },
+          notset: 'El inicio de sesión no está configurado en esta copia del sitio.', erased: 'Se borró tu progreso guardado.',
+          what: "Qué se guarda", off: "Has iniciado sesión. El guardado entre dispositivos aún no está activado, así que por ahora tu progreso se queda en este dispositivo.", on: "Has iniciado sesión. Tu progreso se guarda en tu cuenta.", last: "Último guardado: ", pre: "El guardado entre dispositivos aún no está activado. Hoy puedes iniciar sesión, pero no se guarda nada en tu cuenta hasta que lo esté.", h: "Inicia sesión para conservar tu progreso", lede: "Iniciar sesión es opcional. Todo en este sitio funciona sin cuenta. Inicia sesión solo si quieres tu progreso y tus ajustes en más de un dispositivo.", savedh: "Qué se guarda", s1: "Tus lecciones de Gospelingo: lo que has terminado y lo que toca repasar", s2: "Tu espacio de estudio de Open Word: el pasaje, la palabra y la disposición que dejaste abiertos", s3: "Tus ajustes del Lector interlineal y el capítulo que estabas leyendo", s4: "Tu idioma y tamaño de texto", noth: "Qué no se guarda", n1: "Tu nombre, correo ni nada más de tu cuenta de YouVersion. Solo pedimos a YouVersion un identificador.", n2: "Texto bíblico, ni lo que lees en YouVersion", n3: "Nada para anuncios ni seguimiento", dele: "Puedes cerrar sesión o borrar lo guardado en cualquier momento, desde el menú \"Sesión iniciada\" en la parte superior de cada página.", go: "Continuar a YouVersion", goback: "Volver sin iniciar sesión" },
     zh: { signin: '使用 YouVersion 登录，在每台设备上保留你的进度', nav: '登录', navin: '已登录',
           signedin: '已使用 YouVersion 登录。你的进度会保存在你的帐户中。', signout: '退出登录', erase: '删除我保存的进度',
           working: '正在完成登录…', failed: '登录未完成。此设备上没有任何更改。', back: '返回',
-          notset: '此网站副本未设置登录。', erased: '已删除你保存的进度。' }
+          notset: '此网站副本未设置登录。', erased: '已删除你保存的进度。',
+          what: "会保存什么", off: "你已登录。跨设备保存尚未开启，所以你的进度目前只留在这台设备上。", on: "你已登录。你的进度已保存到你的帐户。", last: "上次保存：", pre: "跨设备保存尚未开启。今天可以登录，但在开启之前不会向你的帐户保存任何内容。", h: "登录以保留你的进度", lede: "登录是可选的。本网站的一切无需帐户即可使用。只有当你想在多台设备上使用自己的进度和设置时才需要登录。", savedh: "会保存什么", s1: "你的 Gospelingo 课程：已完成的和该复习的", s2: "你的 Open Word 工作区：你打开的经文、词语和布局", s3: "你的逐字对照阅读器设置和正在读的章", s4: "你的语言和字号", noth: "不会保存什么", n1: "你的姓名、电子邮箱或 YouVersion 帐户中的其他任何信息。我们只向 YouVersion 索取一个 ID。", n2: "圣经经文，或你在 YouVersion 中阅读的内容", n3: "任何用于广告或跟踪的信息", dele: "你可以随时在每个页面顶部的“已登录”菜单中退出登录或删除已保存的内容。", go: "前往 YouVersion", goback: "不登录并返回" }
   };
   function t(k) { var l = (document.documentElement.lang || 'en').slice(0, 2); return (WORDS[l] || WORDS.en)[k]; }
 
@@ -107,11 +111,11 @@
     return Promise.resolve(claims);
   }
 
-  function start() {
+  function start(back) {
     return appKey().then(function (clientId) {
       var verifier = random(32), state = random(16), nonce = random(16);
       return crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)).then(function (hash) {
-        sessionStorage.setItem(PENDING, JSON.stringify({ verifier: verifier, state: state, nonce: nonce, back: location.href }));
+        sessionStorage.setItem(PENDING, JSON.stringify({ verifier: verifier, state: state, nonce: nonce, back: back || location.href }));
         location.assign(API + '/auth/authorize?' + new URLSearchParams({
           response_type: 'code', client_id: clientId, redirect_uri: redirectUri(), scope: 'openid',
           nonce: nonce, state: state, code_challenge: b64url(hash), code_challenge_method: 'S256'
@@ -190,14 +194,14 @@
       }).then(function (remote) {
         var local = localState(), merged = merge(local, read(BASE) || {}, (remote && remote.keys) || {});
         Object.keys(merged).forEach(function (k) { if (local[k] !== merged[k]) { try { localStorage.setItem(k, merged[k]); } catch (e) { /* full */ } } });
-        if (JSON.stringify(merged) === JSON.stringify((remote && remote.keys) || {})) { store(BASE, merged); return 'same'; }
+        if (JSON.stringify(merged) === JSON.stringify((remote && remote.keys) || {})) { store(BASE, merged); store(SAVED, String(Date.now())); return 'same'; }
         return fetch(SYNC_URL + '/v1/state', { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, auth), body: JSON.stringify({ v: 1, keys: merged }), keepalive: true })
-          .then(function (r) { if (!r.ok) throw new Error('store ' + r.status); store(BASE, merged); return 'saved'; });
+          .then(function (r) { if (!r.ok) throw new Error('store ' + r.status); store(BASE, merged); store(SAVED, String(Date.now())); return 'saved'; });
       });
     });
   }
 
-  function signOut() { store(SESSION); store(BASE); }
+  function signOut() { store(SESSION); store(BASE); store(SAVED); }
   function erase() {
     return idToken().then(function (jwt) {
       return SYNC_URL ? fetch(SYNC_URL + '/v1/state', { method: 'DELETE', headers: { Authorization: 'Bearer ' + jwt } }) : null;
@@ -209,6 +213,36 @@
   // needs to be in the Open Scripture Systems beta products, tools, projects, join us line"). Signed out it starts the
   // sign-in; signed in it opens a small menu with Sign out and Delete my saved progress. A page without the nav line
   // shows nothing; its progress still syncs.
+  // What is true right now, in one sentence: shown first in the "Signed in" menu and on the sign-in page.
+  function status() {
+    var s = read(SESSION);
+    if (!(s && s.sub)) return SYNC_URL ? '' : t('pre');
+    if (!SYNC_URL) return t('off');
+    var at = Number(read(SAVED)) || 0, when = '';
+    try { when = at ? new Date(at).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }) : ''; } catch (e) { when = ''; }
+    return t('on') + (when ? ' ' + t('last') + when : '');
+  }
+
+  // The page at <root>signin/ (frontends/home/signin.html): its words in the reader's language, the state right now, and
+  // the one action. The page a reader came from is kept, so they return to it after YouVersion.
+  function page() {
+    var KEYS = { h: 'h', lede: 'lede', savedh: 'savedh', s1: 's1', s2: 's2', s3: 's3', s4: 's4', noth: 'noth', n1: 'n1', n2: 'n2', n3: 'n3', del: 'dele', go: 'go', back: 'goback' };
+    var from = '';
+    try { from = sessionStorage.getItem('ows-yv-from') || ''; } catch (e) { from = ''; }
+    if (from.indexOf(root()) !== 0) from = root();
+    var go = document.getElementById('si-go'), back = document.getElementById('si-back'), st = document.getElementById('si-status');
+    var paint = function (note) {
+      [].forEach.call(document.querySelectorAll('[data-si]'), function (el) { var k = KEYS[el.getAttribute('data-si')]; if (k && t(k)) el.textContent = t(k); });
+      var s = read(SESSION), inn = !!(s && s.sub), text = note || status();
+      if (st) { st.textContent = text; st.hidden = !text; }
+      if (go) go.hidden = inn;
+      if (back) { back.href = from; if (inn) back.textContent = t('back'); }
+    };
+    if (go) go.onclick = function () { start(from).catch(function (e) { paint(e.message === 'notset' ? t('notset') : t('failed')); }); };
+    paint();
+    try { new MutationObserver(function () { paint(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) { /* stays in the first language */ }
+  }
+
   function draw() {
     if (!enabled() || /\/auth\/$/.test(location.pathname)) return;
     var links = document.querySelector('.a2links');
@@ -218,7 +252,9 @@
       var css = document.createElement('style');
       css.textContent = '.a2sign-btn{display:flex;align-items:center;width:100%;min-height:var(--tap);padding:0 var(--sp-3);margin:0;border:0;border-radius:var(--r-sm);font:600 15px/1.2 var(--body);color:var(--ink);background:transparent;cursor:pointer;text-align:start;white-space:nowrap}' +
         '.a2sign-btn:hover{background:var(--accent-soft)}.a2sign-btn:focus-visible{outline:var(--focus-width) solid var(--focus);outline-offset:var(--focus-offset)}' +
-        'html.owsja .a2sign-btn{font-family:var(--body),var(--ja-sans)}';
+        'html.owsja .a2sign-btn{font-family:var(--body),var(--ja-sans)}' +
+        // An open menu sits over a page's own sticky bars (the reader's chapter bar covered its last row on a phone).
+        '.a2bar:has(.owslang-menu:not([hidden])){position:relative;z-index:70}';
       document.head.appendChild(css);
       // Where the nav line is too narrow for one more item (Japanese on a phone), the item takes the right end of the next row.
       var place = function () { wrap.style.marginLeft = ''; if (links.firstElementChild && wrap.offsetTop > links.firstElementChild.offsetTop + 4) wrap.style.marginLeft = 'auto'; };
@@ -235,13 +271,15 @@
         var li = document.createElement('li'), b = document.createElement('button');
         b.type = 'button'; b.className = 'a2sign-btn'; b.textContent = t(key); b.onclick = act; li.appendChild(b); return li;
       };
+      var toPage = function () { try { sessionStorage.setItem('ows-yv-from', location.href); } catch (e) { /* returns to the home page */ } location.assign(root() + 'signin/'); };
       var paint = function (note) {
         var s = read(SESSION), inn = !!(s && s.sub);
-        a.textContent = t(inn ? 'navin' : 'nav'); a.title = t(inn ? 'signedin' : 'signin'); place();
+        a.textContent = t(inn ? 'navin' : 'nav'); a.title = inn ? status() : t('signin'); place();
         a.setAttribute('aria-haspopup', 'true'); a.setAttribute('aria-controls', menu.id); a.setAttribute('aria-expanded', 'false');
         menu.innerHTML = ''; menu.hidden = true;
-        if (note) menu.appendChild(line(note));
+        menu.appendChild(line(note || status() || t('signin')));
         if (inn) {
+          menu.appendChild(item('what', function () { toPage(); }));
           menu.appendChild(item('signout', function () { signOut(); paint(); }));
           menu.appendChild(item('erase', function () { erase().then(function () { paint(t('erased')); open(); }, function () { paint(t('failed')); open(); }); }));
         }
@@ -250,7 +288,8 @@
         e.preventDefault();
         if (menu.children.length && !menu.hidden) return close();
         if (read(SESSION)) return open();
-        start().catch(function (err) { paint(err.message === 'notset' ? t('notset') : t('failed')); open(); });
+        if (/\/signin\/$/.test(location.pathname)) return;  // already on the page that explains it
+        toPage();
       };
       document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) close(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { close(); a.focus(); } });
@@ -279,6 +318,7 @@
       return;
     }
     draw();
+    if (/\/signin\/$/.test(location.pathname)) page();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();

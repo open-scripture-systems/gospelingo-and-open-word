@@ -43,6 +43,24 @@ class Source(unittest.TestCase):
         for need in ("claims.iss !== ISSUER", "E-AUDIENCE", "E-EXPIRED", "E-NONCE", "E-STATE", "E-EXCHANGE-"):
             self.assertIn(need, s)
 
+    def test_sign_in_explains_itself_first(self):
+        """Kentaro, 2026-12-16: "How do I know that everything is saved? ... What exactly are we saving". The nav item
+        opens the page that says what is saved before anyone goes to YouVersion, and the signed-in menu starts with
+        the state right now, which never says "saved" while there is no store to save to."""
+        s = text(SYNC)
+        self.assertIn("location.assign(root() + 'signin/')", s)
+        self.assertIn("menu.appendChild(line(note || status() || t('signin')))", s)
+        self.assertIn("if (!SYNC_URL) return t('off');", s)
+        page = text(os.path.join(ROOT, 'frontends', 'home', 'signin.html'))
+        for k in ('h', 'lede', 'savedh', 's1', 's2', 's3', 's4', 'noth', 'n1', 'n2', 'n3', 'del', 'go', 'back'):
+            self.assertIn('data-si="%s"' % k, page)
+        self.assertLess(page.index('id="si-go"'), page.index('<h2'), 'the one action comes before the lists')
+        for lang in ('en', 'ja', 'es', 'zh'):
+            block = s[s.index('    %s: { signin:' % lang):]
+            block = block[:block.index('goback:') + 8]
+            for k in ('off:', 'on:', 'pre:', 's1:', 's4:', 'n1:', 'n3:', 'dele:', 'go:', 'goback:'):
+                self.assertIn(k, block, '%s lacks %s' % (lang, k))
+
     def test_openid_scope_only_and_pkce(self):
         s = text(SYNC)
         self.assertIn("scope: 'openid'", s)
@@ -91,6 +109,13 @@ class Built(unittest.TestCase):
         self.assertIn('noindex', s)
         self.assertIn('yv/sync.js', s)
         self.assertTrue(os.path.exists(os.path.join(SITE, 'yv', 'sync.js')))
+
+    def test_signin_page(self):
+        s = text(os.path.join(SITE, 'signin', 'index.html'))
+        self.assertIn('noindex', s)
+        self.assertIn('id="si-go"', s)
+        self.assertIn('id="si-status"', s)
+        self.assertEqual(s.count('yv/sync.js'), 1)
 
     def test_every_page_has_the_script_once(self):
         s = text(os.path.join(SITE, 'index.html'))
