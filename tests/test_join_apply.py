@@ -111,7 +111,7 @@ class Registered(unittest.TestCase):
         self.assertEqual(len(set(w for _, w in got)), 7)  # each button says where it goes
         self.assertNotIn('ows-btn-main" href="./apply/', join)  # the one main button of the page is still its own form's
         self.assertEqual(join.count('__FORM__'), 1)
-        self.assertIn('<a class="ows-btn ows-btn-main" href="#form">Go to the form</a>', join)
+        self.assertIn('<a class="ows-btn ows-btn-main" href="#paths">See the two ways to join</a>', join)
 
 
 class Faith(unittest.TestCase):
@@ -454,7 +454,7 @@ class Paths(unittest.TestCase):
         between, student = [d[3] for d in self.doors()]
         self.assertIn('<p>The timeframe is open. We agree on it together by talking it through.</p>', between)
         self.assertIn('<p>The term is fixed. We agree on it together at the start.</p>', student)
-        self.assertIn('<p>What you can list on your resume: an internship with Open Scripture Systems, your role by name, the agreed period and your mentor.</p>', student)
+        self.assertIn('<p>What you can list on your resume: an internship with Open Scripture Systems, your role by name and the agreed period.</p>', student)
         self.assertIn('<p>When you finish the agreed term, the project lead gives you a word of recommendation.</p>', student)
         self.assertNotIn('recommendation', between)
 
