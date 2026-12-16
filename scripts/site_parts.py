@@ -131,7 +131,7 @@ with open(os.path.join(DESIGN, 'chrome.css'), encoding='utf8') as _f:
 TIERS = {
     'landing': ('', 'join', 'projects', 'tools'),
     'product': ('workspace', 'learn', 'workshop', 'gospel-japanese'),
-    'project': ('why', 'read', 'lab', 'languages', 'lessons', 'revival', 'sources', 'updates', 'design', 'tract'),
+    'project': ('why', 'read', 'lab', 'languages', 'lessons', 'revival', 'sources', 'updates', 'design', 'tract', 'auth'),
     'tool': ('companion', 'compare', 'factbook', 'finder', 'hebrew', 'lens', 'reader', 'wheel', 'word-study', 'workbench',
              'screen-guide', 'jpnm-review', 'review-send', 'kougo-concordance', 'kougo-review'),
 }
@@ -328,6 +328,11 @@ def site_bar(home, folder=''):
             '<div class="a2links">%s</div>%s</nav>\n' % (home, brand_mark(home, 30), links, CONTROLS))
 
 
+# The optional Sign in with YouVersion (frontends/yv/sync.js): one small script on every page. It does nothing until a
+# reader opts in with ?signin=1, and on the auth/ page it finishes the sign-in.
+SIGNIN_JS = '<script src="{home}yv/sync.js"></script>\n'
+
+
 def site_foot(home, by, with_ws=True):
     """The site footer (design/components.md, "Site footer"): who signs the page, where else to find the group, three
     short lists of places, then the credit to the open sources and the lines every page carries."""
@@ -340,7 +345,8 @@ def site_foot(home, by, with_ws=True):
             '<p class="a2foot">A volunteer group, not a company. Not affiliated with any Bible publisher or Bible software company.</p>'
             + social(home) + '</div><nav class="ows-foot-nav" aria-label="More of the site">' + nav + '</nav>'
             '<div class="ows-foot-legal">' + CREDIT.format(home=home)
-            + '<p class="a2foot">We are always open to correction and feedback on everything here.</p>' + NO_DATA_P.strip() + '</div></div></footer>\n')
+            + '<p class="a2foot">We are always open to correction and feedback on everything here.</p>' + NO_DATA_P.strip() + '</div></div></footer>\n'
+            + SIGNIN_JS.format(home=home))
 
 
 # The older home button, still used by the Freedom Bible review page (scripts/build_public_review.py), which has its own header.
@@ -703,7 +709,7 @@ def check_permanent(site):
 # ---------- Search and AI answer engines (no tracking involved) ----------
 SITE_URL = 'https://open-scripture-systems.github.io/'
 NAME_JA = {f: ja for f, _, ja in TOOLS}
-NAME_JA.update({'projects': 'プロジェクト', 'screen-guide': '聖書ドラマ視聴ガイド', '': 'みことば工房', 'workshop': 'みんなのみことば', 'join': '参加する', 'workspace': 'スタディ・ワークスペース', 'jpnm-review': 'フリーダム・バイブルの訂正案', 'design': 'デザインシステム', 'gospel-japanese': '福音を伝える日本語', 'revival': 'リバイバルの歴史から言えること', 'why': 'それぞれの取り組みの理由', 'read': '全体を読む', 'languages': '地域のことば', 'lessons': 'あなたのことばで福音のレッスンを', 'tract': '新しい友だちに渡すカード', 'tools': 'ツール', 'languages/nagoya': '名古屋弁の下書き', 'languages/mikawa': '西三河弁の下書き',
+NAME_JA.update({'auth': 'サインイン', 'projects': 'プロジェクト', 'screen-guide': '聖書ドラマ視聴ガイド', '': 'みことば工房', 'workshop': 'みんなのみことば', 'join': '参加する', 'workspace': 'スタディ・ワークスペース', 'jpnm-review': 'フリーダム・バイブルの訂正案', 'design': 'デザインシステム', 'gospel-japanese': '福音を伝える日本語', 'revival': 'リバイバルの歴史から言えること', 'why': 'それぞれの取り組みの理由', 'read': '全体を読む', 'languages': '地域のことば', 'lessons': 'あなたのことばで福音のレッスンを', 'tract': '新しい友だちに渡すカード', 'tools': 'ツール', 'languages/nagoya': '名古屋弁の下書き', 'languages/mikawa': '西三河弁の下書き',
                 'lab': 'ラボ', 'lab/translation-benchmark': '翻訳ベンチマーク', 'lab/translation-system': '翻訳システム'})
 TITLE = {  # folder -> (English title, Japanese title); the brand comes last so the tool name is read first
     '': ('Open Scripture Systems | Opening up Scripture, for any language', 'みことば工房 | どの言語の人にも、聖書を開く'),
@@ -724,6 +730,7 @@ TITLE = {  # folder -> (English title, Japanese title); the brand comes last so 
     'tract': ('A card for a new friend | Open Scripture Systems', '新しい友だちに渡すカード | みことば工房'),
     'tools': ('Tools | Open Scripture Systems', 'ツール | みことば工房'),
     'projects': ('Projects | Open Scripture Systems', 'プロジェクト | みことば工房'),
+    'auth': ('Signing in | Open Scripture Systems', 'サインイン中 | みことば工房'),
     'screen-guide': ('Screen Guide: The Chosen and Testament, scene by scene | Open Scripture Systems', '聖書ドラマ視聴ガイド：「チョーズン」と「テスタメント」を場面ごとに | みことば工房'),
     'why': ('Why we build each project | Open Scripture Systems', 'それぞれの取り組みの理由 | みことば工房'),
     'revival': ('What history shows about revival | Open Scripture Systems', 'リバイバルの歴史から言えること | みことば工房'),
@@ -731,6 +738,7 @@ TITLE = {  # folder -> (English title, Japanese title); the brand comes last so 
     'workspace': ('Study Workspace | Open Word', 'スタディ・ワークスペース | みんなのみことば'),
 }
 DESCRIBE_JA = {
+    'auth': 'YouVersion での任意のサインインを完了しています。',
     'learn': learn_pack.NAME_JA + '：聖書と福音の語学レッスン（無料）。イエス・キリストを指し示す語学コース。ほかの国の言葉で聖書を読み、その言葉を話す友だちと福音について話し、公開されている聖書翻訳の確認を手伝えるように学びます。アカウント不要。下書き。',
     'learn/check': '日本語がよく読める方へ。レッスンのフレーズ、聖句の区切り、ことばを一つずつ確かめ、どう聞こえるかを知らせるページです。お名前は不要です。',
     '': 'どの言語の人にも、聖書を開く。みことば工房は、キリストのからだがことばの壁をこえてつながれるように、オープンソースのツールを作る、デジタル言語ミニストリーのグループです。無料でオープンです。日本語から始めました。',
@@ -787,7 +795,7 @@ NAME_EN = dict({f: en for f, en, _ in TOOLS}, **{
     '': 'Open Scripture Systems', 'workshop': 'Open Word', 'join': 'Join us', 'workspace': 'Study Workspace', 'jpnm-review': 'Freedom Bible Review',
     'design': 'Design system', 'gospel-japanese': 'Gospel Japanese', 'revival': 'What history shows about revival', 'why': 'Why we build each project',
     'read': 'Read: the whole story', 'languages': 'Local languages and dialects', 'lessons': 'Gospel lessons in your language',
-    'tract': 'A card for a new friend', 'tools': 'Tools', 'projects': 'Projects', 'screen-guide': 'Screen Guide', 'languages/nagoya': 'Draft in the Nagoya dialect',
+    'tract': 'A card for a new friend', 'tools': 'Tools', 'projects': 'Projects', 'auth': 'Signing in', 'screen-guide': 'Screen Guide', 'languages/nagoya': 'Draft in the Nagoya dialect',
     'languages/mikawa': 'Draft in the West Mikawa dialect', 'lab': 'Lab', 'lab/translation-benchmark': 'Translation Benchmark',
     'lab/translation-system': 'Translation System', 'learn': learn_pack.NAME, 'learn/check': 'Help check the lessons'})
 

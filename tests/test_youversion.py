@@ -98,6 +98,10 @@ class YouVersionGuards(unittest.TestCase):
             if f.startswith('frontends/yv/') or not f.endswith(('.html', '.js')):
                 continue
             s = text(os.path.join(ROOT, f))
+            if f == 'frontends/home/auth.html':
+                # the sign-in return page loads yv.js only for the app key and draws no passages
+                self.assertNotIn('YV.passage(', s, f)
+                continue
             if 'yv.js' in s:
                 self.assertIn('YV.render', s, f)
                 self.assertNotIn('YV.passage(', s, f + ' must not draw passages without YV.render')

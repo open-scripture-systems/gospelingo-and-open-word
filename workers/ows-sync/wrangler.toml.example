@@ -1,0 +1,9 @@
+# Copy to wrangler.toml (kept out of git) and fill the KV namespace id from `wrangler kv namespace create STATE`.
+# The app key is a secret: `wrangler secret put APP_KEY`. Then set SYNC_URL in frontends/yv/sync.js to the Worker URL.
+name = "ows-sync"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "STATE"
+id = "<kv namespace id>"

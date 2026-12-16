@@ -39,3 +39,4 @@ data/jpnm-align/jpnm-nt-alignment.jsonl
 frontends/study/ubs/
 data/clear/
 data/concordance/.work/
+workers/*/wrangler.toml
