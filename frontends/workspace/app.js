@@ -635,6 +635,12 @@ window.WS = (function () {
   function title(id) {
     var d = ITEM[id], one = narrow() && state.lang === 'both';  /* a phone tab has room for one language */
     var name = !one ? itemName(id) : d.text ? textInfo(d.text).ja : typeof d.title === 'string' ? T[d.title].ja : d.title.ja;
+    /* A text's tab carries a short name so the tabs of a tile fit its width: the bracket at the end goes, and a year in
+     * it stays ("Kougo-yaku (1954)" is "Kougo-yaku 1954", "BSB (English)" is "BSB"). The full name is the tab's tooltip
+     * and stands in the tile's own version picker. */
+    if (d.text) name = name.split(' · ').map(function (n) {
+      return n.replace(/\s*[（(]([^（()）]*)[)）]\s*$/, function (m, inner) { var y = /(1[5-9]\d\d|20\d\d)/.exec(inner); return y ? ' ' + y[1] : ''; });
+    }).join(' · ');
     return name;  /* a tile that follows link set B or C shows the letter on its tab (.tabset) */
   }
 
@@ -649,6 +655,8 @@ window.WS = (function () {
         el.dataset.panel = p.api.id;
         var name = document.createElement('span'), x = document.createElement('span');
         name.textContent = p.title || p.api.title || '';
+        var full = function () { if (ITEM[p.api.id]) el.title = itemName(p.api.id); };
+        full();
         x.className = 'tabx'; x.textContent = '×'; x.setAttribute('aria-hidden', 'true');
         x.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
         x.addEventListener('click', function (ev) { ev.stopPropagation(); p.api.close(); });
@@ -667,7 +675,7 @@ window.WS = (function () {
           el.appendChild(b);
         }
         el.appendChild(x);
-        off = p.api.onDidTitleChange(function (e) { name.textContent = e.title; });
+        off = p.api.onDidTitleChange(function (e) { name.textContent = e.title; full(); });
       },
       dispose: function () { if (off) off.dispose(); }
     };

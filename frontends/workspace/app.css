@@ -244,6 +244,15 @@ a { color: var(--accent); }
   --dv-tabs-and-actions-container-height: var(--ctl); --dv-tabs-and-actions-container-font-size: var(--fs-sm);
 }
 .dv-tab.dv-active-tab .tab { box-shadow: inset 0 -3px 0 var(--accent); }
+/* The tabs of a tile fit its width where they can: the tab in front keeps its whole name and its close button, a tab
+   behind it shows the close button only under the pointer or with keyboard focus, and gives way with an ellipsis
+   (never a hard cut) down to 4.5em. More tabs than that still scroll, with the fade and the count button below. */
+.dv-tabs-container .dv-tab { flex: 0 1 auto; min-width: 4.5em; padding: 0; }
+@media (pointer: fine) { .dv-tabs-container .tab { padding: 0 var(--sp-2); } .dv-tabs-container .tabx { min-width: 28px; } }
+.dv-tabs-container .dv-tab.dv-active-tab { flex-shrink: 0; }
+.dv-tabs-container .dv-tab .tab { min-width: 0; }
+.dv-tabs-container .dv-tab .tab > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dv-tab.dv-inactive-tab:not(:hover):not(:focus-visible) .tabx { display: none; }
 /* Tab strips scroll sideways by touch, wheel or keyboard (dockview's native scrollbars option); the scrollbar itself is
    hidden and a fade at an edge (.more-l, .more-r, set by app.js) shows that more tabs are there. The count button at
    the right end (dockview's overflow list) still lists the tabs that are out of view. The chapter's counts row uses
