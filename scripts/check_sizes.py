@@ -132,6 +132,14 @@ SPILL = r"""
 })()
 """
 
+# Buttons under 24 px wide or tall, measured directly: axe's target-size rule lets a small target pass when it is spaced
+# from its neighbours, and the Reader's one-letter word buttons (20 to 22 px wide) passed axe that way while M1's
+# layout check flagged them (2026-12-15). A button is a target whatever its spacing.
+NARROW = r"""(() => [...document.querySelectorAll('button, [role=button], select')].filter(b => {
+  const r = b.getBoundingClientRect(), cs = getComputedStyle(b);
+  return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && (r.width < 23.5 || r.height < 23.5) && !b.closest('[aria-hidden=true]') && !(b instanceof SVGElement);  // a map's or wheel's shapes: axe and the layout check judge those
+}).slice(0, 6).map(b => { const r = b.getBoundingClientRect(); return (b.tagName.toLowerCase() + (b.className ? '.' + String(b.className).split(' ')[0] : '') + (b.dataset.owsKey ? '[' + b.dataset.owsKey + ']' : '') + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); }))()"""
+
 TARGETS = r"""
 (async () => { const r = await axe.run(document, { runOnly: { type: 'rule', values: ['target-size'] } });
   return r.violations.flatMap(v => v.nodes.map(n => n.target.join(' '))); })()
@@ -199,6 +207,9 @@ def check(site, only=(), widths=(1280, 790, 390), langs=('en', 'ja', 'es', 'zh')
                     page.wait_for_timeout(300 if lang == 'en' else 700)
                     english = page.evaluate(LEFTOVER) if lang != 'en' else []
                     spill = page.evaluate(SPILL)
+                    narrow_btn = page.evaluate(NARROW)
+                    if frag and not page.evaluate('location.hash').startswith('#' + frag.split('.')[0] + '.'):
+                        problems.append('/%s @%d: #%s did not open (the page went to %s): not a code the page knows' % (rel, w, frag, page.evaluate('location.hash')))
                     small = []
                     if axe:
                         page.add_script_tag(content=axe)
@@ -212,6 +223,8 @@ def check(site, only=(), widths=(1280, 790, 390), langs=('en', 'ja', 'es', 'zh')
                     problems.append('%s @%d: English left in %s (%d): %s' % ('/' + rel, w, lang, len(english), ' | '.join(english[:4])))
                 if spill:
                     problems.append('%s @%d %s: %s' % ('/' + rel, w, lang, '; '.join(spill)))
+                if narrow_btn:
+                    problems.append('%s @%d %s: buttons under 24 px: %s' % ('/' + rel, w, lang, ' | '.join(narrow_btn)))
                 if small:
                     problems.append('%s @%d %s: targets under 24 px (axe target-size): %s' % ('/' + rel, w, lang, ' | '.join(small[:4])))
                 if m['tier'] in ('', 'landing'):
