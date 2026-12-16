@@ -198,6 +198,26 @@ Ruled rows in a narrow column: a name and what is under it, one above the other.
 projects and the ways to help on the home page, two lists side by side in `.ows-split`. On the deep and signal bands
 the rules take the band's ink.
 
+## Two doors
+
+```html
+<h2 id="paths">Two ways to join</h2>
+<div class="ows-split">
+  <section class="ows-track" aria-labelledby="door-a"><h3 id="door-a">Between jobs</h3>
+    <p>Who it is for.</p> <p>What it asks.</p>
+    <dl class="ows-defs"><dt>Designer</dt><dd>8 weeks, at 5 hours a week</dd></dl>
+    <a class="ows-btn" href="./apply/?path=between-jobs">Apply between jobs</a></section>
+  <section class="ows-track" aria-labelledby="door-b"><h3 id="door-b">Volunteer internship</h3> ... </section>
+</div>
+```
+
+Two ways into the same thing, for two kinds of people (the Join page): two tracks (Learning parts, Track) in one split,
+side by side and the same height, one above the other under 900 pixels. Each has a name, a few one-line paragraphs and
+one button that says where it goes; neither button is the main one. Two only: three or more things are ruled rows.
+A door may also hold a short list of plain lines (`ul`, what the door is and is not) and short answers
+(`dl.ows-defs`, a name and what goes with it, such as each role and its minimum time). Inside a door both take the
+door's small type, and the short answers have tight rows: side by side on a wide screen, one above the other on a phone.
+
 ## Columns
 
 ```html
@@ -347,6 +367,42 @@ One choice from a list too long to show: a Bible version, a book, a chapter, a l
 (44 pixels high, a name from a `<label>` or `aria-label`), with `<optgroup>` when the list has kinds (versions by
 language). The closed control shows the current choice, so nothing else needs to say it. Not for several choices at
 once (use toggle buttons or checkboxes inside a menu) and not for commands (use buttons).
+
+## Form
+
+```html
+<form class="ows-form" novalidate>
+  <div class="ows-field"><label for="ap-name">Full name</label>
+    <input class="ows-input" id="ap-name" name="name" type="text" autocomplete="name" required></div>
+  <div class="ows-field"><label for="ap-work">Links to your work (optional)</label>
+    <p class="ows-hint" id="ap-work-hint">One link on each line. We do not take files.</p>
+    <textarea class="ows-input" id="ap-work" name="work_links" aria-describedby="ap-work-hint"></textarea></div>
+  <fieldset class="ows-field">
+    <legend>Do you agree with this statement of faith?</legend>
+    <div class="ows-checks">
+      <label class="ows-check"><input type="radio" name="faith" value="yes" required> Yes</label>
+      <label class="ows-check"><input type="radio" name="faith" value="no" required> No</label>
+    </div>
+  </fieldset>
+</form>
+```
+
+A page of questions a person answers and sends (the volunteer application, `/join/apply/`). Not for one search box (use
+the filter of the interaction kit) and not for a choice that acts at once (use a select or buttons).
+
+- A question is `ows-field`: a `<div>` with a `<label for>` and its control, or a `<fieldset>` with a `<legend>` and a
+  group of choices. A hint is `<p class="ows-hint">` between the label and the control, tied to it with
+  `aria-describedby`.
+- `ows-input` is a text field or a text box: as wide as the measure, `--tap` high, 16 pixel text so a phone does not
+  zoom in. One choice from a long list is `ows-select`. Choices to tick are `ows-check` rows inside `ows-checks`: the
+  whole row is the label, so it is the touch target, and the native box is 24 pixels.
+- Every question needs an answer unless its label ends with "(optional)". Say that once at the top of the page; do not
+  mark each required one with a star.
+- A question left wrong gets `aria-invalid="true"` on its control and one `<p class="ows-error">` under it that says
+  what to do in words. The color of the border is never the only sign. Move the focus to the first one.
+- The button that sends is the one `ows-btn-main` of the page, in the `ows-panel` at the end, with the line that says
+  where the answers go. While nothing can be sent it is `disabled`, and a sentence beside it says why.
+- Use no placeholder text as a label, and take no files: ask for a link.
 
 ## Menu that opens in place
 

@@ -278,6 +278,26 @@
     <li>Group a long list (versions by language). Put the few things most readers use in the open, and the rest behind one menu with a plain name. One level only.</li>
   </ul>
 
+  <h2 id="form">Form</h2>
+  <p>A page of questions a person answers and sends, such as the volunteer application. Each question is a label, an optional hint, and one control as wide as the line.</p>
+  <form class="ows-form" action="#form" onsubmit="return false">
+    <div class="ows-field"><label for="g-name">Full name</label>
+      <input class="ows-input" id="g-name" type="text" autocomplete="off"></div>
+    <div class="ows-field"><label for="g-link">Links to your work (optional)</label>
+      <p class="ows-hint" id="g-link-hint">One link on each line. We do not take files.</p>
+      <textarea class="ows-input" id="g-link" aria-describedby="g-link-hint"></textarea></div>
+    <fieldset class="ows-field">
+      <legend>Which languages do you read?</legend>
+      <div class="ows-checks">
+        <label class="ows-check"><input type="checkbox" name="g-lang"> Japanese</label>
+        <label class="ows-check"><input type="checkbox" name="g-lang"> English</label>
+      </div>
+    </fieldset>
+    <div class="ows-field"><label for="g-mail">Email address</label>
+      <input class="ows-input" id="g-mail" type="email" autocomplete="off" aria-invalid="true" aria-describedby="g-mail-err" value="name at example">
+      <p class="ows-error" id="g-mail-err">Please check this email address.</p></div>
+  </form>
+
   <h2 id="tables">Tables</h2>
   <div class="ows-table-wrap" role="region" tabindex="0" aria-labelledby="tables">
     <table class="ows-table">
@@ -312,6 +332,12 @@
     <li class="ows-track"><span class="ows-track-num">2</span><h3>Speaking</h3><p>A first gospel conversation.</p><a class="ows-btn" href="#learning">Open</a></li>
     <li class="ows-track"><span class="ows-track-num">3</span><h3>Translating</h3><p>Suggest a better wording.</p><a class="ows-btn" href="#learning">Open</a></li>
   </ul>
+  <h3 id="doors">Two doors</h3>
+  <p>Two ways into the same thing, for two kinds of people: two tracks in one split, the same height, one above the other on a phone.</p>
+  <div class="ows-split">
+    <section class="ows-track" aria-labelledby="door-a"><h3 id="door-a">One way in</h3><p>Who it is for, in one line.</p><p>What it asks.</p><a class="ows-btn" href="#doors">Apply between jobs</a></section>
+    <section class="ows-track" aria-labelledby="door-b"><h3 id="door-b">Another way in</h3><ul><li>What it is.</li><li>What it is not.</li></ul><p>Who it is for, in one line.</p><dl class="ows-defs"><dt>Designer</dt><dd>8 weeks, at 5 hours a week</dd><dt>Engineer</dt><dd>8 to 12 weeks, at 8 to 10 hours a week</dd></dl><a class="ows-btn" href="#doors">Apply as a student</a></section>
+  </div>
   <h3>Steps</h3>
   <ol class="ows-steps">
     <li><a class="ows-step is-done" href="#learning"><span class="ows-step-mark" aria-hidden="true"></span><span class="ows-step-text"><b>Genesis 1:1</b><span>God made everything.</span></span><span class="ows-step-word">Done</span></a></li>
