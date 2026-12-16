@@ -435,6 +435,14 @@ html.ows-tier-tool .ows-il-w { min-height: var(--ctl); padding: var(--sp-1) var(
 html.ows-tier-tool .ows-il-w:hover, html.ows-tier-product .ows-il-w:hover { background: var(--accent-soft); }
 html.ows-tier-tool .ows-il-w.is-same, html.ows-tier-product .ows-il-w.is-same { border-bottom-color: var(--rule); }
 .ows-il-w[aria-pressed="true"] { background: var(--feature-tile); border-bottom-color: var(--signal); }
+/* On a tool or product page the chips are light, so the picked chip takes the light tint, not the landing band's dark
+   tile (axe color-contrast: ink on --feature-tile was 1.91, M1's staging check, 2026-12-15). A chip box on a dark surface
+   (.ows-on-deep, the Passage Companion's) keeps the dark band's colours (ink on --deep was 1.14). */
+html.ows-tier-tool .ows-il-w[aria-pressed="true"], html.ows-tier-product .ows-il-w[aria-pressed="true"] { background: var(--accent-soft); }
+html .ows-on-deep .ows-il-w .g, html .ows-on-deep .ows-il-w .e { color: var(--on-deep); }
+html .ows-on-deep .ows-il-w .t { color: var(--deep-muted); }
+html .ows-on-deep .ows-il-w:hover, html .ows-on-deep .ows-il-w[aria-pressed="true"] { background: var(--feature-tile); }
+html .ows-on-deep .ows-il-w.is-same { border-bottom-color: var(--deep-rule); }
 .ows-il-out { margin: var(--sp-5) 0 0; padding: var(--sp-4) 0 0; border-top: 1px solid var(--deep-rule); min-height: 7.5em; }
 .ows-page .ows-il-out p { margin: 0; max-width: none; color: var(--deep-muted); }
 .ows-page .ows-il-out p + p { margin-top: var(--sp-2); }

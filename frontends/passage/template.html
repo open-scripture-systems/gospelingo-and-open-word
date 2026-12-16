@@ -136,7 +136,7 @@ function render() {
   const nm = v.named.length ? `<div class="names">${v.named.map(e => `<span>${esc(e.name)} <small>${esc(e.kind)}</small></span>`).join('')}</div>` : `<p class="empty">${DATA[cur].ot ? 'People and places are tagged for the New Testament only.' : 'No people or places named in this verse.'}</p>`;
   const here = at(v.ref);
   const ilId = 'il-' + cur + '-' + sel;
-  $('margin').innerHTML = `<section class="box il-box" id="${ilId}" aria-labelledby="h-il" hidden><h2 id="h-il">Word by word</h2></section><div class="label">${esc(v.ref)}${here ? ` · <a href="../reader/#${here[1]}">word by word</a>${NTB.includes(here[0]) ? ` · <a href="../compare/#${here[1]}">compare translations</a>` : ''}` : ''}</div>
+  $('margin').innerHTML = `<section class="box il-box ows-on-deep" id="${ilId}" aria-labelledby="h-il" hidden><h2 id="h-il">Word by word</h2></section><div class="label">${esc(v.ref)}${here ? ` · <a href="../reader/#${here[1]}">word by word</a>${NTB.includes(here[0]) ? ` · <a href="../compare/#${here[1]}">compare translations</a>` : ''}` : ''}</div>
     <section class="box" style="--k:var(--nt)"><h2>Read alongside</h2>${xr}</section>
     <section class="box" style="--k:var(--note)"><h2>Notes on hard phrases</h2>${nts}</section>
     <section class="box" style="--k:var(--name)"><h2>Named here</h2>${nm}</section>`;
