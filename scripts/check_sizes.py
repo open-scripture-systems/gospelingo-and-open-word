@@ -46,6 +46,11 @@ SLACK_TEXT, SLACK_H1, SLACK_CTL = 0.5, 0.5, 2
 EXEMPT = ('design',)
 # The working header on every page that is not a landing page (design/chrome.css): one row from 721 pixels up.
 HEADER_MAX, NAV_MAX, HEADER_BTN_MAX = 60, 14, 32
+# Pages whose content depends on what is open: also checked, in English, at these places. The Reader's word buttons
+# are as wide as their word, so a chapter with one-letter words (Matthew 4: G1487) or Hebrew right to left (Genesis 1)
+# can fail where John 1 passes (M1's staging sweep, 2026-12-15).
+# The fragments are the Reader's own book codes (site/reader/data: Mat, Gen, 1Jn); a wrong code silently opens John 1.
+MORE = {'reader/': ('#Mat.4', '#Gen.1', '#1Jn.1')}
 ORIGINAL = 18  # Greek and Hebrew with their accents and vowel points read at up to 18 px
 
 MEASURE = r"""
@@ -182,12 +187,14 @@ def check(site, only=(), widths=(1280, 790, 390), langs=('en', 'ja', 'es', 'zh')
             ctx.route('https://**/*', lambda r: r.abort())  # nothing from outside the built site during a test
             # every language at 1280 and 790 (a laptop window); the phone width in English and Japanese
             todo = [(rel, lang) for rel in pages(site, only, ('en',), landing=bool(axe)) for lang in langs if w >= 700 or lang in narrow]
+            todo += [(rel + frag, 'en') for rel, _ in list(todo) if _ == 'en' for frag in MORE.get(rel, ())]
             for rel, lang in todo:
                 page = ctx.new_page()
                 try:
                     # each page in each language of the menu, as the menu opens it (the language layer, ?lang=)
-                    page.goto(base + rel + '?lang=' + lang, wait_until='load', timeout=30000)  # always named: the menu's choice is kept per site
-                    page.wait_for_timeout(500)
+                    path, _, frag = rel.partition('#')
+                    page.goto(base + path + '?lang=' + lang + (('#' + frag) if frag else ''), wait_until='load', timeout=30000)  # always named: the menu's choice is kept per site
+                    page.wait_for_timeout(1500 if frag else 500)
                     m = page.evaluate(MEASURE)
                     page.wait_for_timeout(300 if lang == 'en' else 700)
                     english = page.evaluate(LEFTOVER) if lang != 'en' else []
