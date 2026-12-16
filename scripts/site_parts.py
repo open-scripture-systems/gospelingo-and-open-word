@@ -948,7 +948,7 @@ NO_DATA = 'No accounts, no ads, no cookies. We count page visits with Cloudflare
 NO_DATA_JA = 'アカウントも広告もクッキーもありません。ページの閲覧数は Cloudflare Web Analytics で数えています。サイトをまたいで利用者を追跡することはありません。許諾を受けた聖書を表示するページは数えていません。'
 NO_DATA_P = '<p class="a2foot ows-nodata">' + NO_DATA + '</p>\n'
 # Who the site is built on, text links only, no logos and no partner wording (private outreach note, 2026-12-10)
-CREDIT = ('<p class="a2foot a2credit">Built with open data from <a href="https://www.stepbible.org/">STEP Bible</a>, <a href="https://www.unfoldingword.org/">unfoldingWord</a>, <a href="https://www.biblica.com/">Biblica</a>, <a href="https://www.openbible.info/">OpenBible.info</a>, <a href="https://ebible.org/">eBible.org</a>, the <a href="https://github.com/openscriptures/HebrewLexicon">Open Scriptures Hebrew Bible Project</a>, <a href="https://github.com/ubsicap/ubs-open-license">United Bible Societies</a> and the <a href="https://berean.bible/">Berean Bible</a>. None of them made or endorse this site. <a href="{home}sources/">Every source and its licence</a>.</p>')
+CREDIT = ('<p class="a2foot a2credit">Built with open data from <a href="https://www.stepbible.org/">STEP Bible</a>, <a href="https://www.biblica.com/">Biblica</a>, <a href="https://www.openbible.info/">OpenBible.info</a>, <a href="https://ebible.org/">eBible.org</a>, the <a href="https://github.com/openscriptures/HebrewLexicon">Open Scriptures Hebrew Bible Project</a>, <a href="https://github.com/ubsicap/ubs-open-license">United Bible Societies</a> and the <a href="https://berean.bible/">Berean Bible</a>. None of them made or endorse this site. <a href="{home}sources/">Every source and its licence</a>.</p>')
 
 
 def titles(folder, page_title):
