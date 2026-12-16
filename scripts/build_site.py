@@ -412,8 +412,8 @@ LAB = (('lab', 'lab'), ('lab-benchmark', 'lab/translation-benchmark'), ('lab-sys
 OTHER_PAGES = (('design/gallery.html', 'design'), ('frontends/gospel-japanese/index.html', 'gospel-japanese'),
                ('frontends/home/revival.html', 'revival'), ('frontends/home/why.html', 'why'), ('frontends/home/languages.html', 'languages'),
                ('frontends/home/lessons.html', 'lessons'), ('frontends/home/read.html', 'read'), ('frontends/home/tract.html', 'tract'), ('frontends/home/tools.html', 'tools'), ('frontends/home/projects.html', 'projects'),
-               ('frontends/home/screen-guide.html', 'screen-guide'),
-               ('frontends/home/auth.html', 'auth'),  # the return address of the optional Sign in with YouVersion (frontends/yv/sync.js)  # a tool (2026-12-14): its scenes are data, written by export_screen_guide.build() below
+               ('frontends/home/screen-guide.html', 'screen-guide'),  # a tool (2026-12-14): its scenes are data, written by export_screen_guide.build() below
+               ('frontends/home/auth.html', 'auth'),  # the return address of the optional Sign in with YouVersion (frontends/yv/sync.js)
                ('frontends/learn/index.html', 'learn'), ('frontends/learn/check.html', 'learn/check')) + tuple((None, f) for f in dialect_pages.PAGES)  # made from the runs' hand-over files
 DESCRIBE = {  # folder -> what the page says when the link is shared
     'auth': 'Finishing the optional sign-in with YouVersion.',
