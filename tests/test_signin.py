@@ -26,6 +26,23 @@ def text(p):
 
 
 class Source(unittest.TestCase):
+    def test_sign_in_is_one_nav_item_and_not_a_banner(self):
+        # Kentaro, 2026-12-16: "This needs to be in the Open Scripture Systems beta products, tools, projects, join us line."
+        s = open(SYNC, encoding='utf8').read()
+        self.assertIn("document.querySelector('.a2links')", s)
+        self.assertNotIn("className = 'ows-signin'", s)
+        self.assertNotIn('ows-btn-main', s)
+        self.assertNotIn('optional:', s)
+        for lang in ('en', 'ja', 'es', 'zh'):
+            self.assertRegex(s, lang + r": \{ signin: [^\n]+ nav: '[^']+', navin: '[^']+'")
+        self.assertIn("if (!enabled() ||", s)  # nothing is drawn without the ?signin=1 flag
+
+    def test_the_browser_checks_claims_and_does_not_fetch_the_jwks(self):
+        s = open(SYNC, encoding='utf8').read()
+        self.assertNotIn('jwks.json', s)  # YouVersion's JWKS sends no CORS header; the progress store checks the signature
+        for need in ("claims.iss !== ISSUER", "E-AUDIENCE", "E-EXPIRED", "E-NONCE", "E-STATE", "E-EXCHANGE-"):
+            self.assertIn(need, s)
+
     def test_openid_scope_only_and_pkce(self):
         s = text(SYNC)
         self.assertIn("scope: 'openid'", s)

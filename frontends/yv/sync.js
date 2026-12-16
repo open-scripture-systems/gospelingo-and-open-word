@@ -5,8 +5,8 @@
  * the site keeps working from local storage alone, as before.
  *
  * How: the YouVersion OAuth flow for a public client with PKCE (developers.youversion.com/sign-in-apis.md), scope
- * "openid" only, so no name, email or YouVersion data is asked for; the id_token is checked here (RS256 against the
- * published JWKS, issuer, audience, expiry, nonce). Progress goes to a small store keyed by the YouVersion user id
+ * "openid" only, so no name, email or YouVersion data is asked for; the id_token's claims are checked here (issuer,
+ * audience, expiry, nonce); its signature is checked by the progress store, not in the browser. Progress goes to a small store keyed by the YouVersion user id
  * (workers/ows-sync/), only when SYNC_URL below is set; until then signing in only proves who the reader is.
  *
  * Behind a flag while it is new: the button shows only after a visit with ?signin=1 (?signin=0 turns it off again).
@@ -19,7 +19,6 @@
 
   var API = 'https://api.youversion.com';
   var ISSUER = API + '/auth/token';
-  var JWKS_URL = API + '/.well-known/jwks.json';
   // The progress store (workers/ows-sync/worker.js). Empty until the Worker is deployed: then sign-in works and nothing syncs.
   var SYNC_URL = '';
   // The local storage keys that hold a reader's own progress and settings. Review and checking pages are left out.
@@ -27,19 +26,19 @@
   var FLAG = 'ows-signin', SESSION = 'ows-yv-session', BASE = 'ows-yv-base', PENDING = 'ows-yv-pending';
 
   var WORDS = {
-    en: { signin: 'Sign in with YouVersion to keep your progress on every device', optional: 'Optional. Everything works without an account.',
+    en: { signin: 'Sign in with YouVersion to keep your progress on every device', nav: 'Sign in', navin: 'Signed in',
           signedin: 'Signed in with YouVersion. Your progress is kept with your account.', signout: 'Sign out', erase: 'Delete my saved progress',
           working: 'Finishing sign-in…', failed: 'Sign-in did not finish. Nothing was changed on this device.', back: 'Go back',
           notset: 'Sign-in is not set up on this copy of the site.', erased: 'Your saved progress was deleted from the store.' },
-    ja: { signin: 'YouVersion でサインインすると、どの端末でも進み具合が続きます', optional: '任意です。アカウントなしでもすべて使えます。',
+    ja: { signin: 'YouVersion でサインインすると、どの端末でも進み具合が続きます', nav: 'サインイン', navin: 'サインイン済み',
           signedin: 'YouVersion でサインインしています。進み具合はアカウントに保存されます。', signout: 'サインアウト', erase: '保存した進み具合を削除する',
           working: 'サインインを完了しています…', failed: 'サインインが完了しませんでした。この端末では何も変わっていません。', back: '戻る',
           notset: 'このサイトではサインインが設定されていません。', erased: '保存した進み具合を削除しました。' },
-    es: { signin: 'Inicia sesión con YouVersion para conservar tu progreso en todos tus dispositivos', optional: 'Opcional. Todo funciona sin cuenta.',
+    es: { signin: 'Inicia sesión con YouVersion para conservar tu progreso en todos tus dispositivos', nav: 'Iniciar sesión', navin: 'Sesión iniciada',
           signedin: 'Sesión iniciada con YouVersion. Tu progreso se guarda con tu cuenta.', signout: 'Cerrar sesión', erase: 'Borrar mi progreso guardado',
           working: 'Terminando el inicio de sesión…', failed: 'El inicio de sesión no terminó. No se cambió nada en este dispositivo.', back: 'Volver',
           notset: 'El inicio de sesión no está configurado en esta copia del sitio.', erased: 'Se borró tu progreso guardado.' },
-    zh: { signin: '使用 YouVersion 登录，在每台设备上保留你的进度', optional: '可选。不登录也可使用全部功能。',
+    zh: { signin: '使用 YouVersion 登录，在每台设备上保留你的进度', nav: '登录', navin: '已登录',
           signedin: '已使用 YouVersion 登录。你的进度会保存在你的帐户中。', signout: '退出登录', erase: '删除我保存的进度',
           working: '正在完成登录…', failed: '登录未完成。此设备上没有任何更改。', back: '返回',
           notset: '此网站副本未设置登录。', erased: '已删除你保存的进度。' }
@@ -92,27 +91,20 @@
 
   // OpenID Connect id_token check (sign-in-apis.md, "Validate the ID token").
   function verifyIdToken(jwt, clientId, nonce) {
+    // The browser cannot read YouVersion's JWKS (no CORS header, checked 2026-12-16), so the signature is not checked
+    // here. The token came straight from the token endpoint over TLS (OpenID Connect Core 3.1.3.7, step 6), and the
+    // progress store checks the signature itself before it reads or writes anything (workers/ows-sync/worker.js).
     var parts = (jwt || '').split('.');
-    if (parts.length !== 3) return Promise.reject(new Error('token'));
-    var head = JSON.parse(new TextDecoder().decode(unb64url(parts[0])));
-    var claims = JSON.parse(new TextDecoder().decode(unb64url(parts[1])));
-    if (head.alg !== 'RS256') return Promise.reject(new Error('alg'));
-    return fetch(JWKS_URL).then(function (r) { if (!r.ok) throw new Error('jwks'); return r.json(); }).then(function (set) {
-      var jwk = (set.keys || []).filter(function (k) { return k.kid === head.kid; })[0];
-      if (!jwk) throw new Error('kid');
-      return crypto.subtle.importKey('jwk', { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: 'RS256', ext: true },
-        { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
-    }).then(function (key) {
-      return crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, unb64url(parts[2]), new TextEncoder().encode(parts[0] + '.' + parts[1]));
-    }).then(function (good) {
-      var aud = [].concat(claims.aud || []), now = Date.now() / 1000;
-      if (!good) throw new Error('signature');
-      if (claims.iss !== ISSUER) throw new Error('issuer');
-      if (aud.indexOf(clientId) < 0 || (aud.length > 1 && claims.azp && claims.azp !== clientId)) throw new Error('audience');
-      if (!(claims.exp > now - 60)) throw new Error('expired');
-      if (nonce !== undefined && claims.nonce !== nonce) throw new Error('nonce');
-      return claims;
-    });
+    if (parts.length !== 3) return Promise.reject(new Error('E-TOKEN'));
+    var claims;
+    try { claims = JSON.parse(new TextDecoder().decode(unb64url(parts[1]))); } catch (e) { return Promise.reject(new Error('E-TOKEN')); }
+    var aud = [].concat(claims.aud || []), now = Date.now() / 1000;
+    if (claims.iss !== ISSUER) return Promise.reject(new Error('E-ISSUER'));
+    if (aud.indexOf(clientId) < 0 || (aud.length > 1 && claims.azp && claims.azp !== clientId)) return Promise.reject(new Error('E-AUDIENCE'));
+    if (!(claims.exp > now - 60)) return Promise.reject(new Error('E-EXPIRED'));
+    if (nonce !== undefined && claims.nonce !== nonce) return Promise.reject(new Error('E-NONCE'));
+    if (!(claims.sub || claims.yvp_id)) return Promise.reject(new Error('E-SUB'));
+    return Promise.resolve(claims);
   }
 
   function start() {
@@ -130,7 +122,7 @@
 
   function tokenRequest(body) {
     return fetch(API + '/auth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body) })
-      .then(function (r) { if (!r.ok) throw new Error('token ' + r.status); return r.json(); });
+      .then(function (r) { if (!r.ok) throw new Error('E-EXCHANGE-' + r.status); return r.json(); });
   }
 
   // The page at <root>auth/ is loaded twice (sign-in-apis.md, "Copy-paste callback handler"): first with state only,
@@ -138,8 +130,8 @@
   function callback(say) {
     var p = new URLSearchParams(location.search), pend = null;
     try { pend = JSON.parse(sessionStorage.getItem(PENDING) || 'null'); } catch (e) { pend = null; }
-    if (!pend || !p.get('state') || p.get('state') !== pend.state) return Promise.reject(new Error('state'));
-    if (p.get('error')) return Promise.reject(new Error(p.get('error')));
+    if (!pend || !p.get('state') || p.get('state') !== pend.state) return Promise.reject(new Error('E-STATE'));
+    if (p.get('error')) return Promise.reject(new Error('E-DENIED'));
     if (!p.get('code')) { location.assign(API + '/auth/callback?state=' + encodeURIComponent(pend.state)); return Promise.resolve('replay'); }
     say(t('working'));
     return appKey().then(function (clientId) {
@@ -213,30 +205,60 @@
   }
 
   // The sign-in line: the button for a reader who is signed out, the state and two plain choices for one who is in.
+  // One item at the right end of the site's nav line, in the same style as its neighbours (Kentaro, 2026-12-16: "This
+  // needs to be in the Open Scripture Systems beta products, tools, projects, join us line"). Signed out it starts the
+  // sign-in; signed in it opens a small menu with Sign out and Delete my saved progress. A page without the nav line
+  // shows nothing; its progress still syncs.
   function draw() {
-    // Under the site header, so a reader who turned the trial on finds it at once (Kentaro, 2026-12-16: "I dont see the
-    // sign in button", it was the last line of a long page); a page without the header keeps it in the footer.
-    var bar = document.querySelector('.a2bar'), foot = bar || document.querySelector('.ows-foot-legal');
-    if (!foot || !enabled() || /\/auth\/$/.test(location.pathname)) return;
-    var box = document.createElement('div'); box.className = 'ows-signin';
-    function paint(note) {
-      var s = read(SESSION);
-      box.innerHTML = '';
-      if (s && s.sub) {
-        var p = document.createElement('p'); p.className = 'a2foot'; p.textContent = note || t('signedin'); box.appendChild(p);
-        [['signout', function () { signOut(); paint(); }], ['erase', function () { erase().then(function () { paint(t('erased')); }, function () { paint(t('failed')); }); }]].forEach(function (a) {
-          var b = document.createElement('button'); b.type = 'button'; b.className = 'ows-btn'; b.textContent = t(a[0]); b.onclick = a[1]; box.appendChild(b);
-        });
-      } else {
-        var go = document.createElement('button'); go.type = 'button'; go.className = 'ows-btn ows-btn-main'; go.textContent = t('signin');
-        go.onclick = function () { start().catch(function (e) { paint(e.message === 'notset' ? t('notset') : t('failed')); }); };
-        var q = document.createElement('p'); q.className = 'a2foot'; q.textContent = note || t('optional');
-        box.appendChild(go); box.appendChild(q);
-      }
+    if (!enabled() || /\/auth\/$/.test(location.pathname)) return;
+    var links = document.querySelector('.a2links');
+    if (links && !links.querySelector('.a2sign')) {
+      var wrap = document.createElement('span'); wrap.className = 'a2sign'; wrap.style.cssText = 'position:relative;display:inline-flex';
+      // The menu rows look like the language menu's rows, under their own class: the language menu's script owns .owslang-btn.
+      var css = document.createElement('style');
+      css.textContent = '.a2sign-btn{display:flex;align-items:center;width:100%;min-height:var(--tap);padding:0 var(--sp-3);margin:0;border:0;border-radius:var(--r-sm);font:600 15px/1.2 var(--body);color:var(--ink);background:transparent;cursor:pointer;text-align:start;white-space:nowrap}' +
+        '.a2sign-btn:hover{background:var(--accent-soft)}.a2sign-btn:focus-visible{outline:var(--focus-width) solid var(--focus);outline-offset:var(--focus-offset)}' +
+        'html.owsja .a2sign-btn{font-family:var(--body),var(--ja-sans)}';
+      document.head.appendChild(css);
+      // Where the nav line is too narrow for one more item (Japanese on a phone), the item takes the right end of the next row.
+      var place = function () { wrap.style.marginLeft = ''; if (links.firstElementChild && wrap.offsetTop > links.firstElementChild.offsetTop + 4) wrap.style.marginLeft = 'auto'; };
+      var a = document.createElement('a'); a.href = '#signin'; a.setAttribute('role', 'button');
+      var menu = document.createElement('ul'); menu.className = 'owslang-menu'; menu.id = 'a2sign-menu'; menu.hidden = true;
+      var close = function () { menu.hidden = true; a.setAttribute('aria-expanded', 'false'); };
+      var open = function () {
+        var left = wrap.getBoundingClientRect().left < window.innerWidth / 2;
+        menu.style.left = left ? '0' : 'auto'; menu.style.right = left ? 'auto' : '0';
+        menu.hidden = false; a.setAttribute('aria-expanded', 'true');
+      };
+      var line = function (text) { var li = document.createElement('li'); li.setAttribute('role', 'status'); li.style.cssText = 'padding:8px 12px;max-width:17em;white-space:normal'; li.textContent = text; return li; };
+      var item = function (key, act) {
+        var li = document.createElement('li'), b = document.createElement('button');
+        b.type = 'button'; b.className = 'a2sign-btn'; b.textContent = t(key); b.onclick = act; li.appendChild(b); return li;
+      };
+      var paint = function (note) {
+        var s = read(SESSION), inn = !!(s && s.sub);
+        a.textContent = t(inn ? 'navin' : 'nav'); a.title = t(inn ? 'signedin' : 'signin'); place();
+        a.setAttribute('aria-haspopup', 'true'); a.setAttribute('aria-controls', menu.id); a.setAttribute('aria-expanded', 'false');
+        menu.innerHTML = ''; menu.hidden = true;
+        if (note) menu.appendChild(line(note));
+        if (inn) {
+          menu.appendChild(item('signout', function () { signOut(); paint(); }));
+          menu.appendChild(item('erase', function () { erase().then(function () { paint(t('erased')); open(); }, function () { paint(t('failed')); open(); }); }));
+        }
+      };
+      a.onclick = function (e) {
+        e.preventDefault();
+        if (menu.children.length && !menu.hidden) return close();
+        if (read(SESSION)) return open();
+        start().catch(function (err) { paint(err.message === 'notset' ? t('notset') : t('failed')); open(); });
+      };
+      document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) close(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { close(); a.focus(); } });
+      wrap.appendChild(a); wrap.appendChild(menu); links.appendChild(wrap);
+      paint(); place();
+      window.addEventListener('resize', place);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
     }
-    paint();
-    if (bar) { box.style.cssText = 'max-width:46rem;margin:12px auto;padding:0 16px'; bar.parentNode.insertBefore(box, bar.nextSibling); }
-    else foot.appendChild(box);
     if (read(SESSION)) {
       sync().catch(function () { /* stays local */ });
       document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') sync().catch(function () { /* next time */ }); });
@@ -251,7 +273,7 @@
       var say = function (s) { if (msg) msg.textContent = s; };
       callback(say).catch(function (e) {
         sessionStorage.removeItem(PENDING);
-        say(e.message === 'notset' ? t('notset') : t('failed'));
+        say(e.message === 'notset' ? t('notset') : t('failed') + (/^E-[A-Z0-9-]+$/.test(e.message) ? ' (' + e.message + ')' : ''));
         var a = document.getElementById('authback'); if (a) { a.hidden = false; a.textContent = t('back'); }
       });
       return;
