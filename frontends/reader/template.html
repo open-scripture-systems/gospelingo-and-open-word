@@ -72,7 +72,7 @@ html:lang(ja) .page h2, html.owsja .page h2 { font-family: var(--display), var(-
 .verse.target { background: var(--mark-verse); box-shadow: inset 3px 0 0 var(--signal); }
 .vn { font: 600 var(--fs-sm) var(--font-ui); color: var(--ink-2); text-decoration: none; padding: 6px var(--sp-1) 0 0; min-width: 28px; min-height: var(--tap); font-variant-numeric: tabular-nums; }
 .vn:hover { color: var(--accent); text-decoration: underline; }
-.w { display: inline-flex; flex-direction: column; align-items: flex-start; font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 3px solid transparent; border-radius: var(--r-sm) var(--r-sm) 0 0; padding: 2px 4px; cursor: pointer; text-align: left; min-height: var(--tap);
+.w { display: inline-flex; flex-direction: column; align-items: flex-start; font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 3px solid transparent; border-radius: var(--r-sm) var(--r-sm) 0 0; padding: 2px 4px; cursor: pointer; text-align: left; min-height: var(--tap); min-width: 24px;  /* a one-letter word (ὁ, ἡ) still gives a 24 px target, WCAG 2.5.8 */
   transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease; }
 .w:hover { background: var(--accent-soft); }
 .w.is-same { border-bottom-color: var(--deep-rule); background: var(--mark-same); }
