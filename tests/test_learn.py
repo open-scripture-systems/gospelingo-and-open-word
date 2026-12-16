@@ -487,7 +487,7 @@ class TestSiteAudit(unittest.TestCase):
 
     def test_the_action_button_stays_in_reach_on_a_phone(self):
         css = APP[:APP.index('</style>')]
-        self.assertIn('@media (max-width: 600px) { html.lr-in .lr-act.lr-go { position: sticky; bottom: 0;', css)
+        self.assertIn('@media (min-width: 360px) and (max-width: 600px) { html.lr-in .lr-act.lr-go { position: sticky; bottom: 0;', css)
         self.assertIn('<div class="lr-act lr-go"><button type="button" class="ows-btn ows-btn-main" id="lr-go">', APP)
 
     def test_the_step_count_does_not_grow(self):
