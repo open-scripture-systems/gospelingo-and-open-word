@@ -6,8 +6,8 @@
    design/ (Form: .ows-field, .ows-input, .ows-select, .ows-checks), the sample task uses the verse block and the word
    chip, and the one button is on the sheet panel at the end. The build fills in the statement of faith and the safety
    note from join.html, the sample task from frontends/apply-samples.json and the address of the store from
-   frontends/apply.json (site_parts.apply_page), and the minimums and the name of the student door from
-   site_parts.JOIN_TERMS. The page script shows the parts that fit the path, the role and the languages. */
+   frontends/apply.json (site_parts.apply_page), and the minimum time of each role and the name of the student door
+   from site_parts.JOIN_TERMS. The page script shows the parts that fit the path, the role and the languages. */
 * { box-sizing: border-box; }
 .soon { font-weight: 650; }
 /* a field no person sees or reaches, left empty by people (there is no captcha) */
@@ -40,11 +40,11 @@
     <div class="ows-field"><label for="ap-school">Your school and programme</label>
       <input class="ows-input" id="ap-school" name="student_school" type="text" maxlength="300" required></div>
     <div class="ows-field"><label for="ap-st-weeks">The term you want, in weeks</label>
-      <p class="ows-hint" id="ap-st-weeks-hint">The minimum is __MIN_WEEKS__ weeks.</p>
-      <input class="ows-input" id="ap-st-weeks" name="student_weeks" type="number" inputmode="numeric" min="__MIN_WEEKS__" max="999" aria-describedby="ap-st-weeks-hint" required></div>
+      <p class="ows-hint" id="ap-st-weeks-hint">The minimum depends on the role.</p>
+      <input class="ows-input" id="ap-st-weeks" name="student_weeks" type="number" inputmode="numeric" max="999" aria-describedby="ap-st-weeks-hint" required></div>
     <div class="ows-field"><label for="ap-st-hours">Hours a week you can give</label>
-      <p class="ows-hint" id="ap-st-hours-hint">The minimum is __MIN_HOURS__ hours a week.</p>
-      <input class="ows-input" id="ap-st-hours" name="student_hours" type="number" inputmode="numeric" min="__MIN_HOURS__" max="99" aria-describedby="ap-st-hours-hint" required></div>
+      <p class="ows-hint" id="ap-st-hours-hint">The minimum depends on the role.</p>
+      <input class="ows-input" id="ap-st-hours" name="student_hours" type="number" inputmode="numeric" max="99" aria-describedby="ap-st-hours-hint" required></div>
     <fieldset class="ows-field">
       <legend>Do you need the period fixed in writing for a resume?</legend>
       <div class="ows-checks">
@@ -55,11 +55,11 @@
   </div>
   <div data-when="path=between-jobs">
     <div class="ows-field"><label for="ap-bt-length">About how many weeks or months do you expect to have?</label>
-      <p class="ows-hint" id="ap-bt-length-hint">The minimum is __MIN_WEEKS__ weeks.</p>
+      <p class="ows-hint" id="ap-bt-length-hint">The minimum depends on the role.</p>
       <input class="ows-input" id="ap-bt-length" name="between_length" type="text" maxlength="200" aria-describedby="ap-bt-length-hint" required></div>
     <div class="ows-field"><label for="ap-bt-hours">Hours a week you can give</label>
-      <p class="ows-hint" id="ap-bt-hours-hint">The minimum is __MIN_HOURS__ hours a week.</p>
-      <input class="ows-input" id="ap-bt-hours" name="between_hours" type="number" inputmode="numeric" min="__MIN_HOURS__" max="99" aria-describedby="ap-bt-hours-hint" required></div>
+      <p class="ows-hint" id="ap-bt-hours-hint">The minimum depends on the role.</p>
+      <input class="ows-input" id="ap-bt-hours" name="between_hours" type="number" inputmode="numeric" max="99" aria-describedby="ap-bt-hours-hint" required></div>
   </div>
   </div>
   <p>We do not ask for your address, phone number, birthday or any ID.</p>
@@ -277,11 +277,7 @@
   <p class="ap-web" aria-hidden="true" translate="no"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
 
   <h2 id="after">After you send</h2>
-  <ul>
-    <li>The project lead reads each application.</li>
-    <li>For the Japanese reviewer role, a native speaker of Japanese reads your sample task.</li>
-    <li>For the Greek reviewer role, we do not have a Greek reader yet. Those applications wait until one joins.</li>
-  </ul>
+  <p>The project lead reads each application.</p>
 
   <div class="ows-panel" id="send">
     <p>Your answers go to a Google Form, so Google receives them. They are read privately by the project lead and are not published.</p>
@@ -319,8 +315,27 @@
     all('[data-roles], [data-when]').forEach(function (el) { el.hidden = !fits(el); });
     all('input, select, textarea').forEach(function (c) { if (c.name !== 'website') c.disabled = !!c.closest('[hidden]'); });
   }
-  form.addEventListener('change', show);
+  /* The minimum time of the chosen role, under the questions about weeks and hours of the two paths. The table is
+     site_parts.JOIN_TERMS, written into this page by the build; null is a role whose time is agreed by talking. */
+  var MIN = __ROLE_MINIMUMS__;
+  function fromTo(p, unit) { return (p[0] === p[1] ? p[0] : p[0] + ' to ' + p[1]) + ' ' + unit; }
+  function minimums() {
+    var r = role(), known = Object.prototype.hasOwnProperty.call(MIN, r), m = known ? MIN[r] : null;
+    var none = known ? 'For this role, the time is agreed by talking it through.' : 'The minimum depends on the role.';
+    var weeks = m ? 'The minimum for this role is ' + fromTo(m.weeks, 'weeks') + '.' : none;
+    var hours = m ? 'The minimum for this role is ' + fromTo(m.hours, 'hours a week') + '.' : none;
+    [['ap-st-weeks-hint', weeks], ['ap-bt-length-hint', weeks], ['ap-st-hours-hint', hours], ['ap-bt-hours-hint', hours]].forEach(function (x) {
+      var e = document.getElementById(x[0]);
+      if (e.getAttribute('data-says') !== x[1]) { e.setAttribute('data-says', x[1]); e.textContent = x[1]; }  /* the language script puts it in the page's language */
+    });
+    [['student_weeks', 'weeks'], ['student_hours', 'hours'], ['between_hours', 'hours']].forEach(function (x) {
+      var c = form.elements[x[0]];
+      if (m) c.min = m[x[1]][0]; else c.removeAttribute('min');
+    });
+  }
+  form.addEventListener('change', function () { show(); minimums(); });
   show();
+  minimums();
   function box(c) { return c.closest('.ows-field') || c.parentNode; }
   function clear() {
     all('.ows-error').forEach(function (e) { e.remove(); });

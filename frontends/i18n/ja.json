@@ -114,7 +114,8 @@
   "I reviewed, edited and finalized every row shown here, and I take responsibility for it. They are offered as suggestions for the editor to weigh. Greek data: STEPBible TAGNT (CC BY 4.0).": "ここに表示している行は、すべて私が確認し、手を入れ、仕上げました。その責任は私にあります。編集者に判断していただくための提案です。ギリシア語データ：<1>STEPBible TAGNT</1>（CC BY 4.0）。",
   "This is not an eBible.org page. Built from open data; see sources and licences.": "このページは eBible.org のページではありません。オープンデータで作っています。<1>出典とライセンス</1>をご覧ください。",
   "Greek New Testament manuscripts differ by a few words in many verses. The Byzantine text follows the majority of later manuscripts; eBible.org says the Freedom Bible follows it. The critical text (Nestle-Aland, NA28) follows a smaller group of older manuscripts; 口語訳, 新改訳 and most modern Bibles follow it. Many rows here are places where the Japanese reads like the critical text instead of the Byzantine. The cards mark words found only in one text: a dashed green box is Byzantine only, a struck-through red box is critical text only. That marking comes from STEPBible's tagged Greek (TAGNT), not from the AI.": "新約聖書のギリシア語写本は、多くの節で数語ずつ違います。<1>ビザンチン本文</1>は後の時代の多数の写本に従うもので、eBible.org によるとフリーダム・バイブルはこれに従っています。<2>批評本文</2>（Nestle-Aland、NA28）は、より古い少数の写本に従うもので、口語訳、新改訳、多くの現代の聖書がこれに従っています。ここにある行の多くは、日本語がビザンチン本文ではなく批評本文のように読める箇所です。カードでは、一方の本文にしかない語に印を付けています。緑の破線の枠はビザンチン本文だけ、取り消し線のある赤い枠は批評本文だけにある語です。この印は AI ではなく、STEPBible のタグ付きギリシア語（TAGNT）によるものです。",
-  "You take one of the roles below: Japanese word link reviewer, Greek reviewer, designer, engineer or project owner.": "<1>下の役割</1>から一つを担当します。日本語の単語リンクの確認、ギリシア語の確認、デザイナー、エンジニア、取り組みの責任者です。"
+  "You take one of the roles below: Japanese word link reviewer, Greek reviewer, designer, engineer or project owner.": "<1>下の役割</1>から一つを担当します。日本語の単語リンクの確認、ギリシア語の確認、デザイナー、エンジニア、取り組みの責任者です。",
+  "This short form is for general questions and contact. To apply for a role, use one of the two ways to join at the top of this page.": "この短いフォームは、一般的なご質問やご連絡のためのものです。役割への応募は、このページの上の<1>参加の二つの道</1>からお願いします。"
  },
  "text": {
   "Where a Greek word appears, the forms it takes, and how open translations carry it.": "ギリシャ語の単語が出てくる箇所、その形、そして公開されている訳での訳し方。",
@@ -1432,8 +1433,6 @@
   "Anything else you would like us to know (optional)": "そのほか、伝えておきたいこと（任意）",
   "After you send": "送信したあと",
   "The project lead reads each application.": "応募は、代表者がすべて読みます。",
-  "For the Japanese reviewer role, a native speaker of Japanese reads your sample task.": "日本語の確認の役割では、日本語を母語とする者があなたの課題を読みます。",
-  "For the Greek reviewer role, we do not have a Greek reader yet. Those applications wait until one joins.": "ギリシア語の確認の役割では、課題を読めるギリシア語の読み手が、いまはいません。読み手が加わるまで、その応募はお待ちいただくことになります。",
   "Your answers go to a Google Form, so Google receives them. They are read privately by the project lead and are not published.": "回答は Google フォームに送られるため、Google が受け取ります。回答は代表者だけが読み、公開しません。",
   "Applications are not open yet. Nothing is sent from this page.": "応募の受付は、まだ始まっていません。このページからは何も送信されません。",
   "Send my application": "応募を送信する",
@@ -1485,7 +1484,14 @@
   "Who it is for, in one line.": "だれのためのものかを、一行で。",
   "What it asks.": "何を求めるか。",
   "One way in": "一つ目の入口",
-  "Another way in": "もう一つの入口"
+  "Another way in": "もう一つの入口",
+  "The minimum depends on the role.": "最低限の時間は、役割によって違います。",
+  "Japanese word link reviewer": "日本語の単語リンクの確認",
+  "Agreed by talking it through": "話し合って決めます",
+  "Open Scripture Systems is a volunteer group, not a company.": "みことば工房はボランティアの集まりで、会社ではありません。",
+  "You can stop at any time.": "いつでもやめられます。",
+  "No job is offered at the end.": "期間が終わったあとに、仕事をご用意することはありません。",
+  "For this role, the time is agreed by talking it through.": "この役割の時間は、話し合って決めます。"
  },
  "patterns": [
   [
@@ -1753,16 +1759,36 @@
    "リンク $1"
   ],
   [
-   "^The minimum is (\\d+) weeks, at (\\d+) hours a week\\.$",
-   "最低$1週間、週に$2時間からです。"
+   "^(\\d+) weeks, at (\\d+) hours a week$",
+   "$1週間、週$2時間"
   ],
   [
-   "^The minimum is (\\d+) weeks\\.$",
-   "最低$1週間です。"
+   "^(\\d+) weeks, at (\\d+) to (\\d+) hours a week$",
+   "$1週間、週$2時間から$3時間"
   ],
   [
-   "^The minimum is (\\d+) hours a week\\.$",
-   "最低、週に$1時間です。"
+   "^(\\d+) to (\\d+) weeks, at (\\d+) hours a week$",
+   "$1週間から$2週間、週$3時間"
+  ],
+  [
+   "^(\\d+) to (\\d+) weeks, at (\\d+) to (\\d+) hours a week$",
+   "$1週間から$2週間、週$3時間から$4時間"
+  ],
+  [
+   "^The minimum for this role is (\\d+) weeks\\.$",
+   "この役割は、最低$1週間です。"
+  ],
+  [
+   "^The minimum for this role is (\\d+) to (\\d+) weeks\\.$",
+   "この役割は、最低$1週間から$2週間です。"
+  ],
+  [
+   "^The minimum for this role is (\\d+) hours a week\\.$",
+   "この役割は、最低、週に$1時間です。"
+  ],
+  [
+   "^The minimum for this role is (\\d+) to (\\d+) hours a week\\.$",
+   "この役割は、最低、週に$1時間から$2時間です。"
   ]
  ],
  "books": {

@@ -6,8 +6,9 @@
    then the two doors side by side (.ows-split of two .ows-track, one above the other on a phone), each with its one
    button to the application. Then a 30-second summary as a ruled list, what the work is as ruled rows, who decides,
    what we believe, then the form on a sheet panel with the one main button. Every part comes from design/ (reading
-   page, .ows-statement, .ows-split, .ows-track, .ows-defs, .ows-cards-split, .ows-panel). The minimums and the name of
-   the student door are filled in by the build (site_parts.JOIN_TERMS). */
+   page, .ows-statement, .ows-split, .ows-track, .ows-defs, .ows-cards-split, .ows-panel). The minimum time of each
+   role (a short list on each door) and the name of the student door are filled in by the build
+   (site_parts.JOIN_TERMS). The short form at the bottom is for general questions and contact. */
 * { box-sizing: border-box; }
 .soon { font-weight: 650; }
 html.owsja a.form-en, html:not(.owsja) a.form-ja { display: none; }
@@ -27,18 +28,25 @@ html.owsja a.form-en, html:not(.owsja) a.form-ja { display: none; }
       <p>For people who are laid off or between jobs, do not need to earn as much right now, and want to do something else for Jesus.</p>
       <p>You take one of <a href="#roles">the roles below</a>: Japanese word link reviewer, Greek reviewer, designer, engineer or project owner.</p>
       <p>The timeframe is open. We agree on it together by talking it through.</p>
-      <p>The minimum is __MIN_WEEKS__ weeks, at __MIN_HOURS__ hours a week.</p>
+      <p>The minimum depends on the role.</p>
+      __ROLE_MINIMUMS__
       <p>What you get: real work that serves the churches of Japan and the people sent there.</p>
       <p>This is unpaid volunteer work.</p>
       <a class="ows-btn" href="./apply/?path=between-jobs">Apply between jobs</a></section>
     <section class="ows-track" id="student" aria-labelledby="door-student"><h3 id="door-student">__STUDENT_NAME__</h3>
+      <ul>
+        <li>This is unpaid volunteer work.</li>
+        <li>Open Scripture Systems is a volunteer group, not a company.</li>
+        <li>You can stop at any time.</li>
+        <li>No job is offered at the end.</li>
+      </ul>
       <p>For college students, master's students and other students who want internship experience.</p>
       <p>You take one of <a href="#roles">the roles below</a>: Japanese word link reviewer, Greek reviewer, designer, engineer or project owner.</p>
       <p>The term is fixed. We agree on it together at the start.</p>
-      <p>The minimum is __MIN_WEEKS__ weeks, at __MIN_HOURS__ hours a week.</p>
+      <p>The minimum depends on the role.</p>
+      __ROLE_MINIMUMS__
       <p>What you can list on your resume: an internship with Open Scripture Systems, your role by name, the agreed period and your mentor.</p>
       <p>When you finish the agreed term, the project lead gives you a word of recommendation.</p>
-      <p>This is unpaid volunteer work.</p>
       <a class="ows-btn" href="./apply/?path=student">Apply as a student</a></section>
   </div>
 
@@ -123,6 +131,7 @@ html.owsja a.form-en, html:not(.owsja) a.form-ja { display: none; }
 
   <h2 id="form">How to join</h2>
   <div class="ows-panel">
+    <p>This short form is for general questions and contact. To apply for a role, use one of <a href="#paths">the two ways to join</a> at the top of this page.</p>
     <p>Fill in a short form. It asks for:</p>
     <ul>
       <li>your name and email</li>

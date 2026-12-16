@@ -205,6 +205,7 @@ the rules take the band's ink.
 <div class="ows-split">
   <section class="ows-track" aria-labelledby="door-a"><h3 id="door-a">Between jobs</h3>
     <p>Who it is for.</p> <p>What it asks.</p>
+    <dl class="ows-defs"><dt>Designer</dt><dd>8 weeks, at 5 hours a week</dd></dl>
     <a class="ows-btn" href="./apply/?path=between-jobs">Apply between jobs</a></section>
   <section class="ows-track" aria-labelledby="door-b"><h3 id="door-b">Volunteer internship</h3> ... </section>
 </div>
@@ -213,6 +214,9 @@ the rules take the band's ink.
 Two ways into the same thing, for two kinds of people (the Join page): two tracks (Learning parts, Track) in one split,
 side by side and the same height, one above the other under 900 pixels. Each has a name, a few one-line paragraphs and
 one button that says where it goes; neither button is the main one. Two only: three or more things are ruled rows.
+A door may also hold a short list of plain lines (`ul`, what the door is and is not) and short answers
+(`dl.ows-defs`, a name and what goes with it, such as each role and its minimum time). Inside a door both take the
+door's small type, and the short answers have tight rows: side by side on a wide screen, one above the other on a phone.
 
 ## Columns
 

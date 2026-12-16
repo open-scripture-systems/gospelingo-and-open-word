@@ -144,7 +144,8 @@
   "I reviewed, edited and finalized every row shown here, and I take responsibility for it. They are offered as suggestions for the editor to weigh. Greek data: STEPBible TAGNT (CC BY 4.0).": "这里显示的每一行都由我审阅、编辑并定稿，我对此负责。这些只是供编者斟酌的建议。希腊文数据：<1>STEPBible TAGNT</1>（CC BY 4.0）。",
   "This is not an eBible.org page. Built from open data; see sources and licences.": "这不是 eBible.org 的页面。用开放数据制作；请参阅<1>来源与许可</1>。",
   "Greek New Testament manuscripts differ by a few words in many verses. The Byzantine text follows the majority of later manuscripts; eBible.org says the Freedom Bible follows it. The critical text (Nestle-Aland, NA28) follows a smaller group of older manuscripts; 口語訳, 新改訳 and most modern Bibles follow it. Many rows here are places where the Japanese reads like the critical text instead of the Byzantine. The cards mark words found only in one text: a dashed green box is Byzantine only, a struck-through red box is critical text only. That marking comes from STEPBible's tagged Greek (TAGNT), not from the AI.": "新约希腊文抄本在许多经节中有几个词的差异。<1>拜占庭文本</1>依循多数较晚的抄本；eBible.org 说 Freedom Bible 依循它。<2>校勘文本</2>（Nestle-Aland，NA28）依循较少但较古老的抄本；口語訳、新改訳和大多数现代圣经依循它。这里很多行是日文读起来像校勘文本而不是拜占庭文本的地方。卡片会标出只在一种文本中出现的词：绿色虚线框表示只在拜占庭文本中，带删除线的红框表示只在校勘文本中。这些标记来自 STEPBible 标注的希腊文（TAGNT），而不是来自 AI。",
-  "You take one of the roles below: Japanese word link reviewer, Greek reviewer, designer, engineer or project owner.": "你承担<1>下面的一个角色</1>：日语词语链接审阅、希腊文审阅、设计师、工程师或项目负责人。"
+  "You take one of the roles below: Japanese word link reviewer, Greek reviewer, designer, engineer or project owner.": "你承担<1>下面的一个角色</1>：日语词语链接审阅、希腊文审阅、设计师、工程师或项目负责人。",
+  "This short form is for general questions and contact. To apply for a role, use one of the two ways to join at the top of this page.": "这份简短的表单用于一般的询问和联系。要申请某个角色，请从本页上方的<1>两种参与方式</1>中选择一种。"
  },
  "text": {
   "Where a Greek word appears, the forms it takes, and how open translations carry it.": "一个希腊文词出现在哪里、有哪些形式、各公开译本如何翻译它。",
@@ -1571,8 +1572,6 @@
   "Anything else you would like us to know (optional)": "其他想让我们知道的事（选填）",
   "After you send": "发送之后",
   "The project lead reads each application.": "项目负责人会阅读每一份申请。",
-  "For the Japanese reviewer role, a native speaker of Japanese reads your sample task.": "申请日语审阅的，会由一位日语母语者阅读你的示例任务。",
-  "For the Greek reviewer role, we do not have a Greek reader yet. Those applications wait until one joins.": "申请希腊文审阅的，我们目前还没有能读希腊文的同工。这类申请要等到有这样的人加入。",
   "Your answers go to a Google Form, so Google receives them. They are read privately by the project lead and are not published.": "你的回答会发送到一份 Google 表单，所以 Google 会收到这些回答。回答只由项目负责人阅读，不会公开。",
   "Applications are not open yet. Nothing is sent from this page.": "申请尚未开放。这个页面不会发送任何内容。",
   "Send my application": "发送我的申请",
@@ -1624,7 +1623,14 @@
   "Who it is for, in one line.": "面向谁，用一行说明。",
   "What it asks.": "它的要求。",
   "One way in": "一个入口",
-  "Another way in": "另一个入口"
+  "Another way in": "另一个入口",
+  "The minimum depends on the role.": "最低时间要求因角色而不同。",
+  "Japanese word link reviewer": "日语词语链接审阅",
+  "Agreed by talking it through": "一起商量决定",
+  "Open Scripture Systems is a volunteer group, not a company.": "Open Scripture Systems 是志愿者团体，不是公司。",
+  "You can stop at any time.": "你随时可以停下。",
+  "No job is offered at the end.": "结束时不提供工作职位。",
+  "For this role, the time is agreed by talking it through.": "这个角色的时间由我们一起商量决定。"
  },
  "patterns": [
   [
@@ -1896,16 +1902,36 @@
    "链接 $1"
   ],
   [
-   "^The minimum is (\\d+) weeks, at (\\d+) hours a week\\.$",
-   "最少$1周，每周$2小时。"
+   "^(\\d+) weeks, at (\\d+) hours a week$",
+   "$1周，每周$2小时"
   ],
   [
-   "^The minimum is (\\d+) weeks\\.$",
-   "最少$1周。"
+   "^(\\d+) weeks, at (\\d+) to (\\d+) hours a week$",
+   "$1周，每周$2至$3小时"
   ],
   [
-   "^The minimum is (\\d+) hours a week\\.$",
-   "最少每周$1小时。"
+   "^(\\d+) to (\\d+) weeks, at (\\d+) hours a week$",
+   "$1至$2周，每周$3小时"
+  ],
+  [
+   "^(\\d+) to (\\d+) weeks, at (\\d+) to (\\d+) hours a week$",
+   "$1至$2周，每周$3至$4小时"
+  ],
+  [
+   "^The minimum for this role is (\\d+) weeks\\.$",
+   "这个角色最少$1周。"
+  ],
+  [
+   "^The minimum for this role is (\\d+) to (\\d+) weeks\\.$",
+   "这个角色最少$1至$2周。"
+  ],
+  [
+   "^The minimum for this role is (\\d+) hours a week\\.$",
+   "这个角色最少每周$1小时。"
+  ],
+  [
+   "^The minimum for this role is (\\d+) to (\\d+) hours a week\\.$",
+   "这个角色最少每周$1至$2小时。"
   ]
  ],
  "books": {

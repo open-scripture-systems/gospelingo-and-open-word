@@ -421,20 +421,55 @@ APPLY_FIELDS = (
     # added 2026-12-16, after the first 44, so that no earlier question moves: the path a person comes by (asked first on the page)
     'path', 'student_school', 'student_weeks', 'student_hours', 'student_written', 'between_length', 'between_hours',
 )
-# The two doors of the Join page (between jobs, student) and the same question on the application page. The numbers and
-# the name of the student door are written here and nowhere else: both pages hold only the marks below, and each strings
-# file reads the numbers back with a pattern. To change a minimum, change it here. To change the name of the student
-# door, change it here and change the same key in each frontends/i18n/<code>.json.
-JOIN_TERMS = {'min_weeks': 4, 'min_hours': 5, 'student_name': 'Volunteer internship'}
-JOIN_MARKS = (('__MIN_WEEKS__', 'min_weeks'), ('__MIN_HOURS__', 'min_hours'), ('__STUDENT_NAME__', 'student_name'))
+# The two doors of the Join page (between jobs, student) and the same question on the application page. The minimum
+# time of each role and the name of the student door are written here and nowhere else: both pages hold only the marks
+# below, and each strings file reads the numbers back with a pattern. To change a minimum, change it in "roles". To
+# change the name of the student door, change it here and change the same key in each frontends/i18n/<code>.json.
+# A row of "roles": the role as the application page's role question sends it, its name on the doors, the fewest weeks
+# and the fewest hours a week, each as (from, to), the two the same when it is one number. None for both: no number,
+# the time is agreed by talking it through. These are working numbers (the group's owner, 2026-12-16).
+JOIN_TERMS = {
+    'student_name': 'Volunteer internship',
+    'roles': (
+        ('japanese-reviewer', 'Japanese word link reviewer', (4, 4), (2, 2)),
+        ('greek-reviewer', 'Greek reviewer', (8, 8), (2, 3)),
+        ('designer', 'Designer', (8, 8), (5, 5)),
+        ('engineer', 'Engineer', (8, 12), (8, 10)),
+        ('project-owner', 'Project owner', None, None),
+    ),
+}
+JOIN_AGREED = 'Agreed by talking it through'  # a role with no number, on the doors
+JOIN_MARKS = ('__STUDENT_NAME__', '__ROLE_MINIMUMS__')
+
+
+def _from_to(pair, unit):
+    return '%d %s' % (pair[0], unit) if pair[0] == pair[1] else '%d to %d %s' % (pair[0], pair[1], unit)
+
+
+def role_minimum(weeks, hours):
+    """The minimum of one role as the doors say it: "8 weeks, at 2 to 3 hours a week"."""
+    return JOIN_AGREED if weeks is None else '%s, at %s a week' % (_from_to(weeks, 'weeks'), _from_to(hours, 'hours'))
+
+
+def role_minimums():
+    """The five roles and the minimum of each, as short answers (design/components.md, Two doors)."""
+    return '<dl class="ows-defs">%s</dl>' % ''.join('<dt>%s</dt><dd>%s</dd>' % (html.escape(name), html.escape(role_minimum(w, h))) for _, name, w, h in JOIN_TERMS['roles'])
+
+
+def role_minimums_data():
+    """The same table for the script of the application page: {role: {"weeks": [from, to], "hours": [from, to]}}, or
+    null for a role whose time is agreed by talking it through."""
+    return json.dumps({slug: None if w is None else {'weeks': list(w), 'hours': list(h)} for slug, _, w, h in JOIN_TERMS['roles']})
 
 
 def join_terms(s):
-    """A page with the minimums and the name of the student door filled in (JOIN_TERMS)."""
-    for mark, key in JOIN_MARKS:
+    """A page with the minimums by role and the name of the student door filled in (JOIN_TERMS). On the Join page the
+    mark of the minimums is the list of a door; in the script of the application page it is the table as data."""
+    for mark in JOIN_MARKS:
         assert mark in s, mark
-        s = s.replace(mark, html.escape(str(JOIN_TERMS[key])))
-    return s
+    s = s.replace('__STUDENT_NAME__', html.escape(JOIN_TERMS['student_name']))
+    s = s.replace('var MIN = __ROLE_MINIMUMS__;', 'var MIN = %s;' % role_minimums_data())
+    return s.replace('__ROLE_MINIMUMS__', role_minimums())
 APPLY_CLOSED = 'Applications are not open yet. Nothing is sent from this page.'
 
 

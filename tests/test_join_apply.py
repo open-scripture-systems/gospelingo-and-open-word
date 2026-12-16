@@ -382,7 +382,19 @@ class Paths(unittest.TestCase):
     2026-12-16: "people who are laid off and don't need to make as much money and want to do something else for Jesus"
     and "college students, master students, or just students who want internship experience, and they can write it in
     the resume as an internship"; "I'm down to give a word of recommendation"; "It's probably 4 weeks minimum, and then
-    probably 5 hours a week minimum"; "Maybe we should say it's a volunteer internship"."""
+    probably 5 hours a week minimum"; "Maybe we should say it's a volunteer internship". Decided on his board the same
+    day, as working numbers he can change: the minimum time is by role (site_parts.JOIN_TERMS, "roles"), not one line
+    for everyone; the student door says in four plain lines what a volunteer internship is and is not; the short form
+    of the Join page is for general questions and contact; and the application page no longer says who else reads a
+    sample task."""
+    STUDENT_LINES = ('This is unpaid volunteer work.', 'Open Scripture Systems is a volunteer group, not a company.', 'You can stop at any time.',
+                     'No job is offered at the end.')
+    DEPENDS = 'The minimum depends on the role.'
+    FORM_LINE = 'This short form is for general questions and contact. To apply for a role, use one of the two ways to join at the top of this page.'
+    CUT = ('For the Japanese reviewer role, a native speaker of Japanese reads your sample task.',
+           'For the Greek reviewer role, we do not have a Greek reader yet. Those applications wait until one joins.')
+    KEPT = ('Please name two people who know you and are not your family. Ask them first. We tell you before we write to either of them.',
+            'The project lead reads each application.')
     DOORS = (('between-jobs', 'Apply between jobs'), ('student', 'Apply as a student'))
     UNDER = 'This is unpaid volunteer work, and you can stop whenever you need to. Outside the two ways above, there is no minimum amount of time.'
 
@@ -402,7 +414,7 @@ class Paths(unittest.TestCase):
         s = cls.join()
         part = s[s.index('<div class="ows-statement">'):s.index('<p class="ows-lede">')]
         out = [cls.UNDER]
-        for tag, inner in re.findall(r'<(p|h2|h3|a)\b[^>]*>(.*?)</\1>', part, re.S):
+        for tag, inner in re.findall(r'<(p|h2|h3|a|li|dt|dd)\b[^>]*>(.*?)</\1>', part, re.S):
             if tag == 'p' and '<a ' in inner:
                 out.append(('block', norm(re.sub(r'<[^>]+>', '', inner))))
             elif '<' not in inner:
@@ -425,7 +437,8 @@ class Paths(unittest.TestCase):
         self.assertEqual([d[2] for d in doors], ['Between jobs', site_parts.JOIN_TERMS['student_name']])
         for (slug, _, _, body), (want, words) in zip(doors, self.DOORS):
             self.assertEqual(re.findall(r'<a class="ows-btn" href="([^"]+)">([^<]+)</a>', body), [('./apply/?path=' + want, words)])
-            self.assertEqual(body.count('<p>This is unpaid volunteer work.</p>'), 1, slug)
+            self.assertEqual(len(re.findall(r'<(p|li)>This is unpaid volunteer work\.</\1>', body)), 1, slug)  # said once in each door
+            self.assertEqual(body.count('unpaid'), 1, slug)
             self.assertEqual(body.count('<a href="#roles">the roles below</a>: Japanese word link reviewer, Greek reviewer, designer, engineer or project owner.'), 1, slug)
         s = self.join()
         self.assertIn('<h2 id="roles">', s)
@@ -454,40 +467,134 @@ class Paths(unittest.TestCase):
         self.assertEqual(text.count('unpaid'), 3)  # each door, and the line under them
         self.assertIn('<p>%s</p>' % self.UNDER, s)
 
-    def test_the_minimums_and_the_name_of_the_student_door_are_written_in_one_place(self):
+    def test_the_student_door_says_in_four_lines_what_it_is_and_is_not(self):
+        between, student = [d[3] for d in self.doors()]
+        lines = re.findall(r'<li>([^<]+)</li>', student)
+        self.assertEqual(tuple(lines), self.STUDENT_LINES)
+        self.assertLess(student.index('<ul>'), student.index('<p>'))  # beside the name: the first thing under it
+        self.assertNotIn('<li>', between)
+        for code in CODES:
+            text = site_parts.strings(code)['text']
+            for line in self.STUDENT_LINES:
+                self.assertTrue(text.get(line), (code, line))
+        ja = site_parts.strings('ja')['text']
+        for line in self.STUDENT_LINES:
+            self.assertRegex(ja[line], '(?:です|ます|ません)。$', line)  # polite form
+
+    def test_the_minimum_time_is_by_role_and_written_in_one_place(self):
         t = site_parts.JOIN_TERMS
-        self.assertEqual(sorted(t), ['min_hours', 'min_weeks', 'student_name'])
-        self.assertIsInstance(t['min_weeks'], int)
-        self.assertIsInstance(t['min_hours'], int)
+        self.assertEqual(sorted(t), ['roles', 'student_name'])
+        # the working numbers of 2026-12-16: weeks and hours a week, each from and to; none for the project owner
+        self.assertEqual(t['roles'], (
+            ('japanese-reviewer', 'Japanese word link reviewer', (4, 4), (2, 2)),
+            ('greek-reviewer', 'Greek reviewer', (8, 8), (2, 3)),
+            ('designer', 'Designer', (8, 8), (5, 5)),
+            ('engineer', 'Engineer', (8, 12), (8, 10)),
+            ('project-owner', 'Project owner', None, None)))
+        self.assertEqual([r[0] for r in t['roles']], ROLES[:5])  # the roles of the application page, all but Something else
+        said = ['4 weeks, at 2 hours a week', '8 weeks, at 2 to 3 hours a week', '8 weeks, at 5 hours a week', '8 to 12 weeks, at 8 to 10 hours a week', 'Agreed by talking it through']
+        self.assertEqual([site_parts.role_minimum(w, h) for _, _, w, h in t['roles']], said)
         join, src = read('frontends', 'home', 'join.html'), read('frontends', 'home', 'join-apply.html')
-        self.assertEqual(join.count('<p>The minimum is __MIN_WEEKS__ weeks, at __MIN_HOURS__ hours a week.</p>'), 2)
+        self.assertEqual(join.count('<p>%s</p>\n      __ROLE_MINIMUMS__\n' % self.DEPENDS), 2)
+        self.assertEqual((join.count('__ROLE_MINIMUMS__'), src.count('__ROLE_MINIMUMS__')), (2, 1))
         self.assertEqual((join.count('__STUDENT_NAME__'), src.count('__STUDENT_NAME__')), (1, 1))
-        self.assertEqual((src.count('__MIN_WEEKS__'), src.count('__MIN_HOURS__')), (3, 4))
+        self.assertIn('  var MIN = __ROLE_MINIMUMS__;\n', src)
         for source in (join, src):  # no number of weeks or hours and no copy of the name is typed into a page
-            self.assertIsNone(re.search(r'minimum is \d|\d+ weeks| min="[1-9]', source))
+            self.assertIsNone(re.search(r'minimum is \d|\d+ (?:to \d+ )?weeks|, at \d|name="(?:student|between)_\w+"[^>]* min="|__MIN_', source))
             self.assertNotIn(t['student_name'], source)
         self.assertIn('site_parts.join_terms(s)', read('scripts', 'build_site.py'))
         built = self.join()
-        self.assertEqual(built.count('<p>The minimum is %d weeks, at %d hours a week.</p>' % (t['min_weeks'], t['min_hours'])), 2)
         self.assertNotIn('__', re.sub(r'__(FORM|SOCIAL)__', '', built))
+        want = '<dl class="ows-defs">%s</dl>' % ''.join('<dt>%s</dt><dd>%s</dd>' % (r[1], m) for r, m in zip(t['roles'], said))
+        for _, _, _, body in self.doors():  # each door: one short line, then the five roles with the minimum of each
+            self.assertEqual(body.count('<p>%s</p>\n      %s\n' % (self.DEPENDS, want)), 1)
+            self.assertEqual(body.count('<dl'), 1)
+            self.assertIsNone(re.search(r'The minimum is \d', body))
+        self.assertIn('.ows-track .ows-defs {', read('design', 'components.css'))  # the list is a part of the design system
+        self.assertIn('<p>%s</p>' % self.UNDER, built)  # outside the two ways there is still no minimum
+
+    def test_the_application_shows_the_minimum_of_the_chosen_role(self):
+        t = site_parts.JOIN_TERMS
         ap = page()
         self.assertIsNone(re.search(r'__[A-Z_]+__', ap))
-        self.assertEqual(ap.count('The minimum is %d weeks.' % t['min_weeks']), 2)
-        self.assertEqual(ap.count('The minimum is %d hours a week.' % t['min_hours']), 2)
-        self.assertEqual(len(re.findall(r'name="(?:student|between)_hours"[^>]* min="%d"' % t['min_hours'], ap)), 2)
-        self.assertRegex(ap, r'name="student_weeks"[^>]* min="%d"' % t['min_weeks'])
+        data = json.loads(re.search(r'var MIN = (\{.*?\});\n', ap).group(1))
+        self.assertEqual(data, {slug: None if w is None else {'weeks': list(w), 'hours': list(h)} for slug, _, w, h in t['roles']})
+        self.assertEqual(list(data), ROLES[:5])
+        # before a role is chosen, and for a role with no row, the plain sentence; no fixed number in the page itself
+        hints = re.findall(r'<p class="ows-hint" id="(ap-(?:st|bt)-(?:weeks|length|hours)-hint)">([^<]+)</p>', ap)
+        self.assertEqual([h[0] for h in hints], ['ap-st-weeks-hint', 'ap-st-hours-hint', 'ap-bt-length-hint', 'ap-bt-hours-hint'])
+        self.assertEqual(set(h[1] for h in hints), {self.DEPENDS})
+        body = ap[:ap.rindex('<script>')]
+        self.assertIsNone(re.search(r'The minimum is|minimum for this role|name="(?:student|between)_\w+"[^>]* min="', body))
+        script = ap[ap.rindex('<script>'):]
+        for words in ("'The minimum for this role is ' + fromTo(m.weeks, 'weeks') + '.'", "'The minimum for this role is ' + fromTo(m.hours, 'hours a week') + '.'",
+                      "'For this role, the time is agreed by talking it through.'", "'%s'" % self.DEPENDS,
+                      "form.addEventListener('change', function () { show(); minimums(); });"):
+            self.assertIn(words, script)
+        for hint in ('ap-st-weeks-hint', 'ap-bt-length-hint', 'ap-st-hours-hint', 'ap-bt-hours-hint'):
+            self.assertIn("['%s', " % hint, script)
         # a strings file holds the numbers as patterns, so a new number needs no new translation
+        lines = ['12 weeks, at 9 hours a week', '12 weeks, at 9 to 11 hours a week', '12 to 16 weeks, at 9 hours a week', '12 to 16 weeks, at 9 to 11 hours a week',
+                 'The minimum for this role is 12 weeks.', 'The minimum for this role is 12 to 16 weeks.',
+                 'The minimum for this role is 9 hours a week.', 'The minimum for this role is 9 to 11 hours a week.']
+        lines += [site_parts.role_minimum(w, h) for _, _, w, h in t['roles'] if w]
         for code in CODES:
             d = site_parts.strings(code)
             pats = [(re.compile(a), b) for a, b in d['patterns']]
-            for line in ('The minimum is 12 weeks, at 9 hours a week.', 'The minimum is 12 weeks.', 'The minimum is 9 hours a week.'):
-                hit = [b for a, b in pats if a.match(line)]
+            for line in lines:
+                hit = [(a, b) for a, b in pats if a.match(line)]
                 self.assertEqual(len(hit), 1, (code, line))
-                self.assertIn('$1', hit[0])
-            self.assertTrue(d['text'].get(t['student_name']), code)
-            for k, v in d['text'].items():
-                if 'minimum' in k.lower() and 'The minimum is' in k:
-                    self.fail((code, k))  # never as a fixed string
+                n = len(re.findall(r'\d+', line))
+                self.assertEqual(sorted(re.findall(r'\$\d', hit[0][1])), ['$%d' % i for i in range(1, n + 1)], (code, line))
+                if code in ('ja', 'zh'):  # the whole line is in the language: no English word is left around the numbers
+                    self.assertRegex(hit[0][0].sub(hit[0][1].replace('$', chr(92)), line), r'^[^A-Za-z]*\d[^A-Za-z]*$', (code, line))
+                self.assertIsNone(DASH.search(hit[0][1]), (code, line))
+            for k in (self.DEPENDS, 'For this role, the time is agreed by talking it through.', site_parts.JOIN_AGREED, t['student_name']) + tuple(r[1] for r in t['roles']):
+                self.assertTrue(d['text'].get(k), (code, k))
+            for k in d['text']:
+                self.assertIsNone(re.search(r'[Mm]inimum[^.]* \d', k), (code, k))  # never as a fixed string
+            for a, _ in d['patterns']:
+                self.assertNotIn('The minimum is', a, code)  # the one line for everyone is gone
+
+    def test_the_two_cut_lines_are_gone_and_the_two_kept_lines_stay(self):
+        ap = page()
+        w = Words()
+        w.feed(ap[ap.index('<div class="wrap">'):ap.rindex('<script>')])
+        for line in self.KEPT:
+            self.assertEqual(w.found.count(line), 1, line)
+        self.assertIn('<h2 id="after">After you send</h2>\n  <p>The project lead reads each application.</p>', ap)
+        for source in (ap, self.join()):
+            for words in self.CUT + ('native speaker of Japanese reads', 'Greek reader yet', 'wait until one joins'):
+                self.assertNotIn(words, source)
+        cut_in = {'ja': ('母語とする者があなたの課題', '読み手が加わるまで'), 'es': ('hablante nativo de japonés lee', 'esperan hasta que se una'),
+                  'zh': ('日语母语者阅读你的', '要等到有这样的人加入'), 'fr': ('langue maternelle japonaise lit', "attendent qu'il y en ait un")}
+        for code in CODES:
+            d = site_parts.strings(code)
+            for line in self.CUT:
+                self.assertNotIn(line, d['text'], code)
+            for line in self.KEPT:
+                self.assertTrue(d['text'].get(line), (code, line))
+            every = ' '.join(list(d['text'].values()) + list(d['blocks'].values()))
+            for words in cut_in[code]:
+                self.assertNotIn(words, every, code)
+        ja = site_parts.strings('ja')['text']
+        self.assertEqual(ja['The project lead reads each application.'], '応募は、代表者がすべて読みます。')
+        self.assertTrue(ja[self.KEPT[0]].endswith('あなたにお知らせします。'))
+
+    def test_the_short_form_says_it_is_for_general_contact_and_points_to_the_doors(self):
+        s = self.join()
+        panel = s[s.index('<h2 id="form">'):]
+        line = '<p>This short form is for general questions and contact. To apply for a role, use one of <a href="#paths">the two ways to join</a> at the top of this page.</p>'
+        self.assertEqual(s.count(line), 1)
+        self.assertLess(panel.index(line), panel.index('<p>Fill in a short form. It asks for:</p>'))  # the first thing the panel says
+        self.assertEqual(norm(re.sub(r'<[^>]+>', '', line)), self.FORM_LINE)
+        self.assertIn('<h2 id="paths">', s)
+        self.assertEqual(s.count('__FORM__'), 1)  # the short form itself stays as it is
+        for code in CODES:
+            got = site_parts.strings(code)['blocks'].get(self.FORM_LINE)
+            self.assertTrue(got and got.count('<1>') == 1 and got.count('</1>') == 1, code)
+            self.assertIsNone(DASH.search(got), code)
+        self.assertTrue(site_parts.strings('ja')['blocks'][self.FORM_LINE].endswith('お願いします。'))
 
     def test_the_application_asks_the_path_first_and_takes_it_from_the_link(self):
         s = page()
@@ -516,6 +623,15 @@ class Paths(unittest.TestCase):
         self.assertEqual(s.count('There is no minimum.'), 1)
         self.assertIn("'Please write a number.'", s)
 
+    def test_the_application_is_still_closed(self):
+        cfg = json.loads(read('frontends', 'apply.json'))
+        self.assertEqual(cfg['endpoint'], '')
+        self.assertFalse(any(cfg['fields'].values()))
+        s = page()
+        self.assertRegex(s, r'<button[^>]* id="ap-send"[^>]* disabled')
+        self.assertIn(site_parts.APPLY_CLOSED, s)
+        self.assertIn('"endpoint": ""', s)
+
     def test_the_new_questions_are_the_last_keys_of_the_store(self):
         new = ['path', 'student_school', 'student_weeks', 'student_hours', 'student_written', 'between_length', 'between_hours']
         self.assertEqual(list(site_parts.APPLY_FIELDS[-7:]), new)
@@ -527,7 +643,9 @@ class Paths(unittest.TestCase):
 
     def test_every_string_of_the_doors_has_all_five_languages(self):
         words = self.door_words()
-        self.assertGreaterEqual(len(words), 20)
+        self.assertGreaterEqual(len(words), 40)
+        for want in self.STUDENT_LINES + (self.DEPENDS, site_parts.JOIN_AGREED, '8 to 12 weeks, at 8 to 10 hours a week', 'Japanese word link reviewer', 'Project owner'):
+            self.assertIn(want, words)
         self.assertEqual(len([w for w in words if isinstance(w, tuple)]), 2)
         for code in CODES:
             d = site_parts.strings(code)

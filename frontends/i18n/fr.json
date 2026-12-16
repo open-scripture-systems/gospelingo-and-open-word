@@ -144,7 +144,8 @@
   "I reviewed, edited and finalized every row shown here, and I take responsibility for it. They are offered as suggestions for the editor to weigh. Greek data: STEPBible TAGNT (CC BY 4.0).": "J'ai relu, modifié et finalisé chaque ligne affichée ici, et j'en assume la responsabilité. Elles sont proposées comme suggestions, à l'appréciation de l'éditeur. Données grecques : <1>STEPBible TAGNT</1> (CC BY 4.0).",
   "This is not an eBible.org page. Built from open data; see sources and licences.": "Ceci n'est pas une page d'eBible.org. Faite à partir de données ouvertes ; voir <1>sources et licences</1>.",
   "Greek New Testament manuscripts differ by a few words in many verses. The Byzantine text follows the majority of later manuscripts; eBible.org says the Freedom Bible follows it. The critical text (Nestle-Aland, NA28) follows a smaller group of older manuscripts; 口語訳, 新改訳 and most modern Bibles follow it. Many rows here are places where the Japanese reads like the critical text instead of the Byzantine. The cards mark words found only in one text: a dashed green box is Byzantine only, a struck-through red box is critical text only. That marking comes from STEPBible's tagged Greek (TAGNT), not from the AI.": "Les manuscrits grecs du Nouveau Testament diffèrent de quelques mots dans de nombreux versets. Le <1>texte byzantin</1> suit la majorité des manuscrits plus tardifs ; eBible.org indique que la Freedom Bible le suit. Le <2>texte critique</2> (Nestle-Aland, NA28) suit un groupe plus restreint de manuscrits plus anciens ; la 口語訳, la 新改訳 et la plupart des Bibles modernes le suivent. Beaucoup de lignes ici sont des endroits où le japonais se lit comme le texte critique plutôt que le byzantin. Les cartes marquent les mots présents dans un seul texte : un cadre vert en pointillés signale un mot seulement byzantin, un cadre rouge barré un mot seulement du texte critique. Ce marquage vient du grec étiqueté de STEPBible (TAGNT), pas de l'IA.",
-  "You take one of the roles below: Japanese word link reviewer, Greek reviewer, designer, engineer or project owner.": "Vous prenez l'un des <1>rôles ci-dessous</1> : relecteur des liens de mots japonais, relecteur de grec, designer, ingénieur ou responsable de projet."
+  "You take one of the roles below: Japanese word link reviewer, Greek reviewer, designer, engineer or project owner.": "Vous prenez l'un des <1>rôles ci-dessous</1> : relecteur des liens de mots japonais, relecteur de grec, designer, ingénieur ou responsable de projet.",
+  "This short form is for general questions and contact. To apply for a role, use one of the two ways to join at the top of this page.": "Ce court formulaire sert aux questions générales et à la prise de contact. Pour postuler à un rôle, passez par <1>les deux façons de nous rejoindre</1>, en haut de cette page."
  },
  "text": {
   "Where a Greek word appears, the forms it takes, and how open translations carry it.": "Où un mot grec apparaît, les formes qu'il prend et comment les traductions libres le rendent.",
@@ -1571,8 +1572,6 @@
   "Anything else you would like us to know (optional)": "Autre chose que vous aimeriez nous dire (facultatif)",
   "After you send": "Après l'envoi",
   "The project lead reads each application.": "Le responsable du projet lit chaque candidature.",
-  "For the Japanese reviewer role, a native speaker of Japanese reads your sample task.": "Pour le rôle de relecteur de japonais, une personne de langue maternelle japonaise lit votre exercice.",
-  "For the Greek reviewer role, we do not have a Greek reader yet. Those applications wait until one joins.": "Pour le rôle de relecteur de grec, nous n'avons pas encore de lecteur de grec. Ces candidatures attendent qu'il y en ait un.",
   "Your answers go to a Google Form, so Google receives them. They are read privately by the project lead and are not published.": "Vos réponses vont dans un Google Form, Google les reçoit donc. Le responsable du projet les lit en privé et elles ne sont pas publiées.",
   "Applications are not open yet. Nothing is sent from this page.": "Les candidatures ne sont pas encore ouvertes. Rien n'est envoyé depuis cette page.",
   "Send my application": "Envoyer ma candidature",
@@ -1624,7 +1623,14 @@
   "Who it is for, in one line.": "À qui cela s'adresse, en une ligne.",
   "What it asks.": "Ce que cela demande.",
   "One way in": "Une entrée",
-  "Another way in": "Une autre entrée"
+  "Another way in": "Une autre entrée",
+  "The minimum depends on the role.": "Le minimum dépend du rôle.",
+  "Japanese word link reviewer": "Relecteur des liens de mots japonais",
+  "Agreed by talking it through": "Convenu ensemble, en en parlant",
+  "Open Scripture Systems is a volunteer group, not a company.": "Open Scripture Systems est un groupe de bénévoles, pas une entreprise.",
+  "You can stop at any time.": "Vous pouvez arrêter à tout moment.",
+  "No job is offered at the end.": "Aucun emploi n'est proposé à la fin.",
+  "For this role, the time is agreed by talking it through.": "Pour ce rôle, le temps est convenu ensemble, en en parlant."
  },
  "patterns": [
   [
@@ -1896,16 +1902,36 @@
    "Lien $1"
   ],
   [
-   "^The minimum is (\\d+) weeks, at (\\d+) hours a week\\.$",
-   "Le minimum est de $1 semaines, à raison de $2 heures par semaine."
+   "^(\\d+) weeks, at (\\d+) hours a week$",
+   "$1 semaines, à raison de $2 heures par semaine"
   ],
   [
-   "^The minimum is (\\d+) weeks\\.$",
-   "Le minimum est de $1 semaines."
+   "^(\\d+) weeks, at (\\d+) to (\\d+) hours a week$",
+   "$1 semaines, à raison de $2 à $3 heures par semaine"
   ],
   [
-   "^The minimum is (\\d+) hours a week\\.$",
-   "Le minimum est de $1 heures par semaine."
+   "^(\\d+) to (\\d+) weeks, at (\\d+) hours a week$",
+   "De $1 à $2 semaines, à raison de $3 heures par semaine"
+  ],
+  [
+   "^(\\d+) to (\\d+) weeks, at (\\d+) to (\\d+) hours a week$",
+   "De $1 à $2 semaines, à raison de $3 à $4 heures par semaine"
+  ],
+  [
+   "^The minimum for this role is (\\d+) weeks\\.$",
+   "Le minimum pour ce rôle est de $1 semaines."
+  ],
+  [
+   "^The minimum for this role is (\\d+) to (\\d+) weeks\\.$",
+   "Le minimum pour ce rôle est de $1 à $2 semaines."
+  ],
+  [
+   "^The minimum for this role is (\\d+) hours a week\\.$",
+   "Le minimum pour ce rôle est de $1 heures par semaine."
+  ],
+  [
+   "^The minimum for this role is (\\d+) to (\\d+) hours a week\\.$",
+   "Le minimum pour ce rôle est de $1 à $2 heures par semaine."
   ]
  ],
  "books": {
