@@ -1,0 +1,20 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Signing in</title>
+<style>
+/* Layout: the return address of the optional "Sign in with YouVersion" (frontends/yv/sync.js). A reader sees it for a
+   moment while the sign-in finishes, then goes back to the page they came from. One line and a way back if it fails.
+   It loads yv/yv.js, so the visit counter is never put on it (site_parts.add_beacon): its address carries sign-in codes. */
+* { box-sizing: border-box; }
+</style>
+
+<body class="ows-page">
+<div class="wrap">
+  <h1>Signing in</h1>
+  <p class="ows-lede" id="authmsg" role="status">Finishing sign-in…</p>
+  <p><a id="authback" href="../" hidden>Go back</a></p>
+  <noscript><p>Sign-in needs JavaScript. Everything else on this site works without it.</p></noscript>
+</div>
+<script src="../yv/yv.js"></script>
+<script src="../yv/config.js"></script>
