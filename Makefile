@@ -11,13 +11,17 @@ INPUTS_CHECK ?=
 inputs:
 	$(if $(strip $(INPUTS_CHECK)),$(INPUTS_CHECK),@true)
 
+# Producers run first: export_compare.py and export_reader.py read frontends/lexicon.json and hlexicon.json, which
+# these two write. A bare glob ran compare first on a fresh clone and failed. tests/test_pages_order.py guards this.
+EXPORT_FIRST = scripts/export_lexicon.py scripts/export_hlexicon.py
+
 # Every generated page, fresh from this commit and the data in data/: the tool data (scripts/export_*.py), the tool pages
 # (build_pages.py, build_variants.py) and site/. These outputs are not in git, so a checkout that was built before another
 # change landed still holds the old pages; a release from it would put the old pages back on the live site, and the tests
 # would read the old site/. Staging and release run this first. Not rebuilt here: frontends/workspace/data
 # (scripts/build_workspace.py, slow; see README).
 pages:
-	@for s in scripts/export_*.py; do $(PY) $$s >/dev/null || { echo "failed: $$s"; exit 1; }; done
+	@for s in $(EXPORT_FIRST) $(filter-out $(EXPORT_FIRST),$(wildcard scripts/export_*.py)); do $(PY) $$s >/dev/null || { echo "failed: $$s"; exit 1; }; done
 	$(PY) scripts/build_pages.py >/dev/null
 	$(PY) scripts/build_variants.py >/dev/null
 	$(PY) scripts/build_site.py --draft >/dev/null
