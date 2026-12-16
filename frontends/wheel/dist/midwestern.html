@@ -322,8 +322,9 @@ function render(keepWheel) {
 }
 
 $('note').innerHTML = 'A free study aid built only from open data, and a work in progress. Greek text and glosses: ' +
-  DATA.sources.map(s => `<a href="${s.url}" target="_blank" rel="noopener">${s.name}</a> (${s.licence})`).join('; ') +
-  '. This is a design study made for a conversation with Midwestern Baptist Theological Seminary students and faculty. It is not made by or affiliated with them, and its colours are chosen for the study, not official. Slices group renderings by their main English word, so “he will dwell” and “dwelling” sit together. Words a translation does not align one to one are shown as a dashed gap, not hidden. It does not use any copyrighted translation and is not affiliated with any Bible software company.';
+  // the source names and licences are credits, kept in English in every language
+  '<span lang="en">' + DATA.sources.map(s => `<a href="${s.url}" target="_blank" rel="noopener">${s.name}</a> (${s.licence})`).join('; ') + '.</span> ' +
+  'This is a design study made for a conversation with Midwestern Baptist Theological Seminary students and faculty. It is not made by or affiliated with them, and its colours are chosen for the study, not official. Slices group renderings by their main English word, so “he will dwell” and “dwelling” sit together. Words a translation does not align one to one are shown as a dashed gap, not hidden. It does not use any copyrighted translation and is not affiliated with any Bible software company.';
 addEventListener('hashchange', () => { if (readHash()) render(); });
 render();
 </script>

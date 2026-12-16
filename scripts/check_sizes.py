@@ -17,7 +17,8 @@ them all work in all languages"), and in Japanese, Spanish and Chinese a page fa
 Bible text and names with lang="en", which screen readers need anyway), when the page scrolls sideways, or when a
 button's or label's words are cut off.
 Smaller is not always better: where axe-core is on this machine (AXE_PATH, or the layout-check skill's copy), every
-page, landing pages too, also fails on axe's target-size rule (WCAG 2.2: a target at least 24 by 24 pixels, or spaced),
+page, landing pages too, also fails on axe's target-size rule (WCAG 2.2: a target at least 24 by 24 pixels, or spaced) and its color-contrast
+rule (AA: 4.5 to 1, 3 to 1 for large text; added after M1's staging check found the word chips at 1.14 and 1.91),
 the check the release preview runs, so make check catches a control or link shrunk too far.
 An element that is the subject of a tool (the Greek word being studied, a verse shown big on purpose) may opt out with
 data-ows-size="display"; use it rarely.
@@ -141,8 +142,8 @@ NARROW = r"""(() => [...document.querySelectorAll('button, [role=button], select
 }).slice(0, 6).map(b => { const r = b.getBoundingClientRect(); return (b.tagName.toLowerCase() + (b.className ? '.' + String(b.className).split(' ')[0] : '') + (b.dataset.owsKey ? '[' + b.dataset.owsKey + ']' : '') + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); }))()"""
 
 TARGETS = r"""
-(async () => { const r = await axe.run(document, { runOnly: { type: 'rule', values: ['target-size'] } });
-  return r.violations.flatMap(v => v.nodes.map(n => n.target.join(' '))); })()
+(async () => { const r = await axe.run(document, { runOnly: { type: 'rule', values: ['target-size', 'color-contrast'] } });
+  return r.violations.flatMap(v => v.nodes.map(n => v.id + ' ' + n.target.join(' ') + (v.id === 'color-contrast' && n.any[0] && n.any[0].data ? ' ' + n.any[0].data.contrastRatio : ''))); })()
 """
 
 
@@ -226,7 +227,7 @@ def check(site, only=(), widths=(1280, 790, 390), langs=('en', 'ja', 'es', 'zh')
                 if narrow_btn:
                     problems.append('%s @%d %s: buttons under 24 px: %s' % ('/' + rel, w, lang, ' | '.join(narrow_btn)))
                 if small:
-                    problems.append('%s @%d %s: targets under 24 px (axe target-size): %s' % ('/' + rel, w, lang, ' | '.join(small[:4])))
+                    problems.append('%s @%d %s: axe (target-size, color-contrast AA): %s' % ('/' + rel, w, lang, ' | '.join(small[:4])))
                 if m['tier'] in ('', 'landing'):
                     continue  # a landing page, or a page that sent the browser on to one
                 text_max, h1_max, ctl_max = LIMITS.get(m['tier'], LIMITS['tool'])
