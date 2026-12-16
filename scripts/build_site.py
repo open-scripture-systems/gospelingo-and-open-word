@@ -415,7 +415,7 @@ OTHER_PAGES = (('design/gallery.html', 'design'), ('frontends/gospel-japanese/in
                ('frontends/home/screen-guide.html', 'screen-guide'),  # a tool (2026-12-14): its scenes are data, written by export_screen_guide.build() below
                ('frontends/home/signin.html', 'signin'),  # what the optional sign-in saves, shown before a reader goes to YouVersion
                ('frontends/home/auth.html', 'auth'),  # the return address of the optional Sign in with YouVersion (frontends/yv/sync.js)
-               ('frontends/home/join-apply.html', 'join/apply'),  # the full volunteer application; its answers go to a Google Form (frontends/apply.json)
+               ('frontends/home/join-apply.html', 'join/apply'),  # the full volunteer application; its answers go to the Feedback button's store (frontends/apply.json)
                ('frontends/learn/index.html', 'learn'), ('frontends/learn/check.html', 'learn/check')) + tuple((None, f) for f in dialect_pages.PAGES)  # made from the runs' hand-over files
 DESCRIBE = {  # folder -> what the page says when the link is shared
     'auth': 'Finishing the optional sign-in with YouVersion.',
@@ -605,7 +605,6 @@ def main():
         f.write("/* Filled at deploy time from the repo secret by the Pages workflow; the committed file holds only the placeholder. */\n"
                 "(function () { var k = '__OWS_YVP_APP_KEY__'; if (window.YV && k.indexOf('__OWS') !== 0) window.YV.provider = function () { return { key: k }; }; })();\n")
     # The group's pages: the home page at the site root and Join us. Plain HTML, the same head and footer as the tools.
-    form = site_parts.join_form()
     for plain, folder in (('group', ''), ('join', 'join')) + LAB + OTHER_PAGES:
         s = dialect_pages.page(folder) if folder in dialect_pages.PAGES else open(os.path.join(ROOT, plain) if plain.endswith('.html') else os.path.join(F, 'home', plain + '.html'), encoding='utf8').read()
         if folder == 'gospel-japanese':
@@ -641,13 +640,8 @@ def main():
             assert s.count('__STRONGS__') == 1 and s.count('__LATEST__\n') == 1
             s = s.replace('__LATEST__\n', site_parts.latest_updates().replace('href="./updates/"', 'href="../updates/"'))
             s = s.replace('__STRONGS__', '../workspace/?word=G746#kougo-draft' if with_ws else '../join/')  # one word's draft renderings in Word Study
-        else:  # the form's address is in frontends/join.json; until it is there the page says the form is not open yet
-            assert s.count('__FORM__') == 1
+        else:  # Join us: its How to join panel links the application page (/join/apply/)
             s = site_parts.join_terms(s)  # the minimums of the two doors and the name of the student door (site_parts.JOIN_TERMS)
-            # two forms, one per language: the page shows the one that matches the language it is read in (html.owsja)
-            s = s.replace('__FORM__', ('<a class="ows-btn ows-btn-main form-en" href="%s">Open the form</a>'
-                                       '<a class="ows-btn ows-btn-main form-ja" lang="ja" href="%s">フォームを開く</a>' % tuple(html.escape(u) for u in form)) if all(form) else
-                          '<p class="soon">The form is not open yet. Please come back soon.</p>')
         home = '../' * (folder.count('/') + 1) if folder else './'  # the Lab's project pages are two folders down
         s = s.replace('__SOCIAL__', site_parts.social(home))  # the Find us buttons of the home page and read/ (LinkedIn's files by path)
         i = s.index('<div class="wrap">')

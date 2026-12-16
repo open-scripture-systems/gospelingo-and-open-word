@@ -3,8 +3,10 @@
 The group's owner, 2026-12-16: "Don't allow quick apply. Make it a long form so if we do get applications, it's legit.
 Put all the stuff in there, the verification of language and all that too." And on faith: "I would rather have it
 comprehensive. Do the same thing as we put on the form." So the page is long, carries the whole statement of faith of
-the Join page (one copy, read from join.html at build time), and sends nothing until its store is connected
-(frontends/apply.json). These tests read the sources and the page as the build fills it; they need no built site."""
+the Join page (one copy, read from join.html at build time). On 2026-12-16 the owner chose to keep the two Google Form
+buttons of the Join page "until /join/apply/ can take answers, then swap everything in one release": since then the
+page sends each application as one note to the store of the Feedback button (frontends/apply.json), and the Join page
+links no Google Form. These tests read the sources and the page as the build fills it; they need no built site."""
 import html as html_mod
 import html.parser
 import json
@@ -33,11 +35,6 @@ def read(*parts):
 
 def page(cfg=None, kougo=True):
     return site_parts.apply_page(read('frontends', 'home', 'join-apply.html'), cfg=cfg, kougo=kougo)
-
-
-def filled():
-    return {'endpoint': 'https://docs.google.com/forms/d/e/TEST-not-a-real-form/formResponse',
-            'fields': {k: 'entry.%d' % (1000 + i) for i, k in enumerate(site_parts.APPLY_FIELDS)}}
 
 
 def norm(s):
@@ -103,14 +100,15 @@ class Registered(unittest.TestCase):
             self.assertIn(p, links['not_live_yet'], p)  # until the release that carries it is live
         self.assertIn("'join', 'join/apply', 'read'", read('scripts', 'site_parts.py'))
 
-    def test_each_role_on_the_join_page_has_an_apply_button_and_the_short_form_stays(self):
+    def test_each_role_on_the_join_page_has_an_apply_button_and_how_to_join_leads_to_the_application(self):
         join = read('frontends', 'home', 'join.html')
         got = re.findall(r'<a class="ows-btn" href="\./apply/\?role=([a-z-]+)">([^<]+)</a>', join)
         self.assertEqual(sorted(set(r for r, _ in got)), sorted(ROLES))
         self.assertEqual(len(got), 7)
         self.assertEqual(len(set(w for _, w in got)), 7)  # each button says where it goes
-        self.assertNotIn('ows-btn-main" href="./apply/', join)  # the one main button of the page is still its own form's
-        self.assertEqual(join.count('__FORM__'), 1)
+        self.assertEqual(join.count('ows-btn-main" href="./apply/"'), 1)  # How to join: the one main button to the application
+        self.assertNotIn('__FORM__', join)
+        self.assertLess(join.index('<h2 id="form">'), join.index('ows-btn-main" href="./apply/"'))
         self.assertIn('<a class="ows-btn ows-btn-main" href="#paths">See the two ways to join</a>', join)
 
 
@@ -142,57 +140,52 @@ class Faith(unittest.TestCase):
 
     def test_the_one_example_of_a_way_of_life_stays_on_the_join_page(self):
         """tests/test_no_church_names.py allows that one sentence on the Join page alone."""
-        for s in (read('frontends', 'home', 'join-apply.html'), page(), page(filled()), page(kougo=False)):
+        for s in (read('frontends', 'home', 'join-apply.html'), page(), page(kougo=False)):
             self.assertIsNone(re.search(r'acts ?2|gracepoint', s, re.I))
 
 
 class Store(unittest.TestCase):
-    def test_the_committed_config_is_empty_and_names_every_question(self):
+    def test_the_store_is_the_feedback_buttons(self):
         cfg = site_parts.apply_config()
-        self.assertEqual(cfg['endpoint'], '')
-        self.assertEqual(list(cfg['fields']), list(site_parts.APPLY_FIELDS))
-        self.assertEqual(set(cfg['fields'].values()), {''})
-        self.assertFalse(site_parts.apply_open(cfg))
+        self.assertEqual(sorted(cfg), ['_readme', 'store'])
+        self.assertEqual(cfg['store'], 'feedback')
+        fb, got = site_parts.feedback_config(), site_parts.apply_store()
+        self.assertEqual(got['endpoint'], fb['endpoint'])
+        self.assertRegex(got['endpoint'], r'^https://docs\.google\.com/forms/d/e/[\w-]+/formResponse$')
+        self.assertEqual(got['fields'], fb['fields'])
+        self.assertEqual(sorted(got['fields']), ['contact', 'lang', 'message', 'page'])
+        self.assertEqual(got['page'], 'join/apply')
+        self.assertEqual(got['order'], list(site_parts.APPLY_FIELDS))
 
-    def test_while_the_config_is_empty_the_button_is_disabled_and_the_page_says_so(self):
-        s = page()
-        self.assertIn('<p class="soon" id="ap-closed">Applications are not open yet. Nothing is sent from this page.</p>', s)
-        self.assertIn('<button type="submit" class="ows-btn ows-btn-main" id="ap-send" disabled aria-describedby="ap-closed">Send my application</button>', s)
-        self.assertLess(s.index('id="ap-closed"'), s.index('id="ap-send"'))
-        self.assertLess(s.index('id="ap-send"') - s.index('id="ap-closed"'), 200)  # next to the button
-        self.assertIn('var CFG = {"endpoint": "", "fields": {}};', s)
-        self.assertIn("if (!CFG.endpoint) return;", s)
-        self.assertNotIn('docs.google.com', s)
-        self.assertNotIn('formResponse', s)
-        self.assertNotIn(' action=', s)  # the form itself goes nowhere
-
-    def test_a_filled_config_opens_it_and_posts_as_the_feedback_button_does(self):
-        cfg = filled()
-        s = page(cfg)
+    def test_the_page_is_open_and_posts_one_note_as_the_feedback_button_does(self):
+        s, fb = page(), site_parts.feedback_config()
         self.assertNotIn('id="ap-closed"', s)
         self.assertNotIn('not open yet', s)
         self.assertIn('<button type="submit" class="ows-btn ows-btn-main" id="ap-send">Send my application</button>', s)
-        self.assertIn(json.dumps(cfg['endpoint']), s)
+        conf = json.loads(re.search(r'var CFG = (\{.*?\});\n', s).group(1))
+        self.assertEqual(conf, site_parts.apply_store())
+        self.assertIn(json.dumps(fb['endpoint']), s)
+        self.assertIn('"page": "join/apply"', s)
         post = "fetch(CFG.endpoint, { method: 'POST', mode: 'no-cors', body: body, credentials: 'omit', referrerPolicy: 'no-referrer' })"
         self.assertIn(post, s)
         self.assertIn(post, site_parts.FEEDBACK)
+        # one note: a first line that says what it is, then "<question>: <answer>" for each answer given, in the order of the page
+        for line in ("lines = ['Volunteer application'];",
+                     "CFG.order.forEach(function (k) { if (a[k]) lines.push(k + ': ' + a[k]); });",
+                     "body.set(CFG.fields.message, lines.join('\\n'));",
+                     "body.set(CFG.fields.page, CFG.page);",
+                     "body.set(CFG.fields.lang, a.page_lang);",
+                     "body.set(CFG.fields.contact, a.email);"):
+            self.assertIn(line, s)
+        self.assertLess(s.index('var bad = check();'), s.index('fetch(CFG.endpoint'))
+        self.assertNotIn(' action=', s)  # the form itself goes nowhere
 
-    def test_a_config_filled_in_halfway_stops_the_build(self):
-        for change in ({'endpoint': ''}, {'endpoint': 'https://example.org/formResponse'}, {'endpoint': 'https://docs.google.com/forms/d/e/x/viewform'}):
+    def test_any_other_store_stops_the_build(self):
+        for cfg in ({}, {'store': ''}, {'store': 'apply'}, {'endpoint': 'https://docs.google.com/forms/d/e/x/formResponse'}):
             with self.assertRaises(AssertionError):
-                site_parts.apply_open(dict(filled(), **change))
-        cfg = filled()
-        cfg['fields']['church'] = ''
-        with self.assertRaises(AssertionError):
-            site_parts.apply_open(cfg)
-        cfg = filled()
-        cfg['fields']['church'] = cfg['fields']['name']
-        with self.assertRaises(AssertionError):
-            site_parts.apply_open(cfg)
-        cfg = filled()
-        del cfg['fields']['ref2']
-        with self.assertRaises(AssertionError):
-            site_parts.apply_open(cfg)
+                site_parts.apply_store(cfg)
+            with self.assertRaises(AssertionError):
+                page(cfg)
 
     def test_every_control_of_the_page_reaches_one_question_of_the_store(self):
         s = page()
@@ -339,7 +332,7 @@ class Languages(unittest.TestCase):
         said = re.findall(r"(?:mark\(c, |textContent = )'([^']+)'", script)
         self.assertGreaterEqual(len(said), 10)
         join = re.findall(r'href="\./apply/\?role=[a-z-]+">([^<]+)</a>', read('frontends', 'home', 'join.html'))
-        return w.found + said + join + ['Apply to volunteer', site_parts.APPLY_CLOSED] + Paths.door_words()
+        return w.found + said + join + ['Apply to volunteer'] + Paths.door_words()
 
     def test_every_string_has_all_five_languages(self):
         shown = self.shown()
@@ -374,7 +367,7 @@ class Languages(unittest.TestCase):
         self.assertEqual(ja['Apply to volunteer'], 'ボランティア応募フォーム')
         self.assertTrue(ja['Which role are you applying for?'].endswith('ますか。'))
         self.assertTrue(ja['Please answer this question.'].endswith('ください。'))
-        self.assertEqual(ja['Applications are not open yet. Nothing is sent from this page.'], '応募の受付は、まだ始まっていません。このページからは何も送信されません。')
+        self.assertNotIn('Applications are not open yet. Nothing is sent from this page.', ja)  # open since 2026-12-16
 
 
 class Paths(unittest.TestCase):
@@ -384,13 +377,13 @@ class Paths(unittest.TestCase):
     the resume as an internship"; "I'm down to give a word of recommendation"; "It's probably 4 weeks minimum, and then
     probably 5 hours a week minimum"; "Maybe we should say it's a volunteer internship". Decided on his board the same
     day, as working numbers he can change: the minimum time is by role (site_parts.JOIN_TERMS, "roles"), not one line
-    for everyone; the student door says in four plain lines what a volunteer internship is and is not; the short form
-    of the Join page is for general questions and contact; and the application page no longer says who else reads a
-    sample task."""
+    for everyone; the student door says in four plain lines what a volunteer internship is and is not; and the application
+    page no longer says who else reads a sample task. Since 2026-12-16 How to join on the Join page leads to the
+    application, and a general question goes to the Feedback button."""
     STUDENT_LINES = ('This is unpaid volunteer work.', 'Open Scripture Systems is a volunteer group, not a company.', 'You can stop at any time.',
                      'No job is offered at the end.')
     DEPENDS = 'The minimum depends on the role.'
-    FORM_LINE = 'This short form is for general questions and contact. To apply for a role, use one of the two ways to join at the top of this page.'
+    FORM_LINE = 'To join, send the application. You can start from one of the two ways to join at the top of this page, or here.'
     CUT = ('For the Japanese reviewer role, a native speaker of Japanese reads your sample task.',
            'For the Greek reviewer role, we do not have a Greek reader yet. Those applications wait until one joins.')
     KEPT = ('Please name two people who know you and are not your family. Ask them first. We tell you before we write to either of them.',
@@ -442,13 +435,13 @@ class Paths(unittest.TestCase):
             self.assertEqual(body.count('<a href="#roles">the roles below</a>: Japanese word link reviewer, Greek reviewer, designer, engineer or project owner.'), 1, slug)
         s = self.join()
         self.assertIn('<h2 id="roles">', s)
-        self.assertEqual(s.count('href="./apply/?path='), 2)
+        self.assertEqual(s.count('class="ows-btn" href="./apply/?path='), 2)  # the two doors (the Propose line links path=other in its text)
         # built from parts the design system has; the page brings no look of its own for them
         css = read('design', 'components.css')
         for cls in ('.ows-split {', '.ows-track {', '.ows-statement {'):
             self.assertIn(cls, css)
         own = re.search(r'<style>(.*?)</style>', read('frontends', 'home', 'join.html'), re.S).group(1)
-        self.assertEqual([r.strip() for r in re.findall(r'^([^/\s][^{]*)\{', own, re.M)], ['*', '.soon', 'html.owsja a.form-en, html:not(.owsja) a.form-ja'])
+        self.assertEqual([r.strip() for r in re.findall(r'^([^/\s][^{]*)\{', own, re.M)], ['*'])
 
     def test_each_door_says_its_time_and_the_student_door_what_can_be_listed(self):
         between, student = [d[3] for d in self.doors()]
@@ -504,7 +497,7 @@ class Paths(unittest.TestCase):
             self.assertNotIn(t['student_name'], source)
         self.assertIn('site_parts.join_terms(s)', read('scripts', 'build_site.py'))
         built = self.join()
-        self.assertNotIn('__', re.sub(r'__(FORM|SOCIAL)__', '', built))
+        self.assertNotIn('__', re.sub(r'__SOCIAL__', '', built))
         want = '<dl class="ows-defs">%s</dl>' % ''.join('<dt>%s</dt><dd>%s</dd>' % (r[1], m) for r, m in zip(t['roles'], said))
         for _, _, _, body in self.doors():  # each door: one short line, then the five roles with the minimum of each
             self.assertEqual(body.count('<p>%s</p>\n      %s\n' % (self.DEPENDS, want)), 1)
@@ -581,20 +574,31 @@ class Paths(unittest.TestCase):
         self.assertEqual(ja['The project lead reads each application.'], '応募は、代表者がすべて読みます。')
         self.assertTrue(ja[self.KEPT[0]].endswith('あなたにお知らせします。'))
 
-    def test_the_short_form_says_it_is_for_general_contact_and_points_to_the_doors(self):
+    def test_how_to_join_points_to_the_doors_and_the_application(self):
         s = self.join()
         panel = s[s.index('<h2 id="form">'):]
-        line = '<p>This short form is for general questions and contact. To apply for a role, use one of <a href="#paths">the two ways to join</a> at the top of this page.</p>'
+        line = '<p>To join, send the application. You can start from <a href="#paths">one of the two ways to join</a> at the top of this page, or here.</p>'
         self.assertEqual(s.count(line), 1)
-        self.assertLess(panel.index(line), panel.index('<p>Fill in a short form. It asks for:</p>'))  # the first thing the panel says
+        self.assertLess(panel.index(line), panel.index('<p>The application asks for:</p>'))  # the first thing the panel says
         self.assertEqual(norm(re.sub(r'<[^>]+>', '', line)), self.FORM_LINE)
         self.assertIn('<h2 id="paths">', s)
-        self.assertEqual(s.count('__FORM__'), 1)  # the short form itself stays as it is
+        start = '<dd>Choose one of the two ways to join at the top of this page. Each one opens the application. For a general question, use the Feedback button in the corner of the page.</dd>'  # a dd is translated as one string, so it has no link
+        self.assertEqual(s.count(start), 1)
+        propose = s[s.index('<h2 id="propose">'):s.index('<h2 id="decides">')]
+        self.assertIn('<a href="./apply/?path=other&amp;role=other">send the application</a>', propose)
+        for words in ('short form', 'form below', 'form at the bottom', 'when the form asks', 'Google Form page'):
+            self.assertNotIn(words, s, words)
+        dd = start[4:start.index('</dd>')]
         for code in CODES:
-            got = site_parts.strings(code)['blocks'].get(self.FORM_LINE)
+            d = site_parts.strings(code)
+            got = d['blocks'].get(self.FORM_LINE)
             self.assertTrue(got and got.count('<1>') == 1 and got.count('</1>') == 1, code)
             self.assertIsNone(DASH.search(got), code)
-        self.assertTrue(site_parts.strings('ja')['blocks'][self.FORM_LINE].endswith('お願いします。'))
+            got = d['text'].get(dd)
+            self.assertTrue(got and '<' not in got, code)
+            self.assertIsNone(DASH.search(got), code)
+        self.assertTrue(site_parts.strings('ja')['blocks'][self.FORM_LINE].endswith('始められます。'))
+        self.assertIn('「ご意見」ボタン', site_parts.strings('ja')['text'][dd])
 
     def test_the_application_asks_the_path_first_and_takes_it_from_the_link(self):
         s = page()
@@ -623,23 +627,24 @@ class Paths(unittest.TestCase):
         self.assertEqual(s.count('There is no minimum.'), 1)
         self.assertIn("'Please write a number.'", s)
 
-    def test_the_application_is_still_closed(self):
-        cfg = json.loads(read('frontends', 'apply.json'))
-        self.assertEqual(cfg['endpoint'], '')
-        self.assertFalse(any(cfg['fields'].values()))
+    def test_the_application_is_open(self):
         s = page()
-        self.assertRegex(s, r'<button[^>]* id="ap-send"[^>]* disabled')
-        self.assertIn(site_parts.APPLY_CLOSED, s)
-        self.assertIn('"endpoint": ""', s)
+        self.assertNotRegex(s, r'<button[^>]* id="ap-send"[^>]* disabled')
+        self.assertNotIn('"endpoint": ""', s)
+        self.assertFalse(hasattr(site_parts, 'APPLY_CLOSED'))
 
-    def test_the_new_questions_are_the_last_keys_of_the_store(self):
-        new = ['path', 'student_school', 'student_weeks', 'student_hours', 'student_written', 'between_length', 'between_hours']
-        self.assertEqual(list(site_parts.APPLY_FIELDS[-7:]), new)
-        self.assertEqual(site_parts.APPLY_FIELDS[43], 'page_lang')  # the first 44 did not move
+    def test_the_note_lists_the_answers_in_the_order_of_the_page(self):
+        s = page()
+        made = {'agree': 'agreements', 'website': None}
+        made.update({'link%d_why' % i: 'link%d' % i for i in range(1, 6)})
+        made.update({'ref%d_%s' % (i, part): 'ref%d' % i for i in (1, 2) for part in ('name', 'relation', 'email')})
+        seen = []
+        for n in re.findall(r'<(?:input|select|textarea)\b[^>]*\bname="(\w+)"', s):
+            k = made.get(n, n)
+            if k and k not in seen:
+                seen.append(k)
+        self.assertEqual(seen + ['page_lang'], list(site_parts.APPLY_FIELDS))
         self.assertEqual(len(site_parts.APPLY_FIELDS), 51)
-        cfg = json.loads(read('frontends', 'apply.json'))
-        self.assertEqual(list(cfg['fields'])[-7:], new)
-        self.assertEqual(list(cfg['fields'])[:44], list(site_parts.APPLY_FIELDS[:44]))
 
     def test_every_string_of_the_doors_has_all_five_languages(self):
         words = self.door_words()

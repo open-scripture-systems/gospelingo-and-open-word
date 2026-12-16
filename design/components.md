@@ -143,7 +143,7 @@ the ring logo, "just the top half of it is like Earth, slowly rotating", and "re
   with ink under a pointer.
 - One `ows-btn-main` per section at most: the one action of that section. A link that goes somewhere is an `<a>`; an
   action on the page is a `<button>`.
-- A button says what happens ("Open Gospelingo", "Go to the form"). No arrow after the words, no "Label: explanation".
+- A button says what happens ("Open Gospelingo", "Start the application"). No arrow after the words, no "Label: explanation".
 - Disabled: the `disabled` attribute (or `aria-disabled="true"` on a link), and say why nearby.
 - Group buttons in `<div class="ows-row">`.
 - Size: a button is drawn `--ctl` high (44, and 36 on phones up to 600 pixels) with `--ctl-pad` at its sides; its touch
@@ -244,7 +244,7 @@ column on phones.
 ## Panel
 
 ```html
-<div class="ows-panel"><p>Fill in a short form.</p> ...the one main button... </div>
+<div class="ows-panel"><p>To join, send the application.</p> ...the one main button... </div>
 ```
 
 The one block of a page a reader acts in (the form of Join us): a sheet with the signal color as a rule above it. At

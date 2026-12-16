@@ -1,5 +1,0 @@
-{
- "_readme": "The addresses of the two volunteer forms that the Join us page links to (Google Forms, one in English and one in Japanese; both write to one response spreadsheet). The page shows the English one in English and the Japanese one in Japanese. Leave both empty to make the page say the form is not open yet.",
- "form_en": "https://docs.google.com/forms/d/e/1FAIpQLSf52r7citdtoPoRtBs5vKU_OrZ7XtJNQDcZ__LCuvwaN5WnxQ/viewform",
- "form_ja": "https://docs.google.com/forms/d/e/1FAIpQLSe2xhFhxT2UH-jmv3sgpMRBjdDpCCQ-AxhNBhPPzuQfW03WDA/viewform"
-}

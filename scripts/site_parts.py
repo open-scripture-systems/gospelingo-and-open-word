@@ -392,23 +392,18 @@ def links():
         return json.load(f)
 
 
-def join_form():
-    """The addresses of the two volunteer forms on the Join us page (frontends/join.json): (English, Japanese). Empty until approved."""
-    with open(os.path.join(F, 'join.json'), encoding='utf8') as f:
-        j = json.load(f)
-    return j['form_en'], j['form_ja']
-
-
 def feedback_config():
     with open(os.path.join(F, 'feedback.json'), encoding='utf8') as f:
         return json.load(f)
 
 
 # ---------- The volunteer application page (frontends/home/join-apply.html, served at /join/apply/) ----------
-# One answer for each question of the store, in the order of the page. frontends/apply.json gives each its entry id in
-# the Google Form; the page script (answers()) fills the same names. tests/test_join_apply.py holds the three together.
+# One answer for each question of the application, in the order of the page. The page script (answers()) fills the
+# same names, and the page sends them packed into one note to the Feedback store (frontends/apply.json says which store),
+# one line "<name>: <answer>" for each answer given, in this order. tests/test_join_apply.py holds the two together.
 APPLY_FIELDS = (
-    'name', 'email', 'country', 'profile',                                    # 1. You
+    'path', 'student_school', 'student_weeks', 'student_hours', 'student_written', 'between_length', 'between_hours',  # 1. You: the path first
+    'name', 'email', 'country', 'profile',
     'role', 'role_other', 'heard',                                            # 2. Role
     'church', 'faith', 'faith_question',                                      # 3. Faith and church
     'experience', 'work_links', 'portfolio', 'code',                          # 4. Experience
@@ -418,9 +413,8 @@ APPLY_FIELDS = (
     'time', 'start', 'ref1', 'ref2',                                          # 7. Time and references
     'agreements', 'anything_else',                                            # 8. Agreements
     'page_lang',                                                              # the language the page was read in
-    # added 2026-12-16, after the first 44, so that no earlier question moves: the path a person comes by (asked first on the page)
-    'path', 'student_school', 'student_weeks', 'student_hours', 'student_written', 'between_length', 'between_hours',
 )
+APPLY_PAGE = 'join/apply'  # the page name each application carries in the store, as the Feedback button carries its page's
 # The two doors of the Join page (between jobs, student) and the same question on the application page. The minimum
 # time of each role and the name of the student door are written here and nowhere else: both pages hold only the marks
 # below, and each strings file reads the numbers back with a pattern. To change a minimum, change it in "roles". To
@@ -470,28 +464,27 @@ def join_terms(s):
     s = s.replace('__STUDENT_NAME__', html.escape(JOIN_TERMS['student_name']))
     s = s.replace('var MIN = __ROLE_MINIMUMS__;', 'var MIN = %s;' % role_minimums_data())
     return s.replace('__ROLE_MINIMUMS__', role_minimums())
-APPLY_CLOSED = 'Applications are not open yet. Nothing is sent from this page.'
 
 
 def apply_config():
-    """Where the application page sends its answers (frontends/apply.json): a Google Form's formResponse address and the
-    entry id of each question. Both empty until the form exists."""
+    """Which store the application page sends to (frontends/apply.json). "store": "feedback" is the only one: the store
+    of the Feedback button (frontends/feedback.json), each application packed into one note."""
     with open(os.path.join(F, 'apply.json'), encoding='utf8') as f:
         return json.load(f)
 
 
-def apply_open(cfg):
-    """True when the store is connected. A file filled in halfway stops the build: an answer with no entry id would be
-    dropped without anyone seeing it, because the browser is told nothing back (no-cors, as for the Feedback button)."""
-    fields = cfg.get('fields', {})
-    assert sorted(fields) == sorted(APPLY_FIELDS), 'frontends/apply.json: fields must be exactly site_parts.APPLY_FIELDS'
-    if not cfg.get('endpoint') and not any(fields.values()):
-        return False
-    assert re.match(r'^https://docs\.google\.com/forms/d/e/[\w-]+/formResponse$', cfg.get('endpoint', '')), 'frontends/apply.json: endpoint is not a Google Form formResponse address'
-    missing = [k for k in APPLY_FIELDS if not re.match(r'^entry\.\d+$', fields[k])]
-    assert not missing, 'frontends/apply.json: no entry id for %s' % missing
-    assert len(set(fields.values())) == len(fields), 'frontends/apply.json: one entry id is used twice'
-    return True
+def apply_store(cfg=None):
+    """Where the page posts and the four questions of the store it fills. Anything else stops the build: an answer sent
+    to a wrong address would be lost without anyone seeing it, because the browser is told nothing back (no-cors, as for
+    the Feedback button)."""
+    cfg = apply_config() if cfg is None else cfg
+    assert cfg.get('store') == 'feedback', 'frontends/apply.json: "store" must be "feedback"'
+    fb = feedback_config()
+    assert re.match(r'^https://docs\.google\.com/forms/d/e/[\w-]+/formResponse$', fb.get('endpoint', '')), 'frontends/feedback.json: endpoint is not a Google Form formResponse address'
+    fields = fb.get('fields', {})
+    assert sorted(fields) == ['contact', 'lang', 'message', 'page'], 'frontends/feedback.json: fields must be message, page, lang and contact'
+    assert all(re.match(r'^entry\.\d+$', v) for v in fields.values()) and len(set(fields.values())) == 4, 'frontends/feedback.json: entry ids'
+    return {'endpoint': fb['endpoint'], 'fields': fields, 'page': APPLY_PAGE, 'order': list(APPLY_FIELDS)}
 
 
 def join_parts():
@@ -517,8 +510,7 @@ def apply_samples():
 def apply_page(s, cfg=None, kougo=True):
     """The application page with its parts filled in. `kougo` False (a build without that text, --ja bungo) leaves the
     Japanese reviewer's sample out, verse and links."""
-    cfg = apply_config() if cfg is None else cfg
-    is_open = apply_open(cfg)
+    conf = apply_store(cfg)
     faith, safety = join_parts()
     d, e = apply_samples(), html.escape
     credit = '<p class="ows-note-small"><a href="../../sources/">Every source and its licence</a></p>'
@@ -554,9 +546,7 @@ def apply_page(s, cfg=None, kougo=True):
              '      <textarea class="ows-input" id="ap-greek" name="greek_suggestion" maxlength="4000" required></textarea></div>\n'
              '    <p class="ows-note-small">Greek text: SBLGNT, CC BY 4.0. Japanese text: the Freedom Bible from eBible.org, public domain, a draft translation.</p>\n    '
              % (e(v['greek']), e(v['ref']), e(v['ja']), e(v['ref'])) + credit + '\n  </div>')
-    button = '<p class="ows-row"><button type="submit" class="ows-btn ows-btn-main" id="ap-send"%s>Send my application</button></p>'
-    submit = button % '' if is_open else ('<p class="soon" id="ap-closed">%s</p>\n    ' % APPLY_CLOSED + button % ' disabled aria-describedby="ap-closed"')
-    conf = {'endpoint': cfg['endpoint'], 'fields': cfg['fields']} if is_open else {'endpoint': '', 'fields': {}}
+    submit = '<p class="ows-row"><button type="submit" class="ows-btn ows-btn-main" id="ap-send">Send my application</button></p>'
     s = join_terms(s)
     for mark, part in (('__SAFETY__', safety), ('__FAITH__', faith), ('__SAMPLE_LINKS__', links), ('__SAMPLE_VERSE__', verse), ('__SUBMIT__', submit),
                        ('__APPLY_CONF__', json.dumps(conf, ensure_ascii=False).replace('</', '<\\/'))):

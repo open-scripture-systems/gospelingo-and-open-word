@@ -46,7 +46,7 @@ class SiteTests(unittest.TestCase):
         self.assertIn('<a class="ows-btn ows-btn-main" href="./join/">Join us</a><a class="ows-go" href="#glance">See what we are building</a>', body)
         self.assertLess(body.index('href="#glance"'), body.index('id="glance"'))  # the choice comes first
         self.assertEqual(body.count('<li class="ows-product">'), 2)  # two beta products only
-        self.assertEqual(body.count('class="ows-btn ows-btn-main"'), 2)  # one main action: Join us at the top, the form on the signal band
+        self.assertEqual(body.count('class="ows-btn ows-btn-main"'), 2)  # one main action: Join us at the top, How to join on the signal band
         self.assertIn('id="projects"', body)
         for href in ('./learn/', './workspace/', './join/#form', './join/#propose', './join/#roles', './sources/'):
             self.assertIn('href="%s"' % href, body, href)
@@ -215,19 +215,33 @@ class SiteTests(unittest.TestCase):
         for part in ('id="roles"', 'id="decides"', 'id="faith"', 'id="form"', 'the final authority for faith and life',
                      "Apostles' Creed and the Nicene Creed"):
             self.assertIn(part, join)
-        import sys
-        sys.path.insert(0, os.path.join(ROOT, 'scripts'))
-        import site_parts
-        en, ja = site_parts.join_form()  # both empty until the forms are approved; then only Google Form addresses may go in
-        for form in (en, ja):
-            self.assertTrue(form == '' or form.startswith('https://docs.google.com/forms/') or form.startswith('https://forms.gle/'))
-        self.assertEqual('The form is not open yet' in join, not (en and ja))
-        if en and ja:  # one link per language, and the page shows the one that matches the language it is read in
-            self.assertNotEqual(en, ja)
-            # 2026-12-14 redesign: the form link is the design system's main button, not a page-only pill
-            self.assertIn('<a class="ows-btn ows-btn-main form-en" href="%s">Open the form</a>' % en, join)
-            self.assertIn('<a class="ows-btn ows-btn-main form-ja" lang="ja" href="%s">フォームを開く</a>' % ja, join)
-            self.assertIn('html.owsja a.form-en, html:not(.owsja) a.form-ja { display: none; }', join)
+        # 2026-12-16 (the group's owner: "Can we get rid of the Google form since we're just using the website form
+        # now? Can you get rid of the links?"): How to join is the application page's door; no Google Form page is linked
+        panel = join[join.index('<h2 id="form">How to join</h2>'):]
+        self.assertIn('<p class="ows-row"><a class="ows-btn ows-btn-main" href="./apply/">Start the application</a></p>', panel)
+        self.assertIn('<p>The application asks for:</p>', panel)
+        for gone in ('__FORM__', 'Open the form', 'フォームを開く', 'form-en', 'form-ja', 'short form'):
+            self.assertNotIn(gone, page('join'), gone)
+        self.assertFalse(os.path.exists(os.path.join(ROOT, 'frontends', 'join.json')))
+
+    def test_no_page_links_a_google_form_page(self):
+        """The answers of the application and of the Feedback button go to Google Forms used only as stores (formResponse,
+        posted by the page). No page sends a reader to a Google Form page itself (a viewform or forms.gle address)."""
+        src = []
+        for top in ('frontends/home', 'design'):
+            for name in os.listdir(os.path.join(ROOT, top)):
+                if name.endswith('.html') and name != 'updates.html':
+                    src.append(os.path.join(ROOT, top, name))
+        built = []
+        for d, _, files in os.walk(SITE):
+            if os.sep + 'data' in d:
+                continue
+            built += [os.path.join(d, f) for f in files if f.endswith('.html')]
+        self.assertGreater(len(built), 50)
+        page_url = re.compile(r'docs\.google\.com/forms/[^\s"\'<>]*/viewform|forms\.gle/')  # a comment may name the word (frontends/learn/common.js)
+        for path in src + built:
+            with open(path, encoding='utf8') as f:
+                self.assertIsNone(page_url.search(f.read()), path)
 
     def test_group_home_starts_with_the_statement_and_cards_say_what_they_are(self):
         home, shelf = page('read'), page('workshop')  # since 2026-12-07 the statement and the cards are on read/
@@ -311,11 +325,11 @@ class SiteTests(unittest.TestCase):
         self.assertEqual([stages[:5].index(x) for x in now[:half]], [stages[5:].index(x) for x in now[half:]])
         self.assertEqual(half, len(re.findall('data-language=', body)))
         # the warning for people at risk comes before the form, in both languages, and the form is only a Google Form
-        for warn, form in (('could put you or anyone else in danger', 'The form is a Google Form'), ('危険があるかもしれない場合', 'フォームは Google フォーム')):
+        for warn, form in (('could put you or anyone else in danger', 'Your answers go to a Google Form'), ('危険があるかもしれない場合', '回答は Google フォームに送られる')):
             self.assertLess(body.index(warn), body.index(form))
         join = page('join')
         self.assertLess(join.index('could put you or anyone else in danger'), join.index('id="form"'))
-        self.assertIn('href="../join/#propose"', body)
+        self.assertEqual(body.count('href="../join/apply/?path=other&amp;role=other"'), 2)  # the proposal goes in the application
         self.assertEqual(body.count('class="ows-en"'), body.count('class="ows-ja" lang="ja"'))
         self.assertIn('href="../languages/"', join)
         for word in ('Kentaro', 'Vadney', '賢太郎', 'Michael', 'Serena', 'Pakistan', 'パキスタン', 'partner', 'coming soon', 'mailto:', '\u2014', '\u2013'):
@@ -356,9 +370,9 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(sorted(packs), ['gospel-english-ja', 'gospel-spanish', 'template'])  # a new pack: the sentences above must change with it
         self.assertIn('いまあるレッスンは', body)
         self.assertEqual(body.count('class="ows-en"'), body.count('class="ows-ja" lang="ja"'))
-        # the warning for people at risk comes before the way to propose, in the words of the Join us page, where the link leads
-        self.assertEqual(body.count('href="../join/#propose"'), 2)
-        self.assertLess(body.index('危険があるかもしれない場合'), body.index('href="../join/#propose"'))
+        # the warning for people at risk comes before the way to propose, in the words of the Join us page
+        self.assertEqual(body.count('href="../join/apply/?path=other&amp;role=other"'), 2)  # the proposal goes in the application
+        self.assertLess(body.index('危険があるかもしれない場合'), body.index('href="../join/apply/'))
         plain = lambda t: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', t))
         warn = re.search(r'id="propose".*?<div class="ows-note"><p>(.*?)</p></div>', page('join'), re.S).group(1)
         self.assertIn(plain(warn), plain(body))
