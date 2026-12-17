@@ -1473,8 +1473,6 @@
   "a short sample task for your role": "役割ごとの短い課題",
   "the time you can give, and two people who know you": "使える時間と、あなたをよく知る方お二人",
   "Start the application": "応募を始める",
-  "Choose one of the two ways to join at the top of this page. Each one opens the application. If you know someone on our team in person, write who in the application. For a general question, use the Feedback button in the corner of the page.": "このページの上にある、参加の二つの道から一つを選んでください。どちらからも応募フォームが開きます。私たちのチームの誰かと直接知り合いなら、フォームにその方のお名前を書いてください。一般的なご質問は、ページの隅にある「ご意見」ボタンをお使いください。",
-  "We are a small volunteer group. If you know someone on our team in person and want to help, this page is for you. Start with the application and tell us who you know.": "私たちは小さなボランティアの集まりです。私たちのチームの誰かと直接知り合いで、力になりたいと思ってくださる方は、このページがそのための場所です。応募フォームから始めて、どなたをご存じか教えてください。",
   "If you do not know anyone yet, you are welcome too.": "まだ知り合いがいない方も、歓迎します。",
   "Someone who has served with us for a while and wants a long commitment can become the owner of a language and lead that language's project. That comes after you have served and want to continue.": "私たちと一緒にしばらく奉仕して、長く関わりたいと願う方は、ひとつの言語のオーナーとして、その言語のプロジェクトを導くことができます。それは、奉仕を重ねて、続けたいと思ってからのことです。",
   "how you heard about us, and who on our team you know in person, if anyone": "私たちを知ったきっかけと、チームに直接の知り合いがいれば、その方",
@@ -1498,7 +1496,9 @@
   "Word link verifier": "単語リンクの確認",
   "Join the Discord, read three short pages, say hello, and a leader welcomes you and gives you a first small task.": "Discordに参加して、短いページを三つ読み、あいさつをしてください。リーダーが歓迎して、最初の小さな仕事をお渡しします。",
   "Join the Discord": "Discordに参加する",
-  "Builders from FaithTech and Un-Dark are welcome to build with us.": "FaithTech と Un-Dark の開発者の方も、私たちと一緒に作ることを歓迎します。"
+  "Builders from FaithTech and Un-Dark are welcome to build with us.": "FaithTech と Un-Dark の開発者の方も、私たちと一緒に作ることを歓迎します。",
+  "We are a small volunteer group. If you know someone on our team in person and want to help, this page is for you. Join the Discord first. When you are ready to commit to a role, fill in the application.": "私たちは小さなボランティアの集まりです。私たちのチームの誰かと直接知り合いで、力になりたいと思ってくださる方は、このページがそのための場所です。まずDiscordに参加してください。役割に取り組む準備ができたら、応募フォームに記入してください。",
+  "When you are ready to commit to a role, choose one of the two ways to join at the top of this page. Each one opens the application. If you know someone on our team in person, write who in the application. For a general question, use the Feedback button in the corner of the page.": "役割に取り組む準備ができたら、このページの上にある、参加の二つの道から一つを選んでください。どちらからも応募フォームが開きます。私たちのチームの誰かと直接知り合いなら、フォームにその方のお名前を書いてください。一般的なご質問は、ページの隅にある「ご意見」ボタンをお使いください。"
  },
  "patterns": [
   [

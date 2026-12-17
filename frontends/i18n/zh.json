@@ -1612,8 +1612,6 @@
   "Start the application": "开始填写申请表",
   "Choose Something else as the role, and write your proposal under What would you like to do. Your answers go to a Google Form, so Google receives them. They are read privately by the project lead and are not published. Please do not write other people's names in it. A number is enough.": "请把角色选为“其他”，并在“你想做什么？”一栏写下你的提议。你的回答会发送到一份 Google 表单，所以 Google 会收到这些回答。回答只由项目负责人阅读，不会公开。请不要在里面写别人的名字。写个人数就够了。",
   "Choose Something else as the role, and write your proposal under What would you like to do. Your answers go to a Google Form, so Google receives them. They are read privately by the project lead and are not published. Please do not write other people's names in it.": "请把角色选为“其他”，并在“你想做什么？”一栏写下你的提议。你的回答会发送到一份 Google 表单，所以 Google 会收到这些回答。回答只由项目负责人阅读，不会公开。请不要在里面写别人的名字。",
-  "Choose one of the two ways to join at the top of this page. Each one opens the application. If you know someone on our team in person, write who in the application. For a general question, use the Feedback button in the corner of the page.": "请在本页上方的两种参与方式中选择一种。两种方式都会打开申请表。如果你亲自认识我们团队里的人，请在申请表里写下是谁。一般性的问题，请使用页面角落的“反馈”按钮。",
-  "We are a small volunteer group. If you know someone on our team in person and want to help, this page is for you. Start with the application and tell us who you know.": "我们是一个小小的志愿者团体。如果你亲自认识我们团队里的人，也想帮忙，这个页面就是为你准备的。请从申请表开始，告诉我们你认识谁。",
   "If you do not know anyone yet, you are welcome too.": "如果你还不认识任何人，也同样欢迎你。",
   "Someone who has served with us for a while and wants a long commitment can become the owner of a language and lead that language's project. That comes after you have served and want to continue.": "和我们一起服事了一段时间、愿意长期委身的人，可以成为一种语言的负责人，带领那种语言的项目。这要在你已经服事、并且愿意继续之后。",
   "how you heard about us, and who on our team you know in person, if anyone": "你是怎么知道我们的，以及你亲自认识的团队成员（如果有）",
@@ -1637,7 +1635,9 @@
   "Word link verifier": "词语链接核对",
   "Join the Discord, read three short pages, say hello, and a leader welcomes you and gives you a first small task.": "加入 Discord，阅读三个简短的页面，打个招呼，然后会有一位负责人欢迎你，并交给你第一个小任务。",
   "Join the Discord": "加入 Discord",
-  "Builders from FaithTech and Un-Dark are welcome to build with us.": "欢迎 FaithTech 和 Un-Dark 的开发者与我们一起建造。"
+  "Builders from FaithTech and Un-Dark are welcome to build with us.": "欢迎 FaithTech 和 Un-Dark 的开发者与我们一起建造。",
+  "We are a small volunteer group. If you know someone on our team in person and want to help, this page is for you. Join the Discord first. When you are ready to commit to a role, fill in the application.": "我们是一个小小的志愿者团体。如果你亲自认识我们团队里的人，也想帮忙，这个页面就是为你准备的。请先加入 Discord。当你准备好承担某个角色时，再填写申请表。",
+  "When you are ready to commit to a role, choose one of the two ways to join at the top of this page. Each one opens the application. If you know someone on our team in person, write who in the application. For a general question, use the Feedback button in the corner of the page.": "当你准备好承担某个角色时，请在本页上方的两种参与方式中选择一种。两种方式都会打开申请表。如果你亲自认识我们团队里的人，请在申请表里写下是谁。一般性的问题，请使用页面角落的“反馈”按钮。"
  },
  "patterns": [
   [
