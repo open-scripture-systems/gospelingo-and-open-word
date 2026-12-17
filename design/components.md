@@ -102,7 +102,57 @@ at `--fs-h2` under an ink rule, `h3` at `--fs-h3`, text at `--fs-body` (18). `.o
 The title of the home page is the sentence that says what the group is, at `--fs-statement` (up to 76 pixels), in at
 most 21 characters a line. One main button and one marker link under it. Only the home page has it.
 
-## Horizon (the home page)
+## Ring behind the statement (the home page)
+
+```html
+<section class="ows-band ows-hero ows-hero-ring">
+  <div class="ows-orbit" id="ows-orbit" data-ows-loop aria-hidden="true"><div class="ows-orbit-turn"></div></div>
+  <div class="ows-in">...the statement, the lede, Join us and the link down...</div>
+  <button type="button" class="ows-orbit-pause" data-ows-pause="#ows-orbit" aria-pressed="false" hidden>Pause the ring</button>
+</section>
+```
+
+Kentaro, 2026-12-16: "This half bridge circle thing is cool, but why does it have a whole page of itself? Can't you just
+put that in the background, kind of transparent, behind the catchphrase". The word ring of the page's language lies under
+the statement at 0.11 (0.12 on the dark theme): its top half shows like a bridge, the rest is cut by the band. The page
+sets `--ring-day` to its ring for each language (`html:lang()`, `html.owsja`), so a change of language needs no reload and
+only one ring downloads; the rings are `frontends/home/rings/ring-<lang>.svg`, made by `scripts/build_rings.py` with the
+logo's own builder (Greek, Hebrew and Aramaic in every ring, and the page's word for John 1:1). The ring is a CSS mask
+over one colour (`--brand` on paper, `--ink` on the dark paper), so it is never the page's largest paint, and the
+statement keeps more than 9 to 1 contrast over it. It turns once in `--motion-orbit` with its pause button (a kit loop,
+WCAG 2.2.2); on a phone the button has its own line under the links.
+
+## The wall (the home page)
+
+```html
+<section class="ows-wall" aria-labelledby="call" data-ows-wall><div class="ows-wall-stage">
+  <div class="ows-wall-ring" aria-hidden="true">...</div>
+  <div class="ows-wall-stream" aria-hidden="true" translate="no">...the ring's words, falling...</div>
+  <div class="ows-wall-bricks" aria-hidden="true" translate="no">...rows of .ows-brick, the word for "language"...</div>
+  <div class="ows-in ows-wall-call"><h2 class="ows-call" id="call"><span>First line.</span> ...</h2></div>
+</div></section>
+```
+
+Kentaro, 2026-12-16: "Jericho wall: where's the wall? The wall animation of breaking as you scroll down, of a bunch of
+words" and "The ring goes, and it pours through the wall of language. Language is separating, and it just changes
+colors". `scripts/home_wall.py` writes the ring, stream and bricks (with the sources of every word) in place of
+`__WALL__`; the call is the only text a reader or a screen reader gets, so every other part is `aria-hidden` and
+`translate="no"`.
+
+- **One number:** `--p` on `.ows-wall`, 0 to 1, how far its track has scrolled, written by the page with `OWS.onScroll`.
+  The stage derives `--dawn` (paper to deep navy, mixed in oklab) and `--c` (the call fading in, only once the navy is
+  almost full). Each brick has its side `--s`, `--a` (its distance from the middle), its turn `--r` and fall `--f`,
+  baked at build time, so every build and every screenshot is the same. Only transform, opacity and colour move.
+- **The track:** 280vh with a sticky stage of one screen, set in CSS under `(scripting: enabled)` and
+  `(prefers-reduced-motion: no-preference)`, so the page never grows after it opens.
+- **The still moment:** without scripts, or with less motion asked for, the wall is one screen at `--p: 0.56` on the
+  full navy with the call: broken open in the middle, nothing moving.
+- **The page's own word** in the stream is one span per language; the page shows the one that matches `<html lang>`.
+
+## Horizon (the gallery only since 2026-12-16)
+
+The home page no longer uses it (the ring went behind the statement and the wall took its place); it stays in
+`design/gallery.html` and in components.css for a page that wants a call over a rising ring.
 
 ```html
 <div class="ows-dawn" data-ows-dawn>

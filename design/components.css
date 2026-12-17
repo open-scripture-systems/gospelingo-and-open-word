@@ -445,7 +445,9 @@ html.owsja .ows-orbit-pause { font-family: var(--body), var(--ja-sans); }
   display: grid; place-items: center; background: color-mix(in oklab, var(--deep) calc(var(--dawn) * 100%), var(--paper)); }
 .ows-wall.ows-rise-in { animation: none; }
 .ows-wall:not(.is-live) .ows-wall-stage { --dawn: 1; --c: 1; }
-.ows-wall-bricks { --brick-ink: color-mix(in oklab, var(--on-deep) calc(var(--dawn) * 100%), var(--ink)); position: absolute; inset: 0;
+/* The bricks' ink flips in one step once the paper is past its middle tone (as the old horizon did at 0.55), so it never
+   fades to grey on grey. */
+.ows-wall-bricks { --night: clamp(0, (var(--dawn) - 0.5) * 1000, 1); --brick-ink: color-mix(in srgb, var(--on-deep) calc(var(--night) * 100%), var(--ink)); position: absolute; inset: 0;
   display: flex; flex-direction: column; justify-content: center; gap: var(--mortar); overflow: hidden; }
 .ows-wall-row { flex: 1 1 0; display: flex; justify-content: center; gap: var(--mortar); min-height: 0; }
 .ows-wall-row:nth-child(even) { transform: translateX(2.6em); }

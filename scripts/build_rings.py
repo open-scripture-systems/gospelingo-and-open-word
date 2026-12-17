@@ -5,9 +5,11 @@ Always have the Greek and Aramaic and the ancient languages, but also have the t
 Every ring keeps the three ancient words of the group's mark (Greek ΛΟΓΟΣ, Hebrew דבר, Aramaic ܡܠܬܐ in Syriac script)
 and adds the word that stands for λόγος in John 1:1 of an open Bible in the page's language:
   en  WORD    Berean Standard Bible (public domain), "In the beginning was the Word"
-  es  VERBO   Reina-Valera 1909 (public domain), "En el principio era el Verbo"
-  fr  PAROLE  Louis Segond 1910 (public domain), "Au commencement était la Parole"
-  zh  道      Chinese Union Version 1919 (public domain), "太初有道"
+  es  VERBO   Reina-Valera 1909 (on the sources page), and in the repo the eBible.org Spanish text of the learning app
+              (frontends/learn/pair-verses.json, Jhn.1.1: "En un principio era el Verbo")
+  fr  PAROLE  Louis Segond 1910 (public domain), "Au commencement était la Parole"; the repo has no French Bible, only
+              this line as the French of "In the beginning was the Word" in frontends/learn/ui-fr.json
+  zh  道      Chinese Union Version 1919 (on the sources page), "太初有道" (also in frontends/learn/ui-zh.json)
   ja  the group's own mark unchanged: 御言葉, みことば, コトバ (frontends/brand/README.md)
 
 Not a new drawing method: this reuses the logo's own builder (build_logo.py in the private planning repo,
