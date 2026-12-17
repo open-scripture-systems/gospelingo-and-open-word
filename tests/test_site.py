@@ -230,7 +230,7 @@ class SiteTests(unittest.TestCase):
         panel = join[join.index('<h2 id="form">How to join</h2>'):]
         self.assertIn('<p class="ows-row"><a class="ows-btn ows-btn-main" href="./apply/">Start the application</a></p>', panel)
         self.assertIn('<p>The application asks for:</p>', panel)
-        for gone in ('__FORM__', 'Open the form', 'フォームを開く', 'form-en', 'form-ja', 'short form'):
+        for gone in ('__FORM__', 'Open the form', 'フォームを開く', 'form-en', 'form-ja'):
             self.assertNotIn(gone, page('join'), gone)
         self.assertFalse(os.path.exists(os.path.join(ROOT, 'frontends', 'join.json')))
 

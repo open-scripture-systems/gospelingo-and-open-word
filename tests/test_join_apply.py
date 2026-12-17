@@ -23,6 +23,7 @@ import site_parts  # noqa: E402
 
 FOLDER = 'join/apply'
 SRC = os.path.join(ROOT, 'frontends', 'home', 'join-apply.html')
+NEW_LINE = 'Apply with the short form. We meet you in person or on a video call, and then invite you to our team space.'  # Kentaro, 2026-12-17: the Discord is out; meet first, then invite
 ROLES = ['language-reviewer', 'greek-reviewer', 'designer', 'engineer', 'project-owner', 'other']
 CODES = ('ja', 'es', 'zh', 'fr')
 DASH = re.compile('[%s%s]' % (chr(0x2014), chr(0x2013)))
@@ -106,7 +107,10 @@ class Registered(unittest.TestCase):
         self.assertEqual(sorted(set(r for r, _ in got)), sorted(ROLES))
         self.assertEqual(len(got), 7)
         self.assertEqual(len(set(w for _, w in got)), 7)  # each button says where it goes
-        self.assertEqual(join.count('ows-btn-main" href="./apply/"'), 1)  # How to join: the one main button to the application
+        self.assertEqual(join.count('ows-btn-main" href="./apply/"'), 1)
+        self.assertEqual(join.count('<a class="ows-btn" href="./apply/">Open the application</a>'), 1)  # near the top, under the new line
+        self.assertEqual(join.count(NEW_LINE), 2)  # near the top and in How to start
+        self.assertNotIn('discord', join.lower())  # How to join: the one main button to the application
         self.assertNotIn('__FORM__', join)
         self.assertLess(join.index('<h2 id="form">'), join.index('ows-btn-main" href="./apply/"'))
         self.assertIn('<a class="ows-btn ows-btn-main" href="#paths">See the two ways to join</a>', join)
@@ -255,7 +259,7 @@ class Form(unittest.TestCase):
         s = page()
         # the questions about the path ask a person for a number of weeks; they are held to their own test (Paths)
         s = s[:s.index('<div id="ap-path">')] + s[s.index('<p>We do not ask for your address'):]
-        text = re.sub(r'<[^>]+>', ' ', re.sub(r'<(script|style)>.*?</\1>', ' ', s[s.index('<div class="wrap">'):], flags=re.S))
+        text = re.sub(r'<[^>]+>', ' ', re.sub(r'<(script|style)>.*?</\1>', ' ', s[s.index('<div class="wrap">'):], flags=re.S)).replace(NEW_LINE, ' ')
         for word in (r'within \d', r'\bdays?\b', r'\bweeks\b', 'we will reply', 'get back to you', 'interview', r'\bcall\b', 'meeting', 'soon'):
             self.assertIsNone(re.search(word, text, re.I), word)
 
@@ -448,7 +452,7 @@ class Paths(unittest.TestCase):
 
     def test_the_doors_promise_nothing_else(self):
         s = self.join()
-        text = norm(re.sub(r'<[^>]+>', ' ', s[s.index('<div class="ows-statement">'):s.index('<h2 id="short">')]))
+        text = norm(re.sub(r'<[^>]+>', ' ', s[s.index('<div class="ows-statement">'):s.index('<h2 id="short">')])).replace(NEW_LINE, ' ')
         for word in (r'\bpa(?:y|id)\b(?<!unpaid)', 'salary', 'stipend', 'certificate', r'\bjob offer', 'hire', 'we will reply', 'get back to you', r'within \d', r'\bdays?\b',
                      'interview', r'\bcall\b', 'meeting', 'soon', r'20\d\d', 'Kentaro', 'guarantee'):
             self.assertIsNone(re.search(word, text, re.I), word)
@@ -582,7 +586,7 @@ class Paths(unittest.TestCase):
         propose = s[s.index('<h2 id="propose">'):s.index('<h2 id="decides">')]
         self.assertIn('<a href="./apply/?path=other&amp;role=other">send the application</a>', propose)
         for words in ('short form', 'form below', 'form at the bottom', 'when the form asks', 'Google Form page'):
-            self.assertNotIn(words, s, words)
+            self.assertNotIn(words, s.replace(NEW_LINE, ''), words)
         dd = start[4:start.index('</dd>')]
         for code in CODES:
             d = site_parts.strings(code)

@@ -1635,10 +1635,10 @@
   "Apply as a language reviewer": "Postuler comme relecteur de langue",
   "If you have built Bible software, led a translation project, or serve a church whose language has few Bible tools, your advice would help us build the right things.": "Si vous avez créé des logiciels bibliques, dirigé un projet de traduction ou servez dans une Église dont la langue a peu d'outils bibliques, vos conseils nous aideraient à construire ce qu'il faut.",
   "Language reviewer": "Relecteur de langue",
-  "Join the Discord, read three short pages, say hello, and a leader welcomes you and gives you a first small task.": "Rejoignez le Discord, lisez trois pages courtes, dites bonjour, et un responsable vous accueille et vous confie une première petite tâche.",
-  "Join the Discord": "Rejoindre le Discord",
+  "Apply with the short form. We meet you in person or on a video call, and then invite you to our team space.": "Postulez avec le court formulaire. Nous vous rencontrons en personne ou en visioconférence, puis nous vous invitons dans notre espace d'équipe.",
+  "Open the application": "Ouvrir le formulaire",
   "Builders from FaithTech and Un-Dark are welcome to build with us.": "Les bâtisseurs de FaithTech et d'Un-Dark sont les bienvenus pour construire avec nous.",
-  "We are a small volunteer group. If you know someone on our team in person and want to help, this page is for you. Join the Discord first. When you are ready to commit to a role, fill in the application.": "Nous sommes un petit groupe de bénévoles. Si vous connaissez en personne quelqu'un de notre équipe et voulez aider, cette page est pour vous. Rejoignez d'abord le Discord. Quand vous serez prêt à vous engager dans un rôle, remplissez la candidature.",
+  "We are a small volunteer group. If you know someone on our team in person and want to help, this page is for you.": "Nous sommes un petit groupe de bénévoles. Si vous connaissez en personne quelqu'un de notre équipe et voulez aider, cette page est pour vous.",
   "When you are ready to commit to a role, choose one of the two ways to join at the top of this page. Each one opens the application. If you know someone on our team in person, write who in the application. For a general question, use the Feedback button in the corner of the page.": "Quand vous serez prêt à vous engager dans un rôle, choisissez l'une des deux façons de participer, en haut de cette page. Chacune ouvre la candidature. Si vous connaissez en personne quelqu'un de notre équipe, écrivez qui dans la candidature. Pour une question générale, utilisez le bouton Commentaires dans le coin de la page."
  },
  "patterns": [
