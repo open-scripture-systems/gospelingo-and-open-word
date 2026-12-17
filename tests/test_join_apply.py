@@ -416,8 +416,8 @@ class Paths(unittest.TestCase):
 
     def test_the_goal_is_said_first_and_plainly(self):
         s = self.join()
-        self.assertIn('<p class="ows-statement-main">Our goal is revival in Japan.</p>', s)
-        self.assertIn('<p>To equip the churches in Japan, we have Open Word. To equip people to be missionaries in Japan, we have Gospelingo.</p>', s)
+        self.assertIn('<p class="ows-statement-main">Our goal is to bring people closer to Jesus.</p>', s)
+        self.assertIn('<p>We build open source scripture software in many languages. Study tools like Logos and lessons like Duolingo are mostly English only today. We are making them for the gospel, in more languages.</p>', s)
         self.assertEqual(s.count('class="ows-statement"'), 1)  # design/components.md, Statement box: one a page
         self.assertLess(s.index('<h1>'), s.index('class="ows-statement"'))
         self.assertLess(s.index('class="ows-statement"'), s.index('ows-btn'))  # before any button
@@ -432,7 +432,7 @@ class Paths(unittest.TestCase):
             self.assertEqual(re.findall(r'<a class="ows-btn" href="([^"]+)">([^<]+)</a>', body), [('./apply/?path=' + want, words)])
             self.assertEqual(len(re.findall(r'<(p|li)>This is unpaid volunteer work\.</\1>', body)), 1, slug)  # said once in each door
             self.assertEqual(body.count('unpaid'), 1, slug)
-            self.assertEqual(body.count('<a href="#roles">the roles below</a>: Japanese word link reviewer, Greek reviewer, designer, engineer or project owner.'), 1, slug)
+            self.assertEqual(body.count('<a href="#roles">the roles below</a>: word link verifier (multi-language), Greek reviewer, designer, engineer or project owner.'), 1, slug)
         s = self.join()
         self.assertIn('<h2 id="roles">', s)
         self.assertEqual(s.count('class="ows-btn" href="./apply/?path='), 2)  # the two doors (the Propose line links path=other in its text)
@@ -479,7 +479,7 @@ class Paths(unittest.TestCase):
         self.assertEqual(sorted(t), ['roles', 'student_name'])
         # the working numbers of 2026-12-16: weeks and hours a week, each from and to; none for the project owner
         self.assertEqual(t['roles'], (
-            ('japanese-reviewer', 'Japanese word link reviewer', (4, 4), (2, 2)),
+            ('japanese-reviewer', 'Word link verifier (multi-language)', (4, 4), (2, 2)),
             ('greek-reviewer', 'Greek reviewer', (8, 8), (2, 3)),
             ('designer', 'Designer', (8, 8), (5, 5)),
             ('engineer', 'Engineer', (8, 12), (8, 10)),
@@ -649,7 +649,7 @@ class Paths(unittest.TestCase):
     def test_every_string_of_the_doors_has_all_five_languages(self):
         words = self.door_words()
         self.assertGreaterEqual(len(words), 40)
-        for want in self.STUDENT_LINES + (self.DEPENDS, site_parts.JOIN_AGREED, '8 to 12 weeks, at 8 to 10 hours a week', 'Japanese word link reviewer', 'Project owner'):
+        for want in self.STUDENT_LINES + (self.DEPENDS, site_parts.JOIN_AGREED, '8 to 12 weeks, at 8 to 10 hours a week', 'Word link verifier (multi-language)', 'Project owner'):
             self.assertIn(want, words)
         self.assertEqual(len([w for w in words if isinstance(w, tuple)]), 2)
         for code in CODES:
@@ -666,7 +666,7 @@ class Paths(unittest.TestCase):
 
     def test_the_japanese_of_the_doors(self):
         ja = site_parts.strings('ja')
-        self.assertEqual(ja['text']['Our goal is revival in Japan.'], '私たちの目標は、日本のリバイバルです。')
+        self.assertEqual(ja['text']['Our goal is to bring people closer to Jesus.'], '私たちの目標は、人々をイエス様にもっと近づけることです。')
         self.assertEqual(ja['text']['Volunteer internship'], 'ボランティア・インターン')
         self.assertTrue(ja['text']['Which describes you?'].endswith('ですか。'))
         for v in list(ja['text'].values()) + list(ja['blocks'].values()):

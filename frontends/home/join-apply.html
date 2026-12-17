@@ -78,7 +78,7 @@
   <fieldset class="ows-field">
     <legend>Which role are you applying for?</legend>
     <div class="ows-checks">
-      <label class="ows-check"><input type="radio" name="role" value="japanese-reviewer" required> Japanese reviewer</label>
+      <label class="ows-check"><input type="radio" name="role" value="japanese-reviewer" required> Word link verifier</label>
       <label class="ows-check"><input type="radio" name="role" value="greek-reviewer" required> Greek reviewer</label>
       <label class="ows-check"><input type="radio" name="role" value="designer" required> Designer</label>
       <label class="ows-check"><input type="radio" name="role" value="engineer" required> Engineer</label>
@@ -365,7 +365,6 @@
         var got = picked(c.name), r = role();
         if (c.name === 'languages') {
           if (!got.length) bad.push(mark(c, 'Please choose at least one language.') || c);
-          else if (r === 'japanese-reviewer' && got.indexOf('ja') < 0) bad.push(mark(c, 'This role needs Japanese.') || c);
           else if (r === 'greek-reviewer' && (got.indexOf('ja') < 0 || got.indexOf('grc') < 0)) bad.push(mark(c, 'This role needs New Testament Greek and Japanese.') || c);
         } else if (c.required && !got.length) bad.push(mark(c, 'Please answer this question.') || c);
         return;

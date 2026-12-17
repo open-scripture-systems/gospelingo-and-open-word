@@ -416,7 +416,7 @@ APPLY_PAGE = 'join/apply'  # the page name each application carries in the store
 JOIN_TERMS = {
     'student_name': 'Volunteer internship',
     'roles': (
-        ('japanese-reviewer', 'Japanese word link reviewer', (4, 4), (2, 2)),
+        ('japanese-reviewer', 'Word link verifier (multi-language)', (4, 4), (2, 2)),
         ('greek-reviewer', 'Greek reviewer', (8, 8), (2, 3)),
         ('designer', 'Designer', (8, 8), (5, 5)),
         ('engineer', 'Engineer', (8, 12), (8, 10)),
