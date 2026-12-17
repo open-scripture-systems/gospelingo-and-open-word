@@ -1,18 +1,24 @@
-// The progress store for the optional Sign in with YouVersion (frontends/yv/sync.js). Not deployed yet.
+// The progress store for the optional Sign in with YouVersion (frontends/yv/sync.js).
 //
-// One record per YouVersion user, keyed by the id_token's `sub`: the reader's own progress and settings from local
+// One record per YouVersion user, keyed by the id_token's `yvp_id` (YouVersion's stable user id; `sub` holds the same value): the reader's own progress and settings from local
 // storage (sync.js SYNC_KEYS), never Bible text, never a name or email (the sign-in asks for the openid scope only).
 // Every request carries the reader's id_token; it is checked here the same way as in the browser (RS256 against the
 // published JWKS, issuer, audience = the app key, expiry). GET reads the record, PUT replaces it, DELETE removes it.
 //
-// Cloudflare Workers KV free tier: 100,000 reads and 1,000 writes a day. sync.js writes only when something changed.
-// Environment: APP_KEY (the YouVersion app key, set with `wrangler secret put APP_KEY`, never committed) and the KV
-// binding STATE. See wrangler.toml.example.
+// Store: Cloudflare D1, free tier 5 million rows read, 100,000 rows written a day and 5 GB in all; Workers free tier
+// 100,000 requests a day (developers.cloudflare.com d1/platform/pricing and workers/platform/pricing, read
+// 2026-12-16). D1 rather than KV because KV's free tier allows 1,000 writes a day, and sync.js writes once per page
+// hide with a change. One row per reader, so a save is one row written and a load one row read.
+// Environment: APP_KEY (the YouVersion app key, set with `wrangler secret put APP_KEY`, never committed) and the D1
+// binding DB with the table from schema.sql. See wrangler.toml.example.
 
 const ISSUER = 'https://api.youversion.com/auth/token';
 const JWKS_URL = 'https://api.youversion.com/.well-known/jwks.json';
 const ORIGINS = ['https://open-scripture-systems.github.io'];
 const MAX_BYTES = 200000;
+// The local storage keys sync.js saves (its SYNC_KEYS); anything else is refused, so the store holds only what the
+// sign-in page lists as saved.
+const KEYS = ['ows-learn', 'ows-lang', 'ows-text', 'ww-state', 'reader-opts', 'reader-at', 'pw-psg', 'pc-psg'];
 
 let jwks = null, jwksAt = 0;
 
@@ -48,7 +54,7 @@ export async function verify(jwt, appKey) {
   if (claims.iss !== ISSUER) throw new Error('issuer');
   if (!aud.includes(appKey)) throw new Error('audience');
   if (!(claims.exp > Date.now() / 1000 - 60)) throw new Error('expired');
-  if (!claims.sub) throw new Error('sub');
+  if (!(claims.yvp_id || claims.sub)) throw new Error('sub');
   return claims;
 }
 
@@ -72,21 +78,25 @@ export default {
     let claims;
     try { claims = await verify((req.headers.get('Authorization') || '').replace(/^Bearer /, ''), env.APP_KEY); }
     catch (e) { return say(401, { error: 'sign in again' }); }
-    const id = 'u:' + claims.sub;
+    const id = String(claims.yvp_id || claims.sub);
     if (req.method === 'GET') {
-      const v = await env.STATE.get(id);
-      return v ? new Response(v, { headers: { ...h, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }) : say(404, { error: 'none' });
+      const row = await env.DB.prepare('SELECT body FROM state WHERE id = ?').bind(id).first();
+      return row ? new Response(row.body, { headers: { ...h, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }) : say(404, { error: 'none' });
     }
     if (req.method === 'PUT') {
       const body = await req.text();
       if (body.length > MAX_BYTES) return say(413, { error: 'too large' });
       let data; try { data = JSON.parse(body); } catch (e) { return say(400, { error: 'json' }); }
       if (!data || typeof data.keys !== 'object') return say(400, { error: 'keys' });
-      for (const [k, v] of Object.entries(data.keys)) if (typeof k !== 'string' || typeof v !== 'string') return say(400, { error: 'strings only' });
-      await env.STATE.put(id, JSON.stringify({ v: 1, keys: data.keys, at: new Date().toISOString() }));
+      for (const [k, v] of Object.entries(data.keys)) {
+        if (typeof v !== 'string') return say(400, { error: 'strings only' });
+        if (!KEYS.includes(k)) return say(400, { error: 'unknown key' });  // only what the sign-in page lists as saved
+      }
+      await env.DB.prepare('INSERT INTO state (id, body, at) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET body = excluded.body, at = excluded.at')
+        .bind(id, JSON.stringify({ v: 1, keys: data.keys, at: new Date().toISOString() }), Date.now()).run();
       return say(204);
     }
-    if (req.method === 'DELETE') { await env.STATE.delete(id); return say(204); }
+    if (req.method === 'DELETE') { await env.DB.prepare('DELETE FROM state WHERE id = ?').bind(id).run(); return say(204); }
     return say(405, { error: 'method' });
   },
 };
