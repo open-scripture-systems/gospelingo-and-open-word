@@ -567,15 +567,11 @@ html.owsja .ows-il-w .e, html.owsja .ows-il-out { font-family: var(--body), var(
 
 /* ---- Find us: the other site's own mark and its name. Each mark is black on the light theme and white on the dark
         one (--other-mark), which is what both owners ask for; never tinted, stretched or joined to another drawing.
-        GitHub's is the current mark (Octicons mark-github-24). LinkedIn's [in] is LinkedIn's own file from its download
-        page (frontends/brand/linkedin, terms accepted by the group's owner 2026-12-10), black or white by theme, never
-        redrawn: 21 pixels tall, the minimum LinkedIn names, with one [in] width of clear space before its name. ---- */
+        GitHub's is the current mark (Octicons mark-github-24). ---- */
 .ows-social { list-style: none; padding: 0; margin: var(--sp-4) 0 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .ows-social .ows-btn, .ows-page .wrap .ows-social a.ows-btn { color: var(--ink); gap: var(--sp-2); }
 .ows-social .ows-btn:hover, .ows-page .wrap .ows-social a.ows-btn:hover { background: var(--accent-soft); color: var(--ink); }
 .ows-ic { display: block; flex: none; color: var(--other-mark); }
-.ows-li { display: block; flex: none; margin-inline-end: calc(23px - var(--sp-2)); }
-.ows-li img { display: block; height: 21px; width: auto; }
 /* ---- Draft line of a language (2026-12-14) ---- */
 /* One line under the header of every page read in a language whose speakers have not yet reviewed the site's text
    (site_parts.DRAFT_LANGS): the Draft label, one sentence, and a link that opens the Feedback panel so a reader can

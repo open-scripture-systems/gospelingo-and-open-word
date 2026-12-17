@@ -24,6 +24,15 @@ def no_example(s):
     return re.sub(r'<p>[^<]*<a href="https://acts2\.network/way-of-life">[^<]*</a>[^<]*</p>', '', s)
 
 class SiteTests(unittest.TestCase):
+    def test_no_built_page_links_to_linkedin(self):
+        # Kentaro, 2026-12-17: "we are no longer doing linkedin"
+        for dirpath, _, names in os.walk(SITE):
+            for n in names:
+                if n.endswith(('.html', '.xml', '.json', '.txt', '.webmanifest')):
+                    with open(os.path.join(dirpath, n), encoding='utf8', errors='ignore') as f:
+                        self.assertNotIn('linkedin.com', f.read(), os.path.join(dirpath, n))
+        self.assertFalse(os.path.exists(os.path.join(SITE, 'brand', 'linkedin')))
+
     def test_home_says_free_and_open_before_the_tools(self):
         s = page('workshop')
         # 2026-12-14: Open Word is the study space; the single tools left this page for tools/
@@ -64,13 +73,11 @@ class SiteTests(unittest.TestCase):
         for s in (body, read):  # the groups we work beside, and where else to find us
             self.assertIn('<a href="https://faithtech.com">FaithTech</a> and <a href="https://un-dark.io/">Un-dark</a>', s)  # Kentaro, 2026-12-07: "keep Undark on the site"
             # the other sites' own marks, each with its name as text and a name for screen readers
-            self.assertIn('href="https://www.linkedin.com/company/open-scripture-systems/" aria-label="Open Scripture Systems on LinkedIn"><picture class="ows-li"', s)
-            self.assertIn('brand/linkedin/InBug-Black.png" width="840" height="779"', s)  # LinkedIn's own file, not a drawing
             self.assertIn('href="https://github.com/open-scripture-systems" aria-label="Open Scripture Systems on GitHub"><svg class="ows-ic"', s)
-            self.assertIn('<span>LinkedIn</span>', s)
+            self.assertNotIn('linkedin.com', s)  # Kentaro, 2026-12-17: "we are no longer doing linkedin"
             self.assertIn('<span>GitHub</span>', s)
         for folder in ('join', 'workshop', 'reader', 'sources'):  # and in the footer of every page
-            self.assertIn('aria-label="Open Scripture Systems on LinkedIn"', page(folder).split('<footer', 1)[1], folder)
+            self.assertIn('aria-label="Open Scripture Systems on GitHub"', page(folder).split('<footer', 1)[1], folder)
         self.assertIn('href="../#glance"', read)
         seen = re.sub(r'<svg.*?</svg>|<script.*?</script>|<ol class="ows-il-words".*?</ol>', ' ', body, flags=re.S)  # what a visitor reads, without the verse's words
         # nor the wall's: its ring, stream and bricks are a drawing made of words (aria-hidden, scripts/home_wall.py)

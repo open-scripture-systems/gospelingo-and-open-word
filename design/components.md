@@ -679,11 +679,8 @@ content". Since the 2026-12-14 redesign these parts carry that on the home page;
 - **Product** (`ows-products`, above): each of the two beta products with a real picture of its screen.
 - **One verse to try** (`ows-il`, above): the tools shown by using them, not by describing them.
 - **Find us** (`ows-social`, built by `site_parts.social`): a list of buttons, each the other site's own mark
-  (`aria-hidden`) and its name as text, with an `aria-label` that says whose page opens. The marks are LinkedIn's and
-  GitHub's, black on the light theme and white on the dark one, never tinted or altered, and smaller than our own ring.
-  GitHub's is drawn inline (`ows-ic`, `--other-mark`). LinkedIn's is LinkedIn's own file from its download page
-  (`ows-li`, `frontends/brand/linkedin`, a `<picture>` that swaps InBug-Black for InBug-White in dark mode), 21 pixels
-  tall (LinkedIn's minimum on screen) with one [in] width of clear space before its name. A mark is never shown without its name beside it or an accessible name.
+  (`aria-hidden`) and its name as text, with an `aria-label` that says whose page opens. The mark is GitHub's, black on the light theme and white on the dark one, never tinted or altered, and smaller than our own ring.
+  It is drawn inline (`ows-ic`, `--other-mark`). The site does not link to LinkedIn (Kentaro, 2026-12-17: "we are no longer doing linkedin"). A mark is never shown without its name beside it or an accessible name.
 
 The two-product list with letter marks (`ows-duo`), the path of small drawings (`ows-path`, `ows-pic`) and the icon
 tiles of the older home page are gone; do not bring them back. Words that explain stay one step away (`ows-more`, or

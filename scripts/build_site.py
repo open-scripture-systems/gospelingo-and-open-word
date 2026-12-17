@@ -646,7 +646,7 @@ def main():
         else:  # Join us: its How to join panel links the application page (/join/apply/)
             s = site_parts.join_terms(s)  # the minimums of the two doors and the name of the student door (site_parts.JOIN_TERMS)
         home = '../' * (folder.count('/') + 1) if folder else './'  # the Lab's project pages are two folders down
-        s = s.replace('__SOCIAL__', site_parts.social(home))  # the Find us buttons of the home page and read/ (LinkedIn's files by path)
+        s = s.replace('__SOCIAL__', site_parts.social(home))  # the Find us buttons of the home page and read/
         i = s.index('<div class="wrap">')
         s = (HEAD + TEXT_EARLY + LANG_EARLY + meta(folder, title) + ICON + fonts(home) + s[:i] + CHROME_CSS + site_parts.COMPONENTS_STYLE + site_parts.MOTION_STYLE + TEXT_CSS +
              site_parts.site_bar(home, folder) + landmark(s[i:]) +
