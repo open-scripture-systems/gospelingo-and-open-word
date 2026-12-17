@@ -1495,7 +1495,10 @@
   "Apply as a word link verifier": "単語リンクの確認に応募する",
   "If you have built Bible software, led a translation project, or serve a church whose language has few Bible tools, your advice would help us build the right things.": "聖書ソフトウェアを作った経験、翻訳プロジェクトを導いた経験、または聖書ツールの少ない言語の教会に仕えておられる方のご助言は、正しいものを作る助けになります。",
   "Word link verifier (multi-language)": "単語リンクの確認（多言語）",
-  "Word link verifier": "単語リンクの確認"
+  "Word link verifier": "単語リンクの確認",
+  "Join the Discord, read three short pages, say hello, and a leader welcomes you and gives you a first small task.": "Discordに参加して、短いページを三つ読み、あいさつをしてください。リーダーが歓迎して、最初の小さな仕事をお渡しします。",
+  "Join the Discord": "Discordに参加する",
+  "Builders from FaithTech and Un-Dark are welcome to build with us.": "FaithTech と Un-Dark の開発者の方も、私たちと一緒に作ることを歓迎します。"
  },
  "patterns": [
   [

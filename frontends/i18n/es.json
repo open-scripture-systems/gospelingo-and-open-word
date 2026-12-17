@@ -1634,7 +1634,10 @@
   "Apply as a word link verifier": "Postularme como verificador de enlaces de palabras",
   "If you have built Bible software, led a translation project, or serve a church whose language has few Bible tools, your advice would help us build the right things.": "Si has creado software bíblico, dirigido un proyecto de traducción o sirves en una iglesia cuyo idioma tiene pocas herramientas bíblicas, tu consejo nos ayudaría a construir lo correcto.",
   "Word link verifier (multi-language)": "Verificador de enlaces de palabras (varios idiomas)",
-  "Word link verifier": "Verificador de enlaces de palabras"
+  "Word link verifier": "Verificador de enlaces de palabras",
+  "Join the Discord, read three short pages, say hello, and a leader welcomes you and gives you a first small task.": "Únete al Discord, lee tres páginas cortas, saluda, y un líder te da la bienvenida y te entrega una primera tarea pequeña.",
+  "Join the Discord": "Unirse al Discord",
+  "Builders from FaithTech and Un-Dark are welcome to build with us.": "Los constructores de FaithTech y Un-Dark son bienvenidos a construir con nosotros."
  },
  "patterns": [
   [

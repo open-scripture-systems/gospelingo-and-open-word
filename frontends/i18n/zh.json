@@ -1634,7 +1634,10 @@
   "Apply as a word link verifier": "申请词语链接核对",
   "If you have built Bible software, led a translation project, or serve a church whose language has few Bible tools, your advice would help us build the right things.": "如果你开发过圣经软件、带领过翻译项目，或服事的教会所用语言缺少圣经工具，你的建议会帮助我们做对的事。",
   "Word link verifier (multi-language)": "词语链接核对（多语言）",
-  "Word link verifier": "词语链接核对"
+  "Word link verifier": "词语链接核对",
+  "Join the Discord, read three short pages, say hello, and a leader welcomes you and gives you a first small task.": "加入 Discord，阅读三个简短的页面，打个招呼，然后会有一位负责人欢迎你，并交给你第一个小任务。",
+  "Join the Discord": "加入 Discord",
+  "Builders from FaithTech and Un-Dark are welcome to build with us.": "欢迎 FaithTech 和 Un-Dark 的开发者与我们一起建造。"
  },
  "patterns": [
   [
