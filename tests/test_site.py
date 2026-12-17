@@ -73,6 +73,9 @@ class SiteTests(unittest.TestCase):
             self.assertIn('aria-label="Open Scripture Systems on LinkedIn"', page(folder).split('<footer', 1)[1], folder)
         self.assertIn('href="../#glance"', read)
         seen = re.sub(r'<svg.*?</svg>|<script.*?</script>|<ol class="ows-il-words".*?</ol>', ' ', body, flags=re.S)  # what a visitor reads, without the verse's words
+        # nor the wall's: its ring, stream and bricks are a drawing made of words (aria-hidden, scripts/home_wall.py)
+        self.assertEqual(seen.count('aria-hidden="true" translate="no">'), 2)
+        seen = re.sub(r'<div class="ows-wall-(?:ring|stream|bricks)".*?(?=\n    <div)', ' ', seen, flags=re.S)
         words = len(re.sub(r'<[^>]+>', ' ', seen).split())
         self.assertLess(words, 600, words)  # 2026-12-14 redesign: the page now carries how we work and the ways to join, each in a line or two
         for name in ('mark-g.svg', 'mark-g-dark.svg', 'mark-o.svg', 'mark-o-dark.svg'):
