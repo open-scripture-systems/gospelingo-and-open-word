@@ -1376,7 +1376,6 @@
   "Wrong": "違う",
   "Not sure": "分からない",
   "Why, in one sentence": "理由を一文で",
-  "Japanese text: Kougo-yaku (1954). Greek text: SBLGNT, CC BY 4.0. Glosses and Strong's numbers: STEPBible TAGNT, CC BY 4.0.": "日本語の本文：口語訳（1954）。ギリシア語の本文：SBLGNT（CC BY 4.0）。語の意味とストロング番号：STEPBible TAGNT（CC BY 4.0）。",
   "Every source and its licence": "すべての出典とライセンス",
   "Read this verse of the Freedom Bible beside the Greek. Write one place where the Japanese could follow the Greek more closely, and why. If you find none, say so and say why.": "フリーダム・バイブルのこの節を、ギリシア語と並べて読んでください。日本語をギリシア語にもっと近づけられる箇所を一つ挙げ、その理由をお書きください。見つからない場合は、そのことと理由をお書きください。",
   "Freedom Bible": "フリーダム・バイブル",
@@ -2044,7 +2043,7 @@
   "svg text",
   ".bars .code"
  ],
- "oneWordIn": "b, label, .label, th, dt, button, option, h1, h2, h3, a, summary, legend, .refs, .tag, .lens, .kind, .a2bar *, .ows-label, .ows-table td",
+ "oneWordIn": "b, label, .label, .lbl, th, dt, button, option, h1, h2, h3, a, summary, legend, .refs, .tag, .lens, .kind, .a2bar *, .ows-label, .ows-table td",
  "grammarPhrases": [
   [
    "\\bmiddle or passive deponent\\b",
