@@ -171,7 +171,7 @@ TEXTS = {
 # The two public domain Bibles the interface in Chinese and in French opens on (Kentaro, 2026-12-17: "do not leave zh/fr opening on
 # Japanese"), both from eBible.org, both shown as they are published, in their own folders (t/cmn, t/fra). Neither has links to the
 # Greek or Hebrew. Nobody who reads the language has checked how they are shown here.
-TEXTS["cmn"] = {"short": "和合本", "en": "Chinese Union Version (simplified)", "ja": "新標点和合本（簡体字）", "lang": "zh", "kind": "plain", "source": "cmn-cu89s",
+TEXTS["cmn"] = {"short": "CUV", "en": "Chinese Union Version (simplified)", "ja": "新標点和合本（簡体字）", "lang": "zh", "kind": "plain", "source": "cmn-cu89s",
                 "note": {"en": "新标点和合本, the Chinese Union Version in simplified characters, from eBible.org (public domain). Footnotes and headings are not shown. Its words have no links to the Greek or Hebrew.",
                          "ja": "eBible.org の新標点和合本（簡体字、パブリックドメイン）です。脚注と見出しは表示していません。語とギリシア語・ヘブライ語の対応はありません。"}}
 TEXTS["fra"] = {"short": "LSG", "en": "Louis Segond 1910 (French)", "ja": "ルイ・スゴン訳 1910（フランス語）", "lang": "fr", "kind": "plain", "source": "fraLSG",

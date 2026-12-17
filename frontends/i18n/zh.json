@@ -1639,7 +1639,13 @@
   "Open the application": "打开申请表",
   "Builders from FaithTech and Un-Dark are welcome to build with us.": "欢迎 FaithTech 和 Un-Dark 的开发者与我们一起建造。",
   "We are a small volunteer group. If you know someone on our team in person and want to help, this page is for you.": "我们是一个小小的志愿者团体。如果你亲自认识我们团队里的人，也想帮忙，这个页面就是为你准备的。",
-  "When you are ready to commit to a role, choose one of the two ways to join at the top of this page. Each one opens the application. If you know someone on our team in person, write who in the application. For a general question, use the Feedback button in the corner of the page.": "当你准备好承担某个角色时，请在本页上方的两种参与方式中选择一种。两种方式都会打开申请表。如果你亲自认识我们团队里的人，请在申请表里写下是谁。一般性的问题，请使用页面角落的“反馈”按钮。"
+  "When you are ready to commit to a role, choose one of the two ways to join at the top of this page. Each one opens the application. If you know someone on our team in person, write who in the application. For a general question, use the Feedback button in the corner of the page.": "当你准备好承担某个角色时，请在本页上方的两种参与方式中选择一种。两种方式都会打开申请表。如果你亲自认识我们团队里的人，请在申请表里写下是谁。一般性的问题，请使用页面角落的“反馈”按钮。",
+  "Chinese Union Version (simplified script), 新标点和合本": "新标点和合本（简体字），Chinese Union Version",
+  "eBible.org. Public domain (\"Public Domain\" on its copyright page).": "eBible.org。公有领域（其版权页写明“Public Domain”）。",
+  "Louis Segond 1910 (French)": "Louis Segond 1910（法语）",
+  "eBible.org. Public domain (\"This Bible is in the Public Domain. It is not copyrighted.\" on its details page).": "eBible.org。公有领域（其详情页写明“This Bible is in the Public Domain. It is not copyrighted.”）。",
+  "A Chinese text of the Study Workspace, all 66 books, shown as it is. The workspace opens on it when its interface is in Chinese. Footnotes, cross references, section headings and psalm titles are not shown. Its words have no links to the Greek or Hebrew.": "研经工作区的一份中文文本，共 66 卷，原样显示。界面为中文时，工作区首先打开这个文本。不显示脚注、串珠经文、小标题和诗篇标题。它的词没有通向希腊文或希伯来文的链接。",
+  "A French text of the Study Workspace, all 66 books, shown as it is. The workspace opens on it when its interface is in French. Introductions, footnotes, cross references, section headings and psalm titles are not shown. Its words have no links to the Greek or Hebrew.": "研经工作区的一份法语文本，共 66 卷，原样显示。界面为法语时，工作区首先打开这个文本。不显示序言、脚注、串珠经文、小标题和诗篇标题。它的词没有通向希腊文或希伯来文的链接。"
  },
  "patterns": [
   [

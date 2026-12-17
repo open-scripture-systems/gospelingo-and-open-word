@@ -888,7 +888,7 @@ window.WS = (function () {
         opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === cur ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' + (extra || '') + '</span>';
     }
     var onoff = [['1', t('sel_on')], ['0', t('sel_off')]], parts = [], summary = [];
-    ['ja', 'en'].forEach(function (l) {
+    (state.lang === 'zh' || state.lang === 'fr' ? [state.lang] : []).concat(['ja', 'en']).forEach(function (l) {
       var all = ITEMS.filter(function (i) { return i.component === 'bible' && i.text && manifest.texts[i.text] && manifest.texts[i.text].lang === l; });
       if (!all.length) return;
       var open = openTexts(l), cur = open[0] || '';
@@ -915,7 +915,7 @@ window.WS = (function () {
   }
   function selChange(ev) {
     var n = ev.target, v = n.value;
-    if (n.id === 'sb-ja' || n.id === 'sb-en') {
+    if (/^sb-(ja|en|zh|fr)$/.test(n.id)) {
       var open = openTexts(n.id.slice(3));
       if (!v) open.forEach(function (id) { var p = dock.getPanel(id); if (p) p.api.close(); });
       else if (open.length) { if (open.indexOf(v) < 0) swapText(open[0], v); }
