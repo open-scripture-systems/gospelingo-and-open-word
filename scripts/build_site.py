@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bench_section
 import dialect_pages
 import site_parts
+import home_wall  # the wall of language on the home page
 import export_screen_guide
 import lesson_pack
 import learn_pack  # the learning app (/learn/) and its verifier page (/learn/check/)
@@ -637,6 +638,8 @@ def main():
         elif plain == 'group':  # the home page: one verse of the Interlinear Reader's own data, to try in place
             assert s.count('__INTERLINEAR__') == 1
             s = s.replace('__INTERLINEAR__', site_parts.home_interlinear())
+            assert s.count('__WALL__') == 1
+            s = s.replace('__WALL__', home_wall.markup())  # the wall of language and the ring's stream (scripts/home_wall.py)
         elif folder == 'read':  # the Strong's draft is shown in the workspace; a build without it sends the reader to Join us
             assert s.count('__STRONGS__') == 1 and s.count('__LATEST__\n') == 1
             s = s.replace('__LATEST__\n', site_parts.latest_updates().replace('href="./updates/"', 'href="../updates/"'))
@@ -757,6 +760,8 @@ def main():
     site_parts.copy_brand(SITE)
     # the pictures of the two beta products on the home page: screenshots of the built pages (frontends/home/shots/README.md)
     shutil.copytree(os.path.join(F, 'home', 'shots'), os.path.join(SITE, 'shots'))
+    # the word ring of the home page, one per page language (scripts/build_rings.py)
+    shutil.copytree(os.path.join(F, 'home', 'rings'), os.path.join(SITE, 'rings'))
     site_parts.copy_fonts(SITE)
     site_parts.write_crawl_files(SITE, dict(DESCRIBE, workspace=site_parts.WS_DESCRIBE), with_ws, draft, ja)
     shutil.copy(os.path.join(ROOT, 'NOTICE.md'), os.path.join(SITE, 'NOTICE.md'))

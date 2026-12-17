@@ -410,6 +410,63 @@ html:lang(ja) .ows-page h2.ows-call, html.owsja .ows-page h2.ows-call { font-siz
 .ows-orbit-pause[hidden] { display: none; }
 html.owsja .ows-orbit-pause { font-family: var(--body), var(--ja-sans); }
 
+/* Ring behind the statement (the home page, 2026-12-16; design/components.md, "Ring behind the statement"). The word
+   ring of the page's language (--ring-day, --ring-night, set by the page) lies under the statement as a faint layer: only
+   its top half shows, like a bridge over the words. It turns once in --motion-orbit with the same pause button as before.
+   The statement keeps its full contrast: at 0.11 the ring's darkest letter mixes with the paper to a tone the ink still
+   reads on at more than 12 to 1. */
+.ows-hero-ring { position: relative; overflow: hidden; isolation: isolate; }
+.ows-hero-ring > .ows-in { position: relative; z-index: 1; }
+.ows-hero-ring .ows-orbit { --orbit: clamp(620px, 120vw, 1500px); position: absolute; z-index: 0; left: 50%; top: clamp(12px, 4vw, 56px);
+  width: var(--orbit); height: var(--orbit); margin: 0 0 0 calc(var(--orbit) / -2); overflow: visible; opacity: 0.11; pointer-events: none; }
+.ows-hero-ring .ows-orbit-turn { width: 100%; height: 100%; background: var(--ring-day) center / contain no-repeat; }
+.ows-hero-ring .ows-orbit-pause { z-index: 1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ows-hero-ring .ows-orbit-turn { background-image: var(--ring-night); } :root:not([data-theme="light"]) .ows-hero-ring .ows-orbit { opacity: 0.14; } }
+:root[data-theme="dark"] .ows-hero-ring .ows-orbit-turn { background-image: var(--ring-night); }
+:root[data-theme="dark"] .ows-hero-ring .ows-orbit { opacity: 0.14; }
+
+/* The wall (the home page, 2026-12-16; design/components.md, "The wall"). A wall of the word "language" in many
+   languages, and the ring above it pouring a stream of its own words down through it: the wall breaks open from the
+   middle, its words fly apart and take colours, and the paper turns to the deep navy, which shows the call. One number
+   drives it all, --p (0 to 1, how far the wall's track has scrolled), written by the page with OWS.onScroll; each brick
+   carries its side (--s), its own turn (--r) and fall (--f), baked by scripts/home_wall.py. Only transform, opacity and
+   colour move, and the stage keeps its size, so nothing below shifts. Without scripts, or with less motion asked for, the
+   wall stands at one still moment: broken open in the middle, on the deep navy, with the call in the gap. */
+.ows-wall { --p: 0.56; --track: 280vh; --mortar: clamp(3px, 0.4vw, 6px); position: relative; color: var(--on-deep);
+  --w1: #ffb800; --w2: #6cb6ea; --w3: #34c38f; --w4: #f27a9a; }
+.ows-wall.is-live { height: var(--track); }
+.ows-wall-stage { --dawn: clamp(0, (var(--p) - 0.2) / 0.38, 1); --c: clamp(0, (var(--p) - 0.5) / 0.12, 1); position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden;
+  display: grid; place-items: center; background: color-mix(in oklab, var(--deep) calc(var(--dawn) * 100%), var(--paper)); }
+.ows-wall.ows-rise-in { animation: none; }
+.ows-wall:not(.is-live) .ows-wall-stage { --dawn: 1; }
+.ows-wall.is-live .ows-wall-stage { position: sticky; top: 0; }
+.ows-wall-bricks { --brick-ink: color-mix(in oklab, var(--on-deep) calc(var(--dawn) * 100%), var(--ink)); position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: center; gap: var(--mortar); overflow: hidden; }
+.ows-wall-row { flex: 1 1 0; display: flex; justify-content: center; gap: var(--mortar); min-height: 0; }
+.ows-wall-row:nth-child(even) { transform: translateX(2.6em); }
+.ows-brick { --t: clamp(0, (var(--p) - 0.28 - var(--a) * 0.26) / 0.26, 1); --e: calc(var(--t) * var(--t));
+  flex: none; display: flex; align-items: center; justify-content: center; min-width: 5.2em; padding: 0 0.7em;
+  font: 600 clamp(15px, 2.1vw, 34px)/1 var(--display); white-space: nowrap; color: color-mix(in srgb, var(--hue, var(--w1)) calc(var(--t) * 100%), var(--brick-ink));
+  background: color-mix(in srgb, var(--brick-ink) 7%, transparent); border: 1px solid color-mix(in srgb, var(--brick-ink) 22%, transparent); border-radius: 2px;
+  transform: translate(calc(var(--s) * var(--e) * 62vw + var(--r) * var(--e) * 8vw), calc(var(--e) * var(--f) * 55vh)) rotate(calc(var(--r) * var(--e) * 80deg));
+  opacity: calc(1 - var(--t) * 1.25); will-change: transform; }
+.ows-wall-row .ows-brick:nth-child(4n+1) { --hue: var(--w1); } .ows-wall-row .ows-brick:nth-child(4n+2) { --hue: var(--w2); }
+.ows-wall-row .ows-brick:nth-child(4n+3) { --hue: var(--w3); } .ows-wall-row .ows-brick:nth-child(4n) { --hue: var(--w4); }
+.ows-brick:lang(ja), .ows-brick:lang(zh) { font-family: var(--display), var(--ja-sans); }
+.ows-brick:lang(grc) { font-family: "Gentium Book Plus", var(--display); }
+.ows-wall-ring { position: absolute; z-index: 1; left: 50%; top: 0; width: clamp(240px, 46vw, 620px); aspect-ratio: 1;
+  transform: translate(-50%, calc(-62% + var(--p) * 8% - var(--c) * 40%)) rotate(calc(var(--p) * 160deg)); }
+.ows-wall-ring::before, .ows-wall-ring::after { content: ""; position: absolute; inset: 0; background: var(--ring-day) center / contain no-repeat; opacity: calc(1 - var(--dawn)); }
+.ows-wall-ring::after { background-image: var(--ring-night); opacity: var(--dawn); }
+.ows-wall-stream { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
+.ows-drop { --t: clamp(0, (var(--p) - 0.02 - var(--i) * 0.018) / 0.24, 1); position: absolute; left: calc(50% + var(--x) * 5vw); top: 16%;
+  font: 700 clamp(18px, 2.6vw, 38px)/1 var(--display); color: color-mix(in srgb, var(--w1) calc(var(--dawn) * 100%), #9a3412); white-space: nowrap;
+  transform: translate(-50%, calc(var(--t) * 46vh)); opacity: calc(min(var(--t) * 8, 1) * (1 - var(--t))); }
+.ows-drop:lang(grc) { font-family: "Gentium Book Plus", var(--display); }
+.ows-own > span { display: none; }
+.ows-wall-call { position: relative; z-index: 2; opacity: var(--c); transform: translateY(calc((1 - var(--c)) * 4vh)); }
+.ows-wall .ows-call { color: var(--on-deep); text-align: center; }
+
 /* ---- A product: a real picture of its screen, its name, one line, what is inside, one way in. Two in a list; the
         second is mirrored on wide screens. The picture is a link to the same place as the name. ---- */
 .ows-products { list-style: none; padding: 0; margin: var(--sp-8) 0 0; display: grid; gap: var(--band); }
