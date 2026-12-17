@@ -737,6 +737,9 @@ def main():
         to = '../' * old.rstrip('/').count('/') + '../' + new
         open(out, 'w', encoding='utf8').write(REDIRECT.format(to=html.escape(to), url=html.escape(SITE_URL + new)))
     open(os.path.join(SITE, '.nojekyll'), 'w').close()
+    # Domain checks for outside services (Kentaro, 2026-12-17: Discord "Connect your Domain", "do this for oss now").
+    # .nojekyll above lets GitHub Pages serve the dot folder.
+    shutil.copytree(os.path.join(F, 'well-known'), os.path.join(SITE, '.well-known'), dirs_exist_ok=True)
     # The Study Workspace: the same site, one navigation. --draft puts the machine alignment in, labelled as a draft.
     if with_ws:
         site_parts.build_workspace(SITE, draft, preview, ja)
