@@ -20,7 +20,7 @@
   var API = 'https://api.youversion.com';
   var ISSUER = API + '/auth/token';
   // The progress store (workers/ows-sync/worker.js). Empty until the Worker is deployed: then sign-in works and nothing syncs.
-  var SYNC_URL = '';
+  var SYNC_URL = 'https://ows-sync.open-scripture-systems.workers.dev';
   // The local storage keys that hold a reader's own progress and settings. Review and checking pages are left out.
   var SYNC_KEYS = ['ows-learn', 'ows-lang', 'ows-text', 'ww-state', 'reader-opts', 'reader-at', 'pw-psg', 'pc-psg'];
   var SAVED = 'ows-yv-saved', SAVEERR = 'ows-yv-saveerr', FLAG = 'ows-signin', SESSION = 'ows-yv-session', BASE = 'ows-yv-base', PENDING = 'ows-yv-pending';
