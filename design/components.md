@@ -120,7 +120,8 @@ only one ring downloads; the rings are `frontends/home/rings/ring-<lang>.svg`, m
 logo's own builder (Greek, Hebrew and Aramaic in every ring, and the page's word for John 1:1). The ring is a CSS mask
 over one colour (`--brand` on paper, `--ink` on the dark paper), so it is never the page's largest paint, and the
 statement keeps more than 9 to 1 contrast over it. It turns once in `--motion-orbit` with its pause button (a kit loop,
-WCAG 2.2.2); on a phone the button has its own line under the links.
+WCAG 2.2.2); the button has its own line under the links, at the left edge of the statement, so it is never under the
+Feedback button at the bottom right of the window.
 
 ## The wall (the home page)
 

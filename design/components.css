@@ -423,9 +423,10 @@ html.owsja .ows-orbit-pause { font-family: var(--body), var(--ja-sans); }
    is), and the colour follows the theme: the group's navy on paper, the ink on the dark paper. */
 .ows-hero-ring .ows-orbit-turn { width: 100%; height: 100%; background: var(--brand);
   -webkit-mask: var(--ring-day) center / contain no-repeat; mask: var(--ring-day) center / contain no-repeat; }
-.ows-hero-ring .ows-orbit-pause { z-index: 1; }
-/* On a phone the pause button gets its own line under the two links, so it never crowds them. */
-@media (max-width: 600px) { .ows-hero-ring { padding-bottom: calc(var(--band) + var(--tap) + var(--sp-4)); } }
+.ows-hero-ring .ows-orbit-pause { z-index: 1; right: auto; left: calc(max(0px, (100% - var(--grid-max)) / 2) + var(--gutter)); }
+/* The pause button has its own line under the two links, at the left edge of the statement, at every width: never under
+   the Feedback button, which is fixed at the bottom right of the window (staging, 2026-12-17). */
+.ows-hero-ring { padding-bottom: calc(var(--band) + var(--tap) + var(--sp-4)); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ows-hero-ring .ows-orbit-turn { background: var(--ink); } :root:not([data-theme="light"]) .ows-hero-ring .ows-orbit { opacity: 0.12; } }
 :root[data-theme="dark"] .ows-hero-ring .ows-orbit-turn { background: var(--ink); }
 :root[data-theme="dark"] .ows-hero-ring .ows-orbit { opacity: 0.12; }
