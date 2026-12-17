@@ -506,7 +506,7 @@ def apply_page(s, cfg=None, kougo=True):
     d, e = apply_samples(), html.escape
     credit = '<p class="ows-note-small"><a href="../../sources/">Every source and its licence</a></p>'
     links = ('<div data-roles="language-reviewer">\n'
-             '    <p>Open Gospelingo or Open Word in a language you read well. Find one line of lesson text, instruction, machine-made text or added explanation that reads wrongly or unnaturally. Tell us where you saw it and what you would write instead.</p>\n'
+             '    <p>Open Gospelingo or Open Word in a language you read well. Find one line of lesson text, instruction or added explanation that reads wrongly or unnaturally. Tell us where you saw it and what you would write instead.</p>\n'
              '    <p class="ows-row"><a class="ows-go" href="../../learn/">Go to Gospelingo</a><a class="ows-go" href="../../workspace/">Go to Open Word</a></p>\n'
              '    <div class="ows-field"><label for="ap-rev-lang">Which language is it?</label>\n'
              '      <input class="ows-input" id="ap-rev-lang" name="reviewer_language" type="text" maxlength="200" required></div>\n'
