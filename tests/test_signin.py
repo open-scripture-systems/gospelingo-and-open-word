@@ -94,7 +94,7 @@ class Source(unittest.TestCase):
             s = text(p)
             self.assertIsNone(re.search(r'[A-Za-z0-9]{32,}', s), p)
             self.assertNotIn('client_secret', s)
-        self.assertIn("SYNC_URL = ''", text(SYNC))  # no store until the Worker is deployed
+        self.assertIn("SYNC_URL = 'https://ows-sync.open-scripture-systems.workers.dev'", text(SYNC))  # the deployed Worker
 
     def test_only_own_progress_is_synced(self):
         s = text(SYNC)
