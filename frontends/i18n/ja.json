@@ -1308,7 +1308,7 @@
   "critical text only": "批評本文だけ",
   "New Testament people and places": "新約聖書 人名・地名事典",
   "Apply to volunteer": "ボランティア応募フォーム",
-  "This is the full application. It asks about you, your church, your languages and your experience, and it has a short sample task for your role.": "こちらが正式な応募フォームです。あなたご自身のこと、通っている教会、読める言語、これまでの経験についてお聞きします。役割ごとの短い課題もあります。",
+  "This is where you start. It asks about you, your church, your languages and your experience, and it has a short sample task for your role.": "ここから始めます。あなたご自身のこと、通っている教会、読める言語、これまでの経験についてお聞きします。役割ごとの短い課題もあります。",
   "Every question needs an answer unless it says optional. Choose your language at the top right before you start, because changing it later empties the form.": "「任意」と書かれていない質問には、すべてお答えください。書き始める前に、右上で言語を選んでください。あとで言語を変えると、入力した内容が消えます。",
   "Read about the roles first": "先に役割の説明を読む",
   "Sent. Thank you for applying.": "送信しました。ご応募ありがとうございます。",
@@ -1319,7 +1319,7 @@
   "Country and time zone": "お住まいの国とタイムゾーン",
   "For example: Japan, Tokyo time.": "例：日本、東京時間。",
   "One link that shows who you are": "あなたがどんな方か分かるリンクを一つ",
-  "LinkedIn, GitHub, your own site, or a page of your church or school that names you.": "LinkedIn、GitHub、ご自身のサイト、またはお名前が載っている教会や学校のページ。",
+  "GitHub, your own site, or a page of your church or school that names you.": "GitHub、ご自身のサイト、またはお名前が載っている教会や学校のページ。",
   "2. Role": "2. 役割",
   "Which role are you applying for?": "どの役割に応募しますか。",
   "Japanese reviewer": "日本語の確認",
@@ -1443,7 +1443,7 @@
   "Two ways to join": "参加の二つの道",
   "Between jobs": "離職中の方",
   "Volunteer internship": "ボランティア・インターン",
-  "For people who are laid off or between jobs, do not need to earn as much right now, and want to do something else for Jesus.": "解雇や退職で仕事を離れていて、今はそれほど収入を必要とせず、イエスさまのために何か別のことをしたい方へ。",
+  "For people who are between jobs, do not need to earn as much right now, and want to do something else for Jesus.": "仕事を離れていて、今はそれほど収入を必要とせず、イエスさまのために何か別のことをしたい方へ。",
   "The timeframe is open. We agree on it together by talking it through.": "期間は決まっていません。話し合って、一緒に決めます。",
   "What you get: real work that serves the churches of Japan and the people sent there.": "得られるもの：日本の教会と、日本へ遣わされる人たちに仕える、実際の働きです。",
   "This is unpaid volunteer work.": "報酬のないボランティアの働きです。",
@@ -1488,7 +1488,11 @@
   "a short sample task for your role": "役割ごとの短い課題",
   "the time you can give, and two people who know you": "使える時間と、あなたをよく知る方お二人",
   "Start the application": "応募を始める",
-  "Choose one of the two ways to join at the top of this page. Each one opens the application. For a general question, use the Feedback button in the corner of the page.": "このページの上にある、参加の二つの道から一つを選んでください。どちらからも応募フォームが開きます。一般的なご質問は、ページの隅にある「ご意見」ボタンをお使いください。"
+  "Choose one of the two ways to join at the top of this page. Each one opens the application. If you know someone on our team in person, write who in the application. For a general question, use the Feedback button in the corner of the page.": "このページの上にある、参加の二つの道から一つを選んでください。どちらからも応募フォームが開きます。私たちのチームの誰かと直接知り合いなら、フォームにその方のお名前を書いてください。一般的なご質問は、ページの隅にある「ご意見」ボタンをお使いください。",
+  "We are a small volunteer group. If you know someone on our team in person and want to help, this page is for you. Start with the application and tell us who you know.": "私たちは小さなボランティアの集まりです。私たちのチームの誰かと直接知り合いで、力になりたいと思ってくださる方は、このページがそのための場所です。応募フォームから始めて、どなたをご存じか教えてください。",
+  "If you do not know anyone yet, you are welcome too.": "まだ知り合いがいない方も、歓迎します。",
+  "how you heard about us, and who on our team you know in person, if anyone": "私たちを知ったきっかけと、チームに直接の知り合いがいれば、その方",
+  "If you know someone on our team in person, write who.": "チームの誰かと直接知り合いなら、その方のお名前を書いてください。"
  },
  "patterns": [
   [

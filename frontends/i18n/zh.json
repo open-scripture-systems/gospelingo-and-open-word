@@ -1445,7 +1445,7 @@
   "critical text only": "仅校勘文本",
   "New Testament people and places": "新约人物与地点",
   "Apply to volunteer": "志愿者申请",
-  "This is the full application. It asks about you, your church, your languages and your experience, and it has a short sample task for your role.": "这是完整的申请表。它会问到你本人、你的教会、你懂的语言和你的经验，还有一项与你的角色相应的简短示例任务。",
+  "This is where you start. It asks about you, your church, your languages and your experience, and it has a short sample task for your role.": "从这里开始。它会问到你本人、你的教会、你懂的语言和你的经验，还有一项与你的角色相应的简短示例任务。",
   "Every question needs an answer unless it says optional. Choose your language at the top right before you start, because changing it later empties the form.": "除了标明“选填”的问题，每个问题都需要回答。开始之前请先在右上角选好语言，因为之后再切换语言会清空表格。",
   "Read about the roles first": "先了解各个角色",
   "Sent. Thank you for applying.": "已发送。感谢你的申请。",
@@ -1456,7 +1456,7 @@
   "Country and time zone": "所在国家和时区",
   "For example: Japan, Tokyo time.": "例如：日本，东京时间。",
   "One link that shows who you are": "一个能说明你是谁的链接",
-  "LinkedIn, GitHub, your own site, or a page of your church or school that names you.": "LinkedIn、GitHub、你自己的网站，或者你的教会、学校里写有你名字的页面。",
+  "GitHub, your own site, or a page of your church or school that names you.": "GitHub、你自己的网站，或者你的教会、学校里写有你名字的页面。",
   "2. Role": "2. 角色",
   "Which role are you applying for?": "你申请哪个角色？",
   "Japanese reviewer": "日语审阅",
@@ -1580,7 +1580,7 @@
   "Two ways to join": "两种参与方式",
   "Between jobs": "待业期间",
   "Volunteer internship": "志愿实习",
-  "For people who are laid off or between jobs, do not need to earn as much right now, and want to do something else for Jesus.": "适合被裁员或正在待业、眼下不需要挣那么多钱、又想为耶稣做些别的事的人。",
+  "For people who are between jobs, do not need to earn as much right now, and want to do something else for Jesus.": "适合正在待业、眼下不需要挣那么多钱、又想为耶稣做些别的事的人。",
   "The timeframe is open. We agree on it together by talking it through.": "时间长短不固定，由我们一起商量决定。",
   "What you get: real work that serves the churches of Japan and the people sent there.": "你会得到：一份实实在在的工作，服事日本的教会和被差往日本的人。",
   "This is unpaid volunteer work.": "这是没有报酬的志愿服事。",
@@ -1627,7 +1627,11 @@
   "Start the application": "开始填写申请表",
   "Choose Something else as the role, and write your proposal under What would you like to do. Your answers go to a Google Form, so Google receives them. They are read privately by the project lead and are not published. Please do not write other people's names in it. A number is enough.": "请把角色选为“其他”，并在“你想做什么？”一栏写下你的提议。你的回答会发送到一份 Google 表单，所以 Google 会收到这些回答。回答只由项目负责人阅读，不会公开。请不要在里面写别人的名字。写个人数就够了。",
   "Choose Something else as the role, and write your proposal under What would you like to do. Your answers go to a Google Form, so Google receives them. They are read privately by the project lead and are not published. Please do not write other people's names in it.": "请把角色选为“其他”，并在“你想做什么？”一栏写下你的提议。你的回答会发送到一份 Google 表单，所以 Google 会收到这些回答。回答只由项目负责人阅读，不会公开。请不要在里面写别人的名字。",
-  "Choose one of the two ways to join at the top of this page. Each one opens the application. For a general question, use the Feedback button in the corner of the page.": "请在本页上方的两种参与方式中选择一种。两种方式都会打开申请表。一般性的问题，请使用页面角落的“反馈”按钮。"
+  "Choose one of the two ways to join at the top of this page. Each one opens the application. If you know someone on our team in person, write who in the application. For a general question, use the Feedback button in the corner of the page.": "请在本页上方的两种参与方式中选择一种。两种方式都会打开申请表。如果你亲自认识我们团队里的人，请在申请表里写下是谁。一般性的问题，请使用页面角落的“反馈”按钮。",
+  "We are a small volunteer group. If you know someone on our team in person and want to help, this page is for you. Start with the application and tell us who you know.": "我们是一个小小的志愿者团体。如果你亲自认识我们团队里的人，也想帮忙，这个页面就是为你准备的。请从申请表开始，告诉我们你认识谁。",
+  "If you do not know anyone yet, you are welcome too.": "如果你还不认识任何人，也同样欢迎你。",
+  "how you heard about us, and who on our team you know in person, if anyone": "你是怎么知道我们的，以及你亲自认识的团队成员（如果有）",
+  "If you know someone on our team in person, write who.": "如果你亲自认识我们团队里的人，请写下是谁。"
  },
  "patterns": [
   [

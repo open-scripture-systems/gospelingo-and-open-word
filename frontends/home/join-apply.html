@@ -17,7 +17,7 @@
 <body class="ows-page">
 <div class="wrap">
   <h1>Apply to volunteer</h1>
-  <p class="ows-lede">This is the full application. It asks about you, your church, your languages and your experience, and it has a short sample task for your role.</p>
+  <p class="ows-lede">This is where you start. It asks about you, your church, your languages and your experience, and it has a short sample task for your role.</p>
   <p>It is long on purpose, so that we can get to know you. This is unpaid volunteer work.</p>
   <p>Every question needs an answer unless it says optional. Choose your language at the top right before you start, because changing it later empties the form.</p>
   <p class="ows-row"><a class="ows-go" href="../#roles">Read about the roles first</a></p>
@@ -71,7 +71,7 @@
     <p class="ows-hint" id="ap-country-hint">For example: Japan, Tokyo time.</p>
     <input class="ows-input" id="ap-country" name="country" type="text" maxlength="200" aria-describedby="ap-country-hint" required></div>
   <div class="ows-field"><label for="ap-profile">One link that shows who you are</label>
-    <p class="ows-hint" id="ap-profile-hint">LinkedIn, GitHub, your own site, or a page of your church or school that names you.</p>
+    <p class="ows-hint" id="ap-profile-hint">GitHub, your own site, or a page of your church or school that names you.</p>
     <input class="ows-input" id="ap-profile" name="profile" type="url" inputmode="url" maxlength="500" aria-describedby="ap-profile-hint" required></div>
 
   <h2 id="role">2. Role</h2>
@@ -89,7 +89,8 @@
   <div class="ows-field" data-roles="other"><label for="ap-role-other">What would you like to do?</label>
     <textarea class="ows-input" id="ap-role-other" name="role_other" maxlength="2000" required></textarea></div>
   <div class="ows-field"><label for="ap-heard">How did you hear about us?</label>
-    <input class="ows-input" id="ap-heard" name="heard" type="text" maxlength="300" required></div>
+    <p class="ows-hint" id="ap-heard-hint">If you know someone on our team in person, write who.</p>
+    <input class="ows-input" id="ap-heard" name="heard" type="text" maxlength="300" aria-describedby="ap-heard-hint" required></div>
 
   <h2 id="faith">3. Faith and church</h2>
   <div class="ows-field"><label for="ap-church">The church you attend, its name and city</label>

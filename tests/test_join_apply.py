@@ -582,7 +582,7 @@ class Paths(unittest.TestCase):
         self.assertLess(panel.index(line), panel.index('<p>The application asks for:</p>'))  # the first thing the panel says
         self.assertEqual(norm(re.sub(r'<[^>]+>', '', line)), self.FORM_LINE)
         self.assertIn('<h2 id="paths">', s)
-        start = '<dd>Choose one of the two ways to join at the top of this page. Each one opens the application. For a general question, use the Feedback button in the corner of the page.</dd>'  # a dd is translated as one string, so it has no link
+        start = '<dd>Choose one of the two ways to join at the top of this page. Each one opens the application. If you know someone on our team in person, write who in the application. For a general question, use the Feedback button in the corner of the page.</dd>'  # a dd is translated as one string, so it has no link
         self.assertEqual(s.count(start), 1)
         propose = s[s.index('<h2 id="propose">'):s.index('<h2 id="decides">')]
         self.assertIn('<a href="./apply/?path=other&amp;role=other">send the application</a>', propose)

@@ -1445,7 +1445,7 @@
   "critical text only": "seulement texte critique",
   "New Testament people and places": "Personnes et lieux du Nouveau Testament",
   "Apply to volunteer": "Candidature de bénévole",
-  "This is the full application. It asks about you, your church, your languages and your experience, and it has a short sample task for your role.": "Voici la candidature complète. Elle porte sur vous, votre église, vos langues et votre expérience, et comprend un court exercice pour votre rôle.",
+  "This is where you start. It asks about you, your church, your languages and your experience, and it has a short sample task for your role.": "C'est ici que vous commencez. Elle porte sur vous, votre église, vos langues et votre expérience, et comprend un court exercice pour votre rôle.",
   "Every question needs an answer unless it says optional. Choose your language at the top right before you start, because changing it later empties the form.": "Chaque question attend une réponse, sauf celles marquées facultatif. Choisissez votre langue en haut à droite avant de commencer, car la changer ensuite vide le formulaire.",
   "Read about the roles first": "Lire d'abord la description des rôles",
   "Sent. Thank you for applying.": "Envoyé. Merci pour votre candidature.",
@@ -1456,7 +1456,7 @@
   "Country and time zone": "Pays et fuseau horaire",
   "For example: Japan, Tokyo time.": "Par exemple : Japon, heure de Tokyo.",
   "One link that shows who you are": "Un lien qui montre qui vous êtes",
-  "LinkedIn, GitHub, your own site, or a page of your church or school that names you.": "LinkedIn, GitHub, votre propre site, ou une page de votre église ou de votre école où figure votre nom.",
+  "GitHub, your own site, or a page of your church or school that names you.": "GitHub, votre propre site, ou une page de votre église ou de votre école où figure votre nom.",
   "2. Role": "2. Rôle",
   "Which role are you applying for?": "Pour quel rôle postulez-vous ?",
   "Japanese reviewer": "Relecteur de japonais",
@@ -1580,7 +1580,7 @@
   "Two ways to join": "Deux façons de nous rejoindre",
   "Between jobs": "Entre deux emplois",
   "Volunteer internship": "Stage bénévole",
-  "For people who are laid off or between jobs, do not need to earn as much right now, and want to do something else for Jesus.": "Pour les personnes licenciées ou entre deux emplois, qui n'ont pas besoin de gagner autant pour le moment et veulent faire autre chose pour Jésus.",
+  "For people who are between jobs, do not need to earn as much right now, and want to do something else for Jesus.": "Pour les personnes entre deux emplois, qui n'ont pas besoin de gagner autant pour le moment et veulent faire autre chose pour Jésus.",
   "The timeframe is open. We agree on it together by talking it through.": "La durée est ouverte. Nous la fixons ensemble, en en parlant.",
   "What you get: real work that serves the churches of Japan and the people sent there.": "Ce que vous y trouvez : un vrai travail au service des églises du Japon et de ceux qui y sont envoyés.",
   "This is unpaid volunteer work.": "C'est un travail bénévole non rémunéré.",
@@ -1627,7 +1627,11 @@
   "Start the application": "Commencer la candidature",
   "Choose Something else as the role, and write your proposal under What would you like to do. Your answers go to a Google Form, so Google receives them. They are read privately by the project lead and are not published. Please do not write other people's names in it. A number is enough.": "Choisissez Autre chose comme rôle et écrivez votre proposition sous Qu'aimeriez-vous faire ?. Vos réponses vont dans un Google Form, Google les reçoit donc. Le responsable du projet les lit en privé et elles ne sont pas publiées. Merci de ne pas y écrire le nom d'autres personnes. Un nombre suffit.",
   "Choose Something else as the role, and write your proposal under What would you like to do. Your answers go to a Google Form, so Google receives them. They are read privately by the project lead and are not published. Please do not write other people's names in it.": "Choisissez Autre chose comme rôle et écrivez votre proposition sous Qu'aimeriez-vous faire ?. Vos réponses vont dans un Google Form, Google les reçoit donc. Le responsable du projet les lit en privé et elles ne sont pas publiées. Merci de ne pas y écrire le nom d'autres personnes.",
-  "Choose one of the two ways to join at the top of this page. Each one opens the application. For a general question, use the Feedback button in the corner of the page.": "Choisissez l'une des deux façons de participer, en haut de cette page. Chacune ouvre la candidature. Pour une question générale, utilisez le bouton Commentaires dans le coin de la page."
+  "Choose one of the two ways to join at the top of this page. Each one opens the application. If you know someone on our team in person, write who in the application. For a general question, use the Feedback button in the corner of the page.": "Choisissez l'une des deux façons de participer, en haut de cette page. Chacune ouvre la candidature. Si vous connaissez en personne quelqu'un de notre équipe, écrivez qui dans la candidature. Pour une question générale, utilisez le bouton Commentaires dans le coin de la page.",
+  "We are a small volunteer group. If you know someone on our team in person and want to help, this page is for you. Start with the application and tell us who you know.": "Nous sommes un petit groupe de bénévoles. Si vous connaissez en personne quelqu'un de notre équipe et voulez aider, cette page est pour vous. Commencez par la candidature et dites-nous qui vous connaissez.",
+  "If you do not know anyone yet, you are welcome too.": "Si vous ne connaissez encore personne, vous êtes aussi les bienvenus.",
+  "how you heard about us, and who on our team you know in person, if anyone": "comment vous avez entendu parler de nous et, le cas échéant, qui dans l'équipe vous connaissez en personne",
+  "If you know someone on our team in person, write who.": "Si vous connaissez en personne quelqu'un de notre équipe, écrivez qui."
  },
  "patterns": [
   [
