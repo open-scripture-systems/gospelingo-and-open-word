@@ -78,7 +78,7 @@
   <fieldset class="ows-field">
     <legend>Which role are you applying for?</legend>
     <div class="ows-checks">
-      <label class="ows-check"><input type="radio" name="role" value="japanese-reviewer" required> Japanese reviewer</label>
+      <label class="ows-check"><input type="radio" name="role" value="language-reviewer" required> Language reviewer</label>
       <label class="ows-check"><input type="radio" name="role" value="greek-reviewer" required> Greek reviewer</label>
       <label class="ows-check"><input type="radio" name="role" value="designer" required> Designer</label>
       <label class="ows-check"><input type="radio" name="role" value="engineer" required> Engineer</label>
@@ -209,7 +209,7 @@
   <div class="ows-field" data-when="languages~=other"><label for="ap-lang-other">Which other languages do you read, and how well?</label>
     <textarea class="ows-input" id="ap-lang-other" name="languages_other" maxlength="1000" required></textarea></div>
 
-  <div id="ap-task" data-roles="japanese-reviewer greek-reviewer designer engineer project-owner">
+  <div id="ap-task" data-roles="language-reviewer greek-reviewer designer engineer project-owner">
   <h2 id="sample">6. Sample task</h2>
   <p>A small piece of the real work for your role. There is no trick in it. We would like to see how you think.</p>
 
@@ -294,7 +294,7 @@
      application packed into one note. CFG.order is site_parts.APPLY_FIELDS, the order of the lines of the note. */
   var CFG = __APPLY_CONF__;
   var form = document.getElementById('ap-form'), status = document.getElementById('ap-status'), send = document.getElementById('ap-send');
-  var ROLES = ['japanese-reviewer', 'greek-reviewer', 'designer', 'engineer', 'project-owner', 'other'];
+  var ROLES = ['language-reviewer', 'greek-reviewer', 'designer', 'engineer', 'project-owner', 'other'];
   function all(sel, top) { return [].slice.call((top || form).querySelectorAll(sel)); }
   function picked(name) { return all('input[name="' + name + '"]:checked').map(function (i) { return i.value; }); }
   function role() { return picked('role')[0] || ''; }
@@ -365,7 +365,6 @@
         var got = picked(c.name), r = role();
         if (c.name === 'languages') {
           if (!got.length) bad.push(mark(c, 'Please choose at least one language.') || c);
-          else if (r === 'japanese-reviewer' && got.indexOf('ja') < 0) bad.push(mark(c, 'This role needs Japanese.') || c);
           else if (r === 'greek-reviewer' && (got.indexOf('ja') < 0 || got.indexOf('grc') < 0)) bad.push(mark(c, 'This role needs New Testament Greek and Japanese.') || c);
         } else if (c.required && !got.length) bad.push(mark(c, 'Please answer this question.') || c);
         return;
@@ -385,12 +384,11 @@
     var a = {}, r = role();
     ['name', 'email', 'country', 'profile', 'role_other', 'heard', 'church', 'faith_question', 'experience', 'work_links', 'portfolio', 'code',
      'ja_years', 'ja_cefr', 'ja_jlpt', 'en_years', 'en_cefr', 'grc_years', 'grc_level', 'hbo_years', 'hbo_level', 'languages_other',
-     'greek_suggestion', 'design_screen', 'design_changes', 'led_link', 'first_step', 'time', 'start', 'anything_else',
+     'reviewer_language', 'reviewer_line', 'reviewer_better', 'greek_suggestion', 'design_screen', 'design_changes', 'led_link', 'first_step', 'time', 'start', 'anything_else',
      'student_school', 'student_weeks', 'student_hours', 'between_length', 'between_hours'].forEach(function (n) { a[n] = one(n); });
     ['role', 'faith', 'ja_native', 'en_native', 'path', 'student_written'].forEach(function (n) { a[n] = picked(n)[0] || ''; });
     a.languages = picked('languages').join(', ');
     a.agreements = picked('agree').join(', ');
-    for (var i = 1; i <= 5; i++) { var v = picked('link' + i)[0]; a['link' + i] = v ? v + ': ' + one('link' + i + '_why') : ''; }
     for (var j = 1; j <= 2; j++) a['ref' + j] = [one('ref' + j + '_name'), one('ref' + j + '_relation'), one('ref' + j + '_email')].join(' | ');
     a.page_lang = (/(?:^| )ows-lang-([a-z-]+)/.exec(document.documentElement.className) || [0, 'en'])[1];
     return a;

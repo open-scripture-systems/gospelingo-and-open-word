@@ -59,6 +59,10 @@ mkdir -p data/raw/jpnm data/raw/byz-rp data/raw/jpn-kougo data/raw/urdoucv
 curl -sSL -o data/raw/jpnm/jpnm_usfm.zip https://ebible.org/Scriptures/jpnm_usfm.zip && unzip -o -q data/raw/jpnm/jpnm_usfm.zip -d data/raw/jpnm/usfm
 # Biblica Open Urdu Contemporary Version (CC BY-SA 4.0), for the Study Workspace; kept in its own folder (scripts/build_workspace.py)
 curl -sSL -o data/raw/urdoucv/urdoucv_usfm.zip https://ebible.org/Scriptures/urdoucv_usfm.zip && unzip -o -q data/raw/urdoucv/urdoucv_usfm.zip -d data/raw/urdoucv/usfm
+# The public domain Chinese Union Version and Louis Segond 1910 (the Study Workspace opens on them in Chinese and in French).
+mkdir -p data/raw/cmn-cu89s data/raw/fraLSG
+curl -sSL -o data/raw/cmn-cu89s/cmn-cu89s_usfm.zip https://ebible.org/Scriptures/cmn-cu89s_usfm.zip && unzip -o -q data/raw/cmn-cu89s/cmn-cu89s_usfm.zip -d data/raw/cmn-cu89s/usfm
+curl -sSL -o data/raw/fraLSG/fraLSG_usfm.zip https://ebible.org/Scriptures/fraLSG_usfm.zip && unzip -o -q data/raw/fraLSG/fraLSG_usfm.zip -d data/raw/fraLSG/usfm
 for b in MAT MAR LUK JOH ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAM 1PE 2PE 1JO 2JO 3JO JUD REV; do curl -sSL -o data/raw/byz-rp/$b.csv https://raw.githubusercontent.com/byztxt/byzantine-majority-text/master/editions/rp2018-2023/csv/strongs/with-parsing/$b.csv; done
 # MTS passage context (mts/passage_context.py): unfoldingWord and STEPBible files at the commits the script names, so that
 # a rebuild gives the same output, and the OpenBible cross references.

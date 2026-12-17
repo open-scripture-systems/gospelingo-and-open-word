@@ -23,7 +23,8 @@ import site_parts  # noqa: E402
 
 FOLDER = 'join/apply'
 SRC = os.path.join(ROOT, 'frontends', 'home', 'join-apply.html')
-ROLES = ['japanese-reviewer', 'greek-reviewer', 'designer', 'engineer', 'project-owner', 'other']
+NEW_LINE = 'Apply with the short form. We meet you in person or on a video call, and then invite you to our team space.'  # Kentaro, 2026-12-17: the Discord is out; meet first, then invite
+ROLES = ['language-reviewer', 'greek-reviewer', 'designer', 'engineer', 'project-owner', 'other']
 CODES = ('ja', 'es', 'zh', 'fr')
 DASH = re.compile('[%s%s]' % (chr(0x2014), chr(0x2013)))
 
@@ -106,7 +107,10 @@ class Registered(unittest.TestCase):
         self.assertEqual(sorted(set(r for r, _ in got)), sorted(ROLES))
         self.assertEqual(len(got), 7)
         self.assertEqual(len(set(w for _, w in got)), 7)  # each button says where it goes
-        self.assertEqual(join.count('ows-btn-main" href="./apply/"'), 1)  # How to join: the one main button to the application
+        self.assertEqual(join.count('ows-btn-main" href="./apply/"'), 1)
+        self.assertEqual(join.count('<a class="ows-btn" href="./apply/">Open the application</a>'), 1)  # near the top, under the new line
+        self.assertEqual(join.count(NEW_LINE), 2)  # near the top and in How to start
+        self.assertNotIn('discord', join.lower())  # How to join: the one main button to the application
         self.assertNotIn('__FORM__', join)
         self.assertLess(join.index('<h2 id="form">'), join.index('ows-btn-main" href="./apply/"'))
         self.assertIn('<a class="ows-btn ows-btn-main" href="#paths">See the two ways to join</a>', join)
@@ -193,8 +197,6 @@ class Store(unittest.TestCase):
         script = s[s.rindex('<script>'):]
         direct = set(re.findall(r"'(\w+)'", script[script.index('function answers()'):script.index('window.owsApply')]))
         made = {'agree': 'agreements'}
-        made.update({'link%d' % i: 'link%d' % i for i in range(1, 6)})
-        made.update({'link%d_why' % i: 'link%d' % i for i in range(1, 6)})
         made.update({'ref%d_%s' % (i, part): 'ref%d' % i for i in (1, 2) for part in ('name', 'relation', 'email')})
         fields = set(site_parts.APPLY_FIELDS)
         for n in sorted(names):
@@ -257,7 +259,7 @@ class Form(unittest.TestCase):
         s = page()
         # the questions about the path ask a person for a number of weeks; they are held to their own test (Paths)
         s = s[:s.index('<div id="ap-path">')] + s[s.index('<p>We do not ask for your address'):]
-        text = re.sub(r'<[^>]+>', ' ', re.sub(r'<(script|style)>.*?</\1>', ' ', s[s.index('<div class="wrap">'):], flags=re.S))
+        text = re.sub(r'<[^>]+>', ' ', re.sub(r'<(script|style)>.*?</\1>', ' ', s[s.index('<div class="wrap">'):], flags=re.S)).replace(NEW_LINE, ' ')
         for word in (r'within \d', r'\bdays?\b', r'\bweeks\b', 'we will reply', 'get back to you', 'interview', r'\bcall\b', 'meeting', 'soon'):
             self.assertIsNone(re.search(word, text, re.I), word)
 
@@ -283,23 +285,21 @@ class Form(unittest.TestCase):
 
 
 class Samples(unittest.TestCase):
-    def test_five_word_links_and_one_verse_are_in_the_page_as_the_data_has_them(self):
+    def test_the_language_reviewer_sample_and_one_verse_are_in_the_page(self):
         d, s = site_parts.apply_samples(), page()
-        self.assertEqual(len(d['links']), 5)
-        for i, l in enumerate(d['links'], 1):
-            self.assertTrue(l['ja'] and l['greek'] and l['strong'].startswith('G'))
-            self.assertIn('<p lang="ja" translate="no">%s<b>%s</b>%s</p>' % (l['before'], l['ja'], l['after']), s)
-            self.assertIn('<span class="w" lang="grc">%s</span><span class="g" lang="en">%s</span><span class="n">%s</span>' % (l['greek'], l['gloss'], l['strong']), s)
-            self.assertEqual(re.findall(r'name="link%d" value="(\w+)" required' % i, s), ['right', 'wrong', 'unsure'])
-            self.assertIn('name="link%d_why"' % i, s)
+        self.assertIn('<div data-roles="language-reviewer">', s)
+        for name in ('reviewer_language', 'reviewer_line', 'reviewer_better'):
+            self.assertIn('name="%s"' % name, s)
+        self.assertNotIn('name="link1"', s)
+        for word in ('Word link', 'word link'):
+            self.assertNotIn(word, s)
         v = d['verse']
         self.assertIn('<p lang="grc" translate="no">%s</p>' % v['greek'], s)
         self.assertIn('<p lang="ja" translate="no">%s</p>' % v['ja'], s)
         self.assertIn('name="greek_suggestion"', s)
-        for credit in ('Kougo-yaku (1954)', 'SBLGNT, CC BY 4.0', 'STEPBible TAGNT, CC BY 4.0', 'Freedom Bible from eBible.org, public domain'):
+        for credit in ('SBLGNT, CC BY 4.0', 'Freedom Bible from eBible.org, public domain'):
             self.assertIn(credit, s)
         self.assertEqual(s.count('<a href="../../sources/">Every source and its licence</a>'), 2)
-        self.assertNotIn('<rt>', s)  # no readings are shown with the Kougo-yaku (scripts/learn_pack.py, SHOW_KOUGO)
 
     def test_the_sample_file_names_its_sources_and_holds_only_open_texts(self):
         d = site_parts.apply_samples()
@@ -314,12 +314,11 @@ class Samples(unittest.TestCase):
     def test_the_sample_file_is_what_the_workspace_data_gives(self):
         self.assertEqual(apply_samples.build(), site_parts.apply_samples())
 
-    def test_a_build_without_the_kougo_yaku_leaves_its_sample_out(self):
+    def test_a_build_without_the_kougo_yaku_keeps_the_language_reviewer_sample(self):
         s = page(kougo=False)
-        self.assertNotIn('name="link1"', s)
+        self.assertIn('name="reviewer_line"', s)
         self.assertNotIn('Kougo-yaku', s)
-        self.assertNotIn(site_parts.apply_samples()['links'][4]['after'], s)
-        self.assertIn('id="ap-task" data-roles="greek-reviewer designer engineer project-owner"', s)
+        self.assertIn('id="ap-task" data-roles="language-reviewer greek-reviewer designer engineer project-owner"', s)
         self.assertIn('name="greek_suggestion"', s)
 
 
@@ -357,7 +356,7 @@ class Languages(unittest.TestCase):
     def test_one_word_answers_sit_where_the_language_script_translates_them(self):
         """A key of one word is only swapped inside the elements of oneWordIn (label, legend, option, h3, ...)."""
         s = page()
-        for word in ('Yes', 'No', 'Designer', 'Engineer', 'Right', 'Wrong', 'Japanese', 'English'):
+        for word in ('Yes', 'No', 'Designer', 'Engineer', 'Japanese', 'English'):
             self.assertRegex(s, r'(?:<label class="ows-check"><input [^>]*> |<h3>)%s</(?:label|h3)>' % word, word)
         for sel in ('label', 'legend', 'option', 'h3', 'button'):
             self.assertIn(sel, [x.strip() for x in site_parts.strings('ja')['oneWordIn'].split(',')])
@@ -416,8 +415,8 @@ class Paths(unittest.TestCase):
 
     def test_the_goal_is_said_first_and_plainly(self):
         s = self.join()
-        self.assertIn('<p class="ows-statement-main">Our goal is revival in Japan.</p>', s)
-        self.assertIn('<p>To equip the churches in Japan, we have Open Word. To equip people to be missionaries in Japan, we have Gospelingo.</p>', s)
+        self.assertIn('<p class="ows-statement-main">Our goal is to bring people closer to Jesus.</p>', s)
+        self.assertIn('<p>We build open source scripture software in many languages. Study tools like Logos and lessons like Duolingo are mostly English only today. We are making them for the gospel, in more languages.</p>', s)
         self.assertEqual(s.count('class="ows-statement"'), 1)  # design/components.md, Statement box: one a page
         self.assertLess(s.index('<h1>'), s.index('class="ows-statement"'))
         self.assertLess(s.index('class="ows-statement"'), s.index('ows-btn'))  # before any button
@@ -432,7 +431,7 @@ class Paths(unittest.TestCase):
             self.assertEqual(re.findall(r'<a class="ows-btn" href="([^"]+)">([^<]+)</a>', body), [('./apply/?path=' + want, words)])
             self.assertEqual(len(re.findall(r'<(p|li)>This is unpaid volunteer work\.</\1>', body)), 1, slug)  # said once in each door
             self.assertEqual(body.count('unpaid'), 1, slug)
-            self.assertEqual(body.count('<a href="#roles">the roles below</a>: Japanese word link reviewer, Greek reviewer, designer, engineer or project owner.'), 1, slug)
+            self.assertEqual(body.count('<a href="#roles">the roles below</a>: language reviewer, Greek reviewer, designer, engineer or project owner.'), 1, slug)
         s = self.join()
         self.assertIn('<h2 id="roles">', s)
         self.assertEqual(s.count('class="ows-btn" href="./apply/?path='), 2)  # the two doors (the Propose line links path=other in its text)
@@ -453,7 +452,7 @@ class Paths(unittest.TestCase):
 
     def test_the_doors_promise_nothing_else(self):
         s = self.join()
-        text = norm(re.sub(r'<[^>]+>', ' ', s[s.index('<div class="ows-statement">'):s.index('<h2 id="short">')]))
+        text = norm(re.sub(r'<[^>]+>', ' ', s[s.index('<div class="ows-statement">'):s.index('<h2 id="short">')])).replace(NEW_LINE, ' ')
         for word in (r'\bpa(?:y|id)\b(?<!unpaid)', 'salary', 'stipend', 'certificate', r'\bjob offer', 'hire', 'we will reply', 'get back to you', r'within \d', r'\bdays?\b',
                      'interview', r'\bcall\b', 'meeting', 'soon', r'20\d\d', 'Kentaro', 'guarantee'):
             self.assertIsNone(re.search(word, text, re.I), word)
@@ -479,7 +478,7 @@ class Paths(unittest.TestCase):
         self.assertEqual(sorted(t), ['roles', 'student_name'])
         # the working numbers of 2026-12-16: weeks and hours a week, each from and to; none for the project owner
         self.assertEqual(t['roles'], (
-            ('japanese-reviewer', 'Japanese word link reviewer', (4, 4), (2, 2)),
+            ('language-reviewer', 'Language reviewer', (4, 4), (2, 2)),
             ('greek-reviewer', 'Greek reviewer', (8, 8), (2, 3)),
             ('designer', 'Designer', (8, 8), (5, 5)),
             ('engineer', 'Engineer', (8, 12), (8, 10)),
@@ -582,12 +581,12 @@ class Paths(unittest.TestCase):
         self.assertLess(panel.index(line), panel.index('<p>The application asks for:</p>'))  # the first thing the panel says
         self.assertEqual(norm(re.sub(r'<[^>]+>', '', line)), self.FORM_LINE)
         self.assertIn('<h2 id="paths">', s)
-        start = '<dd>Choose one of the two ways to join at the top of this page. Each one opens the application. If you know someone on our team in person, write who in the application. For a general question, use the Feedback button in the corner of the page.</dd>'  # a dd is translated as one string, so it has no link
+        start = '<dd>When you are ready to commit to a role, choose one of the two ways to join at the top of this page. Each one opens the application. If you know someone on our team in person, write who in the application. For a general question, use the Feedback button in the corner of the page.</dd>'  # a dd is translated as one string, so it has no link
         self.assertEqual(s.count(start), 1)
         propose = s[s.index('<h2 id="propose">'):s.index('<h2 id="decides">')]
         self.assertIn('<a href="./apply/?path=other&amp;role=other">send the application</a>', propose)
         for words in ('short form', 'form below', 'form at the bottom', 'when the form asks', 'Google Form page'):
-            self.assertNotIn(words, s, words)
+            self.assertNotIn(words, s.replace(NEW_LINE, ''), words)
         dd = start[4:start.index('</dd>')]
         for code in CODES:
             d = site_parts.strings(code)
@@ -636,7 +635,6 @@ class Paths(unittest.TestCase):
     def test_the_note_lists_the_answers_in_the_order_of_the_page(self):
         s = page()
         made = {'agree': 'agreements', 'website': None}
-        made.update({'link%d_why' % i: 'link%d' % i for i in range(1, 6)})
         made.update({'ref%d_%s' % (i, part): 'ref%d' % i for i in (1, 2) for part in ('name', 'relation', 'email')})
         seen = []
         for n in re.findall(r'<(?:input|select|textarea)\b[^>]*\bname="(\w+)"', s):
@@ -644,12 +642,12 @@ class Paths(unittest.TestCase):
             if k and k not in seen:
                 seen.append(k)
         self.assertEqual(seen + ['page_lang'], list(site_parts.APPLY_FIELDS))
-        self.assertEqual(len(site_parts.APPLY_FIELDS), 51)
+        self.assertEqual(len(site_parts.APPLY_FIELDS), 49)
 
     def test_every_string_of_the_doors_has_all_five_languages(self):
         words = self.door_words()
         self.assertGreaterEqual(len(words), 40)
-        for want in self.STUDENT_LINES + (self.DEPENDS, site_parts.JOIN_AGREED, '8 to 12 weeks, at 8 to 10 hours a week', 'Japanese word link reviewer', 'Project owner'):
+        for want in self.STUDENT_LINES + (self.DEPENDS, site_parts.JOIN_AGREED, '8 to 12 weeks, at 8 to 10 hours a week', 'Language reviewer', 'Project owner'):
             self.assertIn(want, words)
         self.assertEqual(len([w for w in words if isinstance(w, tuple)]), 2)
         for code in CODES:
@@ -666,7 +664,7 @@ class Paths(unittest.TestCase):
 
     def test_the_japanese_of_the_doors(self):
         ja = site_parts.strings('ja')
-        self.assertEqual(ja['text']['Our goal is revival in Japan.'], '私たちの目標は、日本のリバイバルです。')
+        self.assertEqual(ja['text']['Our goal is to bring people closer to Jesus.'], '私たちの目標は、人々をイエス様にもっと近づけることです。')
         self.assertEqual(ja['text']['Volunteer internship'], 'ボランティア・インターン')
         self.assertTrue(ja['text']['Which describes you?'].endswith('ですか。'))
         for v in list(ja['text'].values()) + list(ja['blocks'].values()):

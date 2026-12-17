@@ -244,7 +244,7 @@ class SiteTests(unittest.TestCase):
         panel = join[join.index('<h2 id="form">How to join</h2>'):]
         self.assertIn('<p class="ows-row"><a class="ows-btn ows-btn-main" href="./apply/">Start the application</a></p>', panel)
         self.assertIn('<p>The application asks for:</p>', panel)
-        for gone in ('__FORM__', 'Open the form', 'フォームを開く', 'form-en', 'form-ja', 'short form'):
+        for gone in ('__FORM__', 'Open the form', 'フォームを開く', 'form-en', 'form-ja'):
             self.assertNotIn(gone, page('join'), gone)
         self.assertFalse(os.path.exists(os.path.join(ROOT, 'frontends', 'join.json')))
 
@@ -577,7 +577,7 @@ class SiteTests(unittest.TestCase):
         exec(src[i:src.index('\n]\n', i) + 3], ns)
         ROWS = {'sblgnt': 'SBL Greek New Testament', 'tagnt': 'TAGNT', 'kougo': '口語訳', 'bsb': 'Berean Standard Bible',
                 'bungo': '文語訳', 'web': 'World English Bible', 'denmo': '電網聖書', 'jpnm': 'フリーダム・バイブル',
-                'urdoucv': 'Open Urdu Contemporary Version', 'kjv': 'King James Version', 'bsb-tables': 'Berean interlinear tables',
+                'urdoucv': 'Open Urdu Contemporary Version', 'cmn-cu89s': 'Chinese Union Version', 'fraLSG': 'Louis Segond 1910', 'kjv': 'King James Version', 'bsb-tables': 'Berean interlinear tables',
                 'ult-ust': 'unfoldingWord Literal Text', 'dockview': 'dockview',
                 'kougo-align': None}  # the draft word links: described in SOURCES.md and on the workspace's own banner
         for row in ns['SOURCES']:

@@ -435,10 +435,10 @@ OTHER_PAGES = (('design/gallery.html', 'design'), ('frontends/gospel-japanese/in
 DESCRIBE = {  # folder -> what the page says when the link is shared
     'auth': 'Finishing the optional sign-in with YouVersion.',
     'signin': 'What the optional sign-in with YouVersion saves, what it does not, and how to delete it.',
-    'join/apply': 'The full volunteer application of Open Scripture Systems, for Japanese reviewers, Greek reviewers, designers, engineers and project owners: your church and the statement of faith, the languages you read, your experience, and a short sample task for your role.',
+    'join/apply': 'The full volunteer application of Open Scripture Systems, for language reviewers, Greek reviewers, designers, engineers and project owners: your church and the statement of faith, the languages you read, your experience, and a short sample task for your role.',
     '': 'Opening up Scripture, for any language. Open Scripture Systems is a digital software language ministry group building open source tools to equip the body of Christ to connect across language barriers. Free and open. We began with Japanese.',
     'workshop': 'Open Word is a free study space for the Bible beside its Greek and Hebrew. No account, no cost. Every source and its licence is listed on the sources page.',
-    'join': 'For people who read Japanese, people who read Greek, and designers: help make open Bible translations and study tools trustworthy and easy to use. Volunteers suggest; the editors of each translation decide.',
+    'join': 'For people who read the languages we have, people who read Greek, and designers: help make open Bible translations and study tools trustworthy and easy to use. Volunteers suggest; the editors of each translation decide.',
     'design': 'The design system of Open Scripture Systems: colors, type, header controls and the parts every page is built from.',
     'gospel-japanese': 'Short daily lessons for English speakers with no Japanese: the phrases, Bible verses and questions of a first conversation about Jesus with a Japanese friend. Free, no account. Open to correction.',
     'learn': learn_pack.NAME + ', a free language course that points to Jesus Christ: learn to read Scripture in another language, to talk about the Gospel with a friend in that language, and to help check open Bible translations. No account. Every lesson says who has checked it.',
