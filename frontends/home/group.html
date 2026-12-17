@@ -3,27 +3,41 @@
 <title>Open Scripture Systems</title>
 <style>
 /* Layout: the group's front door as a stack of bands (2026-12-14 redesign). The statement of what the group is, on
-   paper; as the page scrolls the paper turns to the deep navy and the ring rises like a horizon under the call; one
+   paper, with the word ring of the page's language faint behind it; the wall of language, which the ring's stream breaks
+   open as the page scrolls while the paper turns to the deep navy, showing the call; one
    verse to try word by word; the three designations (beta products with real pictures of their screens, tools,
    projects); how the group works; the way in to join on the signal band; the groups we work beside and where to find
-   us. Every part comes from design/ (components.css: bands, statement, horizon, product, index, columns, interlinear). */
+   us. Every part comes from design/ (components.css: bands, statement, ring behind the statement, wall, product, index, columns, interlinear). */
 * { box-sizing: border-box; }
+/* The word ring of the page's language (scripts/build_rings.py): the ancient words in every ring, and the page's own word
+   for John 1:1. The ring follows <html lang>, so a change of language needs no reload, and only one ring downloads. */
+.ows-home { --ring-day: url(./rings/ring-en.svg); --ring-night: url(./rings/ring-en-dark.svg); }
+html:lang(ja) .ows-home, html.owsja .ows-home { --ring-day: url(./rings/ring-ja.svg); --ring-night: url(./rings/ring-ja-dark.svg); }
+html:lang(es) .ows-home { --ring-day: url(./rings/ring-es.svg); --ring-night: url(./rings/ring-es-dark.svg); }
+html:lang(fr) .ows-home { --ring-day: url(./rings/ring-fr.svg); --ring-night: url(./rings/ring-fr-dark.svg); }
+html:lang(zh) .ows-home { --ring-day: url(./rings/ring-zh.svg); --ring-night: url(./rings/ring-zh-dark.svg); }
+/* The stream pours the page's own word too (scripts/home_wall.py): one span per language, the page's shows. */
+.ows-own > span:lang(en) { display: inline; }
+html:is(:lang(ja), .owsja, :lang(es), :lang(fr), :lang(zh)) .ows-own > span:lang(en) { display: none; }
+html:is(:lang(ja), .owsja) .ows-own > span:lang(ja), html:lang(es) .ows-own > span:lang(es),
+html:lang(fr) .ows-own > span:lang(fr), html:lang(zh) .ows-own > span:lang(zh) { display: inline; }
 </style>
 
 <body class="ows-page ows-bands ows-home">
 <div class="wrap">
-  <div class="ows-dawn" data-ows-dawn>
-  <section class="ows-band ows-hero"><div class="ows-in">
+  <section class="ows-band ows-hero ows-hero-ring">
+    <div class="ows-orbit" id="ows-orbit" data-ows-loop aria-hidden="true"><div class="ows-orbit-turn"></div></div>
+    <div class="ows-in">
     <h1 class="ows-statement-h">A digital software and language ministry group, building open source tools to equip the body of Christ to connect across language barriers.</h1>
     <p class="ows-lede">We are volunteers who work together online. Everything we make is free and open. We began with Japanese.</p>
     <p class="ows-row"><a class="ows-btn ows-btn-main" href="./join/">Join us</a><a class="ows-go" href="#glance">See what we are building</a></p>
-  </div></section>
-  <section class="ows-horizon" aria-labelledby="call">
-    <div class="ows-in"><h2 class="ows-call" id="call"><span>Break down the Jericho walls.</span> <span>Break down the language barriers.</span> <span>Connect the body of Christ.</span></h2></div>
-    <div class="ows-orbit" id="ows-orbit" data-ows-loop aria-hidden="true"><div class="ows-orbit-turn"><picture><source srcset="./brand/oss-mark-dark.svg" media="(prefers-color-scheme: dark)"><img class="ows-orbit-day" src="./brand/oss-mark.svg" width="1500" height="1500" alt="" decoding="async"></picture><img class="ows-orbit-night" src="./brand/oss-mark-dark.svg" width="1500" height="1500" alt="" decoding="async"></div></div>
+    </div>
     <button type="button" class="ows-orbit-pause" data-ows-pause="#ows-orbit" aria-pressed="false" hidden><span class="ows-on">Pause the ring</span><span class="ows-off">Turn the ring</span></button>
   </section>
-  </div>
+  <section class="ows-wall" aria-labelledby="call" data-ows-wall><div class="ows-wall-stage">
+    __WALL__
+    <div class="ows-in ows-wall-call"><h2 class="ows-call" id="call"><span>Break down the Jericho walls.</span> <span>Break down the language barriers.</span> <span>Connect the body of Christ.</span></h2></div>
+  </div></section>
 
   <section class="ows-band ows-band-deep" aria-labelledby="try"><div class="ows-in ows-split ows-split-wide">
     <div>
@@ -116,21 +130,20 @@
   </div></section>
 </div>
 <script>
-/* The home page's two live parts (design/components.md, "Horizon" and "Interlinear"), on the interaction kit
+/* The home page's two live parts (design/components.md, "The wall" and "Interlinear"), on the interaction kit
    (design/kit.js): the ring's pause button is a kit loop, the verse is a kit pick. Without scripts the page is whole: the
-   horizon is the deep band with its ring at rest, and the verse is read as it stands. */
+   wall stands broken open on the deep navy with the call in the gap, and the verse is read as it stands. */
 /* The kit's script comes after the page, so this runs once the document is read. */
 document.addEventListener('DOMContentLoaded', function () {
   var OWS = window.OWS;
-  /* Horizon: the paper turns to the deep navy as the page scrolls toward the call. */
-  var dawn = document.querySelector('[data-ows-dawn]'), hz = dawn && dawn.querySelector('.ows-horizon');
-  if (OWS && dawn && hz && window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in srgb, red 50%, blue)')) {
-    dawn.classList.add('is-live');
+  /* The wall (design/components.css, "The wall"): one number, how far its track has scrolled, moves the stream, the
+     break, the colour and the call. With less motion asked for, the wall stays at its still moment. */
+  var wall = document.querySelector('[data-ows-wall]'), stage = wall && wall.querySelector('.ows-wall-stage');
+  if (OWS && stage && !OWS.calm && window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in srgb, red 50%, blue)')) {
+    wall.classList.add('is-live');
     OWS.onScroll(function () {
-      var top = hz.getBoundingClientRect().top + window.scrollY, zoom = parseFloat(getComputedStyle(document.body).zoom) || 1;
-      var end = Math.max(1, top * zoom - window.innerHeight * 0.3), p = Math.max(0, Math.min(1, window.scrollY / end));
-      dawn.style.setProperty('--dawn', p.toFixed(3));
-      dawn.classList.toggle('is-night', p > 0.55);
+      var r = wall.getBoundingClientRect(), run = r.height - stage.getBoundingClientRect().height;
+      wall.style.setProperty('--p', (run > 0 ? Math.max(0, Math.min(1, -r.top / run)) : 1).toFixed(4));
     });
   }
   /* Interlinear: the kit marks the pressed word and the other places of the same word; this writes what it is. */
