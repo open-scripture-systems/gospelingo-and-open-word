@@ -407,6 +407,20 @@ def landmark(body):
 
 SITE_URL = 'https://open-scripture-systems.github.io/'
 # The Lab: projects still being designed, one hand-written page each in frontends/home/ (page file, site folder)
+# The ring thread (design/components.css, "The ring thread"): the word ring of the page's language, faint behind the top
+# of every page of the group, the same size and place on each. The ring's address depends on how deep the page is, so the
+# build writes it here, per page, and the shared rule draws it. Apps and lessons, which fill the screen with their own
+# work, and the auth return page and the print cards carry none.
+RING_LANGS = (('en', ':root'), ('ja', 'html:lang(ja), html.owsja'), ('es', 'html:lang(es)'), ('fr', 'html:lang(fr)'), ('zh', 'html:lang(zh)'))
+NO_RING = ('learn', 'gospel-japanese', 'screen-guide', 'auth', 'tract')
+
+
+def ring_style(home, folder):
+    if folder.split('/')[0] in NO_RING or folder in dialect_pages.PAGES:
+        return ''
+    return '<style>\n%s</style>\n' % ''.join('%s { --ring-day: url(%srings/ring-%s.svg); }\n' % (sel, home, code) for code, sel in RING_LANGS)
+
+
 LAB = (('lab', 'lab'), ('lab-benchmark', 'lab/translation-benchmark'), ('lab-system', 'lab/translation-system'))
 # Hand-written pages outside frontends/home: (source file from the repo root, site folder). They get the same head, header
 # controls and footer as the group's pages. The design system's live examples are published at /design/.
@@ -648,7 +662,7 @@ def main():
         home = '../' * (folder.count('/') + 1) if folder else './'  # the Lab's project pages are two folders down
         s = s.replace('__SOCIAL__', site_parts.social(home))  # the Find us buttons of the home page and read/
         i = s.index('<div class="wrap">')
-        s = (HEAD + TEXT_EARLY + LANG_EARLY + meta(folder, title) + ICON + fonts(home) + s[:i] + CHROME_CSS + site_parts.COMPONENTS_STYLE + site_parts.MOTION_STYLE + TEXT_CSS +
+        s = (HEAD + TEXT_EARLY + LANG_EARLY + meta(folder, title) + ICON + fonts(home) + s[:i] + ring_style(home, folder) + CHROME_CSS + site_parts.COMPONENTS_STYLE + site_parts.MOTION_STYLE + TEXT_CSS +
              site_parts.site_bar(home, folder) + landmark(s[i:]) +
              site_parts.site_foot(home, by_line(folder), with_ws) + TEXT_JS + site_parts.MOTION_JS + LANG_JS.replace('__HOME__', home) + site_parts.feedback(folder or 'home', preview) +
              site_parts.updates_banner(home) + '\n</html>\n')
@@ -681,7 +695,7 @@ def main():
         title = re.search(r'<title>(.*?)</title>', s).group(1)
         s = s.replace('<title>%s</title>' % title, '<title>%s</title>' % site_parts.titles(plain, title)[0])
         i = s.index('<div class="wrap">')
-        s = (HEAD + TEXT_EARLY + LANG_EARLY + meta(plain, title) + ICON + fonts('../') + s[:i] + CHROME_CSS + TOOL_BAR_CSS + site_parts.COMPONENTS_STYLE + site_parts.MOTION_STYLE + TEXT_CSS + site_parts.site_bar('../', plain) + landmark(s[i:]) +
+        s = (HEAD + TEXT_EARLY + LANG_EARLY + meta(plain, title) + ICON + fonts('../') + s[:i] + ring_style('../', plain) + CHROME_CSS + TOOL_BAR_CSS + site_parts.COMPONENTS_STYLE + site_parts.MOTION_STYLE + TEXT_CSS + site_parts.site_bar('../', plain) + landmark(s[i:]) +
              site_parts.site_foot('../', by_line(plain), with_ws) + TEXT_JS + site_parts.MOTION_JS + LANG_JS.replace('__HOME__', '../') + site_parts.feedback(plain, preview) +
              site_parts.updates_banner('../') + '\n</html>\n')
         os.makedirs(os.path.join(SITE, plain), exist_ok=True)

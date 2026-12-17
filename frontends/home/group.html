@@ -3,19 +3,12 @@
 <title>Open Scripture Systems</title>
 <style>
 /* Layout: the group's front door as a stack of bands (2026-12-14 redesign). The statement of what the group is, on
-   paper, with the word ring of the page's language faint behind it; the wall of language, which the ring's stream breaks
+   paper, over the word ring the whole site carries (the ring thread); the wall of language, which the ring's stream breaks
    open as the page scrolls while the paper turns to the deep navy, showing the call; one
    verse to try word by word; the three designations (beta products with real pictures of their screens, tools,
    projects); how the group works; the way in to join on the signal band; the groups we work beside and where to find
-   us. Every part comes from design/ (components.css: bands, statement, ring behind the statement, wall, product, index, columns, interlinear). */
+   us. Every part comes from design/ (components.css: bands, statement, ring thread, wall, product, index, columns, interlinear). */
 * { box-sizing: border-box; }
-/* The word ring of the page's language (scripts/build_rings.py): the ancient words in every ring, and the page's own word
-   for John 1:1. The ring follows <html lang>, so a change of language needs no reload, and only one ring downloads. */
-.ows-home { --ring-day: url(./rings/ring-en.svg); --ring-night: url(./rings/ring-en-dark.svg); }
-html:lang(ja) .ows-home, html.owsja .ows-home { --ring-day: url(./rings/ring-ja.svg); --ring-night: url(./rings/ring-ja-dark.svg); }
-html:lang(es) .ows-home { --ring-day: url(./rings/ring-es.svg); --ring-night: url(./rings/ring-es-dark.svg); }
-html:lang(fr) .ows-home { --ring-day: url(./rings/ring-fr.svg); --ring-night: url(./rings/ring-fr-dark.svg); }
-html:lang(zh) .ows-home { --ring-day: url(./rings/ring-zh.svg); --ring-night: url(./rings/ring-zh-dark.svg); }
 /* The stream pours the page's own word too (scripts/home_wall.py): one span per language, the page's shows. */
 .ows-own > span:lang(en) { display: inline; }
 html:is(:lang(ja), .owsja, :lang(es), :lang(fr), :lang(zh)) .ows-own > span:lang(en) { display: none; }
@@ -26,13 +19,11 @@ html:lang(fr) .ows-own > span:lang(fr), html:lang(zh) .ows-own > span:lang(zh) {
 <body class="ows-page ows-bands ows-home">
 <div class="wrap">
   <section class="ows-band ows-hero ows-hero-ring">
-    <div class="ows-orbit" id="ows-orbit" data-ows-loop aria-hidden="true"><div class="ows-orbit-turn"></div></div>
     <div class="ows-in">
     <h1 class="ows-statement-h">A digital software and language ministry group, building open source tools to equip the body of Christ to connect across language barriers.</h1>
     <p class="ows-lede">We are volunteers who work together online. Everything we make is free and open. We began with Japanese.</p>
     <p class="ows-row"><a class="ows-btn ows-btn-main" href="./join/">Join us</a><a class="ows-go" href="#glance">See what we are building</a></p>
     </div>
-    <button type="button" class="ows-orbit-pause" data-ows-pause="#ows-orbit" aria-pressed="false" hidden><span class="ows-on">Pause the ring</span><span class="ows-off">Turn the ring</span></button>
   </section>
   <section class="ows-wall" aria-labelledby="call" data-ows-wall><div class="ows-wall-stage">
     __WALL__
@@ -55,6 +46,7 @@ html:lang(fr) .ows-own > span:lang(fr), html:lang(zh) .ows-own > span:lang(zh) {
 
   <section class="ows-band ows-band-sheet"><div class="ows-in">
     <h2 id="glance">Beta products</h2>
+    <p class="ows-lede"><span>Our goal is to bring people closer to Jesus.</span> <span>We build open source scripture software in many languages. Study tools like Logos and lessons like Duolingo are mostly English only today. We are making them for the gospel, in more languages.</span></p>
     <p>Our most established work. Still in beta: we have no finished products yet.</p>
     <ul class="ows-products" id="projects">
       <li class="ows-product"><a class="ows-shot" href="./learn/" tabindex="-1" aria-hidden="true"><img class="ows-en" src="./shots/gospelingo-en.webp" width="1200" height="750" alt="" loading="lazy" decoding="async"><img class="ows-ja" src="./shots/gospelingo-ja.webp" width="1200" height="750" alt="" loading="lazy" decoding="async"></a>
@@ -105,6 +97,7 @@ html:lang(fr) .ows-own > span:lang(fr), html:lang(zh) .ows-own > span:lang(zh) {
   <section class="ows-band ows-band-signal"><div class="ows-in ows-split">
     <div>
       <h2 id="contribute">Help open up Scripture for a language.</h2>
+      <p>Low-commitment volunteer internships for college students and people between jobs.</p>
       <p>Christians from any denomination who agree with our short statement of faith are welcome.</p>
       <p class="ows-row"><a class="ows-btn ows-btn-main" href="./join/#form">How to join</a></p>
     </div>
@@ -131,7 +124,7 @@ html:lang(fr) .ows-own > span:lang(fr), html:lang(zh) .ows-own > span:lang(zh) {
 </div>
 <script>
 /* The home page's two live parts (design/components.md, "The wall" and "Interlinear"), on the interaction kit
-   (design/kit.js): the ring's pause button is a kit loop, the verse is a kit pick. Without scripts the page is whole: the
+   (design/kit.js): the wall moves with the scroll, the verse is a kit pick. Without scripts the page is whole: the
    wall stands broken open on the deep navy with the call in the gap, and the verse is read as it stands. */
 /* The kit's script comes after the page, so this runs once the document is read. */
 document.addEventListener('DOMContentLoaded', function () {

@@ -84,7 +84,9 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(seen.count('aria-hidden="true" translate="no">'), 2)
         seen = re.sub(r'<div class="ows-wall-(?:ring|stream|bricks)".*?(?=\n    <div)', ' ', seen, flags=re.S)
         words = len(re.sub(r'<[^>]+>', ' ', seen).split())
-        self.assertLess(words, 600, words)  # 2026-12-14 redesign: the page now carries how we work and the ways to join, each in a line or two
+        self.assertLess(words, 620, words)  # 2026-12-14 redesign: the page now carries how we work and the ways to join, each in a line or two
+        # 2026-12-17, the group's owner: "Make sure you make everything multilingual ... low-commitment internships for
+        # college students and, in between work, people": the goal in many languages and the internships, one line each
         for name in ('mark-g.svg', 'mark-g-dark.svg', 'mark-o.svg', 'mark-o-dark.svg'):
             self.assertTrue(os.path.exists(os.path.join(SITE, 'brand', name)), name)
         # someone who arrives on Join us (the printed QR codes lead there) is offered the same two paths first
@@ -140,17 +142,29 @@ class SiteTests(unittest.TestCase):
         self.assertIn('href="../sources/"', pbody)
 
     def test_the_ring_turns_once_and_not_at_all_with_less_motion(self):
-        # 2026-12-14 redesign (the group's owner: "a big wheel ... Just the top half of it is like Earth, slowly rotating"):
-        # the home page ring is now the horizon. It is the only thing on the site that loops, so it has a pause button
-        # (WCAG 2.2.2), and with less motion asked for it does not turn. The small header mark still makes one turn only.
+        # 2026-12-17, the group's owner: "Get rid of the pause ring button ... get rid of the random ring on the bottom ...
+        # put the ring across the website". The home page's large ring is the ring thread now: one ring behind the top of
+        # every page of the group, which never moves on its own (it turns only with the scroll), so it has no pause button.
+        # The horizon of the gallery is the only loop left, with its own pause button.
         home = page()
-        self.assertIn('<div class="ows-orbit" id="ows-orbit" data-ows-loop aria-hidden="true"><div class="ows-orbit-turn">', home)
-        self.assertIn('<button type="button" class="ows-orbit-pause" data-ows-pause="#ows-orbit" aria-pressed="false" hidden><span class="ows-on">Pause the ring</span><span class="ows-off">Turn the ring</span></button>', home)
+        self.assertNotIn('class="ows-orbit-pause"', home)
+        self.assertNotIn('class="ows-wall-ring"', home)
+        self.assertNotIn(' data-ows-loop', home)
+        comp = open(os.path.join(ROOT, 'design', 'components.css'), encoding='utf8').read()
+        self.assertIn('mask: var(--ring-day, linear-gradient(transparent, transparent))', comp)  # no ring var, nothing drawn
+        self.assertIn('animation-timeline: scroll(root block)', comp)
+        self.assertRegex(comp, r'@supports \(animation-timeline: scroll\(\)\) \{ @media \(prefers-reduced-motion: no-preference\)')
         css = open(os.path.join(ROOT, 'design', 'motion.css'), encoding='utf8').read()
-        self.assertIn('.ows-orbit-turn { animation: ows-turn var(--motion-orbit) linear infinite;', css)
         self.assertEqual(css.count('infinite'), 1)  # nothing else loops
         self.assertIn('.ows-orbit.is-paused .ows-orbit-turn, .ows-orbit.is-away .ows-orbit-turn { animation-play-state: paused; }', css)
         self.assertRegex(css.split('prefers-reduced-motion: reduce', 1)[1], r'\.ows-orbit-turn,[^{]*\{ animation: none; \}')
+        if BUILT:  # the thread's ring follows the page's depth and language; apps and lessons carry none
+            for folder, home_path in (('', './'), ('tools', '../'), ('lab/translation-system', '../../'), ('sources', '../')):
+                s = page(folder)
+                self.assertIn(':root { --ring-day: url(%srings/ring-en.svg); }' % home_path, s, folder or 'home')
+                self.assertIn('html:lang(ja), html.owsja { --ring-day: url(%srings/ring-ja.svg); }' % home_path, s, folder or 'home')
+            for folder in ('learn', 'gospel-japanese', 'reader', 'workspace'):
+                self.assertNotIn('--ring-day: url(', page(folder), folder)
         # every other ring carries ows-ring and makes one turn under a pointer; no page opens with a turn now
         self.assertNotIn('ows-ring-open"', home + page('read') + page('workshop') + page('reader') + page('workspace'))
         self.assertIn('.ows-ring img, .ows-ring.ows-ring-open img { animation: none; transition: none; }', css.split('prefers-reduced-motion: reduce', 1)[1])

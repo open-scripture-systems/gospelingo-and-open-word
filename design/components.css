@@ -410,29 +410,31 @@ html:lang(ja) .ows-page h2.ows-call, html.owsja .ows-page h2.ows-call { font-siz
 .ows-orbit-pause[hidden] { display: none; }
 html.owsja .ows-orbit-pause { font-family: var(--body), var(--ja-sans); }
 
-/* Ring behind the statement (the home page, 2026-12-16; design/components.md, "Ring behind the statement"). The word
-   ring of the page's language (--ring-day, set by the page) lies under the statement as a faint layer: only
-   its top half shows, like a bridge over the words. It turns once in --motion-orbit with the same pause button as before.
-   The statement keeps its full contrast: at 0.11 the ring's darkest letter mixes with the paper to a tone the ink still
-   reads on at more than 12 to 1. */
-.ows-hero-ring { position: relative; overflow: hidden; isolation: isolate; }
-.ows-hero-ring > .ows-in { position: relative; z-index: 1; }
-.ows-hero-ring .ows-orbit { --orbit: clamp(620px, 120vw, 1500px); position: absolute; z-index: 0; left: 50%; top: clamp(12px, 4vw, 56px);
-  width: var(--orbit); height: var(--orbit); margin: 0 0 0 calc(var(--orbit) / -2); overflow: visible; opacity: 0.11; pointer-events: none; }
-/* The ring is a mask over one colour, not a picture: a faint layer must never be the page's largest paint (the statement
-   is), and the colour follows the theme: the group's navy on paper, the ink on the dark paper. */
-.ows-hero-ring .ows-orbit-turn { width: 100%; height: 100%; background: var(--brand);
-  -webkit-mask: var(--ring-day) center / contain no-repeat; mask: var(--ring-day) center / contain no-repeat; }
-.ows-hero-ring .ows-orbit-pause { z-index: 1; right: auto; left: calc(max(0px, (100% - var(--grid-max)) / 2) + var(--gutter)); }
-/* The pause button has its own line under the two links, at the left edge of the statement, at every width: never under
-   the Feedback button, which is fixed at the bottom right of the window (staging, 2026-12-17). */
-.ows-hero-ring { padding-bottom: calc(var(--band) + var(--tap) + var(--sp-4)); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ows-hero-ring .ows-orbit-turn { background: var(--ink); } :root:not([data-theme="light"]) .ows-hero-ring .ows-orbit { opacity: 0.12; } }
-:root[data-theme="dark"] .ows-hero-ring .ows-orbit-turn { background: var(--ink); }
-:root[data-theme="dark"] .ows-hero-ring .ows-orbit { opacity: 0.12; }
+/* The ring thread (2026-12-17; design/components.md, "The ring thread"). One word ring, the same size and place on every
+   page that carries it, faint behind the top of the page: the ancient words for "word" and the page's own (--ring-day,
+   the ring of the page's language, scripts/build_rings.py), so the site reads as one thing from page to page. The build
+   sets --ring-day on the pages that carry it (scripts/build_site.py, RING_STYLE); a page without it shows nothing (the
+   mask falls back to an empty one). It is a mask over one colour, never a picture, so it is never a page's largest
+   paint, and the colour follows the theme: the group's navy on paper, the ink on the dark paper. It stays where it is
+   while the page moves, and turns with the scroll where the browser can tie a turn to the scroll; it never moves on its
+   own, so it needs no pause button, and with less motion asked for it stands still. At 0.11 (home; 0.07 elsewhere) the ring's darkest letter
+   mixes with the paper to a tone the ink still reads on at more than 12 to 1. Bands with their own colour lie over it. */
+.ows-page { isolation: isolate; --thread: clamp(620px, 120vw, 1500px); }
+.ows-page::before { content: ""; position: fixed; z-index: -1; left: 50%; top: calc(48px + clamp(12px, 4vw, 56px));
+  width: var(--thread); height: var(--thread); margin-left: calc(var(--thread) / -2); pointer-events: none; opacity: 0.07; background: var(--brand);
+  -webkit-mask: var(--ring-day, linear-gradient(transparent, transparent)) center / contain no-repeat; mask: var(--ring-day, linear-gradient(transparent, transparent)) center / contain no-repeat; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ows-page::before { background: var(--ink); } }
+:root[data-theme="dark"] .ows-page::before { background: var(--ink); }
+@keyframes ows-thread-turn { from { transform: rotate(0deg); } to { transform: rotate(180deg); } }
+@supports (animation-timeline: scroll()) { @media (prefers-reduced-motion: no-preference) {
+  .ows-page::before { animation: ows-thread-turn linear both; animation-timeline: scroll(root block); } } }
+/* On the home page the statement lies on the paper itself, so the ring shows through it, a little stronger than behind
+   the reading pages, where it lies under lists and long text. */
+.ows-hero-ring { background: transparent; }
+.ows-home::before { opacity: 0.11; }
 
 /* The wall (the home page, 2026-12-16; design/components.md, "The wall"). A wall of the word "language" in many
-   languages, and the ring above it pouring a stream of its own words down through it: the wall breaks open from the
+   languages, and the ring thread above it pouring a stream of its own words down through it: the wall breaks open from the
    middle, its words fly apart and take colours, and the paper turns to the deep navy, which shows the call. One number
    drives it all, --p (0 to 1, how far the wall's track has scrolled), written by the page with OWS.onScroll; each brick
    carries its side (--s), its own turn (--r) and fall (--f), baked by scripts/home_wall.py. Only transform, opacity and
@@ -462,10 +464,6 @@ html.owsja .ows-orbit-pause { font-family: var(--body), var(--ja-sans); }
 .ows-wall-row .ows-brick:nth-child(4n+3) { --hue: var(--w3); } .ows-wall-row .ows-brick:nth-child(4n) { --hue: var(--w4); }
 .ows-brick:lang(ja), .ows-brick:lang(zh) { font-family: var(--display), var(--ja-sans); }
 .ows-brick:lang(grc) { font-family: "Gentium Book Plus", var(--display); }
-.ows-wall-ring { position: absolute; z-index: 1; left: 50%; top: 0; width: clamp(240px, 46vw, 620px); aspect-ratio: 1;
-  transform: translate(-50%, calc(-62% + var(--p) * 8% - var(--c) * 40%)) rotate(calc(var(--p) * 160deg)); }
-.ows-wall-ring::before, .ows-wall-ring::after { content: ""; position: absolute; inset: 0; background: var(--ring-day) center / contain no-repeat; opacity: calc(1 - var(--dawn)); }
-.ows-wall-ring::after { background-image: var(--ring-night); opacity: var(--dawn); }
 .ows-wall-stream { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
 .ows-drop { --t: clamp(0, (var(--p) - 0.02 - var(--i) * 0.018) / 0.24, 1); position: absolute; left: calc(50% + var(--x) * 5vw); top: 16%;
   font: 700 clamp(18px, 2.6vw, 38px)/1 var(--display); color: color-mix(in srgb, var(--w1) calc(var(--dawn) * 100%), #c2410c); white-space: nowrap;

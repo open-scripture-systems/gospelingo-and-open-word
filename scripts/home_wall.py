@@ -3,7 +3,7 @@ scroll down, of a bunch of words or something like that, as the color changes"; 
 the wall of language. Language is separating, and it just changes colors").
 
 A wall of bricks, each brick the word for "language" in one language, and a stream of the ring's words that pours down
-from the ring and breaks the wall open, which shows the call under it. Everything here is decoration: the wall, the ring
+from the ring above (the ring thread behind the statement; there is one ring, 2026-12-17) and breaks the wall open, which shows the call under it. Everything here is decoration: the wall, the ring
 and the stream are aria-hidden and marked translate="no" (the page's language script must not rewrite them), and the call
 (the h2 #call of frontends/home/group.html) is the text a reader and a screen reader get.
 
@@ -27,6 +27,10 @@ BRICKS = [
     ('fr', 'langue'), ('ko', '언어'), ('ar', 'لغة'), ('hi', 'भाषा'), ('ru', 'язык'), ('ur', 'زبان'), ('pt', 'língua'),
     ('de', 'Sprache'), ('sw', 'lugha'), ('id', 'bahasa'), ('tl', 'wika'), ('th', 'ภาษา'), ('vi', 'ngôn ngữ'),
 ]
+# The middle of every row, where the wall breaks first and the only part a phone shows, is the languages we serve first
+# (the group's owner, 2026-12-17: Japan and China "unreached", Japan "still his ultimate goal"): Japanese and Chinese.
+TARGET = [('ja', 'ことば'), ('zh-Hans', '语言'), ('ja', '言語')]
+MIDDLE = range(9, 11)
 RTL = {'he', 'arc', 'ar', 'ur'}
 ROWS, PER_ROW = 9, 20  # 20 bricks a row covers 2560 pixels at the largest brick size
 
@@ -49,8 +53,11 @@ def markup():
     for r in range(ROWS):
         bricks = []
         for i in range(PER_ROW):
-            lang, text = BRICKS[(k * 7 + r * 3) % len(BRICKS)]
-            k += 1
+            if i in MIDDLE:
+                lang, text = TARGET[(i + r) % len(TARGET)]
+            else:
+                lang, text = BRICKS[(k * 7 + r * 3) % len(BRICKS)]
+                k += 1
             side = (i - (PER_ROW - 1) / 2) / ((PER_ROW - 1) / 2)  # the rows are centred, so a brick's place in its row is its side
             side = max(-1, min(1, side + rnd.uniform(-0.06, 0.06)))
             style = '--s:%.2f;--a:%.2f;--r:%.2f;--f:%.2f' % (side, abs(side), rnd.uniform(-1, 1), rnd.uniform(0.4, 1))
@@ -66,6 +73,5 @@ def markup():
         else:
             own = ''.join('<span lang="%s">%s</span>' % (l, html.escape(t)) for l, t in OWN)
             stream.append('<span class="ows-drop ows-own" style="%s">%s</span>' % (x, own))
-    return ('<div class="ows-wall-ring" aria-hidden="true"><div class="ows-wall-ring-turn"></div></div>\n'
-            '    <div class="ows-wall-stream" aria-hidden="true" translate="no">%s</div>\n'
+    return ('<div class="ows-wall-stream" aria-hidden="true" translate="no">%s</div>\n'
             '    <div class="ows-wall-bricks" aria-hidden="true" translate="no">%s</div>' % (''.join(stream), ''.join(rows)))

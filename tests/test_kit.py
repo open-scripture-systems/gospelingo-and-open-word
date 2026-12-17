@@ -67,15 +67,8 @@ class InTheBrowser(unittest.TestCase):
         page.wait_for_function('window.OWS && OWS.lang')
         return page, errors
 
-    def test_home_ring_pause_and_verse(self):
+    def test_home_verse(self):
         page, errors = self.open('')
-        btn = page.locator('.ows-orbit-pause')
-        self.assertTrue(btn.is_visible())
-        self.assertEqual(btn.inner_text().strip(), 'Pause the ring')
-        btn.click()
-        self.assertEqual(btn.get_attribute('aria-pressed'), 'true')
-        self.assertIn('is-paused', page.locator('#ows-orbit').get_attribute('class'))
-        self.assertEqual(btn.inner_text().strip(), 'Turn the ring')
         logos = page.locator('.ows-il-w[data-ows-key="G3056"]')
         logos.first.click()
         self.assertEqual(logos.first.get_attribute('aria-pressed'), 'true')
@@ -87,7 +80,6 @@ class InTheBrowser(unittest.TestCase):
     def test_home_in_japanese_labels_and_verse(self):
         page, errors = self.open('?lang=ja')
         page.wait_for_timeout(500)
-        self.assertEqual(page.locator('.ows-orbit-pause').inner_text().strip(), '輪を止める')
         page.locator('.ows-il-w[data-ows-key="G3056"]').first.click()
         self.assertIn('この語は', page.locator('.ows-il-out').inner_text())
         self.assertEqual(errors, [])
@@ -95,7 +87,7 @@ class InTheBrowser(unittest.TestCase):
 
     def test_less_motion_hides_the_pause_and_fills_progress(self):
         page, errors = self.open('', reduced_motion='reduce')
-        self.assertFalse(page.locator('.ows-orbit-pause').is_visible())
+        self.assertEqual(page.evaluate("getComputedStyle(document.body, '::before').animationName"), 'none')  # the ring thread stands still
         page.close()
         page, errors = self.open('design/', reduced_motion='reduce')
         self.assertEqual(page.locator('[data-ows-progress]').evaluate("e => e.style.getPropertyValue('--ows-progress')"), '1')
