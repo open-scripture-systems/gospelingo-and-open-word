@@ -146,7 +146,7 @@
   "To propose a project or ask for help, send the application with Something else as the role. Under What would you like to do, write what kind of project it is, which language or place it is for, and what would help most. Please do not write other people's names.": "Para proponer un proyecto o pedir ayuda, <1>envía la solicitud</1> con Otra cosa como función. En ¿Qué te gustaría hacer?, escribe qué tipo de proyecto es, para qué idioma o lugar es, y qué sería de más ayuda. Por favor, no escribas nombres de otras personas.",
   "To join, send the application. You can start from one of the two ways to join at the top of this page, or here.": "Para unirte, envía la solicitud. Puedes empezar desde <1>una de las dos formas de participar</1>, al principio de esta página, o desde aquí.",
   "Propose it in the application": "<1>Proponerlo en la solicitud</1>",
-  "You take one of the roles below: word link verifier (multi-language), Greek reviewer, designer, engineer or project owner.": "Tomas una de <1>las funciones de abajo</1>: verificador de enlaces de palabras (varios idiomas), revisor de griego, diseñador, ingeniero o responsable de un proyecto."
+  "You take one of the roles below: language reviewer, Greek reviewer, designer, engineer or project owner.": "Tomas una de <1>las funciones de abajo</1>: revisor de idioma, revisor de griego, diseñador, ingeniero o responsable de un proyecto."
  },
  "text": {
   "Where a Greek word appears, the forms it takes, and how open translations carry it.": "Dónde aparece una palabra griega, las formas que toma y cómo la vierten las traducciones abiertas.",
@@ -644,7 +644,7 @@
   "Christians from any denomination who agree with this statement are welcome.": "Son bienvenidos los cristianos de cualquier denominación que estén de acuerdo con esta declaración.",
   "How to join": "Cómo unirse",
   "The form is not open yet. Please come back soon.": "El formulario todavía no está abierto. Por favor vuelve pronto.",
-  "You do not need Greek. Some Greek helps.": "No necesitas griego. Un poco de griego ayuda.",
+  "You need to read the language well. You do not need Greek.": "Necesitas leer bien el idioma. No necesitas griego.",
   "If you read Greek": "Si lees griego",
   "You need New Testament Greek and Japanese.": "Necesitas griego del Nuevo Testamento y japonés.",
   "If you are a designer": "Si eres diseñador",
@@ -1502,8 +1502,12 @@
   "Which other languages do you read, and how well?": "¿Qué otros idiomas lees, y qué tan bien?",
   "6. Sample task": "6. Tarea de muestra",
   "A small piece of the real work for your role. There is no trick in it. We would like to see how you think.": "Una pequeña parte del trabajo real de tu función. No tiene trampa. Nos gustaría ver cómo piensas.",
-  "Here are five links from the draft that ties each Japanese word of the Kougo-yaku New Testament to the Greek word behind it. For each one, say whether the Japanese word in bold and the Greek word belong together, and why in one sentence.": "Aquí hay cinco enlaces del borrador que une cada palabra japonesa del Nuevo Testamento de la Kougo-yaku con la palabra griega que hay detrás. Para cada uno, di si la palabra japonesa en negrita y la palabra griega se corresponden, y por qué, en una oración.",
-  "You do not need Greek. The English beside each Greek word is a short gloss of it.": "No necesitas griego. El inglés junto a cada palabra griega es una glosa breve de esa palabra.",
+  "Open Gospelingo or Open Word in a language you read well. Find one line of lesson text, instruction, machine-made text or added explanation that reads wrongly or unnaturally. Tell us where you saw it and what you would write instead.": "Abre Gospelingo u Open Word en un idioma que leas bien. Busca una línea de lección, instrucción, texto hecho por una máquina o explicación añadida que suene mal o poco natural. Cuéntanos dónde la viste y qué escribirías en su lugar.",
+  "Go to Gospelingo": "Ir a Gospelingo",
+  "Go to Open Word": "Ir a Open Word",
+  "Which language is it?": "¿De qué idioma se trata?",
+  "The line, and where you saw it": "La línea y dónde la viste",
+  "What you would write instead, and why": "Qué escribirías en su lugar, y por qué",
   "Is this link right?": "¿Este enlace es correcto?",
   "Right": "Correcto",
   "Wrong": "Incorrecto",
@@ -1627,12 +1631,11 @@
   "Where we started": "Dónde empezamos",
   "We began with Japanese. We pray for a revival in Japan, and we want to help people read the Bible closely together. Japanese sites already let you search by original-language number. We are adding links from the Japanese words themselves to the Greek.": "Empezamos con el japonés. Oramos por un avivamiento en Japón, y queremos ayudar a las personas a leer la Biblia con atención, juntas. Ya hay sitios japoneses que permiten buscar por número de la lengua original. Nosotros estamos agregando enlaces desde las propias palabras japonesas hacia el griego.",
   "If you read one of our languages": "Si lees uno de nuestros idiomas",
-  "Words of a New Testament are linked to the Greek word behind them. We began with the Japanese Kougo-yaku, and want to do the same in the other languages of this site. You look at the links one verse at a time and mark each one right, wrong or not sure.": "Las palabras de un Nuevo Testamento se enlazan con la palabra griega que hay detrás. Empezamos con el Kougo-yaku japonés y queremos hacer lo mismo en los otros idiomas de este sitio. Miras los enlaces versículo por versículo y marcas cada uno como correcto, incorrecto o no seguro.",
+  "Review text in a language you read well: the lesson text and instructions in Gospelingo, text a machine made, and the extra text we added in Open Word. You mark what reads wrongly or unnaturally and write a better line.": "Revisa textos en un idioma que lees bien: el texto y las instrucciones de las lecciones de Gospelingo, los textos hechos por una máquina y el texto adicional que agregamos en Open Word. Marcas lo que suena mal o poco natural y escribes una línea mejor.",
   "Is there another language you want to do? You are welcome. Tell us in the application.": "¿Hay otro idioma que quieras hacer? Eres bienvenido. Cuéntanoslo en la solicitud.",
-  "Apply as a word link verifier": "Postularme como verificador de enlaces de palabras",
+  "Apply as a language reviewer": "Postularme como revisor de idioma",
   "If you have built Bible software, led a translation project, or serve a church whose language has few Bible tools, your advice would help us build the right things.": "Si has creado software bíblico, dirigido un proyecto de traducción o sirves en una iglesia cuyo idioma tiene pocas herramientas bíblicas, tu consejo nos ayudaría a construir lo correcto.",
-  "Word link verifier (multi-language)": "Verificador de enlaces de palabras (varios idiomas)",
-  "Word link verifier": "Verificador de enlaces de palabras",
+  "Language reviewer": "Revisor de idioma",
   "Join the Discord, read three short pages, say hello, and a leader welcomes you and gives you a first small task.": "Únete al Discord, lee tres páginas cortas, saluda, y un líder te da la bienvenida y te entrega una primera tarea pequeña.",
   "Join the Discord": "Unirse al Discord",
   "Builders from FaithTech and Un-Dark are welcome to build with us.": "Los constructores de FaithTech y Un-Dark son bienvenidos a construir con nosotros.",
@@ -1903,10 +1906,6 @@
   [
    "^Mark (\\d+) \\((\\d+)\\)$",
    "Marcos $1 ($2)"
-  ],
-  [
-   "^Word link (\\d)$",
-   "Enlace $1"
   ],
   [
    "^(\\d+) weeks, at (\\d+) hours a week$",

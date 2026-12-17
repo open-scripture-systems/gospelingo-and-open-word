@@ -400,7 +400,7 @@ APPLY_FIELDS = (
     'experience', 'work_links', 'portfolio', 'code',                          # 4. Experience
     'languages', 'ja_native', 'ja_years', 'ja_cefr', 'ja_jlpt', 'en_native', 'en_years', 'en_cefr',
     'grc_years', 'grc_level', 'hbo_years', 'hbo_level', 'languages_other',    # 5. Languages
-    'link1', 'link2', 'link3', 'link4', 'link5', 'greek_suggestion', 'design_screen', 'design_changes', 'led_link', 'first_step',  # 6. Sample task
+    'reviewer_language', 'reviewer_line', 'reviewer_better', 'greek_suggestion', 'design_screen', 'design_changes', 'led_link', 'first_step',  # 6. Sample task
     'time', 'start', 'ref1', 'ref2',                                          # 7. Time and references
     'agreements', 'anything_else',                                            # 8. Agreements
     'page_lang',                                                              # the language the page was read in
@@ -416,7 +416,7 @@ APPLY_PAGE = 'join/apply'  # the page name each application carries in the store
 JOIN_TERMS = {
     'student_name': 'Volunteer internship',
     'roles': (
-        ('japanese-reviewer', 'Word link verifier (multi-language)', (4, 4), (2, 2)),
+        ('language-reviewer', 'Language reviewer', (4, 4), (2, 2)),
         ('greek-reviewer', 'Greek reviewer', (8, 8), (2, 3)),
         ('designer', 'Designer', (8, 8), (5, 5)),
         ('engineer', 'Engineer', (8, 12), (8, 10)),
@@ -493,40 +493,28 @@ def join_parts():
 
 def apply_samples():
     """The sample tasks of the application page (frontends/apply-samples.json, written by scripts/apply_samples.py from
-    the Study Workspace data): five rows of the draft Kougo-yaku alignment and one verse of the Freedom Bible."""
+    the Study Workspace data): one verse of the Freedom Bible (five rows of the draft alignment are in the file, no longer shown)."""
     with open(os.path.join(F, 'apply-samples.json'), encoding='utf8') as f:
         return json.load(f)
 
 
 def apply_page(s, cfg=None, kougo=True):
-    """The application page with its parts filled in. `kougo` False (a build without that text, --ja bungo) leaves the
-    Japanese reviewer's sample out, verse and links."""
+    """The application page with its parts filled in. `kougo` is kept for the callers: the language reviewer's sample
+    needs no text of the site's, so it is the same in every build."""
     conf = apply_store(cfg)
     faith, safety = join_parts()
     d, e = apply_samples(), html.escape
     credit = '<p class="ows-note-small"><a href="../../sources/">Every source and its licence</a></p>'
-    links = ''
-    if kougo:
-        rows = []
-        for i, l in enumerate(d['links'], 1):
-            rows.append(
-                '<fieldset class="ows-field">\n      <legend>Word link %d</legend>\n'
-                '      <blockquote class="ows-verse"><p lang="ja" translate="no">%s<b>%s</b>%s</p><cite><span>%s</span>, <span>Kougo-yaku (1954)</span></cite></blockquote>\n'
-                '      <ul class="ows-chips" translate="no"><li><span class="ows-chip"><span class="w" lang="ja">%s</span></span></li>'
-                '<li><span class="ows-chip"><span class="w" lang="grc">%s</span><span class="g" lang="en">%s</span><span class="n">%s</span></span></li></ul>\n'
-                '      <div class="ows-checks" role="radiogroup" aria-label="Is this link right?">\n'
-                % (i, e(l['before']), e(l['ja']), e(l['after']), e(l['ref']), e(l['ja']), e(l['greek']), e(l['gloss']), e(l['strong']))
-                + ''.join('        <label class="ows-check"><input type="radio" name="link%d" value="%s" required> %s</label>\n' % (i, v, w)
-                          for v, w in (('right', 'Right'), ('wrong', 'Wrong'), ('unsure', 'Not sure')))
-                + '      </div>\n      <label for="ap-link%d-why">Why, in one sentence</label>\n'
-                  '      <input class="ows-input" id="ap-link%d-why" name="link%d_why" type="text" maxlength="500" required>\n    </fieldset>' % (i, i, i))
-        links = ('<div data-roles="japanese-reviewer">\n'
-                 '    <p>Here are five links from the draft that ties each Japanese word of the Kougo-yaku New Testament to the Greek word behind it. '
-                 'For each one, say whether the Japanese word in bold and the Greek word belong together, and why in one sentence.</p>\n'
-                 '    <p>You do not need Greek. The English beside each Greek word is a short gloss of it.</p>\n    '
-                 + '\n    '.join(rows) +
-                 '\n    <p class="ows-note-small">Japanese text: Kougo-yaku (1954). Greek text: SBLGNT, CC BY 4.0. Glosses and Strong\'s numbers: STEPBible TAGNT, CC BY 4.0.</p>\n    '
-                 + credit + '\n  </div>')
+    links = ('<div data-roles="language-reviewer">\n'
+             '    <p>Open Gospelingo or Open Word in a language you read well. Find one line of lesson text, instruction, machine-made text or added explanation that reads wrongly or unnaturally. Tell us where you saw it and what you would write instead.</p>\n'
+             '    <p class="ows-row"><a class="ows-go" href="../../learn/">Go to Gospelingo</a><a class="ows-go" href="../../workspace/">Go to Open Word</a></p>\n'
+             '    <div class="ows-field"><label for="ap-rev-lang">Which language is it?</label>\n'
+             '      <input class="ows-input" id="ap-rev-lang" name="reviewer_language" type="text" maxlength="200" required></div>\n'
+             '    <div class="ows-field"><label for="ap-rev-line">The line, and where you saw it</label>\n'
+             '      <textarea class="ows-input" id="ap-rev-line" name="reviewer_line" maxlength="2000" required></textarea></div>\n'
+             '    <div class="ows-field"><label for="ap-rev-better">What you would write instead, and why</label>\n'
+             '      <textarea class="ows-input" id="ap-rev-better" name="reviewer_better" maxlength="2000" required></textarea></div>\n    '
+             + credit + '\n  </div>')
     v = d['verse']
     verse = ('<div data-roles="greek-reviewer">\n'
              '    <p>Read this verse of the Freedom Bible beside the Greek. Write one place where the Japanese could follow the Greek more closely, and why. '
@@ -543,10 +531,6 @@ def apply_page(s, cfg=None, kougo=True):
                        ('__APPLY_CONF__', json.dumps(conf, ensure_ascii=False).replace('</', '<\\/'))):
         assert s.count(mark) == 1, mark
         s = s.replace(mark, part)
-    if not kougo:  # no sample for the Japanese reviewer in this build: the part is not opened for that role
-        task = 'data-roles="japanese-reviewer greek-reviewer designer engineer project-owner"'
-        assert s.count(task) == 1
-        s = s.replace(task, 'data-roles="greek-reviewer designer engineer project-owner"')
     return s
 
 

@@ -146,7 +146,7 @@
   "To propose a project or ask for help, send the application with Something else as the role. Under What would you like to do, write what kind of project it is, which language or place it is for, and what would help most. Please do not write other people's names.": "要提议项目或请求帮助，请把角色选为“其他”并<1>发送申请表</1>。在“你想做什么？”一栏里，请写明这是哪一类项目、为哪种语言或哪个地方而做，以及什么最有帮助。请不要写别人的名字。",
   "To join, send the application. You can start from one of the two ways to join at the top of this page, or here.": "要加入，请发送申请表。你可以从本页上方的<1>两种参与方式</1>之一开始，也可以从这里开始。",
   "Propose it in the application": "<1>在申请表中提议</1>",
-  "You take one of the roles below: word link verifier (multi-language), Greek reviewer, designer, engineer or project owner.": "你承担<1>下面的一个角色</1>：词语链接核对（多语言）、希腊文审阅、设计师、工程师或项目负责人。"
+  "You take one of the roles below: language reviewer, Greek reviewer, designer, engineer or project owner.": "你承担<1>下面的一个角色</1>：语言审阅、希腊文审阅、设计师、工程师或项目负责人。"
  },
  "text": {
   "Where a Greek word appears, the forms it takes, and how open translations carry it.": "一个希腊文词出现在哪里、有哪些形式、各公开译本如何翻译它。",
@@ -644,7 +644,7 @@
   "Christians from any denomination who agree with this statement are welcome.": "欢迎任何宗派中认同这份告白的基督徒。",
   "How to join": "怎样加入",
   "The form is not open yet. Please come back soon.": "表单还没有开放。请过些时候再来。",
-  "You do not need Greek. Some Greek helps.": "不需要懂希腊文。懂一点会有帮助。",
+  "You need to read the language well. You do not need Greek.": "需要把这门语言读得很好。不需要懂希腊文。",
   "If you read Greek": "如果你能读希腊文",
   "You need New Testament Greek and Japanese.": "需要懂新约希腊文和日语。",
   "If you are a designer": "如果你是设计师",
@@ -1502,8 +1502,12 @@
   "Which other languages do you read, and how well?": "你还能读哪些语言？水平如何？",
   "6. Sample task": "6. 示例任务",
   "A small piece of the real work for your role. There is no trick in it. We would like to see how you think.": "这是你这个角色实际工作的一小部分。没有陷阱。我们想了解你是怎样思考的。",
-  "Here are five links from the draft that ties each Japanese word of the Kougo-yaku New Testament to the Greek word behind it. For each one, say whether the Japanese word in bold and the Greek word belong together, and why in one sentence.": "下面是五个链接，取自一份草稿，这份草稿把口语译本新约中的每个日语词与背后的希腊文词连在一起。请对每个链接说明加粗的日语词和希腊文词是否对应，并用一句话说明理由。",
-  "You do not need Greek. The English beside each Greek word is a short gloss of it.": "不需要懂希腊文。每个希腊文词旁边的英文是它的简短释义。",
+  "Open Gospelingo or Open Word in a language you read well. Find one line of lesson text, instruction, machine-made text or added explanation that reads wrongly or unnaturally. Tell us where you saw it and what you would write instead.": "用你读得很好的语言打开 Gospelingo 或 Open Word。找出一句读起来不对或不自然的课程文字、说明、机器生成的文字或补充说明，告诉我们你在哪里看到的，以及你会怎么写。",
+  "Go to Gospelingo": "前往 Gospelingo",
+  "Go to Open Word": "前往 Open Word",
+  "Which language is it?": "是哪种语言？",
+  "The line, and where you saw it": "这一句，以及你在哪里看到的",
+  "What you would write instead, and why": "你会改成什么，以及理由",
   "Is this link right?": "这个链接正确吗？",
   "Right": "正确",
   "Wrong": "错误",
@@ -1627,12 +1631,11 @@
   "Where we started": "我们从哪里开始",
   "We began with Japanese. We pray for a revival in Japan, and we want to help people read the Bible closely together. Japanese sites already let you search by original-language number. We are adding links from the Japanese words themselves to the Greek.": "我们从日语开始。我们为日本的复兴祷告，也希望帮助人们一起细读圣经。日语网站已经可以按原文编号搜索。我们正在增加从日语词语本身通向希腊文的链接。",
   "If you read one of our languages": "如果你能读我们的某一种语言",
-  "Words of a New Testament are linked to the Greek word behind them. We began with the Japanese Kougo-yaku, and want to do the same in the other languages of this site. You look at the links one verse at a time and mark each one right, wrong or not sure.": "新约圣经中的词语会链接到背后的希腊文词语。我们从日语的口语译本开始，也想在本站的其他语言里做同样的事。你一节一节地查看这些链接，把每一个标为对、错或不确定。",
+  "Review text in a language you read well: the lesson text and instructions in Gospelingo, text a machine made, and the extra text we added in Open Word. You mark what reads wrongly or unnaturally and write a better line.": "审阅你读得很好的语言的文字：Gospelingo 的课程文字和说明、机器生成的文字，以及我们在 Open Word 里补充的文字。你标出读起来不对或不自然的地方，并写出更好的一句。",
   "Is there another language you want to do? You are welcome. Tell us in the application.": "你还想做别的语言吗？欢迎。请在申请表里告诉我们。",
-  "Apply as a word link verifier": "申请词语链接核对",
+  "Apply as a language reviewer": "申请语言审阅",
   "If you have built Bible software, led a translation project, or serve a church whose language has few Bible tools, your advice would help us build the right things.": "如果你开发过圣经软件、带领过翻译项目，或服事的教会所用语言缺少圣经工具，你的建议会帮助我们做对的事。",
-  "Word link verifier (multi-language)": "词语链接核对（多语言）",
-  "Word link verifier": "词语链接核对",
+  "Language reviewer": "语言审阅",
   "Join the Discord, read three short pages, say hello, and a leader welcomes you and gives you a first small task.": "加入 Discord，阅读三个简短的页面，打个招呼，然后会有一位负责人欢迎你，并交给你第一个小任务。",
   "Join the Discord": "加入 Discord",
   "Builders from FaithTech and Un-Dark are welcome to build with us.": "欢迎 FaithTech 和 Un-Dark 的开发者与我们一起建造。",
@@ -1903,10 +1906,6 @@
   [
    "^Mark (\\d+) \\((\\d+)\\)$",
    "马可福音第$1章（$2）"
-  ],
-  [
-   "^Word link (\\d)$",
-   "链接 $1"
   ],
   [
    "^(\\d+) weeks, at (\\d+) hours a week$",
