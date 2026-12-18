@@ -410,28 +410,27 @@ html:lang(ja) .ows-page h2.ows-call, html.owsja .ows-page h2.ows-call { font-siz
 .ows-orbit-pause[hidden] { display: none; }
 html.owsja .ows-orbit-pause { font-family: var(--body), var(--ja-sans); }
 
-/* The ring thread (2026-12-17; design/components.md, "The ring thread"). One word ring, the same size and place on every
-   page that carries it, faint behind the top of the page: the ancient words for "word" and the page's own (--ring-day,
-   the ring of the page's language, scripts/build_rings.py), so the site reads as one thing from page to page. The build
-   sets --ring-day on the pages that carry it (scripts/build_site.py, RING_STYLE); a page without it shows nothing (the
-   mask falls back to an empty one). It is a mask over one colour, never a picture, so it is never a page's largest
-   paint, and the colour follows the theme: the group's navy on paper, the ink on the dark paper. It stays where it is
-   while the page moves, and turns with the scroll where the browser can tie a turn to the scroll; it never moves on its
-   own, so it needs no pause button, and with less motion asked for it stands still. At 0.11 (home; 0.07 elsewhere) the ring's darkest letter
-   mixes with the paper to a tone the ink still reads on at more than 12 to 1. Bands with their own colour lie over it. */
-.ows-page { isolation: isolate; --thread: clamp(620px, 120vw, 1500px); }
-.ows-page::before { content: ""; position: fixed; z-index: -1; left: 50%; top: calc(48px + clamp(12px, 4vw, 56px));
-  width: var(--thread); height: var(--thread); margin-left: calc(var(--thread) / -2); pointer-events: none; opacity: 0.07; background: var(--brand);
+/* The ring thread (2026-12-17; design/components.md, "The ring thread"). One word ring, faint behind the big statement of
+   the landing page only (the owner, 2026-12-17: "put it in pages where there is just big marketing words ... detail pages
+   have none"): the ancient words for "word" and the page's own (--ring-day, the ring of the page's language,
+   scripts/build_rings.py). The build sets --ring-day on the landing page (scripts/build_site.py, RING_PAGES); without it
+   nothing is drawn (the mask falls back to an empty one). It is a mask over one colour, never a picture, so it is never
+   the page's largest paint, and the colour follows the theme: the group's navy on paper, the ink on the dark paper. It
+   stays where it is while the page moves, and turns with the scroll where the browser can tie a turn to the scroll; it
+   never moves on its own, so it needs no pause button, and with less motion asked for it stands still. Only the
+   statement's band is clear (.ows-hero-ring); every band below it, and the wall, lies on a solid colour over the ring,
+   so the ring never sits behind reading text. At 0.11 the ring's darkest letter mixes with the paper to a tone the ink
+   still reads on at more than 12 to 1. */
+.ows-home { isolation: isolate; --thread: clamp(620px, 120vw, 1500px); }
+.ows-home::before { content: ""; position: fixed; z-index: -1; left: 50%; top: calc(48px + clamp(12px, 4vw, 56px));
+  width: var(--thread); height: var(--thread); margin-left: calc(var(--thread) / -2); pointer-events: none; opacity: 0.11; background: var(--brand);
   -webkit-mask: var(--ring-day, linear-gradient(transparent, transparent)) center / contain no-repeat; mask: var(--ring-day, linear-gradient(transparent, transparent)) center / contain no-repeat; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ows-page::before { background: var(--ink); } }
-:root[data-theme="dark"] .ows-page::before { background: var(--ink); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ows-home::before { background: var(--ink); } }
+:root[data-theme="dark"] .ows-home::before { background: var(--ink); }
 @keyframes ows-thread-turn { from { transform: rotate(0deg); } to { transform: rotate(180deg); } }
 @supports (animation-timeline: scroll()) { @media (prefers-reduced-motion: no-preference) {
-  .ows-page::before { animation: ows-thread-turn linear both; animation-timeline: scroll(root block); } } }
-/* On the home page the statement lies on the paper itself, so the ring shows through it, a little stronger than behind
-   the reading pages, where it lies under lists and long text. */
+  .ows-home::before { animation: ows-thread-turn linear both; animation-timeline: scroll(root block); } } }
 .ows-hero-ring { background: transparent; }
-.ows-home::before { opacity: 0.11; }
 
 /* The wall (the home page, 2026-12-16; design/components.md, "The wall"). A wall of the word "language" in many
    languages, and the ring thread above it pouring a stream of its own words down through it: the wall breaks open from the
