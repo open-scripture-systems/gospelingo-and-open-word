@@ -823,13 +823,15 @@ window.owsLearn.ready('./', function () {
   function home() {
     onScript = null;
     var d = dueIds(), goal = P.setup.minutes || 10, mins = minutesToday(), n = daysInWord();
-    var h = '<h2>' + T('tracks') + '</h2>' + (UR ? urFlag() : '') + (away() ? '<p><b>' + T('welcome') + '</b></p>' : '') +
+    var h = (UR ? urFlag() : '') + (away() ? '<p><b>' + T('welcome') + '</b></p>' : '') +
       '<div class="lr-status"><p><b>' + n + '</b> ' + T(n === 1 ? 'day1' : 'days') + '<span class="lr-small">' + T('rest') + '</span></p>' +
       '<p class="lr-goal"><b>' + Math.min(mins, 999) + '</b> ' + T('minOf') + ' ' + goal + ' ' + T('minutes') + T('lp') + T('today') + T('rp') + (mins >= goal ? '<span class="lr-small">' + T('doneToday') + '</span>' : '') +
       '<span class="ows-progress" role="progressbar" aria-label="' + T('goalBar') + '" aria-valuemin="0" aria-valuemax="' + goal + '" aria-valuenow="' + Math.min(mins, goal) + '"><span style="width:' + Math.min(100, Math.round(100 * mins / goal)) + '%"></span></span></p></div>' +
       continueBlock() + '<p>' + changeLink() + '</p>' +
       '<details class="ows-more lr-how"><summary>' + T('howTitle') + '</summary><ol><li>' + T('how1') + '</li><li>' + T('how2') + '</li><li>' + T('how3') + '</li></ol></details>' +
-      '<p class="lr-muted">' + T('tracksNote') + '</p><ul class="ows-tracks">' +
+      /* the heading sits right over the course cards, not over the days and the continue button (Kentaro, 2026-12-18:
+         "whys it say 3 courses and I see only one?"); a pair shows one course, so it has no "three" heading */
+      (MX ? '' : '<h2>' + T('tracks') + '</h2>') + '<p class="lr-muted">' + T('tracksNote') + '</p><ul class="ows-tracks">' +
       [['1', 'reading', trackState(DATA.reading), '#reading'], ['2', 'speaking', trackState(DATA.speaking), '#speaking', 'speak'], ['3', 'translating', 'draft', '#translating', 'trans']].map(function (t, i) {
         if (MX && i) return '';  /* a pair: the verse units only, and one line under them */
         if (UR && i && !(i === 1 && DATA.speaking.length)) return '<li class="ows-track"><span class="ows-track-num">' + t[0] + '</span><h3>' + T(t[1]) + '</h3><p>' + CT(t[4]) + '</p><p><span class="ows-state">' + T('notMade') + '</span></p></li>';  /* an honest line, no button */
