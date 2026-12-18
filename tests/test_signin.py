@@ -147,7 +147,7 @@ class Logic(unittest.TestCase):
 
     def test_merge(self):
         s = text(SYNC).replace('\n', '\n')
-        body = re.search(r'(function merge\(local, base, remote\) \{.*?\n  \})', s, re.S).group(1)
+        body = re.search(r'(function merge\(local, base, remote\) \{.*?\n  function mergeLearn\(.*?\n  \})', s, re.S).group(1)
         out = self.node(body + """
 const r = [
   merge({a: '1', b: 'new here'}, {a: '1', b: 'old'}, {a: '2', b: 'old', c: '3'}),  // a: unchanged here, takes remote; b: edited here, kept; c: only remote
@@ -161,7 +161,7 @@ console.log(JSON.stringify(r));
         # Device A saved its lessons and reader place. Device B is a new browser that wrote its own defaults on its
         # first visit, then signs in: its first sync has no base, so the store wins and A's progress survives.
         s = text(SYNC)
-        body = re.search(r'(function merge\(local, base, remote\) \{.*?\n  \})', s, re.S).group(1)
+        body = re.search(r'(function merge\(local, base, remote\) \{.*?\n  function mergeLearn\(.*?\n  \})', s, re.S).group(1)
         out = self.node(body + """
 const saved = {'ows-learn': 'A lessons', 'reader-at': 'Jhn.3', 'ows-lang': 'ja'};
 const b = merge({'ows-lang': 'en', 'reader-at': 'Jhn.1', 'reader-opts': 'defaults'}, null, saved);
@@ -170,6 +170,27 @@ console.log(JSON.stringify([b, b2]));
 """)
         self.assertEqual(out[0], {'ows-learn': 'A lessons', 'reader-at': 'Jhn.3', 'ows-lang': 'ja', 'reader-opts': 'defaults'})
         self.assertEqual(out[1]['ows-learn'], 'A lessons, one more')
+
+    def test_lessons_from_both_devices_are_joined(self):
+        # Kentaro, 2026-12-18 ("Build it"): on first sign-in, local Gospelingo progress joins the account's, newer wins per lesson.
+        s = text(SYNC)
+        body = re.search(r'(function merge\(local, base, remote\) \{.*?\n  function mergeLearn\(.*?\n  \})', s, re.S).group(1)
+        out = self.node(body + """
+const here = {v: 1, setup: {from: 'en'}, done: {r1: true}, items: {w1: {step: 1, due: 100}, w2: {step: 2, due: 500, f: {lr: 400}}}, days: {d1: 1}, notes: {n1: 'here'}};
+const saved = {v: 1, setup: {from: 'ja'}, done: {r2: true}, items: {w1: {step: 3, due: 300}, w2: {step: 0, due: 900, f: {lr: 200}}}, days: {d2: 1}, notes: {n1: 'saved', n2: 's'}};
+const first = JSON.parse(merge({'ows-learn': JSON.stringify(here)}, null, {'ows-learn': JSON.stringify(saved)})['ows-learn']);
+const base = {'ows-learn': JSON.stringify({v: 1, done: {}, items: {}, days: {}, notes: {}})};
+const later = JSON.parse(merge({'ows-learn': JSON.stringify(here)}, base, {'ows-learn': JSON.stringify(saved)})['ows-learn']);
+console.log(JSON.stringify([first, later]));
+""")
+        first, later = out
+        for o in (first, later):
+            self.assertEqual(o['done'], {'r1': True, 'r2': True})  # a lesson done on either device stays done
+            self.assertEqual(o['items']['w1']['step'], 3)  # the later due date wins
+            self.assertEqual(o['items']['w2']['step'], 2)  # the later review time wins
+        self.assertEqual(first['days'], {'d1': 1, 'd2': 1})
+        self.assertEqual((first['setup']['from'], first['notes']['n1']), ('ja', 'saved'))  # first sync: the store's settings
+        self.assertEqual((later['setup']['from'], later['notes']['n1']), ('en', 'here'))  # later: this device's edit
 
     def test_token_check(self):
         out = self.node("""
