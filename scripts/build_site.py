@@ -412,11 +412,14 @@ SITE_URL = 'https://open-scripture-systems.github.io/'
 # build writes it here, per page, and the shared rule draws it. Apps and lessons, which fill the screen with their own
 # work, and the auth return page and the print cards carry none.
 RING_LANGS = (('en', ':root'), ('ja', 'html:lang(ja), html.owsja'), ('es', 'html:lang(es)'), ('fr', 'html:lang(fr)'), ('zh', 'html:lang(zh)'))
-NO_RING = ('learn', 'gospel-japanese', 'screen-guide', 'auth', 'tract')
+# Kentaro, 2026-12-17 (after he saw it on every page): "put it in pages where there is just big marketing words ...
+# detail pages have none". The ring thread is on the landing page only; every detail page (join, tools, products, lab,
+# docs) carries none.
+RING_PAGES = ('',)
 
 
 def ring_style(home, folder):
-    if folder.split('/')[0] in NO_RING or folder in dialect_pages.PAGES:
+    if folder not in RING_PAGES:
         return ''
     return '<style>\n%s</style>\n' % ''.join('%s { --ring-day: url(%srings/ring-%s.svg); }\n' % (sel, home, code) for code, sel in RING_LANGS)
 

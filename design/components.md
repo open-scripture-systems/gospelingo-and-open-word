@@ -102,28 +102,28 @@ at `--fs-h2` under an ink rule, `h3` at `--fs-h3`, text at `--fs-body` (18). `.o
 The title of the home page is the sentence that says what the group is, at `--fs-statement` (up to 76 pixels), in at
 most 21 characters a line. One main button and one marker link under it. Only the home page has it.
 
-## The ring thread (every page of the group)
+## The ring thread (the landing page only)
 
 ```css
-.ows-page::before   /* drawn by components.css on any .ows-page that has --ring-day */
+.ows-home::before   /* drawn by components.css on the landing page, which the build gives --ring-day */
 ```
 
 Kentaro, 2026-12-17: "Get rid of the pause ring button. We don't need that ... get rid of the random ring on the bottom,
-and just have the big title thing ... put the ring across the website or something, like the entire thing". One word ring,
-the same size (`--thread`, 620 to 1500 pixels) and place on every page that carries it, faint behind the top of the page,
-where it stays while the page moves. Its top arc meets the statement on the home page and the page's title everywhere
-else, so the site reads as one ring from page to page. It is the ring of the page's language
-(`frontends/home/rings/ring-<lang>.svg`, made by `scripts/build_rings.py` with the logo's own builder: Greek, Hebrew and
-Aramaic in every ring, and the page's word for John 1:1). The build writes `--ring-day` per page with the page's depth
-(`scripts/build_site.py`, `ring_style`), for `html:lang()` and `html.owsja`, so a change of language needs no reload and
-only one ring downloads; a page without it draws nothing. Apps and lessons (`learn`, `gospel-japanese`, `screen-guide`),
-each tool page (Interlinear Reader and the rest), the auth return page and the print cards carry none.
+and just have the big title thing". Later the same day, after he saw it on every page: "no I think the back wheel is too
+distracting... like put it in pages where there is just big marketing words like cool stuff. when there are a lot of
+words use block of color to block off or something. or detail pages have none?" So one word ring (`--thread`, 620 to
+1500 pixels) lies faint behind the big statement of the landing page, and detail pages (join, tools, products, projects,
+lab, docs, sources, lessons) carry none. It is the ring of the page's language (`frontends/home/rings/ring-<lang>.svg`,
+made by `scripts/build_rings.py` with the logo's own builder: Greek, Hebrew and Aramaic in every ring, and the page's
+word for John 1:1). The build writes `--ring-day` for the pages in `RING_PAGES` (`scripts/build_site.py`, `ring_style`),
+for `html:lang()` and `html.owsja`, so a change of language needs no reload and only one ring downloads; a page without
+it draws nothing.
 
-The ring is a CSS mask over one colour (`--brand` on paper, `--ink` on the dark paper), so it is never a page's largest
-paint: 0.11 on the home page, 0.07 behind the reading pages' lists and long text. It never moves on its own, so it needs
-no pause button: where the browser can tie an animation to the scroll (`animation-timeline: scroll()`) it turns half a
-turn over the page's whole length, elsewhere it stands still, and with less motion asked for it stands still. Bands with
-their own colour lie over it; the home page's statement band is clear so the ring shows through.
+The ring is a CSS mask over one colour (`--brand` on paper, `--ink` on the dark paper) at 0.11, so it is never the
+page's largest paint. It never moves on its own, so it needs no pause button: where the browser can tie an animation to
+the scroll (`animation-timeline: scroll()`) it turns half a turn over the page's whole length, elsewhere it stands
+still, and with less motion asked for it stands still. Only the statement's band is clear (`.ows-hero-ring`); the wall
+and every band below it lie on a solid colour over the ring, so it never sits behind reading text.
 
 ## The wall (the home page)
 
@@ -137,7 +137,7 @@ their own colour lie over it; the home page's statement band is clear so the rin
 
 Kentaro, 2026-12-16: "Jericho wall: where's the wall? The wall animation of breaking as you scroll down, of a bunch of
 words" and "The ring goes, and it pours through the wall of language. Language is separating, and it just changes
-colors". The stream falls from the ring thread above (the wall has no ring of its own since 2026-12-17); the middle of
+colors". The stream falls from the ring above (the wall has no ring of its own since 2026-12-17); the middle of
 every row, where the wall breaks first and all a phone shows, is Japanese and Chinese. `scripts/home_wall.py` writes the
 stream and bricks (with the sources of every word) in place of
 `__WALL__`; the call is the only text a reader or a screen reader gets, so every other part is `aria-hidden` and

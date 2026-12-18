@@ -136,8 +136,8 @@ class SiteTests(unittest.TestCase):
 
     def test_the_ring_turns_once_and_not_at_all_with_less_motion(self):
         # 2026-12-17, the group's owner: "Get rid of the pause ring button ... get rid of the random ring on the bottom ...
-        # put the ring across the website". The home page's large ring is the ring thread now: one ring behind the top of
-        # every page of the group, which never moves on its own (it turns only with the scroll), so it has no pause button.
+        # put the ring across the website". The home page's large ring is the ring thread now: one ring behind the statement
+        # of the landing page, which never moves on its own (it turns only with the scroll), so it has no pause button.
         # The horizon of the gallery is the only loop left, with its own pause button.
         home = page()
         self.assertNotIn('class="ows-orbit-pause"', home)
@@ -151,13 +151,15 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(css.count('infinite'), 1)  # nothing else loops
         self.assertIn('.ows-orbit.is-paused .ows-orbit-turn, .ows-orbit.is-away .ows-orbit-turn { animation-play-state: paused; }', css)
         self.assertRegex(css.split('prefers-reduced-motion: reduce', 1)[1], r'\.ows-orbit-turn,[^{]*\{ animation: none; \}')
-        if BUILT:  # the thread's ring follows the page's depth and language; apps and lessons carry none
-            for folder, home_path in (('', './'), ('tools', '../'), ('lab/translation-system', '../../'), ('sources', '../')):
-                s = page(folder)
-                self.assertIn(':root { --ring-day: url(%srings/ring-en.svg); }' % home_path, s, folder or 'home')
-                self.assertIn('html:lang(ja), html.owsja { --ring-day: url(%srings/ring-ja.svg); }' % home_path, s, folder or 'home')
-            for folder in ('learn', 'gospel-japanese', 'reader', 'workspace'):
+        if BUILT:  # 2026-12-17, later: "put it in pages where there is just big marketing words ... detail pages have none"
+            s = page('')
+            self.assertIn(':root { --ring-day: url(./rings/ring-en.svg); }', s)
+            self.assertIn('html:lang(ja), html.owsja { --ring-day: url(./rings/ring-ja.svg); }', s)
+            for folder in ('tools', 'projects', 'join', 'join/apply', 'reader', 'lab/translation-system', 'sources', 'learn', 'gospel-japanese', 'workspace'):
                 self.assertNotIn('--ring-day: url(', page(folder), folder)
+        # the ring is drawn by the landing page's body only, and only its statement's band is clear over it
+        self.assertIn('.ows-home::before { content: ""; position: fixed; z-index: -1;', comp)
+        self.assertNotIn('.ows-page::before', comp)
         # every other ring carries ows-ring and makes one turn under a pointer; no page opens with a turn now
         self.assertNotIn('ows-ring-open"', home + page('read') + page('workshop') + page('reader') + page('workspace'))
         self.assertIn('.ows-ring img, .ows-ring.ows-ring-open img { animation: none; transition: none; }', css.split('prefers-reduced-motion: reduce', 1)[1])
