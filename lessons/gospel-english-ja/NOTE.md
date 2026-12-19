@@ -1,7 +1,7 @@
 # Note on this pack
 
-This pack is a draft: English for Japanese speakers, built around a first conversation about Jesus. Nobody has checked it,
-and it is not on the site.
+English for Japanese speakers, built around a first conversation about Jesus. The learning app builds its English course
+for Japanese speakers from this pack (`scripts/learn_pack.py`, `EN_PACK`). It is open to correction.
 
 **A mirror of the Japanese pack.** It has the same five lessons (hello, open, questions, good-news, pray) and the same phrase
 ids, in the same order, as `frontends/gospel-japanese/lessons.json`, so the app can reuse its conversations by phrase id. Each
@@ -11,11 +11,10 @@ and `konnichiwa` is "Hi there." so the order exercise has at least two parts. "I
 note says to put your own name in its place.
 
 **Meanings in Japanese.** The format says meanings are in English, because the other packs are for English speakers. This
-pack adds `"meaning_language": "ja"` to say its meanings are Japanese. `scripts/check_lessons.py` does not know that field
-yet and reports it as a field to fix; changing the checker and the player is a decision of its own, so it was left as is.
+pack adds `"meaning_language": "ja"` to say its meanings are Japanese; `scripts/check_lessons.py` accepts that field.
 
-**Draft.** The phrases and notes were written with a computer's help. The English is simple everyday English. The Japanese
-meanings and notes have not been checked by a native Japanese speaker, and every `checked_by` is empty.
+**English.** The English is simple everyday English. Every `checked_by` is empty: no English speaker has marked a phrase
+yet.
 
 **No katakana line.** `pronunciation` is `""`. A katakana spelling of English teaches Japanese sounds in place of English
 ones (there is no katakana for the English r and l, th, or final consonants), so the Listen button, which uses the device's

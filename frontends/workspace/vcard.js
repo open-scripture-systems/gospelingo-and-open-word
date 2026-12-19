@@ -17,7 +17,7 @@
     src: { en: 'Japanese: Kougo-yaku (public domain), wording unchanged. Readings and meanings were written for this card; the meanings are plain glosses, not a translation. Words behind the pieces: SBLGNT with STEPBible TAGNT, or STEPBible TAHOT (CC BY 4.0).',
       ja: '日本語：口語訳（パブリックドメイン）、本文は変えていません。読みと意味はこのカードのために書いたもので、意味は訳ではなく簡単な語釈です。原語：SBLGNT と STEPBible TAGNT、または STEPBible TAHOT（CC BY 4.0）。' }
   };
-  function L(k) { return state.lang === 'en' ? C[k].en : C[k].ja; }
+  function L(k) { return WS.pick(C[k]); }
   var cards = null, byRef = {}, job = null;
   function load() {
     if (!job) job = fetch('cards.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -26,7 +26,7 @@
   }
   function refName(ref) {
     var p = ref.split('.'), b = (WS.manifest.books || {})[p[0]] || {};
-    return (state.lang === 'en' ? b.en : b.ja || b.en || p[0]) + ' ' + p[1] + ':' + p[2];
+    return (WS.enLike() && b.en ? WS.bookName(p[0]) : b.ja || b.en || p[0]) + ' ' + p[1] + ':' + p[2];
   }
   /* The Greek or Hebrew words behind one piece, as buttons; '' when the piece has none or the text is not loaded. */
   function origHTML(card, piece) {
@@ -50,7 +50,7 @@
     var words = (card.words || []).map(function (w) {
       return '<li><span class="vc-w" lang="ja">' + esc(w.ja) + '</span> <span class="vc-yomi" lang="ja">' + esc(w.yomi) + '</span> <span lang="en">' + esc(w.en) + '</span></li>';
     }).join('');
-    var hear = card.hear ? (state.lang === 'en' ? card.hear.en : card.hear.ja) : '';
+    var hear = card.hear ? WS.pick(card.hear) : '';
     return (card.checked_by ? '<p class="small">' + esc(L('checked') + ': ' + card.checked_by) + '</p>' : '<div class="ows-draft" role="note"><p>' + esc(L('draft')) + '</p></div>') +
       '<p class="small">' + esc(L('lead')) + '</p>' +
       '<p class="small vc-cols"><span>' + esc(L('yomi') + ' / ' + L('ja')) + '</span><span>' + esc(L('en') + ' / ' + L('orig')) + '</span></p><ol class="vc-rows">' + rows + '</ol>' +

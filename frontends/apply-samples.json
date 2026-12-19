@@ -1,0 +1,84 @@
+{
+ "_readme": "Made by scripts/apply_samples.py from the Study Workspace data; do not edit by hand. links: five rows of the draft Kougo-yaku to Greek alignment (the Japanese word is between \"before\" and \"after\" in its verse). verse: one verse of the Freedom Bible beside the SBLGNT. tests/test_join_apply.py checks this file against the data when the data is built.",
+ "sources": {
+  "kougo": "Public domain in Japan: the Japan Bible Society states that the protection period of the 1955 edition has ended (US status not checked). Moral rights remain, so the wording is shown unaltered.",
+  "jpnm": "Public domain: \"この聖書翻訳には著作権が設定されていません。\" and \"Public Domain\" (its copyright page, read 2026-11-25). The publisher calls it a draft and asks for suggestions.",
+  "sblgnt": "CC BY 4.0",
+  "tagnt": "CC BY 4.0"
+ },
+ "links": [
+  {
+   "ref": "John 1:1",
+   "book": "Jhn",
+   "chapter": 1,
+   "verse": 1,
+   "before": "",
+   "ja": "初め",
+   "after": "に言があった。言は神と共にあった。言は神であった。",
+   "g": 2,
+   "greek": "ἀρχῇ",
+   "gloss": "beginning",
+   "strong": "G0746"
+  },
+  {
+   "ref": "John 1:1",
+   "book": "Jhn",
+   "chapter": 1,
+   "verse": 1,
+   "before": "初めに",
+   "ja": "言",
+   "after": "があった。言は神と共にあった。言は神であった。",
+   "g": 5,
+   "greek": "λόγος",
+   "gloss": "Word",
+   "strong": "G3056"
+  },
+  {
+   "ref": "John 1:1",
+   "book": "Jhn",
+   "chapter": 1,
+   "verse": 1,
+   "before": "初めに言があった。言は神",
+   "ja": "と共に",
+   "after": "あった。言は神であった。",
+   "g": 10,
+   "greek": "πρὸς",
+   "gloss": "with",
+   "strong": "G4314"
+  },
+  {
+   "ref": "John 3:16",
+   "book": "Jhn",
+   "chapter": 3,
+   "verse": 16,
+   "before": "神はその",
+   "ja": "ひとり",
+   "after": "子を賜わったほどに、この世を愛して下さった。それは御子を信じる者がひとりも滅びないで、永遠の命を得るためである。",
+   "g": 13,
+   "greek": "μονογενῆ",
+   "gloss": "only begotten",
+   "strong": "G3439"
+  },
+  {
+   "ref": "John 3:16",
+   "book": "Jhn",
+   "chapter": 3,
+   "verse": 16,
+   "before": "神はそのひとり子を賜わったほどに、この世を",
+   "ja": "愛して下さった",
+   "after": "。それは御子を信じる者がひとりも滅びないで、永遠の命を得るためである。",
+   "g": 3,
+   "greek": "ἠγάπησεν",
+   "gloss": "loved",
+   "strong": "G0025"
+  }
+ ],
+ "verse": {
+  "ref": "John 3:16",
+  "book": "Jhn",
+  "chapter": 3,
+  "verse": 16,
+  "ja": "神は世をこれほどまでに愛し、そのひとり子をお与えになりました。それは、この方を信じる者がだれも滅びることなく、永遠の命を持つためです。",
+  "greek": "Οὕτως γὰρ ἠγάπησεν ὁ θεὸς τὸν κόσμον ὥστε τὸν υἱὸν τὸν μονογενῆ ἔδωκεν, ἵνα πᾶς ὁ πιστεύων εἰς αὐτὸν μὴ ἀπόληται ἀλλὰ ἔχῃ ζωὴν αἰώνιον."
+ }
+}

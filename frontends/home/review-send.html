@@ -6,17 +6,19 @@
 <meta name="robots" content="noindex">
 <title>回答の送信 | みことば工房</title>
 <style>
-:root { --bg: #f6f5f1; --sheet: #fff; --ink: #1c1917; --ink2: #57534e; --rule: #d6d3d1; --accent: #24614a; --on: #fff; color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root { --bg: #1c1917; --sheet: #292524; --ink: #f5f5f4; --ink2: #d6d3d1; --rule: #57534e; --accent: #6fbf9a; --on: #0c0a09; color-scheme: dark; } }
+/* On the design tree as a tool page (design/README.md, "The tree"): the build puts design/tokens.css and the tool tier
+   inline, so the colours, dark mode, type and control sizes are the site's own. No header or footer: the page only
+   relays answers from the claude.ai review page. */
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.7 system-ui, -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif; }
-.wrap { max-width: 640px; margin: 0 auto; padding-block: 32px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 20px; }
-h1 { font-size: 1.5em; margin: 0 0 12px; }
-p { margin: 0 0 12px; }
-.small { font-size: .88em; color: var(--ink2); }
-button { font: 600 17px inherit; font-family: inherit; min-height: 48px; padding: 10px 20px; border-radius: 10px; border: 0; background: var(--accent); color: var(--on); cursor: pointer; }
-pre { white-space: pre-wrap; word-break: break-word; background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; padding: 10px; font-size: 14px; max-height: 240px; overflow: auto; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: var(--fs-body)/var(--lh-body) var(--body), var(--ja-sans, sans-serif); }
+.wrap { max-width: 640px; margin: 0 auto; padding-block: var(--sp-6) var(--sp-7); padding-left: max(var(--sp-4), env(safe-area-inset-left, 0px)); padding-right: max(var(--sp-4), env(safe-area-inset-right, 0px)); }
+.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-lg); padding: var(--sp-5); }
+h1 { font: 650 var(--fs-h1)/1.25 var(--display), var(--ja-sans, sans-serif); margin: 0 0 var(--sp-3); }
+p { margin: 0 0 var(--sp-3); }
+.small { font-size: var(--fs-sm); color: var(--ink-2); }
+button { font: 600 var(--fs-base) var(--body), var(--ja-sans, sans-serif); min-height: max(var(--ctl), var(--tap)); margin: var(--sp-1) 0 var(--sp-4); padding: 0 var(--sp-4); border-radius: var(--r-ctl); border: 0; background: var(--ink); color: var(--sheet); cursor: pointer; }
+button:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
+pre { white-space: pre-wrap; word-break: break-word; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-ctl); padding: var(--sp-3); font: var(--fs-sm)/1.5 var(--mono); max-height: 240px; overflow: auto; }
 a { color: var(--accent); }
 </style>
 </head>
@@ -38,7 +40,7 @@ a { color: var(--accent); }
   } catch (e) { data = null; }
   if (!data || !data.text) {
     show('<h1>回答の送信</h1><p>送る回答がありません。確認ページの最後にある「回答を送る」から開いてください。</p>' +
-      '<p class="small">This page sends answers from the review page. Open it from the "回答を送る" button there.</p>');
+      '<p class="small" lang="en">This page sends answers from the review page. Open it from the "回答を送る" button there.</p>');
     return;
   }
   try { history.replaceState(null, '', location.pathname); } catch (e) { /* the address keeps the answers; nothing is sent from it */ }

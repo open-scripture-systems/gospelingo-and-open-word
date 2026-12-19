@@ -14,7 +14,7 @@
  "licence": "MIT",
  "review": {
   "status": "in review",
-  "note": {"en": "Written with a computer's help and open to correction. The English is simple everyday English; nobody has checked each phrase yet.", "ja": "コンピューターの助けを借りて書いたもので、訂正を歓迎します。英語は簡単な日常の英語です。フレーズ一つ一つは、まだだれも確かめていません。"}
+  "note": {"en": "Open to correction. The English is simple everyday English.", "ja": "訂正を歓迎します。英語は簡単な日常の英語です。"}
  },
  "lessons": [
   {

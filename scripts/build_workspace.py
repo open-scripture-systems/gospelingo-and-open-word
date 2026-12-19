@@ -61,7 +61,7 @@ SIGLA = dict.fromkeys(map(ord, "⸀⸁⸂⸃⸄⸅"))
 # Where a translation numbers verses differently from the Greek, its verses are filed under the Greek number
 # and keep their own number as a label. (text id, own ref) -> (Greek ref, label)
 KJV_NUMBERS = {"2Co.13.13": ("2Co.13.12", "13:12-13"), "2Co.13.14": ("2Co.13.13", "13:14")}
-RENUMBER = {"bsb": KJV_NUMBERS, "web": KJV_NUMBERS, "kjv": KJV_NUMBERS, "bungo": KJV_NUMBERS, "jpnm": KJV_NUMBERS, "urd": dict(KJV_NUMBERS)}  # urd gets its joined verses added: a copy of its own
+RENUMBER = {"bsb": KJV_NUMBERS, "web": KJV_NUMBERS, "kjv": KJV_NUMBERS, "bungo": KJV_NUMBERS, "jpnm": KJV_NUMBERS, "urd": dict(KJV_NUMBERS), "cmn": dict(KJV_NUMBERS), "fra": dict(KJV_NUMBERS)}  # urd gets its joined verses added: a copy of its own
 # Where a text has no verse of its own for a number that other texts have: which verse holds the words.
 KJV_POINTERS = {"3Jn.1.15": "1:14", "Rev.12.18": "13:1"}
 DOXOLOGY = {"Rom.14.24": "16:25", "Rom.14.25": "16:26", "Rom.14.26": "16:27"}   # the WEB prints it after 14:23
@@ -71,6 +71,7 @@ POINTERS = {
     "jpnm": dict(KJV_POINTERS, **{"Rom.16.25": "14:24", "Rom.16.26": "14:25", "Rom.16.27": "14:26"}),  # numbered like the WEB
     "kougo": DOXOLOGY, "grc": DOXOLOGY,
     "urd": dict(KJV_POINTERS, **DOXOLOGY),  # set by check_urdu_numbers() from the file itself
+    "cmn": dict(KJV_POINTERS, **DOXOLOGY), "fra": dict(KJV_POINTERS, **DOXOLOGY),  # joined verses are added from the files, as for urd
 }
 
 # The draft alignment as the page shows it. Articles and particles are where a reader is most likely to read too
@@ -167,6 +168,15 @@ TEXTS = {
              "note": {"en": "A public domain translation from eBible.org that is still a draft. Its words have no links to the Greek or Hebrew.",
                       "ja": "eBible.org が公開しているパブリックドメインの翻訳で、まだ草案です。語とギリシア語・ヘブライ語の対応はありません。"}},
 }
+# The two public domain Bibles the interface in Chinese and in French opens on (Kentaro, 2026-12-17: "do not leave zh/fr opening on
+# Japanese"), both from eBible.org, both shown as they are published, in their own folders (t/cmn, t/fra). Neither has links to the
+# Greek or Hebrew. Nobody who reads the language has checked how they are shown here.
+TEXTS["cmn"] = {"short": "CUV", "en": "Chinese Union Version (simplified)", "ja": "新標点和合本（簡体字）", "lang": "zh", "kind": "plain", "source": "cmn-cu89s",
+                "note": {"en": "新标点和合本, the Chinese Union Version in simplified characters, from eBible.org (public domain). Footnotes and headings are not shown. Its words have no links to the Greek or Hebrew.",
+                         "ja": "eBible.org の新標点和合本（簡体字、パブリックドメイン）です。脚注と見出しは表示していません。語とギリシア語・ヘブライ語の対応はありません。"}}
+TEXTS["fra"] = {"short": "LSG", "en": "Louis Segond 1910 (French)", "ja": "ルイ・スゴン訳 1910（フランス語）", "lang": "fr", "kind": "plain", "source": "fraLSG",
+                "note": {"en": "The Louis Segond Bible of 1910, from eBible.org (public domain). Footnotes and headings are not shown. Its words have no links to the Greek or Hebrew.",
+                         "ja": "eBible.org のルイ・スゴン訳 1910 年（パブリックドメイン）です。脚注と見出しは表示していません。語とギリシア語・ヘブライ語の対応はありません。"}}
 # 口語訳 furigana: the readings are copied unchanged from the volunteer digital file (seven1m/open-bibles jpn-kougo.osis.xml)
 # and nobody has checked them against a printed copy yet. Until someone has, the page says so wherever they are shown.
 # ONE switch, two values:
@@ -264,6 +274,20 @@ SOURCES = [
      "url": "https://ebible.org/details.php?id=urdoucv",
      "credit": "Biblica® Open Urdu Contemporary Version™ Copyright © 1999, 2005, 2022, 2024 by Biblica, Inc. “Biblica” is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission. The original Work by its copyright holders is available for free at www.biblica.com and open.bible. Official distribution: eBible.org (urdoucv_usfm.zip)",
      "changes": "None to the wording of the verses. Footnotes, cross references, section headings, psalm titles and acrostic letters are not shown. Verse numbers follow the Greek where the Urdu numbers a verse differently (listed in the build). Not a product of Biblica, which does not necessarily endorse this page."},
+    {"id": "cmn-cu89s", "name": "新标点和合本 Chinese Union Version, simplified script (eBible.org cmn-cu89s), all 66 books",
+     "used": "Chinese text, the text the workspace opens on when its interface is in Chinese. In the parallel panel and on its own, in its own folder (t/cmn)",
+     "license": "Public domain: \"Public Domain\" (its copyright page, read 2026-12-17).",
+     "license_url": "https://ebible.org/cmn-cu89s/copyright.htm",
+     "url": "https://ebible.org/details.php?id=cmn-cu89s",
+     "credit": "新标点和合本 Chinese Union Version (simplified). Official distribution: eBible.org (cmn-cu89s_usfm.zip)",
+     "changes": "None to the wording. Footnotes, cross references, section headings and psalm titles are not shown. No links from its words to the Greek or Hebrew exist."},
+    {"id": "fraLSG", "name": "Louis Segond 1910 (eBible.org fraLSG), all 66 books",
+     "used": "French text, the text the workspace opens on when its interface is in French. In the parallel panel and on its own, in its own folder (t/fra)",
+     "license": "Public domain: \"This Bible is in the Public Domain. It is not copyrighted.\" (its details page, read 2026-12-17).",
+     "license_url": "https://ebible.org/fraLSG/copyright.htm",
+     "url": "https://ebible.org/details.php?id=fraLSG",
+     "credit": "The Holy Bible in French, Louis Segond version of 1910, translation by Louis Segond. Official distribution: eBible.org (fraLSG_usfm.zip)",
+     "changes": "None to the wording. Introductions, footnotes, cross references, section headings and psalm titles are not shown. No links from its words to the Greek or Hebrew exist."},
     {"id": "kjv", "name": "King James Version (KJV)", "used": "English text, in the parallel panel and on its own",
      "license": "Public domain (outside the United Kingdom, where Crown letters patent cover printing)", "license_url": "",
      "url": "https://github.com/seven1m/open-bibles",
@@ -419,7 +443,7 @@ def read_denmo(path):
 USFM_NOT_TEXT = r"\\(id|ide|h|toc\d|mt\d|s\d?|r|ms\d?|mr|sp|d|cl|cp|rem)\b"
 
 
-def usfm_verses(text, skip=()):
+def usfm_verses(text, skip=(), cjk=False):
     """{(chapter, verse): text} of one USFM book, for a language that puts spaces between words. Footnotes and cross
     references are cut out without taking the space after them, and a paragraph or poetry break inside a verse becomes one
     space, so no two words run together. Runs of spaces become one. A verse that joins two numbers (\\v 19-20, often with a
@@ -446,16 +470,20 @@ def usfm_verses(text, skip=()):
                 continue
             if n % 3 == 2 or v is None:
                 continue
-            piece = re.sub(r"\\f \+.*?\\f\*", "", piece)           # footnote, the space around it kept
-            piece = re.sub(r"\\x \+.*?\\x\*", "", piece)           # cross reference
+            piece = re.sub(r"\\\+?w ([^|\\]*)\|[^\\]*\\\+?w\*", r"\1", piece)  # a word with its attributes (Strong's number, lemma): the word only
+            piece = re.sub(r"\\f .*?\\f\*", "", piece)           # footnote, the space around it kept
+            piece = re.sub(r"\\x .*?\\x\*", "", piece)           # cross reference
             piece = re.sub(r"^\\[a-z]+\d*\s?", "", piece)          # a paragraph or poetry marker at the line's start
-            piece = re.sub(r"\\[a-z]+\d*\*", "", piece)            # the end of a character style
-            piece = re.sub(r"\\[a-z]+\d*\s", "", piece)            # the start of a character style
+            piece = re.sub(r"\\\+?[a-z]+\d*\*", "", piece)            # the end of a character style
+            piece = re.sub(r"\\\+?[a-z]+\d*\s", "", piece)            # the start of a character style
             out[(ch, v)] += " " + piece
-    return {k: re.sub(r"\s+", " ", t).strip() for k, t in out.items() if t.strip()}, joins
+    done = {k: re.sub(r"\s+", " ", t).strip() for k, t in out.items() if t.strip()}
+    if cjk:  # no space between two Chinese characters where a paragraph break fell inside a verse (the ideographic space U+3000 is text and stays)
+        done = {k: re.sub(r"(?<=[\u3000-\u9fff\uff00-\uffef]) (?=[\u3000-\u9fff\uff00-\uffef])", "", t) for k, t in done.items()}
+    return done, joins
 
 
-def read_ebible_usfm(path, suffix, skip=(), ranges=None):
+def read_ebible_usfm(path, suffix, skip=(), ranges=None, cjk=False):
     """An eBible.org USFM folder, one file per book (NN-BOOK<suffix>.usfm) -> ({NT ref: verse}, {OT OSIS ref: verse}),
     read with usfm_verses(). `ranges` gets {ref: "19-20"} for each joined verse. Missing: two empty dicts."""
     nt, ot = {}, {}
@@ -469,7 +497,7 @@ def read_ebible_usfm(path, suffix, skip=(), ranges=None):
         text = f.read_text(encoding="utf-8")
         bid = re.match(r"\\id (\w+)", text).group(1)
         key, out = (OT_ORDER_OSIS[JPNM_OT.index(bid)], ot) if bid in JPNM_OT else (nt_codes[JPNM_NT.index(bid)], nt)
-        verses, joins = usfm_verses(text, skip)
+        verses, joins = usfm_verses(text, skip, cjk)
         for (ch, v), words in verses.items():
             out[f"{key}.{ch}.{v}"] = words
         for (ch, v), last in joins.items():
@@ -1027,6 +1055,19 @@ def main():
         for v in range(first + 1, last + 1):
             POINTERS["urd"][f"{book}.{ch}.{v}"] = f"{ch}:{label}"
     print("Urdu: %d NT and %d OT verses, %d joined verses" % (len(urd), len(urd_ot), len(urd_ranges)))
+    cmn_ranges, fra_ranges = {}, {}
+    cmn, cmn_ot = read_ebible_usfm(find("raw/cmn-cu89s/usfm/73-JHNcmn-cu89s.usfm", "OWS_DATA", HOME_DATA), "cmn-cu89s", ranges=cmn_ranges, cjk=True)
+    fra, fra_ot = read_ebible_usfm(find("raw/fraLSG/usfm/73-JHNfraLSG.usfm", "OWS_DATA", HOME_DATA), "fraLSG", ranges=fra_ranges)
+    for tid, got, rng in (("cmn", cmn, cmn_ranges), ("fra", fra, fra_ranges)):
+        if not got:  # a build without the file leaves the text out
+            TEXTS.pop(tid)
+        for ref, label in rng.items():  # a joined verse keeps its own label; the number it joins points to it
+            book, ch, _ = ref.split(".")
+            first, last = (int(x) for x in label.split("-"))
+            RENUMBER[tid][ref] = (ref, f"{ch}:{label}")
+            for v in range(first + 1, last + 1):
+                POINTERS[tid][f"{book}.{ch}.{v}"] = f"{ch}:{label}"
+    print("Chinese Union Version: %d NT and %d OT verses; Louis Segond: %d NT and %d OT verses" % (len(cmn), len(cmn_ot), len(fra), len(fra_ot)))
     # The draft alignment is looked for on its own: it lives only where the alignment lane left it.
     align_path = find("kougo-align/kougo-nt-alignment.jsonl", "OWS_DATA", HOME_DATA)
     align_dir = align_path.parent if align_path else None
@@ -1069,6 +1110,10 @@ def main():
         plain["jpnm"] = jpnm
     if urd:
         plain["urd"] = urd
+    if cmn:
+        plain["cmn"] = cmn
+    if fra:
+        plain["fra"] = fra
     for n, code in enumerate(books):
         osis = books[code]["osis"]
         for (b, c, v), text in web_vpl.items():
@@ -1258,7 +1303,7 @@ def main():
     print('MACULA sentence parts: marked', role_n[0], 'not matched', role_n[1])
     print('MACULA structure lines:', write_macula_struct())
     print('MACULA verbs:', mac_n)
-    sources = [x for x in SOURCES if (with_draft or not x.get("unverified")) and (x["id"] != "jpnm" or "jpnm" in TEXTS) and (x["id"] != "urdoucv" or "urd" in TEXTS)]
+    sources = [x for x in SOURCES if (with_draft or not x.get("unverified")) and (x["id"] != "jpnm" or "jpnm" in TEXTS) and (x["id"] != "urdoucv" or "urd" in TEXTS) and (x["id"] != "cmn-cu89s" or "cmn" in TEXTS) and (x["id"] != "fraLSG" or "fra" in TEXTS)]
     if mac_n:
         sources.append({"id": "macula", "name": "MACULA Greek Linguistic Datasets (SBLGNT)", "used": "Who does what: sentence parts under the Greek words, the usual subjects and objects of each verb (Word use panel), and the clause outline of the Structure panel",
                         "license": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0/", "url": "https://github.com/Clear-Bible/macula-greek",
@@ -1312,7 +1357,7 @@ def main():
             for v in chap["verses"]:
                 if v["text"].strip():
                     bsb_ot[f"{OT_ORDER_OSIS[n]}.{chap['chapter']}.{v['verse']}"] = v["text"].strip()
-    ot_books, ot_alias = write_ot(TEXTS, dict({"bsb": bsb_ot, "web": web_ot, "kjv": kjv_osis}, **({"jpnm": jpnm_ot} if jpnm else {}), **({"urd": urd_ot} if urd else {})),
+    ot_books, ot_alias = write_ot(TEXTS, dict({"bsb": bsb_ot, "web": web_ot, "kjv": kjv_osis}, **({"jpnm": jpnm_ot} if jpnm else {}), **({"urd": urd_ot} if urd else {}), **({"cmn": cmn_ot} if cmn else {}), **({"fra": fra_ot} if fra else {})),
                                   {"kougo": kougo, "bungo": bungo}, stats)
     sources.append({"id": "tahot", "name": "STEPBible TAHOT (Translators Amalgamated Hebrew OT)",
                     "used": "Hebrew text of the Old Testament with transliteration, English glosses, Strong's numbers and morphology (Hebrew panel)",

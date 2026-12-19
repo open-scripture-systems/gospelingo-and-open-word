@@ -49,7 +49,11 @@ def _bsb_all():
             eng = p[18].strip()
             if eng in ('-', 'vvv', '. . .'):
                 eng = ''
-            piece = (p[17].strip() + eng.replace('[', '').replace(']', '').replace('{', '').replace('}', '') + p[19].strip() + p[20].strip()).strip()
+            # The End text column (22) closes a quotation whenever the mark follows a comma, period or question mark
+            # (Matthew 9:9, "Follow Me,"). Leaving it out lost about 1,950 closing marks (2026-12-14). [’’] there
+            # marks a chapter that ends inside a speech, where the BSB prints no mark.
+            end = re.sub(r'<[^>]*>|\[\u2019+\]', '', p[22]).strip()
+            piece = (p[17].strip() + eng.replace('[', '').replace(']', '').replace('{', '').replace('}', '') + p[19].strip() + p[20].strip() + end).strip()
             if piece:
                 verses.setdefault((book, ch, vs), []).append((int(p[2]), piece))
     for (b, c, v), parts in verses.items():

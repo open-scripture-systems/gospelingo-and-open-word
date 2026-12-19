@@ -25,6 +25,7 @@ class KanaReading(unittest.TestCase):
 
     def test_interlinear_shows_it_on_japanese_screens_only(self):
         src = open(os.path.join(WS, 'panels.js'), encoding='utf8').read()
-        self.assertIn("state.lang !== 'en' && !!WS.kana", src)
+        # was "state.lang !== 'en'": Spanish, Chinese and French screens are not Japanese screens either (WS.enLike(), app.js)
+        self.assertIn("!WS.enLike() && !!WS.kana", src)
         self.assertIn('data-kana', src)
         self.assertIn('エラスムス式', src)   # the page says which reading it follows
