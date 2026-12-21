@@ -92,7 +92,7 @@ PARTICLE_ONLY = set("""
 
 
 def read_verdicts(folder):
-    """(ref, strongs, japanese) -> (verdict, 'name date') from every filled review sheet, and from the files
+    """(ref, strongs, japanese, word numbers or "") -> (verdict, 'name date') from every filled review sheet, and from the files
     scripts/import_review_results.py writes. A verdict counts only with a reviewer's name on it, and only from a
     reader of the Greek. When two reviewers differ on a link, the later file read wins; that is not settled here."""
     out, nameless, other = {}, 0, 0
@@ -110,7 +110,7 @@ def read_verdicts(folder):
                 if (row.get("mode") or "greek") != "greek":   # an answer about the English meaning only
                     other += 1
                     continue
-                out[(row["ref"], row["strongs"], row["japanese_linked"])] = (
+                out[(row["ref"], row["strongs"], row["japanese_linked"], (row.get("g") or "").strip())] = (
                     verdict, (name + " " + (row.get("date") or "").strip()).strip())
     if nameless:
         print(f"review sheets: {nameless} verdicts have no reviewer_name and were not counted")
@@ -124,10 +124,14 @@ def shown_links(ref, a, queue, verdicts):
 
     Returns ([{g, s, sp, ja, st?, by?}], {word number: "a" article | "p" particle | "w" marked wrong}).
     """
-    links, un = [], {}
+    links, un, seen = [], {}, set()
     for l in a["links"]:
         ja = "".join(l["ja"])
-        verdict, by = verdicts.get((ref, " ".join(l["s"]), " … ".join(l["ja"])), (None, None))
+        key = (ref, " ".join(l["s"]), " … ".join(l["ja"]))
+        # a sheet without word numbers asked about the first link of that name in the verse, so only that one is answered
+        verdict, by = verdicts.get(key + (" ".join(str(i) for i in l["g"]),)) or \
+            ((None, None) if key in seen else verdicts.get(key + ("",), (None, None)))
+        seen.add(key)
         if all(s == ARTICLE for s in l["s"]):
             un.update({i: "a" for i in l["g"]})
             continue

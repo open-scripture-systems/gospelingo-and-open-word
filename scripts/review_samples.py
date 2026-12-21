@@ -1,11 +1,14 @@
 """The review sheets of the draft 口語訳 to Greek alignment, and how a link number maps to a link.
 
-Two sheets, one numbering (a number is the same link in every sheet, page, result text and settle file):
+Three sheets, one numbering (a number is the same link in every sheet, page, result text and settle file):
   alignment-review-sample-50.csv    numbers 1-50: 1-35 drawn at random from all links, 36-50 from the queue of
                                     articles and particle-only Japanese (scripts/build_workspace.py --review-sheet)
   alignment-review-sample-200.csv   200 links drawn at random from the links a reader is shown, for the published
                                     error rate (scripts/draw_review_sample.py). The random rows of the first sheet
                                     that a reader is shown keep their numbers; the new rows are numbered from 51.
+  alignment-review-doubt.csv        numbers from 1001: the other links, most doubtful first, in batches of 8 (d0001,
+                                    d0002, ...) that take about 10 minutes (scripts/doubt_batches.py). They are chosen
+                                    for being doubtful, so they never count in the error rate.
 
 Why a superset and not a fresh draw: the 35 were a uniform random draw from the same links, so the ones a reader is
 shown are a uniform random draw from what a reader is shown. Drawing the rest at random from what is left keeps the
@@ -20,23 +23,33 @@ two parts keeps both.
 import csv
 import math
 import random
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REVIEW = ROOT / "data" / "kougo-align" / "review"
 SHEET50 = REVIEW / "alignment-review-sample-50.csv"
 SHEET200 = REVIEW / "alignment-review-sample-200.csv"
+SHEET_DOUBT = REVIEW / "alignment-review-doubt.csv"
 SIZE = 200
 SEED = 20261120
 FIRST_NEW = 51
 PART_SIZE = 50
 PARTS = ["200a", "200b", "200c", "200d"]
+FIRST_DOUBT = 1001
+BATCH_SIZE = 8            # about 70 seconds a link, measured on the first 35 links, so 8 are about 10 minutes
 FIRST_SHEET = "1"         # the result header id of the 35-link page, which predates parts
 
 
 def key(ref, link):
     """A link as the sheets write it: (ref, Strong's numbers, Japanese)."""
     return ref, " ".join(link["s"]), " … ".join(link["ja"])
+
+
+def words(link):
+    """The Greek words of a link by number, as the g column writes them. ref, Strong's and Japanese alone can name two
+    links of one verse (言 stands three times for λόγος in John 1:1), so the batches carry this too."""
+    return " ".join(str(i) for i in link["g"])
 
 
 def population(align, queue, article, particle_only):
@@ -84,6 +97,15 @@ def part_of(position):
     return PARTS[position // PART_SIZE]
 
 
+def is_part(sheet_id):
+    """True for the id of a page that answers only its own links: a part of the 200 or a batch of doubtful links."""
+    return sheet_id in PARTS or bool(re.fullmatch(r"d\d{4,}", sheet_id or ""))
+
+
+def sheet_of(part):
+    return SHEET200 if part in PARTS else SHEET_DOUBT
+
+
 def read(path):
     if not path.exists():
         return []
@@ -92,9 +114,9 @@ def read(path):
 
 
 def all_rows():
-    """Every sheet row by number, both sheets merged. A number in both sheets must be the same link."""
+    """Every sheet row by number, all sheets merged. A number in two sheets must be the same link."""
     out = {}
-    for path in (SHEET50, SHEET200):
+    for path in (SHEET50, SHEET200, SHEET_DOUBT):
         for row in read(path):
             no = int(row["no"])
             if no in out:
@@ -111,7 +133,7 @@ def numbers_of(sheet_id):
     """The link numbers a result header id may answer: '1' the 35 random rows of the first sheet, '200a'.. a part."""
     if sheet_id == FIRST_SHEET:
         return {int(r["no"]) for r in read(SHEET50) if r["sample"] == "random"}
-    return {int(r["no"]) for r in read(SHEET200) if r.get("part") == sheet_id}
+    return {int(r["no"]) for r in read(sheet_of(sheet_id)) if r.get("part") == sheet_id}
 
 
 def wilson(k, n, z=1.96):

@@ -4,6 +4,8 @@ or for one part of the 200-link sample.
     python3 scripts/build_review_page.py              # writes review-page/index.html (not committed)
     python3 scripts/build_review_page.py --part 200a  # writes review-page/200a.html: links 1-50 of the 200 sheet
     python3 scripts/build_review_page.py --all-parts  # the four parts, 200a to 200d
+    python3 scripts/build_review_page.py --part d0001 # one batch of doubtful links (scripts/doubt_batches.py)
+    python3 scripts/build_review_page.py --batches 60 # the first 60 batches
 
 A part page keeps its answers under its own browser storage key and sends them under its own header id
 (OWS-REVIEW|200a|...), so it never mixes with the 35-link page or another part (scripts/review_samples.py).
@@ -122,7 +124,7 @@ def build(part=None):
     items, tally = [], Counter()
     db = data / "ows.sqlite"   # the Berean translation tables, through scripts/fetch_data.sh; without it, glosses only
     con = sqlite3.connect(str(db)) if db.exists() else None
-    sheet = rs.SHEET200 if part else SHEET
+    sheet = rs.sheet_of(part) if part else SHEET
     with open(sheet, encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f):
             if part and row["part"] != part:
@@ -131,7 +133,8 @@ def build(part=None):
                 continue        # see QUEUE_LEFT_OUT
             ref = row["ref"]
             link = next(l for l in align[ref]["links"]
-                        if " ".join(l["s"]) == row["strongs"] and " … ".join(l["ja"]) == row["japanese_linked"])
+                        if " ".join(l["s"]) == row["strongs"] and " … ".join(l["ja"]) == row["japanese_linked"]
+                        and (not row.get("g") or rs.words(l) == row["g"]))
             where = link.get("in", ref)
             code, ch, vs = where.split(".")
             segs = kougo[f"{osis[code]}.{ch}.{vs}"]
@@ -154,7 +157,8 @@ def build(part=None):
                 "ja": "…".join(link["ja"]), "ja_html": marked_ruby(segs, link["spans"]), "en_html": en_html, "en_kind": en_kind,
             })
     if part:
-        assert len(items) == rs.PART_SIZE and len({x["no"] for x in items}) == rs.PART_SIZE, part
+        size = rs.PART_SIZE if part in rs.PARTS else len(items)
+        assert items and len(items) == size and len({x["no"] for x in items}) == size, part
     else:
         assert len(items) == 35 and len({x["no"] for x in items}) == 35 and max(x["no"] for x in items) == 35
     blob = json.dumps(items, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -169,15 +173,19 @@ def build(part=None):
 
 
 def part_page(page, part):
-    """The 35-link page made into one part of the 200: its own storage key, header id and heading."""
-    n = rs.PARTS.index(part) + 1
+    """The 35-link page made into one part of the 200, or one batch: its own storage key, header id and heading."""
+    if part in rs.PARTS:
+        n = rs.PARTS.index(part) + 1
+        name, of = f"第{n}部", f"第{n}部 / 全{len(rs.PARTS)}部"
+    else:
+        name = of = f"第{int(part[1:])}回・約10分"
     swaps = [("var KEY = 'kougo-review-v1';", f"var KEY = 'kougo-review-{part}';"),
              ("'OWS-REVIEW|1|'", f"'OWS-REVIEW|{part}|'"),
              ("{ name: state.name, mode: state.mode, updated:", f"{{ sheet: '{part}', name: state.name, mode: state.mode, updated:"),
              ("<h1>口語訳とギリシア語の対応づけを確認する</h1>",
-              f"<h1>口語訳とギリシア語の対応づけを確認する（第{n}部 / 全{len(rs.PARTS)}部）</h1>"),
+              f"<h1>口語訳とギリシア語の対応づけを確認する（{of}）</h1>"),
              ("<title>口語訳 対応づけの確認 | みことば工房</title>",
-              f"<title>口語訳 対応づけの確認 第{n}部 | みことば工房</title>")]
+              f"<title>口語訳 対応づけの確認 {name} | みことば工房</title>")]
     for old, new in swaps:
         assert page.count(old) == 1, old
         page = page.replace(old, new)
@@ -188,6 +196,9 @@ def main():
     if "--all-parts" in sys.argv:
         for part in rs.PARTS:
             build(part)
+    elif "--batches" in sys.argv:
+        for n in range(int(sys.argv[sys.argv.index("--batches") + 1])):
+            build(f"d{n + 1:04d}")
     else:
         build(sys.argv[sys.argv.index("--part") + 1] if "--part" in sys.argv else None)
 
