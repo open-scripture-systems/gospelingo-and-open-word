@@ -333,6 +333,21 @@ class TestPages(unittest.TestCase):
         self.assertEqual((man['name'], man['start_url'], man['scope']), (learn_pack.NAME, './', './'))  # the app's own folder only
 
     @unittest.skipUnless(shutil.which('node'), 'node not installed')
+    def test_typed_answer_is_forgiving(self):
+        """A typed answer (Hao Chen, Vine 2026-12-17) is right in romaji, hiragana or katakana, with or without a long vowel
+        written; a word that is not the answer is not right."""
+        src = APP
+        fn = re.search(r'  function typeNorm\(v\) \{.*?\n  \}\n', src, flags=re.S).group(0)
+        wk = os.path.join(ROOT, 'frontends', 'workspace', 'vendor', 'wanakana', 'wanakana.min.js')
+        cases = [['souzou', 'そうぞう', True], ['sozo', 'そうぞう', True], ['sōzō', 'そうぞう', True], ['shinjiru', 'しんじる', True],
+                 ['ツミ', 'つみ', True], ['Kami ', 'かみ', True], ['kame', 'かみ', False], ['kam', 'かみ', False]]
+        js = 'global.window = { wanakana: require(%s) };\n%s\nconsole.log(JSON.stringify(%s.map(function (c) { return (typeNorm(c[0]) === typeNorm(c[1])) === c[2]; })));' % (
+            json.dumps(wk), fn, json.dumps(cases, ensure_ascii=False))
+        r = subprocess.run(['node', '-e', js], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr[:600])
+        self.assertEqual(json.loads(r.stdout), [True] * len(cases))
+
+    @unittest.skipUnless(shutil.which('node'), 'node not installed')
     def test_page_scripts_parse(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
