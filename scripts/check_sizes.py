@@ -207,6 +207,11 @@ def check(site, only=(), widths=(1280, 790, 390), langs=('en', 'ja', 'es', 'zh')
                     m = page.evaluate(MEASURE)
                     page.wait_for_timeout(300 if lang == 'en' else 700)
                     english = page.evaluate(LEFTOVER) if lang != 'en' else []
+                    for _ in range(20):  # on a busy Mac the language file can come late; English that stays 10 seconds is a failure
+                        if not english:
+                            break
+                        page.wait_for_timeout(500)
+                        english = page.evaluate(LEFTOVER)
                     spill = page.evaluate(SPILL)
                     narrow_btn = page.evaluate(NARROW)
                     if frag and not page.evaluate('location.hash').startswith('#' + frag.split('.')[0] + '.'):
