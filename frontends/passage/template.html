@@ -23,20 +23,20 @@
 body { background: var(--paper); color: var(--ink); font: 15px/1.6 var(--body); }
 .wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1 { font: 700 28px/1.1 var(--greek); margin: 0; }
-h2 { font: 700 17px var(--greek); margin: 0 0 6px; }
+h1 { font: 700 var(--fs-h1)/1.1 var(--greek); margin: 0; }
+h2 { font: 700 var(--fs-md) var(--greek); margin: 0 0 6px; }
 .lede { margin: 6px 0 0; color: var(--ink-2); max-width: 66ch; }
-.label { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-2); }
+.label { font-size: var(--fs-sm); color: var(--ink-2); }
 .num { font: 12px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .num.key { white-space: normal; display: inline-flex; flex-wrap: wrap; gap: 0 14px; } .num.key > span { white-space: nowrap; }
-select { font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; }
+.wrap select { font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; }
 select:focus-visible, button:focus-visible, .v:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 18px; }
 .grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; margin-top: 18px; align-items: start; }
 @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } .margin { position: static !important; max-height: none !important; } }
 .text { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 20px 22px; min-width: 0; }
-.passage-title { font: 700 22px var(--greek); margin: 0 0 10px; }
-.v { display: block; padding: 6px 8px; margin: 0 -8px; border-radius: 8px; cursor: pointer; font: 18px/1.65 var(--greek); }
+.passage-title { font: 700 var(--fs-xl) var(--greek); margin: 0 0 10px; }
+.v { display: block; padding: 6px 8px; margin: 0 -8px; border-radius: 8px; cursor: pointer; font: var(--fs-md)/1.65 var(--greek); }
 .v sup { font: 600 11px var(--mono); color: var(--ink-2); margin-right: 4px; }
 .v:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .v.on { background: color-mix(in srgb, var(--nt) 12%, transparent); }
@@ -53,18 +53,39 @@ select:focus-visible, button:focus-visible, .v:focus-visible { outline: 2px soli
 .xr .r a, #margin .label a { color: var(--accent, inherit); }
 .xr .t { font: 15px/1.5 var(--greek); color: var(--ink); }
 .notes { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-size: 14px; }
-.notes .q { font: 16px var(--greek); }
-.notes .topic { font: 600 10.5px var(--body); text-transform: uppercase; letter-spacing: .06em; color: var(--note); margin-left: 6px; }
+.notes .q { font: var(--fs-md) var(--greek); }
+.notes .topic { font: 600 var(--fs-sm) var(--body); color: var(--note); margin-left: 6px; }
 .names { display: flex; flex-wrap: wrap; gap: 6px; }
 .names span { border: 1px solid var(--rule); border-radius: 999px; padding: 2px 10px; font-size: 14px; }
 .names small { color: var(--ink-2); }
 .empty { color: var(--ink-2); font-size: 14px; }
 .note { margin-top: 28px; font-size: 13px; color: var(--ink-2); max-width: 80ch; }
+.text { border-radius: var(--r-lg); }
+.passage-title, .box h2 { font-family: var(--display); font-weight: 600; }
+.box { border-radius: var(--r-lg); }
+.v { transition: background-color var(--motion-fast) ease; }
+.v.on { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--signal); }
+/* The verse in view, word by word (the Interlinear Reader's data), on the deep navy like the verse to try on the home page */
+.il-box { background: var(--deep); color: var(--on-deep); border-color: var(--deep); }
+.il-box h2 { color: var(--on-deep); }
+.il-box h2::before { background: var(--signal); }
+.il-box .ows-il-words { margin-top: var(--sp-2); }
+.il-box .ows-il-w .g { font-size: var(--fs-lg); }
+.il-box .ows-il-out { min-height: 0; margin-top: var(--sp-3); }
+.il-box .ows-il-out p { margin: 0; color: var(--deep-muted); font-size: var(--fs-sm); }
+.il-box .ows-il-out p + p { margin-top: var(--sp-1); }
+.il-box .ows-il-out .ows-il-head { font-size: var(--fs-lg); }
+.il-box[dir="rtl"] .ows-il-words { direction: rtl; }
+.peek-scope { display: contents; } /* the verse peek (design/kit.js) is on for every Reader link in this tool */
 </style>
 
 <div class="wrap">
-  <h1>Passage Companion</h1>
-  <p class="lede">Read a passage with the margin open. Tap a verse to see where else Scripture speaks to it, notes on phrases that are hard to translate, and the people and places it names.</p>
+<div class="peek-scope" data-ows-peek>
+  <section class="ows-tool-head" aria-labelledby="h-tool">
+  <h1 id="h-tool">Passage Companion</h1>
+  <p class="lede">Tap a verse for cross references, translation notes, and the people and places it names.</p>
+  </section>
+  <div class="tool-controls">
   <div class="row"><label class="label" for="psg">Passage</label><select id="psg"></select>
     <span class="num key"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ot)"></i> Old Testament echo</span> <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--note)"></i> translation note</span></span></div>
   <div class="row" id="anyrow" hidden>
@@ -72,12 +93,14 @@ select:focus-visible, button:focus-visible, .v:focus-visible { outline: 2px soli
     <select id="abook" aria-label="Book"></select>
     <select id="achap" aria-label="Chapter"></select>
   </div>
-  <p class="label" id="astatus" role="status" style="text-transform:none;letter-spacing:0;font-size:14px;margin:8px 0 0"></p>
+  <p class="label" id="astatus" role="status" style="margin:8px 0 0"></p>
+  </div>
   <div class="grid">
-    <section class="text" aria-label="Passage text"><h2 class="passage-title" id="title"></h2><div id="text"></div></section>
+    <section class="text" aria-label="Passage text"><h2 class="passage-title" id="title"></h2><div id="text" data-ows-size="display"></div></section>
     <aside class="margin" id="margin" aria-live="polite" tabindex="0" aria-label="Margin for the selected verse"></aside>
   </div>
   <p class="note">A free study aid from open material only, and a work in progress. Text: Berean Standard Bible (public domain). Cross references: OpenBible.info (CC BY 4.0), ranked by readers' votes, so they are suggestions to weigh, not a commentary. Notes: unfoldingWord Translation Notes (CC BY-SA 4.0), written to help translators, lightly cleaned of formatting. People and places: STEPBible TIPNR (CC BY 4.0). It does not include commentary, and it is not affiliated with any Bible software company.</p>
+</div>
 </div>
 
 <script>
@@ -101,21 +124,52 @@ function render() {
   $('title').textContent = g.title;
   $('text').innerHTML = g.verses.map((v, i) => {
     const ot = v.xrefs.some(x => x.testament === 'OT'), nt = v.notes.length;
-    return `<span class="v${i === sel ? ' on' : ''}" tabindex="0" role="button" data-i="${i}"><sup>${esc(v.ref.split(':').pop())}</sup>${esc(v.text)}<span class="dots">${ot ? '<i style="--k:var(--ot)" title="Old Testament echo"></i>' : ''}${nt ? '<i style="--k:var(--note)" title="translation note"></i>' : ''}</span></span>`;
+    return `<span class="v${i === sel ? ' on' : ''}" tabindex="0" role="button" data-i="${i}"><sup>${esc(v.ref.split(':').pop())}</sup><span lang="en">${esc(v.text)}</span><span class="dots">${ot ? '<i style="--k:var(--ot)" title="Old Testament echo"></i>' : ''}${nt ? '<i style="--k:var(--note)" title="translation note"></i>' : ''}</span></span>`;
   }).join('');
   $('text').querySelectorAll('.v').forEach(el => {
-    const go = () => { sel = +el.dataset.i; render(); if (innerWidth < 860) $('margin').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
+    const go = () => { sel = +el.dataset.i; (window.OWS ? OWS.swap : f => f())(render); if (innerWidth < 860) $('margin').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
     el.onclick = go; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
   });
   const v = g.verses[sel];
-  const xr = v.xrefs.length ? `<ul class="xr">${v.xrefs.map(x => `<li style="--k:var(--${x.testament === 'OT' ? 'ot' : 'nt'})"><div class="r">${rlink(x.ref)} <span class="num">${x.votes} votes</span></div><div class="t">${esc(x.text)}</div></li>`).join('')}</ul>` : '<p class="empty">No cross references with reader votes for this verse.</p>';
-  const nts = v.notes.length ? `<ul class="notes">${v.notes.map(n => `<li>${n.quote ? `<span class="q">${esc(n.quote)}</span>` : ''}${n.topic ? `<span class="topic">${esc(n.topic)}</span>` : ''}<div>${esc(n.note)}</div></li>`).join('')}</ul>` : `<p class="empty">${DATA[cur].ot ? 'Translation notes here cover the New Testament only.' : 'No translation notes for this verse.'}</p>`;
+  const xr = v.xrefs.length ? `<ul class="xr">${v.xrefs.map(x => `<li style="--k:var(--${x.testament === 'OT' ? 'ot' : 'nt'})"><div class="r">${rlink(x.ref)} <span class="num">${x.votes} votes</span></div><div class="t" lang="en">${esc(x.text)}</div></li>`).join('')}</ul>` : '<p class="empty">No cross references with reader votes for this verse.</p>';
+  const nts = v.notes.length ? `<ul class="notes">${v.notes.map(n => `<li>${n.quote ? `<span class="q" lang="en">${esc(n.quote)}</span>` : ''}${n.topic ? `<span class="topic">${esc(n.topic)}</span>` : ''}<div lang="en">${esc(n.note)}</div></li>`).join('')}</ul>` : `<p class="empty">${DATA[cur].ot ? 'Translation notes here cover the New Testament only.' : 'No translation notes for this verse.'}</p>`;
   const nm = v.named.length ? `<div class="names">${v.named.map(e => `<span>${esc(e.name)} <small>${esc(e.kind)}</small></span>`).join('')}</div>` : `<p class="empty">${DATA[cur].ot ? 'People and places are tagged for the New Testament only.' : 'No people or places named in this verse.'}</p>`;
   const here = at(v.ref);
-  $('margin').innerHTML = `<div class="label">${esc(v.ref)}${here ? ` · <a href="../reader/#${here[1]}">word by word</a>${NTB.includes(here[0]) ? ` · <a href="../compare/#${here[1]}">compare translations</a>` : ''}` : ''}</div>
+  const ilId = 'il-' + cur + '-' + sel;
+  $('margin').innerHTML = `<section class="box il-box ows-on-deep" id="${ilId}" aria-labelledby="h-il" hidden><h2 id="h-il">Word by word</h2></section><div class="label">${esc(v.ref)}${here ? ` · <a href="../reader/#${here[1]}">word by word</a>${NTB.includes(here[0]) ? ` · <a href="../compare/#${here[1]}">compare translations</a>` : ''}` : ''}</div>
     <section class="box" style="--k:var(--nt)"><h2>Read alongside</h2>${xr}</section>
     <section class="box" style="--k:var(--note)"><h2>Notes on hard phrases</h2>${nts}</section>
     <section class="box" style="--k:var(--name)"><h2>Named here</h2>${nm}</section>`;
+  if (here) wordByWord(here[1], $(ilId));
+}
+// The verse in view in Greek or Hebrew with English under each word, from the Interlinear Reader's own files
+// (../reader/data/<Book>.<C>.json). Press a word: what it is, where else it stands in the verse, and its word study.
+const RD = {};
+function wordByWord(spec, box) {
+  const [b, c, vn] = spec.split('.'), key = b + '.' + c;
+  if (!RD[key]) RD[key] = fetch(`../reader/data/${key}.json`).then(r => r.ok ? r.json() : null).catch(() => { delete RD[key]; return null; });
+  RD[key].then(d => {
+    const row = d && d.v.find(x => x[0] === +vn);
+    if (!row || !box.isConnected) return;
+    const one = x => typeof x === 'number' ? { e: row[1][x][0], g: row[1][x][1], t: row[1][x][2], p: d.p[row[1][x][3]] || '', s: row[1][x][4] }
+      : { e: '', g: x[0], t: x[1], p: d.p[x[2]] || '', s: x[3] };
+    const ws = (row[2] || row[1].map((_, i) => i)).map(one).filter(w => w.g);
+    const heb = ws.some(w => /[\u0590-\u05ff]/.test(w.g)), lang = heb ? 'hbo' : 'grc';
+    box.dir = heb ? 'rtl' : 'ltr';
+    box.insertAdjacentHTML('beforeend', `<div class="ows-il" data-ows-pick><ol class="ows-il-words" translate="no">${ws.map((w, i) =>
+      `<li><button type="button" class="ows-il-w" aria-pressed="false" style="--i:${i}" data-n="${i}" data-ows-key="${esc(String(w.s || 'n' + i).slice(0, 5))}"><span class="g" lang="${lang}">${esc(w.g)}</span><span class="e" lang="en" dir="ltr">${w.e ? esc(w.e) : '<span title="No English word for this one">·</span>'}</span></button></li>`).join('')}</ol>
+      <div class="ows-il-out" data-ows-out role="status" aria-live="polite" dir="ltr"><p>${heb ? 'Press a Hebrew word to see what it is and where else it stands in this verse.' : 'Press a Greek word to see what it is and where else it stands in this verse.'}</p></div></div>`);
+    box.hidden = false;
+    const out = box.querySelector('.ows-il-out');
+    // The kit (data-ows-pick) marks the pressed word and the same word elsewhere in the verse; the page writes what it is.
+    box.querySelector('[data-ows-pick]').addEventListener('ows-pick', e => {
+      const w = ws[+e.detail.item.dataset.n], base = String(w.s).slice(0, 5), n = e.detail.count;
+      out.innerHTML = `<p class="ows-il-head" translate="no"><span lang="${lang}">${esc(w.g)}</span> (${esc(w.t)})</p>` +
+        (w.p ? `<p class="parse">${esc(w.p.replace(/ - /g, ', '))}</p>` : '') +
+        `<p><span>Strong's ${esc(base.replace(/^([GH])0+/, '$1'))}.</span> <span>${n > 1 ? `This word stands ${n} times in this verse.` : 'This word stands once in this verse.'}</span></p>` +
+        (base ? `<p><a href="../${heb ? 'hebrew' : 'word-study'}/#${esc(w.s)}">Study this word: every place it appears</a></p>` : '');
+    });
+  });
 }
 render();
 // Any New Testament chapter (website build): one file per chapter in the same shape as the presets. #Jhn.3.16 also selects the verse.

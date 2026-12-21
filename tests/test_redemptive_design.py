@@ -37,6 +37,9 @@ TRACKERS = re.compile(
 OUTSIDE_SCRIPT = re.compile(r'<script\b[^>]*\bsrc=["\'](?:https?:)?//([^/"\']+)', re.I)
 OUTSIDE_STYLE = re.compile(r'<link\b[^>]*\brel=["\']stylesheet["\'][^>]*\bhref=["\'](?:https?:)?//([^/"\']+)'
                            r'|<link\b[^>]*\bhref=["\'](?:https?:)?//([^/"\']+)[^>]*\brel=["\']stylesheet', re.I)
+# The one outside script: Cloudflare Web Analytics, page visit counts without cookies (Kentaro, 2026-12-15:
+# "ok yeah do this for free"; tests/test_analytics.py keeps it off pages that show YouVersion text).
+SCRIPT_HOSTS = {'static.cloudflareinsights.com'}
 STYLE_HOSTS = set()  # none: the fonts are served from the site (was known gap 2 in docs/REDEMPTIVE-DESIGN.md)
 IMG = re.compile(r'<img\b[^>]*>', re.I)
 MOTION = re.compile(r'@keyframes|\banimation\s*:\s*(?!none)|\btransition\s*:\s*(?!none)|scroll-behavior\s*:\s*smooth', re.I)
@@ -94,7 +97,7 @@ class RedemptiveDesignTests(unittest.TestCase):
         for f in ui_files() + built_pages():
             text = read(f)
             hits += ['%s: tracker %s' % (f, m.group(0)) for m in TRACKERS.finditer(text)]
-            hits += ['%s: script from %s' % (f, m.group(1)) for m in OUTSIDE_SCRIPT.finditer(text)]
+            hits += ['%s: script from %s' % (f, m.group(1)) for m in OUTSIDE_SCRIPT.finditer(text) if m.group(1) not in SCRIPT_HOSTS]
             for m in OUTSIDE_STYLE.finditer(text):
                 host = m.group(1) or m.group(2)
                 if host not in STYLE_HOSTS:

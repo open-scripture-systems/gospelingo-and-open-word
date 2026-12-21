@@ -17,55 +17,220 @@ BUILT = os.path.exists(os.path.join(SITE, 'index.html'))  # site/ is a gitignore
 
 
 @unittest.skipUnless(BUILT, 'site/ not built; run scripts/build_site.py')
+
+def no_example(s):
+    """A page without the one example the Join page may give of a way of life (tests/test_no_church_names.py, Kentaro
+    2026-12-14): the paragraph that links to acts2.network/way-of-life. Every other mention is still refused."""
+    return re.sub(r'<p>[^<]*<a href="https://acts2\.network/way-of-life">[^<]*</a>[^<]*</p>', '', s)
+
 class SiteTests(unittest.TestCase):
+    def test_no_built_page_links_to_linkedin(self):
+        # Kentaro, 2026-12-17: "we are no longer doing linkedin"
+        for dirpath, _, names in os.walk(SITE):
+            for n in names:
+                if n.endswith(('.html', '.xml', '.json', '.txt', '.webmanifest')):
+                    with open(os.path.join(dirpath, n), encoding='utf8', errors='ignore') as f:
+                        self.assertNotIn('linkedin.com', f.read(), os.path.join(dirpath, n))
+        self.assertFalse(os.path.exists(os.path.join(SITE, 'brand', 'linkedin')))
+
     def test_home_says_free_and_open_before_the_tools(self):
         s = page('workshop')
-        self.assertLess(s.index('Every source and its licence'), s.index('class="tool"'))
-        self.assertLess(s.index('Free tools'), s.index('class="tool"'))
+        # 2026-12-14: Open Word is the study space; the single tools left this page for tools/
+        self.assertLess(s.index('<strong>A free study space'), s.index('Looking for a single tool?'))
+        self.assertIn('Every source and its licence', s.split('<strong>A free study space', 1)[1].split('</p>', 1)[0])
+        self.assertNotIn('class="tool"', s)
+        self.assertNotIn('Single tools', s)
+        self.assertIn('are multilingual tools of Open Scripture Systems. They are on the <a href="../tools/">Tools page</a>.', s)
 
     def test_home_is_the_short_walk_and_offers_the_long_page(self):
         # 2026-12-07: the home page is Glance, told with pictures and few words; the long text is read/
         home, read = page(), page('read')
         body = home.split('<div class="wrap"', 1)[1].split('<footer', 1)[0]
-        self.assertIn('<a class="ows-btn ows-btn-main" href="#glance">Glance: one minute</a><a class="ows-btn" href="./read/">Read: the whole story</a>', body)
+        # 2026-12-14 redesign (the group's owner: "bubbly, weak, and unprofessional", "turn it into a professional digital
+        # ministry group"): the home page is a stack of bands. It opens with the one sentence that says what the group
+        # is, one main button (Join us) and a text link down to the products; the marks, the "What is inside" details and
+        # the three drawings left the page, so the assertions about them left this test.
+        self.assertIn('<h1 class="ows-statement-h">A digital software and language ministry group, building open source tools '
+                      'to equip the body of Christ to connect across language barriers.</h1>', body)
+        self.assertIn('<a class="ows-btn ows-btn-main" href="./join/">Join us</a><a class="ows-go" href="#glance">See what we are building</a>', body)
         self.assertLess(body.index('href="#glance"'), body.index('id="glance"'))  # the choice comes first
-        self.assertEqual(body.count('<li class="ows-card">'), 2)  # two projects only
+        self.assertEqual(body.count('<li class="ows-product">'), 2)  # two beta products only
+        self.assertEqual(body.count('class="ows-btn ows-btn-main"'), 2)  # one main action: Join us at the top, How to join on the signal band
         self.assertIn('id="projects"', body)
-        for href in ('./learn/', './workshop/', './join/#form', './join/#propose', './join/#roles', './sources/'):
+        for href in ('./learn/', './workspace/', './join/#form', './join/#propose', './join/#roles', './sources/'):
             self.assertIn('href="%s"' % href, body, href)
         self.assertGreater(body.rindex('href="./read/"'), body.index('id="find"'))  # at its end it offers Read
-        # each project is shown by its mark (the ring with a G, the ring with an O), large, and the mark is a way into the same link
-        for letter, href, name in (('g', './learn/', 'Gospelingo'), ('o', './workshop/', 'Open Word')):
-            self.assertIn('<a class="plogo" href="%s" tabindex="-1" aria-hidden="true">' % href, body)
-            self.assertIn('<img src="./brand/mark-%s.svg" width="128" height="128" alt=""' % letter, body)
+        # each product is shown by a real picture of its own screen, taken from the built site, in the page's language
+        for shot, href, name in (('gospelingo', './learn/', 'Gospelingo'), ('openword', './workspace/', 'Open Word')):
+            for lang in ('en', 'ja'):
+                self.assertIn('src="./shots/%s-%s.webp" width="1200" height="750"' % (shot, lang), body)
+                self.assertGreater(os.path.getsize(os.path.join(SITE, 'shots', '%s-%s.webp' % (shot, lang))), 10000)
             self.assertIn('<h3><a href="%s">%s</a>' % (href, name), body)
-        self.assertEqual(body.count('<details class="ows-more"><summary>What is inside</summary>'), 2)  # the detail is one step away, not gone
-        self.assertEqual(body.count('<svg class="ows-pic"'), 3)  # the three steps are drawings with one word each
+        # the call the owner asked for, over the ring, and one verse to try in place
+        for line in ('Break down the Jericho walls.', 'Break down the language barriers.', 'Connect the body of Christ.'):
+            self.assertIn('<span>%s</span>' % line, body)
+        self.assertEqual(body.count('<button type="button" class="ows-il-w"'), 17)  # John 1:1, one button per Greek word
         for s in (body, read):  # the groups we work beside, and where else to find us
             self.assertIn('<a href="https://faithtech.com">FaithTech</a> and <a href="https://un-dark.io/">Un-dark</a>', s)  # Kentaro, 2026-12-07: "keep Undark on the site"
             # the other sites' own marks, each with its name as text and a name for screen readers
-            self.assertIn('href="https://www.linkedin.com/company/open-scripture-systems/" aria-label="Open Scripture Systems on LinkedIn"><picture class="ows-li"', s)
-            self.assertIn('brand/linkedin/InBug-Black.png" width="840" height="779"', s)  # LinkedIn's own file, not a drawing
             self.assertIn('href="https://github.com/open-scripture-systems" aria-label="Open Scripture Systems on GitHub"><svg class="ows-ic"', s)
-            self.assertIn('<span>LinkedIn</span>', s)
+            self.assertNotIn('linkedin.com', s)  # Kentaro, 2026-12-17: "we are no longer doing linkedin"
             self.assertIn('<span>GitHub</span>', s)
         for folder in ('join', 'workshop', 'reader', 'sources'):  # and in the footer of every page
-            self.assertIn('aria-label="Open Scripture Systems on LinkedIn"', page(folder).split('<footer', 1)[1], folder)
+            self.assertIn('aria-label="Open Scripture Systems on GitHub"', page(folder).split('<footer', 1)[1], folder)
         self.assertIn('href="../#glance"', read)
-        seen = re.sub(r'<details.*?</details>|<svg.*?</svg>', ' ', body, flags=re.S)  # what a visitor reads without opening anything
+        seen = re.sub(r'<svg.*?</svg>|<script.*?</script>|<ol class="ows-il-words".*?</ol>', ' ', body, flags=re.S)  # what a visitor reads, without the verse's words
+        # nor the wall's: its ring, stream and bricks are a drawing made of words (aria-hidden, scripts/home_wall.py)
+        self.assertEqual(seen.count('aria-hidden="true" translate="no">'), 2)
+        seen = re.sub(r'<div class="ows-wall-(?:ring|stream|bricks)".*?(?=\n    <div)', ' ', seen, flags=re.S)
         words = len(re.sub(r'<[^>]+>', ' ', seen).split())
-        self.assertLess(words, 130, words)  # it was 250 before the pictures
+        self.assertLess(words, 620, words)  # 2026-12-14 redesign: the page now carries how we work and the ways to join, each in a line or two
+        # 2026-12-17, the group's owner: "Make sure you make everything multilingual ... low-commitment internships for
+        # college students and, in between work, people": the goal in many languages and the internships, one line each
         for name in ('mark-g.svg', 'mark-g-dark.svg', 'mark-o.svg', 'mark-o-dark.svg'):
             self.assertTrue(os.path.exists(os.path.join(SITE, 'brand', name)), name)
         # someone who arrives on Join us (the printed QR codes lead there) is offered the same two paths first
-        join = page('join').split('<div class="wrap"', 1)[1]
+        join = no_example(page('join')).split('<div class="wrap"', 1)[1]
         self.assertLess(join.index('href="../#glance"'), join.index('id="short"'))
         self.assertLess(join.index('href="../read/"'), join.index('id="short"'))
         for word in ('consult', 'Kentaro', 'Vadney', 'Acts 2', 'Acts2', 'Gracepoint', '@gmail', 'mailto:', '\u2014', '\u2013'):
             self.assertNotIn(word, body, word)
 
+    def test_beta_products_tools_and_projects_are_three_designations_and_each_item_is_in_one(self):
+        # 2026-12-14: three designations. Beta products (Open Word, Gospelingo) on the home page, the simple tools on
+        # tools/, the in-depth work in progress on projects/. Nothing is called a finished product, and no item is in two.
+        home, tools, projects = page(), page('tools'), page('projects')
+        body = home.split('<div class="wrap"', 1)[1].split('<footer', 1)[0]
+        self.assertLess(body.index('>Beta products</h2>'), body.index('<h2 id="tools">Tools</h2>'))
+        self.assertLess(body.index('<h2 id="tools">'), body.index('<h2 id="work">Projects</h2>'))
+        self.assertLess(body.index('<h2 id="work">'), body.index('id="path"'))
+        self.assertIn('we have no finished products yet', body)
+        self.assertEqual(body.count('<span class="ows-label ows-label-beta">Beta</span>'), 2)
+        self.assertIn('href="./tools/">All tools</a>', body)
+        self.assertIn('href="./projects/">All projects</a>', body)
+        tbody = tools.split('<div class="wrap"', 1)[1].split('<footer', 1)[0]
+        pbody = projects.split('<div class="wrap"', 1)[1].split('<footer', 1)[0]
+        ids = re.findall(r'<h2 id="([a-z]+)">', tbody)
+        self.assertEqual(ids, ['read', 'word', 'passage', 'share', 'check'])
+        pids = re.findall(r'<h2 id="([a-z]+)">', pbody)
+        self.assertEqual(pids, ['translation', 'languages'])
+        for chip in re.findall(r'href="\./tools/#([a-z]+)"', body):
+            self.assertIn(chip, ids)
+        for chip in re.findall(r'href="\./projects/#([a-z]+)"', body):
+            self.assertIn(chip, pids)
+        links = re.findall(r'<a class="ows-card" href="\.\./([^"]+)">', tbody)
+        plinks = re.findall(r'<a class="ows-card" href="\.\./([^"]+)">', pbody)
+        # 2026-12-14: 15 tools, not 14. The Screen Guide (screen-guide/) joined Tools under "Read and compare" on the
+        # owner's decision of that day to publish it as a tool with a line that it is not affiliated with The Chosen.
+        self.assertEqual(len(links), 15)
+        self.assertEqual(len(plinks), 5)
+        self.assertEqual(len(set(links + plinks)), 20)  # each item once, in one place
+        self.assertIn('screen-guide/', links)
+        self.assertNotIn('screen-guide', pbody + body)  # a tool only: not a project, not on the home page
+        for href in links + plinks:  # only pages this build made: nothing that is not there yet, and no outside address
+            self.assertTrue(os.path.exists(os.path.join(SITE, href.split('?')[0], 'index.html')), href)
+            self.assertNotIn(href.split('?')[0], ('learn/', 'workspace/') if href in links else ('learn/',))  # the beta products are not tools
+        for t in TOOLS:
+            self.assertIn(t + '/', links)
+        for p in ('lab/translation-system/', 'lab/translation-benchmark/', 'languages/', 'jpnm-review/'):
+            self.assertIn(p, plinks)
+        self.assertNotIn('claude.ai', tbody + pbody)
+        self.assertIn('href="../#projects"', tbody)  # back to the two beta products
+        self.assertIn('href="../projects/"', tbody)
+        self.assertIn('href="../tools/"', pbody)
+        self.assertIn('href="../sources/"', tbody)  # the licences, stated once
+        self.assertIn('href="../sources/"', pbody)
+
+    def test_the_ring_turns_once_and_not_at_all_with_less_motion(self):
+        # 2026-12-17, the group's owner: "Get rid of the pause ring button ... get rid of the random ring on the bottom ...
+        # put the ring across the website". The home page's large ring is the ring thread now: one ring behind the statement
+        # of the landing page, which never moves on its own (it turns only with the scroll), so it has no pause button.
+        # The horizon of the gallery is the only loop left, with its own pause button.
+        home = page()
+        self.assertNotIn('class="ows-orbit-pause"', home)
+        self.assertNotIn('class="ows-wall-ring"', home)
+        self.assertNotIn(' data-ows-loop', home)
+        comp = open(os.path.join(ROOT, 'design', 'components.css'), encoding='utf8').read()
+        self.assertIn('mask: var(--ring-day, linear-gradient(transparent, transparent))', comp)  # no ring var, nothing drawn
+        self.assertIn('animation-timeline: scroll(root block)', comp)
+        self.assertRegex(comp, r'@supports \(animation-timeline: scroll\(\)\) \{ @media \(prefers-reduced-motion: no-preference\)')
+        css = open(os.path.join(ROOT, 'design', 'motion.css'), encoding='utf8').read()
+        self.assertEqual(css.count('infinite'), 1)  # nothing else loops
+        self.assertIn('.ows-orbit.is-paused .ows-orbit-turn, .ows-orbit.is-away .ows-orbit-turn { animation-play-state: paused; }', css)
+        self.assertRegex(css.split('prefers-reduced-motion: reduce', 1)[1], r'\.ows-orbit-turn,[^{]*\{ animation: none; \}')
+        if BUILT:  # 2026-12-17, later: "put it in pages where there is just big marketing words ... detail pages have none"
+            s = page('')
+            self.assertIn(':root { --ring-day: url(./rings/ring-en.svg); }', s)
+            self.assertIn('html:lang(ja), html.owsja { --ring-day: url(./rings/ring-ja.svg); }', s)
+            for folder in ('tools', 'projects', 'join', 'join/apply', 'reader', 'lab/translation-system', 'sources', 'learn', 'gospel-japanese', 'workspace'):
+                self.assertNotIn('--ring-day: url(', page(folder), folder)
+        # the ring is drawn by the landing page's body only, and only its statement's band is clear over it
+        self.assertIn('.ows-home::before { content: ""; position: fixed; z-index: -1;', comp)
+        self.assertNotIn('.ows-page::before', comp)
+        # every other ring carries ows-ring and makes one turn under a pointer; no page opens with a turn now
+        self.assertNotIn('ows-ring-open"', home + page('read') + page('workshop') + page('reader') + page('workspace'))
+        self.assertIn('.ows-ring img, .ows-ring.ows-ring-open img { animation: none; transition: none; }', css.split('prefers-reduced-motion: reduce', 1)[1])
+        tokens = open(os.path.join(ROOT, 'design', 'tokens.css'), encoding='utf8').read()
+        self.assertRegex(tokens, r'--motion-turn:\s*4s')  # under the five seconds of WCAG 2.2.2
+        self.assertRegex(tokens, r'prefers-reduced-motion:\s*reduce\)\s*\{[^}]*--motion-turn:\s*0')
+
+    def test_every_ring_turns_under_a_pointer_and_its_letter_stays_upright(self):
+        # 2026-12-14, the group's owner: "make all the rings rotate on hover too ... all of them everywhere wherever
+        # they are". One class, ows-ring, on the element around every ring image; the rules are in motion.css only.
+        css = open(os.path.join(ROOT, 'design', 'motion.css'), encoding='utf8').read()
+        move, less = css.split('prefers-reduced-motion: reduce', 1)
+        self.assertIn('.ows-ring img { transition: transform var(--motion-turn) ease-in-out; }', move)
+        turn = re.search(r'\n(\.ows-ring:hover img,[^{]*)\{ transform: rotate\(360deg\); \}', move).group(1)
+        for sel in ('.ows-ring:hover img', '.ows-ring:active img', '.ows-ring:focus-visible img', 'a:hover .ows-ring img',
+                    'a:focus-visible .ows-ring img', 'button:hover .ows-ring img', 'button:focus-visible .ows-ring img',
+                    '.brandname:hover .ows-ring img', '.ows-card:has(h3 a:focus-visible) .ows-ring img'):
+            self.assertIn(sel, turn, sel)
+        # with less motion asked for, the very same selectors are told not to move
+        still = re.search(r'\n\s*(\.ows-ring:hover img,[^{]*)\{ transform: none; \}', less).group(1)
+        self.assertEqual(re.sub(r'\s+', ' ', still).strip(), re.sub(r'\s+', ' ', turn).strip())
+        self.assertNotIn('rotate(', less)
+        for other in ('components.css', 'tokens.css'):  # the turn is written once
+            self.assertNotIn('rotate(360deg)', open(os.path.join(ROOT, 'design', other), encoding='utf8').read(), other)
+        home, shelf = page(), page('workshop')
+        for folder in ('', 'read', 'join', 'workshop', 'reader', 'sources', 'tools', 'design', 'learn', 'workspace'):
+            s = page(folder)
+            imgs = re.findall(r'<img [^>]*brand/oss-mark-sm\.svg[^>]*>', s)
+            self.assertTrue(imgs, folder)
+            # every ring image on the page sits in an element that carries ows-ring: none is left that does not turn
+            self.assertEqual(len(re.findall(r'<(?:p|picture) class="[^"]*\bows-ring\b[^"]*"[^>]*>(?:<picture>)?<source srcset="[^"]*brand/oss-mark-sm-dark\.svg"[^>]*><img [^>]*brand/oss-mark-sm\.svg', s)), len(imgs), folder)
+            self.assertNotRegex(s, r'<img [^>]*brand/mark-[go]\.svg', folder)  # no page shows a mark whose letter would turn or whose ring would not
+            if folder != 'workspace':  # the Study Workspace has its own bar and no footer
+                self.assertRegex(s.split('<footer', 1)[1], r'<p class="a2foot a2by"><picture class="osslogo ows-ring"', folder)  # the footer mark
+            if folder != 'workspace':  # 2026-12-14 redesign: the home page carries the site header like every page
+                self.assertRegex(s.split('<nav class="a2bar"', 1)[1].split('</nav>', 1)[0], r'class="brandname"[^>]*><picture class="osslogo ows-ring"', folder)  # the header mark
+        self.assertIn('class="wsbrand"', page('workspace'))
+        self.assertRegex(page('workspace'), r'class="wsbrand"[^>]*><picture class="osslogo osslogo-ws ows-ring"')
+        # 2026-12-14 redesign: the long page has no large ring of its own any more (the header carries the mark), and the
+        # home page shows the two beta products by pictures of their screens, so the marks with a letter are on the
+        # Open Word page and in the gallery; the home page's large ring is the horizon (the test above)
+        self.assertNotIn('homelogo', page('read'))
+        self.assertEqual(home.count('<span class="ows-ringmark">'), 0)
+        self.assertEqual(page('design').count('<span class="ows-ringmark"><picture class="ows-ring">'), 2)
+        self.assertIn('<p class="homelogo"><span class="ows-ringmark"><picture class="ows-ring"><source srcset="../brand/oss-mark-sm-dark.svg"', shelf)
+        self.assertIn('<picture class="ows-ringmark-letter"><source srcset="../brand/letter-o-dark.svg" media="(prefers-color-scheme: dark)"><img src="../brand/letter-o.svg" width="112" height="112" alt="">', shelf)
+        for s in (home, shelf):  # the layer rules reach both pages; the letter is never inside the part that turns
+            self.assertIn('.ows-ringmark > .ows-ringmark-letter { position: absolute; inset: 0; pointer-events: none; }', s)
+            self.assertNotRegex(s, r'class="[^"]*\bows-ring\b[^"]*"[^>]*>(?:<picture>)?<source srcset="[^"]*letter-')
+        # the letter files are made by the build from the marks: one path each, on the mark's own drawing
+        for letter in ('g', 'o'):
+            for dark in ('', '-dark'):
+                name = 'letter-%s%s.svg' % (letter, dark)
+                with open(os.path.join(SITE, 'brand', name), encoding='utf8') as f:
+                    svg = f.read()
+                with open(os.path.join(ROOT, 'frontends', 'brand', 'mark-%s%s.svg' % (letter, dark)), encoding='utf8') as f:
+                    mark = f.read()
+                self.assertIn('viewBox="0 0 1000 1000"', svg, name)
+                self.assertEqual(svg.count('<path '), 1, name)
+                self.assertIn(re.search(r'<g fill="[^"]+"><path [^>]*/></g>', svg).group(0), mark, name)
+                self.assertFalse(os.path.exists(os.path.join(ROOT, 'frontends', 'brand', name)), name)  # never a file to edit by hand
+
     def test_group_home_and_join_page_say_who_decides_and_name_no_person_or_church(self):
-        home, join = page('read'), page('join')  # the long page; the home page is the short one
+        home, join = page('read'), no_example(page('join'))  # the long page; the home page is the short one
         self.assertIn('href="../join/"', home)
         self.assertIn('href="../workshop/"', home)
         for s in (home, join):
@@ -76,18 +241,33 @@ class SiteTests(unittest.TestCase):
         for part in ('id="roles"', 'id="decides"', 'id="faith"', 'id="form"', 'the final authority for faith and life',
                      "Apostles' Creed and the Nicene Creed"):
             self.assertIn(part, join)
-        import sys
-        sys.path.insert(0, os.path.join(ROOT, 'scripts'))
-        import site_parts
-        en, ja = site_parts.join_form()  # both empty until the forms are approved; then only Google Form addresses may go in
-        for form in (en, ja):
-            self.assertTrue(form == '' or form.startswith('https://docs.google.com/forms/') or form.startswith('https://forms.gle/'))
-        self.assertEqual('The form is not open yet' in join, not (en and ja))
-        if en and ja:  # one link per language, and the page shows the one that matches the language it is read in
-            self.assertNotEqual(en, ja)
-            self.assertIn('<a class="formgo form-en" href="%s">Open the form</a>' % en, join)
-            self.assertIn('<a class="formgo form-ja" lang="ja" href="%s">フォームを開く</a>' % ja, join)
-            self.assertIn('html.owsja a.form-en, html:not(.owsja) a.form-ja { display: none; }', join)
+        # 2026-12-16 (the group's owner: "Can we get rid of the Google form since we're just using the website form
+        # now? Can you get rid of the links?"): How to join is the application page's door; no Google Form page is linked
+        panel = join[join.index('<h2 id="form">How to join</h2>'):]
+        self.assertIn('<p class="ows-row"><a class="ows-btn ows-btn-main" href="./apply/">Start the application</a></p>', panel)
+        self.assertIn('<p>The application asks for:</p>', panel)
+        for gone in ('__FORM__', 'Open the form', 'フォームを開く', 'form-en', 'form-ja'):
+            self.assertNotIn(gone, page('join'), gone)
+        self.assertFalse(os.path.exists(os.path.join(ROOT, 'frontends', 'join.json')))
+
+    def test_no_page_links_a_google_form_page(self):
+        """The answers of the application and of the Feedback button go to Google Forms used only as stores (formResponse,
+        posted by the page). No page sends a reader to a Google Form page itself (a viewform or forms.gle address)."""
+        src = []
+        for top in ('frontends/home', 'design'):
+            for name in os.listdir(os.path.join(ROOT, top)):
+                if name.endswith('.html') and name != 'updates.html':
+                    src.append(os.path.join(ROOT, top, name))
+        built = []
+        for d, _, files in os.walk(SITE):
+            if os.sep + 'data' in d:
+                continue
+            built += [os.path.join(d, f) for f in files if f.endswith('.html')]
+        self.assertGreater(len(built), 50)
+        page_url = re.compile(r'docs\.google\.com/forms/[^\s"\'<>]*/viewform|forms\.gle/')  # a comment may name the word (frontends/learn/common.js)
+        for path in src + built:
+            with open(path, encoding='utf8') as f:
+                self.assertIsNone(page_url.search(f.read()), path)
 
     def test_group_home_starts_with_the_statement_and_cards_say_what_they_are(self):
         home, shelf = page('read'), page('workshop')  # since 2026-12-07 the statement and the cards are on read/
@@ -171,11 +351,11 @@ class SiteTests(unittest.TestCase):
         self.assertEqual([stages[:5].index(x) for x in now[:half]], [stages[5:].index(x) for x in now[half:]])
         self.assertEqual(half, len(re.findall('data-language=', body)))
         # the warning for people at risk comes before the form, in both languages, and the form is only a Google Form
-        for warn, form in (('could put you or anyone else in danger', 'The form is a Google Form'), ('危険があるかもしれない場合', 'フォームは Google フォーム')):
+        for warn, form in (('could put you or anyone else in danger', 'Your answers go to a Google Form'), ('危険があるかもしれない場合', '回答は Google フォームに送られる')):
             self.assertLess(body.index(warn), body.index(form))
         join = page('join')
         self.assertLess(join.index('could put you or anyone else in danger'), join.index('id="form"'))
-        self.assertIn('href="../join/#propose"', body)
+        self.assertEqual(body.count('href="../join/apply/?path=other&amp;role=other"'), 2)  # the proposal goes in the application
         self.assertEqual(body.count('class="ows-en"'), body.count('class="ows-ja" lang="ja"'))
         self.assertIn('href="../languages/"', join)
         for word in ('Kentaro', 'Vadney', '賢太郎', 'Michael', 'Serena', 'Pakistan', 'パキスタン', 'partner', 'coming soon', 'mailto:', '\u2014', '\u2013'):
@@ -216,9 +396,9 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(sorted(packs), ['gospel-english-ja', 'gospel-spanish', 'template'])  # a new pack: the sentences above must change with it
         self.assertIn('いまあるレッスンは', body)
         self.assertEqual(body.count('class="ows-en"'), body.count('class="ows-ja" lang="ja"'))
-        # the warning for people at risk comes before the way to propose, in the words of the Join us page, where the link leads
-        self.assertEqual(body.count('href="../join/#propose"'), 2)
-        self.assertLess(body.index('危険があるかもしれない場合'), body.index('href="../join/#propose"'))
+        # the warning for people at risk comes before the way to propose, in the words of the Join us page
+        self.assertEqual(body.count('href="../join/apply/?path=other&amp;role=other"'), 2)  # the proposal goes in the application
+        self.assertLess(body.index('危険があるかもしれない場合'), body.index('href="../join/apply/'))
         plain = lambda t: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', t))
         warn = re.search(r'id="propose".*?<div class="ows-note"><p>(.*?)</p></div>', page('join'), re.S).group(1)
         self.assertIn(plain(warn), plain(body))
@@ -287,10 +467,10 @@ class SiteTests(unittest.TestCase):
     def test_ja_paths_carry_a_japanese_link_preview(self):
         # link previews (LINE, X) do not run scripts, so the /ja/ path itself names the page in Japanese
         s = open(os.path.join(SITE, 'ja', 'reader', 'index.html'), encoding='utf8').read()
-        self.assertIn('<title>逐語対訳リーダー | みんなのみことば</title>', s)
+        self.assertIn('<title>逐語対訳リーダー | みことば工房</title>', s)
         self.assertIn('<meta property="og:locale" content="ja_JP">', s)
         self.assertIn('<meta property="og:url" content="https://open-scripture-systems.github.io/ja/reader/">', s)
-        self.assertIn('<meta property="og:image" content="https://open-scripture-systems.github.io/og/openword-ja.png">', s)
+        self.assertIn('<meta property="og:image" content="https://open-scripture-systems.github.io/og/oss-ja.png">', s)  # a single tool carries the group's card
         self.assertIn('<meta name="twitter:card" content="summary_large_image">', s)
         home = open(os.path.join(SITE, 'ja', 'index.html'), encoding='utf8').read()
         self.assertIn('<title>みことば工房 | どの言語の人にも、聖書を開く</title>', home)
@@ -308,9 +488,11 @@ class SiteTests(unittest.TestCase):
         for f in ('learn', 'gospel-japanese'):
             self.assertEqual(img(f), base + 'og/gospelingo-en.png', f)
             self.assertEqual(img(f, True), base + 'og/gospelingo-ja.png', f)
-        for f in ('workshop', 'reader', 'word-study', 'sources'):
+        for f in ('workshop',):  # Open Word is the study space and the page about it; the single tools carry the group's card
             self.assertEqual(img(f), base + 'og/openword-en.png', f)
             self.assertEqual(img(f, True), base + 'og/openword-ja.png', f)
+        for f in ('reader', 'word-study', 'sources', 'tools'):
+            self.assertEqual(img(f), base + 'og-image.png', f)
         for name in ('gospelingo-en', 'gospelingo-ja', 'gospelingo-es', 'openword-en', 'openword-ja', 'openword-es', 'oss-ja', 'oss-es'):
             with Image.open(os.path.join(SITE, 'og', name + '.png')) as im:
                 self.assertEqual(im.size, (1200, 630), name)
@@ -397,7 +579,7 @@ class SiteTests(unittest.TestCase):
         exec(src[i:src.index('\n]\n', i) + 3], ns)
         ROWS = {'sblgnt': 'SBL Greek New Testament', 'tagnt': 'TAGNT', 'kougo': '口語訳', 'bsb': 'Berean Standard Bible',
                 'bungo': '文語訳', 'web': 'World English Bible', 'denmo': '電網聖書', 'jpnm': 'フリーダム・バイブル',
-                'urdoucv': 'Open Urdu Contemporary Version', 'kjv': 'King James Version', 'bsb-tables': 'Berean interlinear tables',
+                'urdoucv': 'Open Urdu Contemporary Version', 'cmn-cu89s': 'Chinese Union Version', 'fraLSG': 'Louis Segond 1910', 'kjv': 'King James Version', 'bsb-tables': 'Berean interlinear tables',
                 'ult-ust': 'unfoldingWord Literal Text', 'dockview': 'dockview',
                 'kougo-align': None}  # the draft word links: described in SOURCES.md and on the workspace's own banner
         for row in ns['SOURCES']:
@@ -415,10 +597,9 @@ class SiteTests(unittest.TestCase):
     def test_the_footer_signs_as_the_project_the_page_belongs_to(self):
         by = lambda folder: re.search(r'<p class="a2foot a2by">.*?<span>([^<]*)</span>', page(folder), re.S).group(1)
         self.assertEqual(by('learn'), 'Gospelingo, by Open Scripture Systems')
-        for folder in ('', 'join', 'why', 'languages'):
+        for folder in ('', 'join', 'why', 'languages', 'reader', 'word-study', 'sources', 'tools'):  # the single tools are the group's multilingual tools
             self.assertEqual(by(folder), 'Open Scripture Systems', folder)
-        for folder in ('reader', 'word-study', 'workshop', 'sources'):
-            self.assertEqual(by(folder), 'Open Word, by Open Scripture Systems', folder)
+        self.assertEqual(by('workshop'), 'Open Word, by Open Scripture Systems')
 
     def test_footer_links_to_the_html_sources_page(self):
         for t in TOOLS:
@@ -509,8 +690,7 @@ class SiteTests(unittest.TestCase):
     def test_wheel_and_word_study_point_to_each_other(self):
         self.assertIn('href="../word-study/"', page('wheel'))
         self.assertIn('../wheel/#', page('word-study'))
-        self.assertIn('Three ways to start', page('workshop'))
-        self.assertRegex(page('workshop'), r'"hesed", use <a href="\.\./hebrew/"')
+        self.assertIn('href="../tools/"', page('workshop'))  # the single tools are listed on tools/ (2026-12-14)
 
     def test_verse_references_open_the_reader(self):
         for t in ['word-study', 'hebrew', 'wheel', 'factbook', 'finder', 'companion', 'workbench', 'lens']:
@@ -536,7 +716,7 @@ class SiteTests(unittest.TestCase):
 
     def test_every_page_has_the_larger_text_button_and_no_maker_credit(self):
         for folder in GROUP + TOOLS + ['sources']:
-            s = page(folder)
+            s = no_example(page(folder))
             self.assertEqual(s.count('class="owsbig-btn" data-ows-control="big" aria-pressed="false">'), 1, folder)  # design/components.md
             self.assertIn("localStorage.getItem('ows-text')", s, folder)
             for credit in ('Made by', 'Acts 2 Network', 'Acts2 Network', 'Compiled by', 'Kentaro'):
@@ -546,7 +726,7 @@ class SiteTests(unittest.TestCase):
     def test_japanese_strings_match_the_pages(self):
         import html
         ja = json.load(open(os.path.join(SITE, 'i18n', 'ja.json'), encoding='utf8'))
-        raw = ' '.join(page(f) for f in GROUP + LAB + TOOLS + ['sources', 'updates', 'design', 'revival', 'why', 'languages', 'read', 'jpnm-review'])
+        raw = ' '.join(page(f) for f in GROUP + LAB + TOOLS + ['sources', 'updates', 'design', 'revival', 'why', 'languages', 'read', 'jpnm-review', 'tools', 'projects', 'screen-guide', 'join/apply'])
         flat = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', raw)))
         raw = html.unescape(raw)
         for key in ja['blocks']:
@@ -580,7 +760,11 @@ class SiteTests(unittest.TestCase):
         self.assertIn('<meta property="og:title" content="Freedom Bible Review | Open Scripture Systems">', s)
         self.assertIn('フリーダム・バイブルの訂正案 | みことば工房', s)
         self.assertLess(s.index('owsja'), s.index('<!-- ows-seo -->'))  # the language is set before the Japanese title swap runs
-        self.assertIn('.a2bar{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;max-width:var(--page-max)', s)  # header as wide as on every page
+        # the site's own header, footer and colors since 2026-12-15, so it reads like every other page
+        self.assertIn('<nav class="a2bar" aria-label="Site"><a class="brandname" href="../">', s)
+        self.assertIn('<!-- ows-chrome: design/chrome.css -->', s)
+        self.assertIn('class="ows-foot"', s)
+        self.assertNotIn('--bg:#f5f6f8', s)  # the page's own palette gave way to the tokens
         ja = open(os.path.join(SITE, 'ja', 'jpnm-review', 'index.html'), encoding='utf8').read()
         self.assertIn('<title>フリーダム・バイブルの訂正案 | みことば工房</title>', ja)
 
@@ -718,7 +902,7 @@ class LatinSearchTests(unittest.TestCase):
             self.assertEqual(s.count('<link rel="canonical" href="%s">' % url), 1, folder)
             self.assertIn('hreflang="ja" href="%s?lang=ja"' % url, s, folder)
             self.assertIn('application/ld+json', s, folder)
-            self.assertIn({'': 'Open Scripture Systems | ', 'workshop': 'Open Word | ', 'join': ' | Open Scripture Systems'}.get(folder, ' | Open Word'), re.search(r'<title>(.*?)</title>', s).group(1), folder)
+            self.assertIn({'': 'Open Scripture Systems | ', 'workshop': 'Open Word | ', 'workspace': ' | Open Word', 'join': ' | Open Scripture Systems'}.get(folder, ' | Open Scripture Systems'), re.search(r'<title>(.*?)</title>', s).group(1), folder)
             if folder != 'workspace':  # its description depends on the build (which Japanese text, draft links or not)
                 self.assertIn(site_parts.DESCRIBE_JA[folder], s, folder)
             self.assertNotIn('noindex', s, folder)
@@ -741,7 +925,7 @@ class LatinSearchTests(unittest.TestCase):
         self.assertEqual('href="../workspace/"' in page('workshop'), has_ws)
         self.assertEqual('href="../workspace/?word=G746#kougo-draft"' in page('read'), has_ws)
         for church in ('Acts 2', 'Acts2', 'Gracepoint'):
-            self.assertNotIn(church, ll + page() + page('workshop') + page('join'))
+            self.assertNotIn(church, ll + page() + page('workshop') + no_example(page('join')))
         if has_ws:
             with open(os.path.join(SITE, 'workspace', 'data', 'manifest.json'), encoding='utf8') as f:
                 m = json.load(f)

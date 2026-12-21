@@ -80,7 +80,8 @@ html.owsja .lr-q, html.owsja .lr-step, html.owsja .lr-bar label { font-family: v
 @media (max-width: 600px) { .lr-act .ows-btn { width: 100%; min-height: var(--tap); } }
 /* In a lesson on a phone the Check / Continue button stays at the bottom of the screen, so it is never below the fold
    (site audit 2026-12-09: it was, on 13 of 27 screens at 375 by 740). */
-@media (max-width: 600px) { html.lr-in .lr-act.lr-go { position: sticky; bottom: 0; z-index: 2; margin-inline: calc(-1 * var(--sp-2)); padding: var(--sp-2) var(--sp-2) max(var(--sp-2), env(safe-area-inset-bottom, 0px)); background: var(--paper); border-top: 1px solid var(--rule); } }
+/* not under 360px: on the narrowest phones the fixed bar would cover the Listen buttons of a first step */
+@media (min-width: 360px) and (max-width: 600px) { html.lr-in .lr-act.lr-go { position: sticky; bottom: 0; z-index: 2; margin-inline: calc(-1 * var(--sp-2)); padding: var(--sp-2) var(--sp-2) max(var(--sp-2), env(safe-area-inset-bottom, 0px)); background: var(--paper); border-top: 1px solid var(--rule); } }
 .lr-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-4); margin: var(--sp-5) 0 0; padding-top: var(--sp-3); border-top: 1px solid var(--rule); }
 .lr-hear { margin: var(--sp-4) 0 0; padding: var(--sp-3) var(--sp-4); background: var(--accent-soft); border-radius: var(--r-md); max-width: var(--measure); }
 .lr-hear p { margin: 0; }
@@ -116,6 +117,8 @@ html.owsja .lr-tr label { font-family: var(--font-ui), var(--ja-sans); }
 /* inside a lesson, a track or a verse (html.lr-in) the page's opening lines and About make way for the work */
 html.lr-in .lr-chrome { display: none !important; }
 .lr-hidden { display: none !important; }
+/* a language whose strings are a file beside the app (common.js, ready): the column waits for them */
+html.lr-wait .wrap { visibility: hidden; }
 /* On a phone the site's Feedback button is not fixed on these two pages: fixed, it passed over lesson buttons and track
    titles. It sits in the flow at the end of the page, the same button with the same panel. Wider screens keep it fixed.
    Only this page's own style says so; the shared button (site_parts.FEEDBACK) is unchanged for every other page. */
@@ -126,30 +129,30 @@ html.lr-in .lr-chrome { display: none !important; }
 </style>
 
 <div class="wrap">
-  <p class="lr-chrome"><span class="ows-label ows-label-beta"><span class="ows-en">Under construction, beta</span><span class="ows-ja" lang="ja">準備中（ベータ版）</span></span></p>
+  <p class="lr-chrome"><span class="ows-label ows-label-beta"><span class="ows-en" data-ui="index:html.beta">Under construction, beta</span><span class="ows-ja" lang="ja">準備中（ベータ版）</span></span></p>
   <!-- one heading for each language, so a heading never holds both -->
   <h1 class="lr-title ows-en"><picture><source srcset="./mark-dark.svg" media="(prefers-color-scheme: dark)"><img src="./mark.svg" alt="" width="44" height="44"></picture>__NAME__</h1>
   <h1 class="lr-title ows-ja" lang="ja"><picture><source srcset="./mark-dark.svg" media="(prefers-color-scheme: dark)"><img src="./mark.svg" alt="" width="44" height="44"></picture>__NAME_JA__</h1>
   <p class="lr-chrome ows-tag ows-ja" lang="ja">聖書と福音の語学レッスン（無料）</p>
-  <p class="lr-chrome ows-lede ows-en">A free language course that points to Jesus Christ. Learn to read Scripture in another language, to talk about the Gospel with a friend in that language, and then to help check and improve open Bible translations.</p>
+  <p class="lr-chrome ows-lede ows-en" data-ui="index:html.lede">A free language course that points to Jesus Christ. Learn to read Scripture in another language, to talk about the Gospel with a friend in that language, and then to help check and improve open Bible translations.</p>
   <p class="lr-chrome ows-lede ows-ja" lang="ja">イエス・キリストを指し示す、無料の語学コースです。ほかの国の言葉で聖書を読み、その言葉を話す友だちと福音について話し、公開されている聖書翻訳の確認と改善を手伝えるように学びます。</p>
   <p class="lr-muted" id="lr-voice-note" role="status"></p>
   <noscript><p>This page needs JavaScript to run the lessons. このページのレッスンには JavaScript が必要です。</p></noscript>
-  <div id="lr-app"></div>
+  <div id="lr-app" data-app="__NAME__"></div>
 
-  <div class="lr-chrome lr-jaonly">
-  <div id="about"></div>
-  <h2 class="ows-en">About</h2>
-  <h2 class="ows-ja" lang="ja">このページについて</h2>
-  <p class="ows-en">__NAME__ is for American Christians who want to help reach unreached nations. It trains you in a language: to read Scripture in it, to have a gospel conversation in it, and to help translate and verify in it. Japanese came first, then Urdu, Spanish and Mandarin Chinese, and an English course for Japanese speakers.</p>
+  <!-- the purpose is said once, in the lines at the top; the rest waits behind this, closed (#about opens it) -->
+  <details class="ows-more lr-chrome lr-jaonly" id="about">
+  <summary><span class="ows-en" data-ui="index:html.about">About</span><span class="ows-ja" lang="ja">このページについて</span></summary>
+  <p class="ows-en" data-ui="index:html.aboutWho">__NAME__ is for American Christians who want to help reach unreached nations. It trains you in a language: to read Scripture in it, to have a gospel conversation in it, and to help translate and verify in it. Japanese came first, then Urdu, Spanish and Mandarin Chinese, and an English course for Japanese speakers.</p>
   <p class="ows-ja" lang="ja">__NAME_JA__は、まだ福音が届いていない国々に福音を届ける手伝いをしたい、アメリカのクリスチャンのためのものです。一つの言葉を、聖書を読み、福音について会話し、翻訳と確認を手伝えるようになるまで学びます。最初は日本語で、ウルドゥー語、スペイン語、中国語、日本語を話す方のための英語コースもあります。</p>
   <div class="ows-note" role="note">
-    <p class="ows-en">The Bible verses are from the Freedom Bible (フリーダム・バイブル, from eBible.org, public domain), with the wording unchanged.</p>
+    <p class="ows-en" data-ui="index:html.aboutBible">The Bible verses are from the Freedom Bible (フリーダム・バイブル, from eBible.org, public domain), with the wording unchanged.</p>
     <p class="ows-ja" lang="ja">聖句はフリーダム・バイブル（eBible.org、パブリックドメイン）で、言葉は変えていません。</p>
   </div>
-  <p class="ows-en">Free, with no account. Your choices and your progress are kept only in this browser on this device. The voice is the Japanese voice your device already has, so it can sound mechanical. A recording of your own voice stays in the page and is never uploaded. See <a href="../sources/">sources and licences</a>. Anything wrong or unnatural: use "Help check this" under a question, or the <a href="./check/">page for people who check the lessons</a>.</p>
+  <p class="ows-en" data-ui="index:html.aboutFree">Free, with no account. Your choices and your progress are kept only in this browser on this device. The voice is the Japanese voice your device already has, so it can sound mechanical. A recording of your own voice stays in the page and is never uploaded. See <a href="../sources/">sources and licences</a>. Anything wrong or unnatural: use "Help check this" under a question, or the <a href="./check/">page for people who check the lessons</a>.</p>
   <p class="ows-ja" lang="ja">無料で、アカウントは不要です。選んだ設定と進み具合は、この端末のこのブラウザにだけ保存されます。音声は端末に入っている日本語の読み上げなので、機械的に聞こえることがあります。自分の声の録音はページの中だけにあり、どこにも送信されません。<a href="../sources/">出典とライセンス</a>をご覧ください。間違いや不自然なところは、問題の下の「確認を手伝う」か、<a href="./check/">レッスンを確かめる方のページ</a>からお知らせください。</p>
-  </div>
+  <p class="note" data-sync-note hidden></p>
+  </details>
 </div>
 
 <script id="lr-data" type="application/json">__DATA__</script>
@@ -158,7 +161,7 @@ __PRONOUNCE__<script>
 __COMMON__
 </script>
 <script>
-(function () {
+window.owsLearn.ready('./', function () {
   'use strict';
   var C = window.owsLearn, root = document.documentElement, JA = C.JA, esc = C.esc, B = C.B;
   var BASE = JSON.parse(document.getElementById('lr-data').textContent), DATA = BASE;
@@ -201,10 +204,23 @@ __COMMON__
       u[2].forEach(function (ref) {
         var tv = VT[ref], fv = VF[ref];
         if (!tv || !fv) return;  /* a verse one of the two Bibles does not have is left out, never filled */
-        var pieces = tv.pieces.map(function (p, i) { return { id: 'piece:' + key + ':' + ref + ':' + (i + 1), text: p.text, alt: p.alt || null, reading: '', pronunciation: p.pronunciation || '', meaning: '', ruby: null, state: 'open' }; });
+        /* word for word (PAIRS.wfw, scripts/learn_pairs.py): the words of each piece, and the learner's own Bible's words for the
+           same Greek or Hebrew words, joined through their Strong's numbers. A piece with no linked word keeps no meaning. */
+        var WT = (PAIRS.wfw && PAIRS.wfw[ref] && PAIRS.wfw[ref][t]) || [], WF = (PAIRS.wfw && PAIRS.wfw[ref] && PAIRS.wfw[ref][f]) || [], own = {};
+        WF.forEach(function (w) { (own[w[0]] = own[w[0]] || []).indexOf(w[1]) < 0 && own[w[0]].push(w[1]); });
+        var gj = F.join ? ' ' : '・';
+        var pieces = tv.pieces.map(function (p, i) {
+          var g = [];
+          WT.forEach(function (w) { if (w[2] === i) (own[w[0]] || []).forEach(function (x) { if (g.indexOf(x) < 0) g.push(x); }); });
+          return { id: 'piece:' + key + ':' + ref + ':' + (i + 1), text: p.text, alt: p.alt || null, reading: '', pronunciation: p.pronunciation || '', meaning: g.join(gj), ruby: null, state: 'open' }; });
         var words = [{ id: key + ':' + ref, verse: true, text: tv.text, alt: tv.alt || null, reading: '', pronunciation: pieces.map(function (p) { return p.pronunciation; }).join(' ').trim(), meaning: fv.text,
                        parts: pieces.map(function (p) { return [p.text, p.pronunciation]; }), state: 'open' }];
-        (PAIRS.strongs[ref] || []).forEach(function (e) {
+        WT.forEach(function (w) {
+          if (!own[w[0]] || words.length > 6 || used[w[1].toLowerCase()] || used['=' + own[w[0]].join(' / ')]) return;
+          used[w[1].toLowerCase()] = used['=' + own[w[0]].join(' / ')] = 1;
+          words.push({ id: key + ':' + ref + ':' + w[0], text: w[1], reading: '', pronunciation: '', meaning: own[w[0]].join(' / '), strong: w[0], state: 'open' });
+        });
+        if (!WT.length) (PAIRS.strongs[ref] || []).forEach(function (e) {  /* no word-for-word file in this build: the concordance alone */
           var a = e[1][t], b = e[1][f], form;
           if (!a || !b || words.length > 4) return;
           form = a.filter(function (x) { return wordIn(tv.text, x, L.join); })[0];
@@ -255,8 +271,6 @@ __COMMON__
   var S = {
     /* onboarding */
     stepOf: ['Choice', '選択'], of: ['of', '／'], cont: ['Continue', '続ける'], backStep: ['Back', '戻る'],
-    purpose: ['For American Christians who want to help reach unreached nations. Learn a language to read Scripture in it, to have a gospel conversation in it, and to help translate and verify in it.',
-              'まだ福音が届いていない国々に福音を届ける手伝いをしたい、アメリカのクリスチャンのためのコースです。その国の言葉で聖書を読み、福音について会話し、翻訳と確認を手伝えるように学びます。'],
     q0: ['I speak', '私が話すことば'], q1: ['What would you like to learn?', '何を学びますか？'], q2: ['How do you want to read Japanese?', '日本語をどの文字で読みますか？'],
     q3: ['Which Bible?', 'どの聖書で学びますか？'], q4: ['How many minutes a day?', '1日に何分学びますか？'],
     japanese: ['Japanese', '日本語'], urdu: ['Urdu', 'ウルドゥー語'], prepared: ['Being prepared', '準備中'],
@@ -309,13 +323,13 @@ __COMMON__
     right: ['Right.', '正解です。'], wrong: ['Not quite. The answer:', '惜しい。正解は：'], rightWord: ['Right', '正解'], wrongWord: ['Not this one', 'これではありません'],
     helpCheck: ['Help check this', '確認を手伝う'], done: ['Done', '完了'], due: ['Review due', '復習の時期'], lesson: ['Lesson', 'レッスン'],
     meet: ['Meet the word', 'ことばに出会う'], meaning: ['What does this mean?', 'これはどういう意味ですか？'],
-    whichWord: ['Which word means this?', 'この意味のことばはどれですか？'], say: ['How do you say this in ' + N.en + '?', N.ja + 'でどう言いますか？'],
+    whichWord: ['Which word means this?', 'この意味のことばはどれですか？'], say: ['How do you say this in {N}?', '{N}でどう言いますか？'],
     hearQ: ['Listen. What does it mean?', '聞いて、意味を選んでください。'], order: ['Put the parts in order.', '正しい順に並べてください。'],
     pieces: ['Read the pieces', '区切りごとに読む'], piecesD: ['Each piece of the verse with its meaning. Tap a piece to hear it.', '節の区切りと、その意味です。区切りを押すと音声が聞けます。'],
     build: ['Build the verse: put the pieces in order.', '節を組み立てる：区切りを正しい順に並べてください。'], part: ['Part', 'その'],
     gap: ['Which word is missing?', '抜けていることばはどれですか？'], mixed: ['What the pieces mean, in mixed order:', '区切りの意味（順番はばらばらです）：'], blank: ['blank', '空欄'],
     aloud: ['Read it aloud', '声に出して読む'], aloudD: ['The whole verse. Listen, then read it aloud yourself.', '節の全体です。聞いてから、自分で声に出して読みましょう。'],
-    hearTitle: ['What ' + LNG.listener.en + ' hears', LNG.listener.ja + 'にはどう聞こえるか'],
+    hearTitle: ['What {listener} hears', '{listener}にはどう聞こえるか'],
     youCanRead: ['You can now read this verse', 'この聖句が読めるようになりました'], youCanSay: ['You can now say', '言えるようになったフレーズ'],
     pray: ['Pray', '祈り'], studyVerse: ['Study this verse in Open Word', 'この聖句をみんなのみことばで学ぶ'], backTo: ['Back to the lessons', 'レッスン一覧へ'],
     firstTime: ['right the first time', '問を一度で正解'], goal: ['Goal', '目標'], note: ['Good to know', '知っておきたいこと'],
@@ -358,7 +372,30 @@ __COMMON__
     credit: ['Bible text', '聖書本文'], changedCut: ['Shown here with one change of ours: cut into pieces.', '私たちによる変更：区切りに分けています。'], changedShort: ['Shown here cut into pieces, with a line in Roman letters.', 'ここでは区切りに分け、ローマ字の行を添えています。'],
     fullCredit: ['Full credit, licence and changes', 'クレジット、ライセンス、変更点の全文'], creditTitle: ['The Bible text, its licence and what is changed here', '聖書本文、そのライセンス、ここでの変更点'],
     romanTitle: ['How the Roman letters are spelled', 'ローマ字のつづり方'], studyUrdu: ['Read John 3 in Urdu in Open Word', 'みんなのみことばでヨハネ3章をウルドゥー語で読む'],
-    noVoice: ['No ' + N.en + ' voice was found on this device, so the Listen buttons are off and the listening questions are left out. Most phones and computers can add one in their speech settings.', 'この端末には' + N.ja + 'の読み上げ音声が見つからないので、「聞く」ボタンは使えず、聞き取りの問題は出ません。多くのスマートフォンやパソコンでは、音声の設定から追加できます。']
+    noVoice: ['No {N} voice was found on this device, so the Listen buttons are off and the listening questions are left out. Most phones and computers can add one in their speech settings.', 'この端末には{N}の読み上げ音声が見つからないので、「聞く」ボタンは使えず、聞き取りの問題は出ません。多くのスマートフォンやパソコンでは、音声の設定から追加できます。'],
+    /* small parts of a line */
+    lp: [' (', '（'], rp: [')', '）'], written: ['written', '件の書き込み'],
+    screensOnly: ['The screens in this language; the meanings in English.', '画面はこの言語で、意味の説明は英語です。'],
+    /* The lines that name a course's language, made from its own data, so every course says the same honest things.
+       {e}: the language a reader must know to check the course; {re}: the name of its Roman line. */
+    cs: {
+      q2: ['How do you want to read {e}?', '{e}をどの文字で読みますか？'],
+      speak: ['Speaking lessons in {e} are not made yet.', '{e}の「話す」レッスンは、まだ作られていません。'],
+      trans: ['The Translating screen for {e} is not made yet.', '{e}の「翻訳を手伝う」画面は、まだ作られていません。'],
+      next: ['These are all the units for now.', 'いまある単元はここまでです。'],
+      helpCheck: ['Do you read {e} well? Help check the lessons', '{e}がよく読める方へ：レッスンの確認を手伝う'],
+      howReview: ['How to review this course', 'このコースの確認のしかた'],
+      showRoman: ['Show the {re} line', '{re}の行を表示']
+    },
+    /* the same for a course whose target is checked text (a Bible): what is unchecked is the learner's own language.
+       {t}: the language taught; {e}: the learner's own */
+    csx: {
+      speak: ['Speaking lessons in {t} are not made yet.', '{t}の「話す」レッスンは、まだ作られていません。'],
+      trans: ['The Translating screen for this course is not made yet.', 'このコースの「翻訳を手伝う」画面は、まだ作られていません。'],
+      next: ['These are all the units for now.', 'いまある単元はここまでです。'],
+      helpCheck: ['Something wrong or unnatural in the {e}? Tell us', '{e}のおかしな所・不自然な所を知らせる'],
+      howReview: ['How to send corrections', '訂正の送り方'], showRoman: ['', ''], q2: ['', '']
+    }
   };
   /* mix and match: the picker and the verse units of a pair with no course of its own */
   var SX = {
@@ -370,28 +407,12 @@ __COMMON__
     mixPray: ['Pray this verse to God in your own words.', 'この聖句を、自分のことばで神に祈りましょう。']
   };
   Object.keys(SX).forEach(function (k) { S[k] = SX[k]; });
-  function T(k) { return S[k][JA ? 1 : 0]; }
-  /* The lines that name a course's language and Bible, made from its own data, so every course says the same honest things. */
-  function CS(c) {
-    var e = (c.check_language || c.language).name.en, j = (c.check_language || c.language).name.ja, v = c.bible.version, re = c.roman ? c.roman.name.en : '', rj = c.roman ? c.roman.name.ja : '';  /* who must check it: a reader of the language that is not the learner's */
-    if (c.check_language && c.check_language.code !== c.language.code) return {  /* the target is checked text (a Bible); what is unchecked is the learner's own language */
-      speak: ['Speaking lessons in ' + c.language.name.en + ' are not made yet.', c.language.name.ja + 'の「話す」レッスンは、まだ作られていません。'],
-      trans: ['The Translating screen for this course is not made yet.', 'このコースの「翻訳を手伝う」画面は、まだ作られていません。'],
-      next: ['These are all the units for now.', 'いまある単元はここまでです。'],
-      helpCheck: ['Something wrong or unnatural in the ' + e + '? Tell us', j + 'のおかしな所・不自然な所を知らせる'],
-      howReview: ['How to send corrections', '訂正の送り方'], showRoman: ['', ''], q2: ['', ''],
-    };
-    return {
-      q2: ['How do you want to read ' + e + '?', j + 'をどの文字で読みますか？'],
-      speak: ['Speaking lessons in ' + e + ' are not made yet.', j + 'の「話す」レッスンは、まだ作られていません。'],
-      trans: ['The Translating screen for ' + e + ' is not made yet.', j + 'の「翻訳を手伝う」画面は、まだ作られていません。'],
-      next: ['These are all the units for now.', 'いまある単元はここまでです。'],
-      helpCheck: ['Do you read ' + e + ' well? Help check the lessons', j + 'がよく読める方へ：レッスンの確認を手伝う'],
-      howReview: ['How to review this course', 'このコースの確認のしかた'],
-      showRoman: ['Show the ' + re + ' line', rj + 'の行を表示']
-    };
+  var T = C.table('index', S, { N: B(N), listener: B(LNG.listener) });
+  function CT(k, c) {  /* a line of S.cs or S.csx for a course (the one running when none is given) */
+    c = c || CUR;
+    var own = c.check_language || c.language;  /* who must check it: a reader of the language that is not the learner's */
+    return T(k, { e: B(own.name), t: B(c.language.name), re: c.roman ? B(c.roman.name) : '' }, own.code !== c.language.code ? 'csx' : 'cs');
   }
-  function CT(k, c) { return CS(c || CUR)[k][JA ? 1 : 0]; }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var app = document.getElementById('lr-app');
   /* A lesson or review opened straight from its address waits until the device has said whether it has a voice (at most
@@ -613,30 +634,30 @@ __COMMON__
   }
   function creditFull() {
     var one = function (b, changes) { return '<p class="lr-small">' + esc(typeof b.full === 'string' ? b.full : B(b.full)) + '. ' + licenceLink(b) + '.</p>' + (changes ? '<p class="lr-small">' + esc(B(b.changes)) + '</p>' : ''); };
-    return '<div class="lr-credit" data-credit>' + one(DATA.bible, true) + (MX ? one(CUR.help, false) : '') + '</div>';
+    var links = MX && PAIRS.wfw_credit ? '<p class="lr-small">' + esc(B(PAIRS.wfw_credit)) + ' <a href="../sources/">' + T('sources') + '</a></p>' : '';  /* the word links of a pair */
+    return '<div class="lr-credit" data-credit>' + one(DATA.bible, true) + (MX ? one(CUR.help, false) : '') + links + '</div>';
   }
   function hearNote(v) {
-    if (v.note) return '<div class="lr-hear"><p><b>' + T('note') + '</b></p><p lang="' + (JA ? 'ja' : 'en') + '">' + esc(B(v.note)) + '</p></div>';  /* a card course: a note on the language */
+    if (v.note) return '<div class="lr-hear"><p><b>' + T('note') + '</b></p><p lang="' + C.said(v.note) + '">' + esc(B(v.note)) + '</p></div>';  /* a card course: a note on the language */
     return v.hear ? '<div class="lr-hear"><p><b>' + T('hearTitle') + '</b></p><p' + (JA ? ' lang="ja"' : '') + '>' + esc(B(v.hear)) + '</p></div>' : '';
   }
   function addRecorder(el) { var r = C.recorder(); if (r) el.appendChild(r); }
 
-  /* ---------- onboarding: four choices that change the lesson, then the lesson ---------- */
-  function onboard() {
-    root.classList.remove('lr-in');
+  /* ---------- the choices: I speak, what to learn, the script, the Bible, minutes a day. Worked out in one place, for a
+     first visit (the defaults, then straight to the first lesson) and for the screens at #start ---------- */
+  function choices() {
     var CL = Object.keys(COURSES).map(function (c) { return COURSES[c]; });
     /* "I speak": the source languages this build has courses for. Japanese (the first course) is for English speakers. */
     var SRC = PAIRS ? PAIRS.langs.map(function (l) { return { code: l.language.code, name: l.language.name }; }) :  /* mix and match: every language with a Bible here */
       [BASE.for].concat(CL.map(function (c) { return c.for || BASE.for; })).filter(function (x, i, a) { return a.map(function (y) { return y.code; }).indexOf(x.code) === i; });
     var fromSaved = null; try { fromSaved = sessionStorage.getItem('ows-learn-from'); } catch (e) {}
-    var from0 = fromSaved || (P.setup && P.setup.from) || (UR && CUR.for ? CUR.for.code : 'en');
+    var from0 = fromSaved || (P.setup && P.setup.from) || (UR && CUR.for ? CUR.for.code : C.FILED.indexOf(C.LANG) >= 0 ? C.LANG : 'en');  /* a first visit in Spanish or Chinese starts from that language */
     if (!SRC.some(function (x) { return x.code === from0; })) from0 = 'en';
     function forOf(lang) { var c = COURSES[lang]; return lang === 'ja' ? 'en' : (c && c.for ? c.for.code : 'en'); }
-    var pick = { from: from0, to: (P.setup && P.setup.to) || (UR ? CODE : 'ja'), lang: MX ? 'mx' : CODE, script: script(), bible: UR ? CUR.bibles[0].id : DATA.bible ? DATA.bible.id : JDEF, minutes: P.setup && P.setup.minutes || 10 }, k = 0, screens;
-    onScript = null;
+    var pick = { from: from0, to: (P.setup && P.setup.to) || (UR ? CODE : 'ja'), lang: MX ? 'mx' : CODE, script: script(), bible: UR ? CUR.bibles[0].id : DATA.bible ? DATA.bible.id : JDEF, minutes: P.setup && P.setup.minutes || 10 };
     function pickCourse() { return pick.lang === 'mx' ? mixCourse(pick.from, pick.to) : COURSES[pick.lang] || null; }
     function pickKey() { return pick.lang === 'mx' ? 'mx:' + pick.from + '>' + pick.to : pick.lang; }
-    function fitTo() {  /* the course of the pair: its own where it has one, else the verse units; its first script and Bible */
+    function fitTo() {  /* the course picked (a pair's own where it has one, else the verse units): its first script unless the one picked is its own, and its first Bible */
       var ur = pickCourse(), modes = ur ? ur.scripts.map(function (m) { return m.id; }) : ['romaji', 'kana', 'kanji'];
       if (modes.indexOf(pick.script) < 0) pick.script = modes[0];
       pick.bible = ur ? ur.bibles[0].id : JDEF;
@@ -650,19 +671,83 @@ __COMMON__
       }
       if (forOf(pick.lang) === pick.from) return;
       pick.lang = pick.from === 'en' ? 'ja' : (Object.keys(COURSES).filter(function (c) { return forOf(c) === pick.from; })[0] || 'ja');
-      var ur = COURSES[pick.lang] || null, modes = ur ? ur.scripts.map(function (m) { return m.id; }) : ['romaji', 'kana', 'kanji'];
-      if (modes.indexOf(pick.script) < 0) pick.script = modes[0];
-      pick.bible = ur ? ur.bibles[0].id : JDEF;
+      fitTo();
+    }
+    function keep(auto) {  /* save the choices; true when the page loads again for them. auto: defaults nobody chose yet (a first visit) */
+      try { sessionStorage.removeItem('ows-learn-from'); } catch (e) {}
+      P.setup = { from: pick.from, lang: pick.lang, script: pick.script, bible: pick.bible, minutes: pick.minutes, naskh: !!(P.setup && P.setup.naskh) };
+      if (auto) P.setup.auto = true; else keepSafe();  /* the browser is asked to keep the data only after the learner chose something */
+      if (PAIRS) { P.setup.to = pick.to; pairQuery(pick.from, pick.to); }  /* before a reload, so the address does not bring back the old pair */
+      save();
+      if (auto) {  /* where the browser keeps nothing (private mode), a reload would come back here without the choices: stay with the course loaded */
+        var kept = false; try { kept = !!JSON.parse(localStorage.getItem(KEY)).setup.minutes; } catch (e) {}
+        if (!kept) { P.setup.lang = MX ? 'mx' : CODE; if (DATA.bible) P.setup.bible = DATA.bible.id; return false; }
+      }
+      if ((PAIRS ? pickKey() !== CURKEY : pick.lang !== CODE) || (!UR && DATA.bible && pick.bible !== DATA.bible.id)) { switching = true; location.hash = '#first'; location.reload(); return true; }  /* another course or another Bible: the page starts again with it */
+      return false;
     }
     fitLang();
+    return { CL: CL, SRC: SRC, from0: from0, pick: pick, course: pickCourse, forOf: forOf, fitTo: fitTo, fitLang: fitLang, keep: keep };
+  }
+  /* A first visit asks nothing: I speak the language of the screens, the course that fits it, that course's first script
+     and Bible, five minutes a day. The lesson comes first; "Change my choices" (#start) is in the lesson bar and on the
+     home, and minutes a day is asked once, at the end of the first lesson (askMinutes). */
+  function firstVisit() {
+    var ch = choices();
+    if (!(P.setup && P.setup.script)) ch.pick.script = '';  /* nothing chosen: the course's first script */
+    ch.fitTo();
+    ch.pick.minutes = 5;
+    return ch.keep(true);
+  }
+  function minutesLabel(m) { return '<b>' + m + ' ' + T('minutes') + '</b>'; }
+  function askMinutes(el) {  /* once, above the buttons that end the first lesson; until an answer the goal stays at five */
+    var acts = el.querySelectorAll('.lr-act'), last = acts[acts.length - 1], box = document.createElement('div');
+    delete P.setup.auto; save();
+    box.id = 'lr-minutes';
+    box.innerHTML = '<h3>' + T('q4') + '</h3><div class="ows-choices" role="group" aria-label="' + T('q4') + '">' + [5, 10, 15].map(function (m) {
+      return '<button type="button" class="ows-choice" data-v="' + m + '" aria-pressed="' + (P.setup.minutes === m) + '"><span>' + minutesLabel(m) + '</span></button>';
+    }).join('') + '</div><p class="lr-muted">' + T('q4note') + '</p>';
+    if (last) last.parentNode.insertBefore(box, last); else el.appendChild(box);
+    var all = [].slice.call(box.querySelectorAll('.ows-choice'));
+    all.forEach(function (b) {
+      b.addEventListener('click', function () {
+        P.setup.minutes = +b.getAttribute('data-v'); save(); keepSafe();
+        all.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
+  }
+  function changeLink() { return '<a class="lr-link" href="#start">' + T('change') + '</a>'; }
+  /* A language by its own name, which the site's translation of the page leaves alone (translate="no": English stays
+     "English" on a Japanese screen). Its name in the language of the screens goes under it only when the two differ. */
+  function langName(code, name, more) {
+    var here = B(name), sub = (here.toLowerCase() !== name.own.toLowerCase() ? esc(here) : '') + (more || '');
+    return '<b lang="' + esc(code) + '" translate="no">' + esc(name.own) + '</b>' + (sub ? '<span class="lr-small">' + sub + '</span>' : '');
+  }
+
+  /* ---------- onboarding (#start): the choices that change the lesson, then the lesson ---------- */
+  function onboard() {
+    root.classList.remove('lr-in');
+    var ch = choices(), CL = ch.CL, SRC = ch.SRC, from0 = ch.from0, pick = ch.pick, pickCourse = ch.course, forOf = ch.forOf, fitTo = ch.fitTo, fitLang = ch.fitLang, k = 0, screens;
+    /* The screens follow "I speak". A language with screens of its own and no Bible here yet (French) is listed too: its
+       screens, with the courses for English speakers. */
+    var SCREENS = ['en', 'ja'].concat(C.FILED), ONLY = [{ code: 'fr', own: 'Français' }].filter(function (x) { return !SRC.some(function (y) { return y.code === x.code; }); });
+    var only = ONLY.some(function (x) { return x.code === C.LANG; }) && from0 === 'en' ? C.LANG : '';  /* the screens-only language in use */
+    function relang(to) {  /* load the page again with its screens in another language, at this choice */
+      try { sessionStorage.setItem('ows-learn-from', pick.from); localStorage.setItem('ows-lang', to); } catch (e) {}
+      var sp = null; try { sp = new URLSearchParams(location.search); } catch (e) {}
+      if (sp && sp.get('lang')) { sp.set('lang', to); location.replace(location.pathname + '?' + sp.toString() + '#start'); return; }  /* ?lang= in the address would bring the old one back */
+      location.hash = '#start'; location.reload();
+    }
+    onScript = null;
     function make() {  /* the four screens; the second and third follow the language picked on the first */
       var u = pickCourse();
       return [
-      SRC.length < 2 ? null : { q: 'q0', key: 'from', lead: T('purpose'), opts: SRC.map(function (x) { return { v: x.code, h: '<b lang="' + esc(x.code) + '">' + esc(x.name.own) + '</b><span class="lr-small">' + esc(B(x.name)) + '</span>' }; }) },
+      SRC.length < 2 ? null : { q: 'q0', key: 'from', opts: SRC.map(function (x) { return { v: x.code, on: !only && pick.from === x.code, h: langName(x.code, x.name) }; })
+          .concat(ONLY.map(function (x) { return { v: 'screens:' + x.code, on: only === x.code, h: '<b lang="' + esc(x.code) + '">' + esc(x.own) + '</b><span class="lr-small">' + T('screensOnly') + '</span>' }; })) },
       PAIRS ? { q: 'q1x', key: 'to', opts: PAIRS.langs.filter(function (l) { return l.language.code !== pick.from; }).map(function (l) {  /* every other language with a Bible here */
           var c = COURSES[laneOf(pick.from, l.language.code)];
-          return { v: l.language.code, h: '<b lang="' + esc(l.language.code) + '">' + esc(l.language.name.own) + '</b><span class="lr-small">' + esc(B(l.language.name)) + (c && c.state === 'draft' ? ' ' + C.stateLabel('draft') : '') + '</span>' }; }) } :
-      { q: 'q1', key: 'lang', lead: SRC.length < 2 ? T('purpose') : '', opts: [{ v: 'ja', h: '<b>' + T('japanese') + '</b>' }].concat(CL.map(function (c) {  /* every other course is a draft, and its name says so */
+          return { v: l.language.code, h: langName(l.language.code, l.language.name, c && c.state === 'draft' ? ' ' + C.stateLabel('draft') : '') }; }) } :
+      { q: 'q1', key: 'lang', opts: [{ v: 'ja', h: '<b>' + T('japanese') + '</b>' }].concat(CL.map(function (c) {  /* every other course is a draft, and its name says so */
           return { v: c.language.code, h: '<b>' + esc(B(c.language.name)) + '</b>' + (c.state === 'draft' ? ' ' + C.stateLabel('draft') : '') }; }),
           COURSES.ur ? [] : [{ v: 'ur', off: true, h: '<b>' + T('urdu') + '</b><span class="lr-small">' + T('prepared') + '</span>' }]).filter(function (o) { return forOf(o.v) === pick.from; }) },
       u && u.scripts.length < 2 ? null :
@@ -675,16 +760,16 @@ __COMMON__
           return { v: b.id, h: '<b>' + esc(B(b.name)) + ', ' + esc(b.year) + '</b><span class="lr-small">' + esc(B(b.note)) + '</span><span class="lr-small" data-credit>' + esc(B(u.bible.credit)) + '</span>' }; }) } :
       { q: 'q3', key: 'bible', note: T('q3note'), opts: BASE.bibles.map(function (b) {
           return { v: b.id, off: !b.ready, h: '<b' + (JA ? '' : ' lang="' + BASE.language.code + '"') + '>' + esc(B(b.name)) + (b.year ? ', ' + esc(b.year) : '') + '</b><span class="lr-small">' + esc(B(b.note)) + (b.ready ? '' : ' (' + T('notPick') + ')') + '</span>' }; }) },
-      { q: 'q4', key: 'minutes', note: T('q4note'), opts: [5, 10, 15].map(function (m) { return { v: m, h: '<b>' + m + ' ' + T('minutes') + '</b>' }; }) }
+      { q: 'q4', key: 'minutes', note: T('q4note'), opts: [5, 10, 15].map(function (m) { return { v: m, h: minutesLabel(m) }; }) }
       ].filter(Boolean);
     }
     function show() {
       screens = make();
       var s = screens[k], u0 = pickCourse(), title = s.title || T(s.q), h = '<p class="lr-step">' + T('stepOf') + ' ' + (k + 1) + ' ' + T('of') + ' ' + screens.length + '</p>' +
         '<div class="ows-progress" aria-hidden="true"><span style="width:' + Math.round(100 * k / screens.length) + '%"></span></div>' +
-        '<h2 class="lr-q">' + title + '</h2>' + (s.lead ? '<p>' + s.lead + '</p>' : '') +
+        '<h2 class="lr-q">' + title + '</h2>' +
         '<div class="ows-choices" role="group" aria-label="' + title + '">' + s.opts.map(function (o) {
-          return '<button type="button" class="ows-choice" data-v="' + esc(o.v) + '" aria-pressed="' + (String(pick[s.key]) === String(o.v)) + '"' + (o.off ? ' aria-disabled="true"' : '') + '><span>' + o.h + '</span></button>';
+          return '<button type="button" class="ows-choice" data-v="' + esc(o.v) + '" aria-pressed="' + (o.on != null ? o.on : String(pick[s.key]) === String(o.v)) + '"' + (o.off ? ' aria-disabled="true"' : '') + '><span>' + o.h + '</span></button>';
         }).join('') + '</div>' +  (s.note ? '<p class="lr-muted">' + s.note + '</p>' : '') +
         '<div class="lr-act lr-say">' + (k ? '<button type="button" class="ows-btn" id="lr-prev">' + T('backStep') + '</button>' : '') +
         '<button type="button" class="ows-btn ows-btn-main" id="lr-next">' + (k === screens.length - 1 ? T('begin') : T('cont')) + '</button></div>';
@@ -692,17 +777,19 @@ __COMMON__
       [].forEach.call(app.querySelectorAll('.ows-choice'), function (b) {
         b.addEventListener('click', function () {
           if (b.getAttribute('aria-disabled') === 'true') return;
-          pick[s.key] = s.key === 'minutes' ? +b.getAttribute('data-v') : b.getAttribute('data-v');
+          var val = b.getAttribute('data-v'), to = '';
           if (s.key === 'from') {  /* the interface speaks the learner's language: choosing it changes the site's language and starts again here */
+            if (val.indexOf('screens:') === 0) { to = val.slice(8); val = 'en'; }  /* screens only: the courses for English speakers */
+            else if (SCREENS.indexOf(val) >= 0) to = val;  /* a language with no screens of its own (Urdu) keeps the screens as they are */
+            only = to !== val ? to : '';
+          }
+          pick[s.key] = s.key === 'minutes' ? +val : val;
+          if (s.key === 'from') {
             fitLang();
-            if (pick.from === 'ja' && !JA) { try { sessionStorage.setItem('ows-learn-from', pick.from); localStorage.setItem('ows-lang', pick.from === 'ja' ? 'ja' : 'en'); } catch (e) {} location.hash = '#start'; location.reload(); return; }
+            if (to && to !== C.LANG) return relang(to);
           }
           if (s.key === 'to') { pick.lang = laneOf(pick.from, pick.to); fitTo(); }  /* the pair's course, its script and its Bible */
-          if (s.key === 'lang') {  /* the script and the Bible belong to the language */
-            var ur = COURSES[pick.lang] || null, modes = ur ? ur.scripts.map(function (m) { return m.id; }) : ['romaji', 'kana', 'kanji'];
-            if (modes.indexOf(pick.script) < 0) pick.script = modes[0];
-            pick.bible = ur ? ur.bibles[0].id : JDEF;
-          }
+          if (s.key === 'lang') fitTo();  /* the script and the Bible belong to the language */
           [].forEach.call(app.querySelectorAll('.ows-choice'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
         });
       });
@@ -710,10 +797,7 @@ __COMMON__
       if (prev) prev.addEventListener('click', function () { k--; show(); });
       document.getElementById('lr-next').addEventListener('click', function () {
         if (++k < screens.length) return show();
-        try { sessionStorage.removeItem('ows-learn-from'); } catch (e) {}
-        P.setup = { from: pick.from, lang: pick.lang, script: pick.script, bible: pick.bible, minutes: pick.minutes, naskh: !!(P.setup && P.setup.naskh) }; save(); keepSafe();
-        if (PAIRS) { P.setup.to = pick.to; save(); pairQuery(pick.from, pick.to); }  /* before a reload, so the address does not bring back the old pair */
-        if ((PAIRS ? pickKey() !== CURKEY : pick.lang !== CODE) || (!UR && DATA.bible && pick.bible !== DATA.bible.id)) { switching = true; location.hash = '#first'; location.reload(); return; }  /* another course or another Bible: the page starts again with it */
+        if (ch.keep()) return;  /* another course or another Bible: the page starts again with it */
         var first = !Object.keys(P.done).length;
         go(first ? '#lesson/' + FIRST : '#home');
       });
@@ -739,13 +823,15 @@ __COMMON__
   function home() {
     onScript = null;
     var d = dueIds(), goal = P.setup.minutes || 10, mins = minutesToday(), n = daysInWord();
-    var h = '<h2>' + T('tracks') + '</h2>' + (UR ? urFlag() : '') + (away() ? '<p><b>' + T('welcome') + '</b></p>' : '') +
+    var h = (UR ? urFlag() : '') + (away() ? '<p><b>' + T('welcome') + '</b></p>' : '') +
       '<div class="lr-status"><p><b>' + n + '</b> ' + T(n === 1 ? 'day1' : 'days') + '<span class="lr-small">' + T('rest') + '</span></p>' +
-      '<p class="lr-goal"><b>' + Math.min(mins, 999) + '</b> ' + T('minOf') + ' ' + goal + ' ' + T('minutes') + (JA ? '（' + T('today') + '）' : ' (' + T('today') + ')') + (mins >= goal ? '<span class="lr-small">' + T('doneToday') + '</span>' : '') +
+      '<p class="lr-goal"><b>' + Math.min(mins, 999) + '</b> ' + T('minOf') + ' ' + goal + ' ' + T('minutes') + T('lp') + T('today') + T('rp') + (mins >= goal ? '<span class="lr-small">' + T('doneToday') + '</span>' : '') +
       '<span class="ows-progress" role="progressbar" aria-label="' + T('goalBar') + '" aria-valuemin="0" aria-valuemax="' + goal + '" aria-valuenow="' + Math.min(mins, goal) + '"><span style="width:' + Math.min(100, Math.round(100 * mins / goal)) + '%"></span></span></p></div>' +
-      continueBlock() +
+      continueBlock() + '<p>' + changeLink() + '</p>' +
       '<details class="ows-more lr-how"><summary>' + T('howTitle') + '</summary><ol><li>' + T('how1') + '</li><li>' + T('how2') + '</li><li>' + T('how3') + '</li></ol></details>' +
-      '<p class="lr-muted">' + T('tracksNote') + '</p><ul class="ows-tracks">' +
+      /* the heading sits right over the course cards, not over the days and the continue button (Kentaro, 2026-12-18:
+         "whys it say 3 courses and I see only one?"); a pair shows one course, so it has no "three" heading */
+      (MX ? '' : '<h2>' + T('tracks') + '</h2>') + '<p class="lr-muted">' + T('tracksNote') + '</p><ul class="ows-tracks">' +
       [['1', 'reading', trackState(DATA.reading), '#reading'], ['2', 'speaking', trackState(DATA.speaking), '#speaking', 'speak'], ['3', 'translating', 'draft', '#translating', 'trans']].map(function (t, i) {
         if (MX && i) return '';  /* a pair: the verse units only, and one line under them */
         if (UR && i && !(i === 1 && DATA.speaking.length)) return '<li class="ows-track"><span class="ows-track-num">' + t[0] + '</span><h3>' + T(t[1]) + '</h3><p>' + CT(t[4]) + '</p><p><span class="ows-state">' + T('notMade') + '</span></p></li>';  /* an honest line, no button */
@@ -756,11 +842,11 @@ __COMMON__
       '<ul class="ows-cards">' +
       (UR ? '' : '<li class="ows-card"><h3>' + T('extra') + ' ' + C.stateLabel('draft') + '</h3><p>' + T('extraD') + '</p>' +
       '<p class="ows-card-src"><a href="../languages/nagoya/">' + T('nagoya') + '</a></p><p class="ows-card-src"><a href="../languages/mikawa/">' + T('mikawa') + '</a></p></li>') +
-      '<li class="ows-card"><h3>' + T('next') + '</h3><p>' + T('nextD') + '</p><p class="ows-card-src"><a href="../workshop/">' + T('workshop') + '</a></p></li></ul>' +
+      '<li class="ows-card"><h3>' + T('next') + '</h3><p>' + T('nextD') + '</p><p class="ows-card-src"><a href="../workspace/">' + T('workshop') + '</a></p></li></ul>' +
       '<h2>' + T('keep') + '</h2><p class="lr-muted">' + T('keepD') + '</p><p id="lr-keep-last" class="lr-small">' + (P.saved ? T('keepLast') + esc(P.saved) : T('keepNever')) + '</p>' +
       '<div class="lr-say lr-act"><button type="button" class="ows-btn" id="lr-keep-save">' + T('keepSave') + '</button><button type="button" class="ows-btn" id="lr-keep-load">' + T('keepLoad') + '</button>' +
       '<input type="file" id="lr-keep-file" accept="application/json,.json" hidden></div>' +
-      (MX ? '' : '<p><a class="lr-link" href="./check/' + (UR ? '?course=' + CODE : '') + '">' + (UR ? CT('helpCheck') : T('helpCheckAll')) + '</a></p>') + '<p><a class="lr-link" href="#start">' + T('change') + '</a></p>' +
+      (MX ? '' : '<p><a class="lr-link" href="./check/' + (UR ? '?course=' + CODE : '') + '">' + (UR ? CT('helpCheck') : T('helpCheckAll')) + '</a></p>') +
       (UR ? draftBox('draft') + '<p>' + T('urAbout') + '</p>' + creditLine() : '');
     app.innerHTML = h;
   }
@@ -804,7 +890,7 @@ __COMMON__
     var ro = CUR.roman || { name: { en: '', ja: '' }, note: { en: '', ja: '' }, rules: [] };
     app.innerHTML = backHome() + '<h2>' + T('creditTitle') + '</h2>' + urFlag() + creditFull() + draftBox('draft') +
       (CUR.roman ? '<h3>' + (CODE === 'ur' ? T('romanTitle') : esc(B(ro.name))) + '</h3><p>' + esc(B(ro.note)) + '</p><ul class="lr-points">' + ro.rules.map(function (x) { return '<li>' + esc(B(x)) + '</li>'; }).join('') + '</ul>' : '') +
-      '<p><a class="lr-link" href="../sources/">' + (JA ? '出典とライセンス' : 'Sources and licences') + '</a></p>';
+      '<p><a class="lr-link" href="../sources/">' + T('sources') + '</a></p>';
     focusTop();
   }
   function trackSpeaking() {
@@ -939,7 +1025,7 @@ __COMMON__
       n++;
       if (!st.again) k++;
       var pct = Math.round(100 * (st.again ? k : k - 1) / TOTAL);
-      app.innerHTML = '<div class="lr-bar"><a class="ows-btn" href="' + o.back + '">' + T('leave') + '</a>' + scriptControl() + '</div>' +
+      app.innerHTML = '<div class="lr-bar"><a class="ows-btn" href="' + o.back + '">' + T('leave') + '</a>' + scriptControl() + changeLink() + '</div>' +
         '<p class="lr-step">' + esc(o.title) + '. ' + (st.again ? T('again') : T('step') + ' ' + k + ' ' + T('of') + ' ' + TOTAL) + '</p>' + (UR ? urFlag() : '') +
         '<div class="ows-progress" aria-hidden="true"><span style="width:' + prevPct + '%"></span></div>' +
         '<div id="lr-body"></div><div id="lr-result"></div><div class="lr-act lr-go"><button type="button" class="ows-btn ows-btn-main" id="lr-go"></button></div>' + foot(st.check) + (UR || o.verse ? creditLine() : '');
@@ -976,6 +1062,7 @@ __COMMON__
       P.days[dayKey(new Date())] = 1;
       save();
       o.end(app, { first: first, asked: Object.keys(asked).length });
+      if (P.setup && P.setup.auto) askMinutes(app);
       focusTop();
     }
     next(true);
@@ -1146,7 +1233,7 @@ __COMMON__
         return '<li><button type="button" class="lr-piece" data-say="' + esc(it.x.text) + '"' + (vc.has() ? '' : ' disabled') + '>' + jp(it.x, 'md') + '<span lang="' + ML + '">' + esc(it.en) + '</span></button></li>'; }).join('') + '</ul>';
       else h = '<h2>' + T('youCanRead') + '</h2>' + urFlag() + '<div class="lr-card lr-verse">' + verseLabel(v) + jp(v.whole, 'lg') + '<p class="lr-en" lang="' + ML + '">' + esc(v.pieces.map(function (p) { return p.meaning; }).join(' ')) + '</p></div>';
       el.innerHTML = h + (st.asked ? '<p>' + st.first + ' / ' + st.asked + ' ' + T('firstTime') + '</p>' : '') +
-        (last ? '<div class="lr-hear"><p><b>' + T('pray') + '</b></p><p>' + esc(B(last)) + '</p></div>' + (CODE === 'ur' ? '<p><a class="lr-link" href="../workspace/">' + T('studyUrdu') + '</a></p>' : '') + '<p><a class="lr-link" href="../workshop/">' + T('workshop') + '</a></p>' : '') +
+        (last ? '<div class="lr-hear"><p><b>' + T('pray') + '</b></p><p>' + esc(B(last)) + '</p></div>' + (CODE === 'ur' ? '<p><a class="lr-link" href="../workspace/">' + T('studyUrdu') + '</a></p>' : '') + '<p><a class="lr-link" href="../workspace/">' + T('workshop') + '</a></p>' : '') +
         creditFull() + endButtons('#reading', true) + foot(words.length ? { id: 'word:' + words[0].id, state: r.state } : ck);
     } });
   }
@@ -1273,7 +1360,7 @@ __COMMON__
       app.innerHTML = backHome() + '<h2>' + T('translating') + '</h2><p>' + T(JM ? 'trLedeJ' : 'trLede') + '</p><p class="lr-muted">' + T('trNot') + '</p>' + creditLine() +
         (DATA.verses.length ? '<h3>' + T('verses') + '</h3><ol class="ows-steps">' + DATA.reading.map(function (r) {
           var x = VERSES[r.ref], n = x.pieces.filter(function (p) { return P.notes[p.id]; }).length;
-          return row('#translating/' + r.ref, esc(B(x.reference)), esc(DATA.bible.version) + (n ? ', ' + n + ' ' + (JA ? '件の書き込み' : 'written') : ''), x.state, false, false);
+          return row('#translating/' + r.ref, esc(B(x.reference)), esc(DATA.bible.version) + (n ? ', ' + n + ' ' + T('written') : ''), x.state, false, false);
         }).join('') + '</ol>' : '<p>' + T('noVerses') + '</p>');
       return focusTop();
     }
@@ -1304,7 +1391,11 @@ __COMMON__
     var h = decodeURIComponent(location.hash.replace(/^#/, '')), m;
     if (switching) return;
     if (window.speechSynthesis) try { window.speechSynthesis.cancel(); } catch (e) {}
-    if (!P.setup || !P.setup.minutes || h === 'start') return onboard();
+    if (h === 'start') return onboard();
+    if (!P.setup || !P.setup.minutes) {  /* a first visit: the defaults, and the lesson first (an address that names a screen still opens that screen) */
+      if (firstVisit()) return;
+      if (!h) h = 'first';
+    }
     if (h === 'first') return go(DATA.reading.concat(DATA.speaking).some(function (x) { return P.done[x.id]; }) ? '#home' : '#lesson/' + FIRST);  /* after a change of course */
     root.classList.add('lr-in');  /* the home takes it off again below */
     if (h === 'reading') return trackReading();
@@ -1325,6 +1416,7 @@ __COMMON__
     }
     root.classList.remove('lr-in');
     home();
+    if (h === 'about') { var ab = document.getElementById('about'); if (ab) ab.open = true; }
     if (h && h !== 'home' && h !== 'about') focusTop();
   }
   /* moving between screens of the app (home, a track, a lesson) cross-fades, like moving between pages of the site
@@ -1338,5 +1430,5 @@ __COMMON__
   /* lessons work offline once the page has been opened: a small service worker for this folder only (sw.js) */
   /* on https only, so a preview on this computer is never kept; ?sw=test turns it on there for scripts/learn_pwa_check.py */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=test\b/.test(location.search))) navigator.serviceWorker.register('./sw.js').catch(function () {});
-})();
+});
 </script>

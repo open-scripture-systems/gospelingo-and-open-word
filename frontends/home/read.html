@@ -2,27 +2,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Read: the whole story</title>
 <style>
-/* Layout: the long page behind the front door (the home page is the short one). Vision and mission first, then what people could make or ask
-   for, then one card per project (finished and draft together), the newest updates, one line for other teams, and how
-   decisions are made. Parts come from design/. */
+/* Layout: the long page behind the front door (the home page is the short one). Vision and mission first, then what
+   people could make or ask for, then one ruled row per project (finished and draft together), the newest updates, one
+   line for other teams, and how decisions are made. Every part comes from design/. */
 * { box-sizing: border-box; }
-body { background: var(--paper); color: var(--ink); font: var(--fs-base)/var(--lh-body) var(--body); }
-.wrap { max-width: var(--col-max); margin: 0 auto; padding-block: var(--sp-6) var(--sp-8);
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.homelogo { margin: 0 0 var(--sp-3); } .homelogo img { display: block; }
-h1 { margin: 0; }
-h2 { font-size: var(--fs-lg); margin: var(--sp-7) 0 0; scroll-margin-top: var(--sp-4); }
-p { max-width: var(--measure); margin: var(--sp-3) 0 0; }
-a { color: var(--accent); }
-a:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
-ul.news, ul.kinds { margin: var(--sp-3) 0 0; padding-left: 1.3em; max-width: var(--measure); display: grid; gap: var(--sp-2); }
 .news time { font-weight: 650; }
-.note { margin-top: var(--sp-6); font-size: var(--fs-sm); color: var(--ink-2); }
 </style>
 
+<body class="ows-page">
 <div class="wrap">
-  <p class="homelogo"><picture><source srcset="../brand/oss-mark-sm-dark.svg" media="(prefers-color-scheme: dark)"><img src="../brand/oss-mark-sm.svg" width="112" height="112" alt="Open Scripture Systems logo"></picture></p>
-  <p class="crumb"><a href="../#glance">The short version: Glance</a></p>
+  <p class="crumb"><a href="../">Open Scripture Systems</a></p>
   <h1>Open Scripture Systems</h1>
   <p class="ows-lede">Opening up Scripture, for any language.</p>
   <div class="ows-statement">
@@ -33,7 +22,7 @@ ul.news, ul.kinds { margin: var(--sp-3) 0 0; padding-left: 1.3em; max-width: var
 
   <h2 id="make">What we could make together</h2>
   <p>It can be any of these, in any language. We began with Japanese, so that is what you can try today.</p>
-  <ul class="kinds">
+  <ul>
     <li>Websites for churches, Christian groups, and people who are starting a digital ministry.</li>
     <li>Art, media and other projects that bring Scripture into a culture.</li>
     <li>Checking Bible translations, and Scripture in <a href="../languages/">local languages and dialects</a>.</li>
@@ -48,10 +37,11 @@ ul.news, ul.kinds { margin: var(--sp-3) 0 0; padding-left: 1.3em; max-width: var
   <p class="ows-row"><a class="ows-btn" href="../revival/">See the history and its sources</a></p>
 
   <h2 id="projects">Our projects</h2>
+  <p>We sort our work three ways: <a href="../#glance">beta products</a>, <a href="../tools/">tools</a> and <a href="../projects/">projects</a>.</p>
   <p>Everything here is free and under open licences. Today it is built by volunteers, using AI together with each person's skills in language, software and design. In time we hope to be supported by donations, so that this can be a long-term mission: a digital ministry.</p>
   <ul class="ows-cards">
-    <li class="ows-card"><h3><a href="../workshop/">Open Word</a></h3>
-      <p>A free study workspace and single tools for reading the Bible beside the Greek and Hebrew, in Japanese and English. There is a demo video of about 5 minutes.</p>
+    <li class="ows-card"><h3><a href="../workspace/">Open Word</a></h3>
+      <p>A free study space for reading the Bible beside the Greek and Hebrew, in Japanese and English.</p>
       <p class="ows-card-src"><a href="../why/#workshop">Why we build it, evidence and progress</a></p></li>
     <li class="ows-card"><h3><a href="https://open-scripture-systems.github.io/jpnm-review/">Freedom Bible Review</a></h3>
       <p>A review of the Japanese Freedom Bible (eBible.org id jpnm), a public domain translation that is still a draft, against the Byzantine Greek text. A person checks each row before it goes to the publisher, eBible.org.</p>

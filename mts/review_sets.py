@@ -1,4 +1,5 @@
-"""Review sets for people who read Japanese: the Japanese screen text of the learning app, and the home-dialect drafts.
+"""Review sets: the screen text of the learning app in Japanese, Spanish, Chinese and French, the home-dialect drafts, and
+the text of the website in a language that has a strings file.
 
 Both go on the verifier page (/learn/check/?set=ui, ?set=nagoya, ?set=mikawa, ?set=osaka, ?set=mikawaeast, ?set=nagoyamarkbook, ?set=nagoyamarkhome), one line per item, so that a reader can mark
 each one Natural, Understandable but stiff or Wrong and write what they would say. Nothing here makes new wording.
@@ -15,8 +16,19 @@ each one Natural, Understandable but stiff or Wrong and write what they would sa
   nagoyamarkbook,
   nagoyamarkhome
 
+  ui-es,   The screen text of the app and of the lesson player in a language whose strings are a file,
+  ui-zh,   frontends/learn/ui-<code>.json (LANGS): every pair of the tables by its name with its English, its translation and
+  ui-fr    its part of the app, the fixed lines of the pages (data-ui), and the lines of the courses' own data. The page reads
+           the file itself when the set is opened (frontends/learn/check.html, setLines), so nothing of it is in the page;
+           here the file is checked against the tables (problems) and written again when the English changes (--sync).
+  site-es, The text of the website in that language, from the site's own strings file (frontends/i18n/<code>.json, sections
+  site-zh, text and blocks). Offered only while that file is in the repo; the page reads it from the built site.
+  site-fr
+
   python3 -I mts/review_sets.py ui        # the strings with a finding, and the counts
   python3 -I mts/review_sets.py nagoya    # the items of one dialect set
+  python3 -I mts/review_sets.py ui-es     # the Spanish file against the tables: what is missing, stale or broken
+  python3 -I mts/review_sets.py --sync    # write the three files again: the English and the parts from the tables, the translations kept
 
 Standard library only.
 """
@@ -26,6 +38,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 LEARN = os.path.join(ROOT, 'frontends', 'learn')
 UI_FILES = ('index.html', 'check.html', 'common.js')
+PLAYER = os.path.join(ROOT, 'frontends', 'gospel-japanese', 'index.html')  # the lesson player: its pairs are named gj:
+I18N = os.path.join(ROOT, 'frontends', 'i18n')
+LANGS = ('es', 'zh', 'fr')  # the languages whose screen text is a file, ui-<code>.json
+OWN = {'es': 'Español', 'zh': '中文', 'fr': 'Français'}  # each named in itself
+DRAFT = {'es': 'Borrador', 'zh': '草稿', 'fr': 'Brouillon'}  # the one status label (design/README.md, principle 2)
 # Set names are lower-case letters only: the verifier page reads ?set=([a-z]+). The runs of 2026-12-10 in the register "modern mixed"
 # (pilot/runs/*.modern) stand here where their own gate is open; Nagoya and West Mikawa keep the earlier runs while theirs are withheld.
 RUNS = {'nagoya': ('Jhn.3.14-21.ja-nagoya.modern', {'en': 'Nagoya dialect', 'ja': '名古屋弁'}),
@@ -40,7 +57,7 @@ DASHES = (chr(0x2014), chr(0x2013))
 PARTS = {'onboarding': {'en': 'first setup', 'ja': 'はじめの設定'}, 'home': {'en': 'home', 'ja': 'ホーム'},
          'lesson': {'en': 'lessons', 'ja': 'レッスン'}, 'translating': {'en': 'translating', 'ja': '翻訳'},
          'index.html': {'en': 'the app', 'ja': 'アプリ'}, 'check.html': {'en': 'the review page', 'ja': '確認のページ'},
-         'common.js': {'en': 'shared buttons', 'ja': '共通のボタン'}}
+         'common.js': {'en': 'shared buttons', 'ja': '共通のボタン'}, 'player': {'en': 'the lesson player', 'ja': 'レッスンプレーヤー'}}
 
 # name: ['English', 'Japanese'] with plain quoted strings; a pair built from variables is not a fixed string and is skipped.
 STR = r"'((?:[^'\\]|\\.)*)'"
@@ -53,34 +70,191 @@ def unq(s):
     return re.sub(r"\\(.)", r"\1", s)
 
 
+def _pairs(path, name, prefix, seen):
+    """The fixed pairs of one file, in order (see ui_strings)."""
+    out = []
+    with open(path, encoding='utf8') as f:
+        src = f.read()
+    marks = sorted([(m.start(), 's', m.group(1).strip()) for m in SECTION.finditer(src)] +
+                   [(m.start(), 'p', m) for m in PAIR.finditer(src)] +
+                   [(m.start(), 'g', (m.group(1), m.end())) for m in GROUP.finditer(src)], key=lambda t: t[0])
+    section, group, depth_at = '', '', -1
+    for pos, kind, val in marks:
+        if kind == 's':
+            section = val if len(val) <= 30 else section  # a short comment names a part of a table; a long one explains code
+        elif kind == 'g':
+            group, depth_at = val  # the name, and where its { ends
+        else:
+            key, en, ja = val.group(1), unq(val.group(2)), unq(val.group(3))
+            if not en.strip() and not ja.strip():
+                continue
+            if group and src.count('}', depth_at, pos) > src.count('{', depth_at, pos):  # the group closed before this pair
+                group = ''
+            base = '%s:%s%s' % (prefix, group + '.' if group else '', key)
+            seen[base] = seen.get(base, 0) + 1
+            sid = base if seen[base] == 1 else '%s.%d' % (base, seen[base])
+            part = PARTS['player'] if prefix == 'gj' else PARTS.get(section if name == 'index.html' else name, PARTS['index.html'])
+            out.append({'id': sid, 'file': name, 'section': part, 'key': key, 'en': en, 'ja': ja})
+    return out
+
+
 def ui_strings(folder=LEARN):
     """Every fixed English/Japanese pair, in file order, with the comment above it as its section. An id is the file and the
     key (and the group for a nested table such as v: { natural: [...] }); a key used twice in one file keeps a number."""
     out, seen = [], {}
     for name in UI_FILES:
-        with open(os.path.join(folder, name), encoding='utf8') as f:
-            src = f.read()
-        marks = sorted([(m.start(), 's', m.group(1).strip()) for m in SECTION.finditer(src)] +
-                       [(m.start(), 'p', m) for m in PAIR.finditer(src)] +
-                       [(m.start(), 'g', (m.group(1), m.end())) for m in GROUP.finditer(src)], key=lambda t: t[0])
-        section, group, depth_at = '', '', -1
-        for pos, kind, val in marks:
-            if kind == 's':
-                section = val if len(val) <= 30 else section  # a short comment names a part of a table; a long one explains code
-            elif kind == 'g':
-                group, depth_at = val  # the name, and where its { ends
-            else:
-                key, en, ja = val.group(1), unq(val.group(2)), unq(val.group(3))
-                if not en.strip() and not ja.strip():
-                    continue
-                if group and src.count('}', depth_at, pos) > src.count('{', depth_at, pos):  # the group closed before this pair
-                    group = ''
-                base = '%s:%s%s' % (name.split('.')[0], group + '.' if group else '', key)
-                seen[base] = seen.get(base, 0) + 1
-                sid = base if seen[base] == 1 else '%s.%d' % (base, seen[base])
-                part = PARTS.get(section if name == 'index.html' else name, PARTS['index.html'])
-                out.append({'id': sid, 'file': name, 'section': part, 'key': key, 'en': en, 'ja': ja})
+        out += _pairs(os.path.join(folder, name), name, name.split('.')[0], seen)
     return out
+
+
+# ---------- the screen text in a language that is a file: frontends/learn/ui-<code>.json ----------
+FIXED = re.compile(r'<(\w+)\b[^>]*\bdata-ui="([^"]+)"[^>]*>(.*?)</\1>', re.S)  # a fixed line of a page: its name and its English
+MARKS = re.compile(r'\{\w+\}|%s|__[A-Z_]+__|</?\w+[^>]*>')  # what a translation must keep as it is: {N}, %s, __NAME__, a tag
+DICT = re.compile(r"""\{\s*'en':\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")\s*,\s*'ja':\s*['"]""")  # {'en': '...', 'ja': '...'} in a script
+DATA_SCRIPTS = ('learn_pack.py', 'learn_pairs.py')
+BOOK_NAMES = ('Genesis', 'Psalm', 'Matthew', 'John', 'Romans')  # a reference is shown by the name of its book (common.js, line)
+
+
+def english(folder=LEARN, player=PLAYER):
+    """Every line of screen text a language file must have, in order: [(name, English, part of the app)]. The pairs of the
+    app, its verifier page and the shared script (ui_strings), the pairs of the lesson player (gj:), and the fixed lines
+    of the three pages (the elements that carry data-ui)."""
+    out = [(x['id'], x['en'], x['section']['en']) for x in ui_strings(folder) + _pairs(player, 'index.html', 'gj', {}) if x['en'].strip()]
+    for path, part in ((os.path.join(folder, 'index.html'), 'index.html'), (os.path.join(folder, 'check.html'), 'check.html'), (player, 'player')):
+        with open(path, encoding='utf8') as f:
+            out += [(m.group(2), m.group(3).strip(), PARTS[part]['en']) for m in FIXED.finditer(f.read())]
+    assert len({k for k, _, _ in out}) == len(out), 'a name is used twice'
+    return out
+
+
+def data_lines(folder=LEARN):
+    """The lines of the courses' own data that a language file translates, English only, in order: every {'en': ..., 'ja': ...}
+    written out in scripts/learn_pack.py and scripts/learn_pairs.py (the one line under a lesson, its prayer line, the names
+    of the units, of the Bibles and of the scripts), the names of the languages taught and of who hears them (the unit
+    files and the lesson pack), the books of the unit verses, and the headings of the review set itself. Lesson content
+    (titles, goals and notes of a lesson pack, the notes of a unit file, the meanings) is not screen text and stays as it is."""
+    out = []
+    for name in DATA_SCRIPTS:
+        with open(os.path.join(ROOT, 'scripts', name), encoding='utf8') as f:
+            out += [unq(m.group(1)[1:-1]) for m in DICT.finditer(f.read())]
+    packs = [os.path.join(folder, n) for n in sorted(os.listdir(folder)) if re.search(r'-unit\d[\w-]*\.json$', n)] + [os.path.join(os.path.dirname(PLAYER), 'lessons.json')]
+    for path in packs:
+        lang = _load(path)['language']
+        out += [lang['name']['en'], lang['listener']['en']] + ([lang['pronunciation']['en']] if isinstance(lang.get('pronunciation'), dict) else [])
+    out += list(BOOK_NAMES)
+    out += ['Screen text, ' + p for p in dict.fromkeys(part for _, _, part in english(folder))]
+    return list(dict.fromkeys(x for x in out if x.strip()))
+
+
+def ui_path(code, folder=LEARN):
+    return os.path.join(folder, 'ui-%s.json' % code)
+
+
+def load_ui(code, folder=LEARN):
+    return _load(ui_path(code, folder))
+
+
+def ui_problems(code, folder=LEARN):
+    """What is wrong with a language file, as lines of text; empty when it is whole. Every name of english() and every line
+    of data_lines() must be there with a translation; the English kept beside a translation must be the English of the
+    tables (a line whose English changed needs its translation read again); what a line holds as it is ({N}, %s, __NAME__, a
+    tag) must be in the translation too; no long dash; the state label "Draft" is the one word of DRAFT."""
+    d, out = load_ui(code, folder), []
+    if d.get('code') != code or d.get('name') != OWN[code]:
+        out.append('the file does not say it is %s (%s)' % (code, OWN[code]))
+    want, have = english(folder), d.get('ui', {})
+    for k, en, part in want:
+        if k not in have:
+            out.append('%s: missing' % k); continue
+        got = have[k]
+        if got[0] != en or got[2] != part:
+            out.append('%s: the English or the part changed (run mts/review_sets.py --sync, then read the translation again)' % k)
+        if not got[1].strip():
+            out.append('%s: no translation' % k)
+        elif sorted(MARKS.findall(en)) != sorted(MARKS.findall(got[1])):
+            out.append('%s: does not keep %s' % (k, ' '.join(sorted(set(MARKS.findall(en)) ^ set(MARKS.findall(got[1]))))))
+        if any(x in got[1] for x in DASHES):
+            out.append('%s: has a long dash' % k)
+    out += ['%s: not a line of the tables any more' % k for k in have if k not in {w[0] for w in want}]
+    lines, data = data_lines(folder), d.get('data', {})
+    for en in lines:
+        if not data.get(en, '').strip():
+            out.append('data, no translation: %s' % en)
+        elif sorted(MARKS.findall(en)) != sorted(MARKS.findall(data[en])) or any(x in data[en] for x in DASHES):
+            out.append('data, a mark is not kept or a long dash: %s' % en)
+    out += ['data, not a line of the courses any more: %s' % en for en in data if en not in set(lines)]
+    for k in ('common:draft', 'index:draftWord'):
+        if k in have and have[k][1].strip().lower() != DRAFT[code].lower():
+            out.append('%s: the state label is "%s" in this language' % (k, DRAFT[code]))
+    return out
+
+
+def sync(code, new=None, folder=LEARN):
+    """Write a language file again: every line of english() with its English and its part as the tables have them now, and
+    every line of data_lines(); the translations are kept (new: {'ui': {name: text}, 'data': {English: text}} to add or
+    change). A line with no translation yet is written with an empty one, and ui_problems names it. One line a string, so a
+    change shows as one line."""
+    path = ui_path(code, folder)
+    old = _load(path) if os.path.exists(path) else {'ui': {}, 'data': {}}
+    new = new or {}
+    ui = {k: (new.get('ui', {}).get(k) or (old['ui'][k][1] if k in old['ui'] else '')) for k, _, _ in english(folder)}
+    data = {en: (new.get('data', {}).get(en) or old['data'].get(en, '')) for en in data_lines(folder)}
+    js = lambda x: json.dumps(x, ensure_ascii=False)
+    rows = ['{', ' "code": %s,' % js(code), ' "name": %s,' % js(OWN[code]), ' "ui": {']
+    rows += ',\n'.join('  %s: %s' % (js(k), js([en, ui[k], part])) for k, en, part in english(folder)).split('\n')
+    rows += [' },', ' "data": {']
+    rows += ',\n'.join('  %s: %s' % (js(en), js(t)) for en, t in data.items()).split('\n')
+    rows += [' }', '}']
+    with open(path, 'w', encoding='utf8') as f:
+        f.write('\n'.join(rows) + '\n')
+    return len(ui), len(data)
+
+
+def short(text):
+    """A short name for a line that has none, from its English: the same sum as the page makes (check.html, short)."""
+    h = 5381
+    for c in text.encode('utf-16-le').decode('utf-16-le'):
+        for unit in ([ord(c)] if ord(c) < 0x10000 else [0xD800 + ((ord(c) - 0x10000) >> 10), 0xDC00 + ((ord(c) - 0x10000) & 0x3FF)]):
+            h = ((h << 5) + h + unit) & 0xFFFFFFFF
+    digits, out = '0123456789abcdefghijklmnopqrstuvwxyz', ''
+    while True:
+        h, r = divmod(h, 36)
+        out = digits[r] + out
+        if not h:
+            return out
+
+
+def _line(name, sid, code, where, text, meaning):
+    return {'id': '%s:%s' % (name, sid), 'set': name, 'kind': 'ui', 'state': 'draft', 'tl': code, 'where': {'en': where}, 'text': text,
+            'reading': '', 'pronunciation': '', 'meaning': meaning}
+
+
+def lang_items(code, folder=LEARN):
+    """The lines of the set ui-<code> as the page makes them from the file (check.html, setLines): every line of screen text
+    and of course data that has a translation, the English it came from as its meaning."""
+    d, name = load_ui(code, folder), 'ui-' + code
+    return ([_line(name, k, code, 'Screen text, ' + u[2], u[1], u[0]) for k, u in d['ui'].items() if u[1]] +
+            [_line(name, 'd:' + short(en), code, 'Lesson lines', t, en) for en, t in d['data'].items() if t])
+
+
+def site_items(code, i18n=I18N):
+    """The lines of the set site-<code>, from the site's strings file of that language: its text and its blocks."""
+    d, name = _load(os.path.join(i18n, code + '.json')), 'site-' + code
+    return ([_line(name, 't:' + short(en), code, 'Website text', t, en) for en, t in (d.get('text') or {}).items() if t] +
+            [_line(name, 'b:' + short(en), code, 'Website paragraphs', t, en) for en, t in (d.get('blocks') or {}).items() if t])
+
+
+def lang_sets(folder=LEARN, i18n=I18N):
+    """What the verifier page needs to offer the sets of each language: ui-<code> where its file is here, site-<code> where
+    the site has a strings file for it. Only the names: the page reads the lines from the files themselves."""
+    about = {}
+    for code in LANGS:
+        if os.path.exists(ui_path(code, folder)):
+            about['ui-' + code] = {'kind': 'ui', 'lang': code, 'own': OWN[code]}
+    for code in LANGS:
+        if os.path.exists(os.path.join(i18n, code + '.json')):
+            about['site-' + code] = {'kind': 'site', 'lang': code, 'own': OWN[code]}
+    return about
 
 
 def _load(path):
@@ -207,12 +381,22 @@ def sets():
         info['page'] = name in PAGES  # a one-page reading of the draft on the site (scripts/dialect_pages.py)
         items += its
         about[name] = info
+    about.update(lang_sets())  # the sets of a language that is a file: named here, their lines read by the page
     return items, about
 
 
 if __name__ == '__main__':
     what = sys.argv[1] if len(sys.argv) > 1 else 'ui'
-    if what == 'ui':
+    if what == '--sync':
+        for code in LANGS:
+            print(code, '%d lines of screen text, %d lines of course data' % sync(code), '| problems: %d' % len(ui_problems(code)))
+    elif what[:3] == 'ui-' and what[3:] in LANGS:
+        found = ui_problems(what[3:])
+        print('\n'.join(found))
+        print('%s: %d lines, %d problems' % (what, len(lang_items(what[3:])), len(found)))
+    elif what[:5] == 'site-' and what[5:] in LANGS:
+        print('%s: %d lines' % (what, len(site_items(what[5:]))))
+    elif what == 'ui':
         its = ui_items()
         flagged = [i for i in its if i['check']]
         for i in flagged:

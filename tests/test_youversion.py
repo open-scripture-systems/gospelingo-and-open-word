@@ -9,7 +9,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 YV = os.path.join(ROOT, 'frontends', 'yv')
-APPROVED = {3130, 3428}  # grcF35, grcTCGNT (JA1955 has no attribution text, so it is left out). JCB, HD and Lockman wait on the yv-oss-biblica and yv-oss-lockman cards.
+FIELDS = {'id', 'abbreviation', 'title', 'language', 'licence', 'books'}  # metadata only, never passage text
+BLOCKED_LICENCES = {'Biblica'}  # Biblica needs its written approval first (Lockman is in since its URL notice, 2026-12-15)
 
 
 def tracked():
@@ -28,7 +29,20 @@ def text(path):
 class YouVersionGuards(unittest.TestCase):
     def test_only_approved_versions(self):
         cfg = json.load(open(os.path.join(YV, 'versions.json'), encoding='utf8'))
-        self.assertEqual({v['id'] for v in cfg['versions']}, APPROVED)
+        vs = cfg['versions']
+        self.assertGreater(len(vs), 0)
+        for v in vs:
+            self.assertEqual(set(v), FIELDS, v)
+            self.assertNotIn(v['licence'], BLOCKED_LICENCES, v)
+            self.assertTrue(all(len(str(x)) < 200 for x in v.values()), v)
+        self.assertEqual({v['id'] for v in vs} & set(cfg['excluded_ids']), set(), 'Biblica versions are left out')
+        self.assertIn(83, cfg['excluded_ids'], 'the Japanese Contemporary Bible (Biblica) waits on Biblica approval')
+
+    def test_publisher_links(self):
+        """Lockman text always carries a clickable lockman.org link (its licence); Biblica gets its link when approved."""
+        s = text(os.path.join(YV, 'yv.js'))
+        self.assertIn("'Lockman': ['https://www.lockman.org/'", s)
+        self.assertIn("'Biblica': ['https://www.biblica.com/', 'Biblica']", s)
 
     def test_yv_js_has_no_key_and_no_text(self):
         s = text(os.path.join(YV, 'yv.js'))
@@ -84,6 +98,10 @@ class YouVersionGuards(unittest.TestCase):
             if f.startswith('frontends/yv/') or not f.endswith(('.html', '.js')):
                 continue
             s = text(os.path.join(ROOT, f))
+            if f == 'frontends/home/auth.html':
+                # the sign-in return page loads yv.js only for the app key and draws no passages
+                self.assertNotIn('YV.passage(', s, f)
+                continue
             if 'yv.js' in s:
                 self.assertIn('YV.render', s, f)
                 self.assertNotIn('YV.passage(', s, f + ' must not draw passages without YV.render')

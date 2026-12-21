@@ -10,7 +10,7 @@
     say: { en: 'Read aloud', ja: '読み' }, sayNote: { en: 'Erasmian, a guide only', ja: 'エラスムス式の目安' },
     copy: { en: 'Copy', ja: 'コピー' }, copied: { en: 'Copied.', ja: 'コピーしました。' }, close: { en: 'Close', ja: '閉じる' }
   };
-  function L(k) { return state.lang === 'en' ? M[k].en : M[k].ja; }
+  function L(k) { return WS.pick(M[k]); }
   function find(v, i) {
     var gv = WS.verse('grc', v);
     return gv && gv.w ? gv.w.filter(function (w) { return w.i === i; })[0] : null;
@@ -23,7 +23,7 @@
   function reading(t) {
     if (!WS.kana) return '';
     var k = WS.kana(t), note = ' <span class="small">(' + esc(L('sayNote')) + ')</span>';
-    return state.lang === 'en' ? '<span lang="en">' + esc(k.en) + '</span>' + note : esc(k.ja) + ' · <span lang="en">' + esc(k.en) + '</span>' + note;
+    return WS.enLike() ? '<span lang="en">' + esc(k.en) + '</span>' + note : esc(k.ja) + ' · <span lang="en">' + esc(k.en) + '</span>' + note;
   }
   WS.reading = reading;
   function close() { if (card) { card.remove(); card = null; } }
@@ -45,12 +45,19 @@
       '<button class="btn" data-m="use">' + esc(L('use')) + '</button>' + (set === 'A' ? '<button class="btn" data-m="note">' + esc(L('note')) + '</button>' : '') + '<button class="btn" data-m="copy">' + esc(L('copy')) + '</button></div>' +
       '<p class="small wm-msg" role="status"></p>';
     document.body.appendChild(card);
+    if (WS.phone()) {
+      /* phone: the card is a sheet at the bottom (app.css), and the tapped word is brought above it if it would hide */
+      card.classList.add('wm-sheet');
+      var pr = el.getBoundingClientRect(), over = pr.bottom - (window.innerHeight - card.offsetHeight - 12), sc = el.closest('.pane');
+      if (over > 0 && sc) sc.scrollTop += over;
+    } else {
     var r = el.getBoundingClientRect(), cw = Math.min(320, window.innerWidth - 16);
     card.style.width = cw + 'px';
     card.style.left = Math.max(8, Math.min(window.innerWidth - cw - 8, r.left)) + 'px';
     var top = r.bottom + 6;
     if (top + card.offsetHeight > window.innerHeight - 8) top = Math.max(8, r.top - card.offsetHeight - 6);
     card.style.top = top + 'px';
+    }
     card.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-m]'); if (!b) return;
       var k = b.dataset.m;

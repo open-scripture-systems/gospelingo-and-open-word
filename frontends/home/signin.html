@@ -1,0 +1,39 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sign in</title>
+<style>
+/* Layout: what the optional Sign in with YouVersion saves, read before a reader goes to YouVersion and again from the
+   "Signed in" menu (the sign-in script in frontends/yv fills the status line and the words for the reader's language). A reading
+   page: the state right now and the one main action on the first screen, then two short lists. Every part comes from design/. */
+* { box-sizing: border-box; }
+</style>
+
+<body class="ows-page">
+<div class="wrap">
+  <h1 data-si="h">Sign in to keep your progress</h1>
+  <p class="ows-lede" data-si="lede">Signing in is optional. Everything on this site works without an account. Sign in only if you want your progress and settings on more than one device.</p>
+  <p class="note" id="si-status" role="status" hidden></p>
+  <p class="ows-row"><button type="button" class="ows-btn ows-btn-main" id="si-go" data-si="go">Continue to YouVersion</button> <a class="ows-go" id="si-back" href="../" data-si="back">Go back without signing in</a></p>
+
+  <h2 data-si="savedh">What is saved</h2>
+  <ul>
+    <li data-si="s1">Your Gospelingo lessons: what you have finished and what is due for review</li>
+    <li data-si="s2">Your Open Word workspace: the passage, word and layout you left open</li>
+    <li data-si="s3">Your Interlinear Reader settings, and the chapter or passage you were reading in the reading tools</li>
+    <li data-si="s4">Your language and text size</li>
+  </ul>
+
+  <h2 data-si="noth">What is not saved</h2>
+  <ul>
+    <li data-si="n1">Your name, email or anything else from your YouVersion account. We ask YouVersion for an ID only.</li>
+    <li data-si="n2">Bible text, or what you read in YouVersion</li>
+    <li data-si="n3">Anything for ads or tracking</li>
+  </ul>
+
+  <h2 data-si="whereh">Where it is saved</h2>
+  <p data-si="where">In a small database that Open Scripture Systems runs on Cloudflare, under your YouVersion ID and nothing else. YouVersion does not keep it. Delete my saved progress removes it.</p>
+  <p data-si="del">You can sign out or delete what is saved at any time, from the "Signed in" menu at the top of every page.</p>
+
+  <noscript><p>Sign-in needs JavaScript. Everything else on this site works without it.</p></noscript>
+</div>
