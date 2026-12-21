@@ -1181,10 +1181,10 @@ class TestOpeningLine(unittest.TestCase):
     def test_the_lede_is_language_neutral(self):
         en = re.search(r'<p class="([^"]*)ows-lede ows-en" data-ui="index:html.lede">(.*?)</p>', APP)  # data-ui: the line's name in ui-<code>.json
         ja = re.search(r'<p class="([^"]*)ows-lede ows-ja" lang="ja">(.*?)</p>', APP)
-        self.assertEqual(en.group(2), 'A free language course that points to Jesus Christ. Learn to read Scripture in another language, to talk about the Gospel with a friend in that language, and then to help check and improve open Bible translations.')
+        self.assertEqual(en.group(2), 'Free Bible and gospel lessons to go with the language app or class you already use. A few minutes a day: read Scripture in the language you are learning, and practice talking about Jesus with a friend in it.')
         self.assertNotIn('Japanese', en.group(2))
         self.assertNotIn('日本', ja.group(2))
-        self.assertIn('ほかの国の言葉で聖書を読み', ja.group(2))
+        self.assertIn('学んでいるほかの国の言葉で聖書を読み', ja.group(2))
         for m in (en, ja):
             self.assertNotIn('lr-jaonly', m.group(1))  # shown for the Urdu course too
         self.assertIn('Japanese came first, then Urdu, Spanish and Mandarin Chinese, and an English course for Japanese speakers.', APP)
@@ -1260,3 +1260,18 @@ class TestLessonFirst(unittest.TestCase):
         # the tiles carry data-t; read from another attribute, every order question was judged wrong and no lesson could end
         self.assertIn("var got = [].map.call(ans.querySelectorAll('.ows-tile'), function (b) { return b.getAttribute('data-t'); });", APP)
         self.assertIn('class="ows-tile" data-t="', APP)
+
+
+class TestSupplement(unittest.TestCase):
+    """Gospelingo goes with the course a learner already uses (Kentaro, 2026-12-21: "gospelingo is christian supplement to
+    duolingo"), and the first choice asks for a level (Hao Chen, Vine, 2026-12-17), on the same three stored values."""
+
+    def test_the_home_screen_says_it_goes_with_another_course(self):
+        self.assertIn("function duoLine() { return MX || UR ? '' :", APP)
+        self.assertIn("'<p>' + changeLink() + '</p>' + duoLine() +", APP)
+        self.assertIn('It does not teach the whole language.', APP)
+
+    def test_the_level_question_keeps_the_script_values(self):
+        self.assertIn("q2: ['How much Japanese do you know?', '日本語はどのくらい分かりますか？']", APP)
+        self.assertIn("[['romaji', 'lvRomaji', 'lvRomajiD'], ['kana', 'lvKana', 'lvKanaD'], ['kanji', 'lvKanji', 'lvKanjiD']]", APP)
+        self.assertIn("o('romaji', 'sRomaji') + o('kana', 'sKana') + o('kanji', 'sKanji')", APP)  # the lesson bar still names scripts

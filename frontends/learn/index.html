@@ -134,8 +134,8 @@ html.lr-wait .wrap { visibility: hidden; }
   <h1 class="lr-title ows-en"><picture><source srcset="./mark-dark.svg" media="(prefers-color-scheme: dark)"><img src="./mark.svg" alt="" width="44" height="44"></picture>__NAME__</h1>
   <h1 class="lr-title ows-ja" lang="ja"><picture><source srcset="./mark-dark.svg" media="(prefers-color-scheme: dark)"><img src="./mark.svg" alt="" width="44" height="44"></picture>__NAME_JA__</h1>
   <p class="lr-chrome ows-tag ows-ja" lang="ja">聖書と福音の語学レッスン（無料）</p>
-  <p class="lr-chrome ows-lede ows-en" data-ui="index:html.lede">A free language course that points to Jesus Christ. Learn to read Scripture in another language, to talk about the Gospel with a friend in that language, and then to help check and improve open Bible translations.</p>
-  <p class="lr-chrome ows-lede ows-ja" lang="ja">イエス・キリストを指し示す、無料の語学コースです。ほかの国の言葉で聖書を読み、その言葉を話す友だちと福音について話し、公開されている聖書翻訳の確認と改善を手伝えるように学びます。</p>
+  <p class="lr-chrome ows-lede ows-en" data-ui="index:html.lede">Free Bible and gospel lessons to go with the language app or class you already use. A few minutes a day: read Scripture in the language you are learning, and practice talking about Jesus with a friend in it.</p>
+  <p class="lr-chrome ows-lede ows-ja" lang="ja">いま使っている語学アプリや教室に足して使う、聖書と福音の無料レッスンです。一日数分、学んでいるほかの国の言葉で聖書を読み、その言葉を話す友だちとイエスについて話す練習をします。</p>
   <p class="lr-muted" id="lr-voice-note" role="status"></p>
   <noscript><p>This page needs JavaScript to run the lessons. このページのレッスンには JavaScript が必要です。</p></noscript>
   <div id="lr-app" data-app="__NAME__"></div>
@@ -143,8 +143,8 @@ html.lr-wait .wrap { visibility: hidden; }
   <!-- the purpose is said once, in the lines at the top; the rest waits behind this, closed (#about opens it) -->
   <details class="ows-more lr-chrome lr-jaonly" id="about">
   <summary><span class="ows-en" data-ui="index:html.about">About</span><span class="ows-ja" lang="ja">このページについて</span></summary>
-  <p class="ows-en" data-ui="index:html.aboutWho">__NAME__ is for American Christians who want to help reach unreached nations. It trains you in a language: to read Scripture in it, to have a gospel conversation in it, and to help translate and verify in it. Japanese came first, then Urdu, Spanish and Mandarin Chinese, and an English course for Japanese speakers.</p>
-  <p class="ows-ja" lang="ja">__NAME_JA__は、まだ福音が届いていない国々に福音を届ける手伝いをしたい、アメリカのクリスチャンのためのものです。一つの言葉を、聖書を読み、福音について会話し、翻訳と確認を手伝えるようになるまで学びます。最初は日本語で、ウルドゥー語、スペイン語、中国語、日本語を話す方のための英語コースもあります。</p>
+  <p class="ows-en" data-ui="index:html.aboutWho">__NAME__ is a small, free supplement for Christians who are already learning a language, on an app or in a class, and want to help reach unreached nations with the Gospel. It does not teach the whole language. It adds Scripture reading, a first gospel conversation, and help with open Bible translations in the language you are learning. Japanese came first, then Urdu, Spanish and Mandarin Chinese, and an English course for Japanese speakers.</p>
+  <p class="ows-ja" lang="ja">__NAME_JA__は、語学アプリや教室ですでに語学を学んでいて、まだ福音が届いていない国々にその言葉で福音を届けたいクリスチャンのための、小さな無料の補助教材です。言葉全体を教えるものではありません。学んでいる言葉で、聖書を読むこと、はじめての福音の会話、公開されている聖書翻訳の手伝いを加えます。最初は日本語で、ウルドゥー語、スペイン語、中国語、日本語を話す方のための英語コースもあります。</p>
   <div class="ows-note" role="note">
     <p class="ows-en" data-ui="index:html.aboutBible">The Bible verses are from the Freedom Bible (フリーダム・バイブル, from eBible.org, public domain), with the wording unchanged.</p>
     <p class="ows-ja" lang="ja">聖句はフリーダム・バイブル（eBible.org、パブリックドメイン）で、言葉は変えていません。</p>
@@ -271,17 +271,21 @@ window.owsLearn.ready('./', function () {
   var S = {
     /* onboarding */
     stepOf: ['Choice', '選択'], of: ['of', '／'], cont: ['Continue', '続ける'], backStep: ['Back', '戻る'],
-    q0: ['I speak', '私が話すことば'], q1: ['What would you like to learn?', '何を学びますか？'], q2: ['How do you want to read Japanese?', '日本語をどの文字で読みますか？'],
+    q0: ['I speak', '私が話すことば'], q1: ['What would you like to learn?', '何を学びますか？'], q2: ['How much Japanese do you know?', '日本語はどのくらい分かりますか？'],
     q3: ['Which Bible?', 'どの聖書で学びますか？'], q4: ['How many minutes a day?', '1日に何分学びますか？'],
     japanese: ['Japanese', '日本語'], urdu: ['Urdu', 'ウルドゥー語'], prepared: ['Being prepared', '準備中'],
     sRomaji: ['Romaji first', 'まずローマ字'], sRomajiD: ['Letters you know, with the kana shown above.', '知っている文字で読みます。かなを上に表示します。'],
     sKana: ['Hiragana', 'ひらがな'], sKanaD: ['Kana, with romaji one tap away.', 'かなで読みます。ローマ字はボタン一つで表示できます。'],
+    lvRomaji: ['New to Japanese (about N5)', 'はじめて（N5くらい）'], lvRomajiD: ['Romaji first, with the kana shown above.', 'まずローマ字で。かなを上に表示します。'],
+    lvKana: ['I can read hiragana', 'ひらがなが読める'], lvKanaD: ['Hiragana, with romaji one tap away.', 'ひらがなで。ローマ字はボタン一つで表示できます。'],
+    lvKanji: ['About N4 and up', 'N4くらいから上'], lvKanjiD: ['Kanji with furigana, as Japanese Bibles are printed.', '漢字とふりがなで。日本語の聖書の印刷と同じ形です。'],
     sKanji: ['Kanji with furigana', '漢字とふりがな'], sKanjiD: ['As Japanese Bibles are printed.', '日本語の聖書の印刷と同じ形です。'],
     q2note: ['This sets which line is large in every exercise. You can change it at any time from the bar above a lesson.', 'どの行を大きく表示するかが決まります。レッスンの上のバーからいつでも変えられます。'],
     q3note: ['Only open-licence texts. A text can be picked once its verses have word helps (pieces, readings and meanings). Making and checking them is where help is needed.', '自由に使える本文だけです。聖句ごとのことばの手引き（区切り、読み、意味）がある本文から選べます。その作成と確認に手伝いが必要です。'],
     minutes: ['minutes', '分'], q4note: ['Used only to tell you "you are done for today".', '「今日の分は終わりです」とお伝えするためだけに使います。'],
     begin: ['Start the first lesson', '最初のレッスンを始める'], notPick: ['cannot be picked yet', 'まだ選べません'],
     /* home */
+    duo: ['Learning this language on another app? Keep that as your main course, and add a few minutes here after your lesson there.', 'ほかのアプリでこの言葉を学んでいますか？ そちらをいつもの学習にして、そのあと数分ここで学んでください。'],
     tracks: ['Three tracks', '三つのコース'], tracksNote: ['The numbers are a suggested order. All three are open from the first day.', '番号はおすすめの順番です。三つとも最初の日から開けます。'],
     reading: ['Reading', '読む'], readingD: ['Scripture, verse by verse: the words, then the pieces, then the whole verse.', '聖書を一節ずつ。ことば、区切り、そして節全体へ。'],
     speaking: ['Speaking', '話す'], speakingD: ['A first gospel conversation: phrases, then a conversation.', 'はじめての福音の会話。フレーズ、そして会話へ。'],
@@ -753,7 +757,7 @@ window.owsLearn.ready('./', function () {
       u && u.scripts.length < 2 ? null :
       u ? { q: 'q2', title: CT('q2', u), key: 'script', note: T('q2note') + (u.roman ? ' ' + esc(B(u.roman.note)) : ''), opts: u.scripts.map(function (o) {
           return { v: o.id, h: '<b>' + esc(B(o.name)) + '</b><span class="lr-small">' + esc(B(o.note)) + '</span>' }; }) } :
-      { q: 'q2', key: 'script', note: T('q2note'), opts: [['romaji', 'sRomaji', 'sRomajiD'], ['kana', 'sKana', 'sKanaD'], ['kanji', 'sKanji', 'sKanjiD']].map(function (o) {
+      { q: 'q2', key: 'script', note: T('q2note'), opts: [['romaji', 'lvRomaji', 'lvRomajiD'], ['kana', 'lvKana', 'lvKanaD'], ['kanji', 'lvKanji', 'lvKanjiD']].map(function (o) {
           return { v: o[0], h: '<b>' + T(o[1]) + '</b><span class="lr-small">' + T(o[2]) + '</span>' }; }) },
       u && u.mix ? null :  /* a pair: one Bible on each side, both credited on every screen */
       u ? { q: 'q3', key: 'bible', note: esc(B(u.bible_note)), opts: u.bibles.map(function (b) {
@@ -820,6 +824,9 @@ window.owsLearn.ready('./', function () {
     var to = Object.keys(P.done).length ? nextLesson() : null;
     return to ? '<div class="lr-say"><a class="ows-btn ows-btn-main" id="lr-continue" href="' + to.href + '">' + T('goOn') + ': ' + esc(to.name) + '</a></div>' : '';
   }
+  /* This app goes alongside the course a learner already uses (Kentaro, 2026-12-21: a supplement, not a whole course). No
+     other app is named or linked here (tests: no outside address, no other app's name), so one plain line on the home screen. */
+  function duoLine() { return MX || UR ? '' : '<p class="lr-muted" id="lr-duo">' + T('duo') + '</p>'; }
   function home() {
     onScript = null;
     var d = dueIds(), goal = P.setup.minutes || 10, mins = minutesToday(), n = daysInWord();
@@ -827,7 +834,7 @@ window.owsLearn.ready('./', function () {
       '<div class="lr-status"><p><b>' + n + '</b> ' + T(n === 1 ? 'day1' : 'days') + '<span class="lr-small">' + T('rest') + '</span></p>' +
       '<p class="lr-goal"><b>' + Math.min(mins, 999) + '</b> ' + T('minOf') + ' ' + goal + ' ' + T('minutes') + T('lp') + T('today') + T('rp') + (mins >= goal ? '<span class="lr-small">' + T('doneToday') + '</span>' : '') +
       '<span class="ows-progress" role="progressbar" aria-label="' + T('goalBar') + '" aria-valuemin="0" aria-valuemax="' + goal + '" aria-valuenow="' + Math.min(mins, goal) + '"><span style="width:' + Math.min(100, Math.round(100 * mins / goal)) + '%"></span></span></p></div>' +
-      continueBlock() + '<p>' + changeLink() + '</p>' +
+      continueBlock() + '<p>' + changeLink() + '</p>' + duoLine() +
       '<details class="ows-more lr-how"><summary>' + T('howTitle') + '</summary><ol><li>' + T('how1') + '</li><li>' + T('how2') + '</li><li>' + T('how3') + '</li></ol></details>' +
       /* the heading sits right over the course cards, not over the days and the continue button (Kentaro, 2026-12-18:
          "whys it say 3 courses and I see only one?"); a pair shows one course, so it has no "three" heading */
