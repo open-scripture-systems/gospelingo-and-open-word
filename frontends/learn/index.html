@@ -105,6 +105,9 @@ html.owsja .lr-q, html.owsja .lr-step, html.owsja .lr-bar label { font-family: v
 .lr-how ol { margin: var(--sp-2) 0 0; padding-left: var(--sp-5); max-width: var(--measure); }
 .ows-step-text .ows-state { justify-self: start; }
 .ows-choice .lr-jp { flex: 1 1 auto; }
+.lr-type { max-width: 24em; font-size: var(--fs-lg); }
+.lr-type.is-right { border-color: var(--ok); border-width: 2px; }
+.lr-type.is-wrong { border-color: var(--conflict); border-style: dashed; border-width: 2px; }
 .ows-choice[aria-disabled="true"] { cursor: not-allowed; opacity: .7; border-style: dashed; }
 /* translating: a piece, its meaning, and a box to write in */
 .lr-tr { list-style: none; padding: 0; margin: var(--sp-4) 0 0; display: grid; gap: var(--sp-3); }
@@ -328,7 +331,11 @@ window.owsLearn.ready('./', function () {
     helpCheck: ['Help check this', '確認を手伝う'], done: ['Done', '完了'], due: ['Review due', '復習の時期'], lesson: ['Lesson', 'レッスン'],
     meet: ['Meet the word', 'ことばに出会う'], meaning: ['What does this mean?', 'これはどういう意味ですか？'],
     whichWord: ['Which word means this?', 'この意味のことばはどれですか？'], say: ['How do you say this in {N}?', '{N}でどう言いますか？'],
-    hearQ: ['Listen. What does it mean?', '聞いて、意味を選んでください。'], order: ['Put the parts in order.', '正しい順に並べてください。'],
+    hearQ: ['Listen. What does it mean?', '聞いて、意味を選んでください。'],
+    typeQ: ['Type it in {N}.', '{N}で入力してください。'], hearType: ['Listen. Type what you hear.', '聞いて、聞こえたとおりに入力してください。'],
+    typeKana: ['Type in kana. Roman letters turn into kana as you type.', 'かなで入力します。ローマ字で打つと、かなに変わります（kami → かみ）。'],
+    typeRoma: ['Type in romaji or kana.', 'ローマ字でも、かなでも入力できます（kami、かみ）。'],
+    order: ['Put the parts in order.', '正しい順に並べてください。'],
     pieces: ['Read the pieces', '区切りごとに読む'], piecesD: ['Each piece of the verse with its meaning. Tap a piece to hear it.', '節の区切りと、その意味です。区切りを押すと音声が聞けます。'],
     build: ['Build the verse: put the pieces in order.', '節を組み立てる：区切りを正しい順に並べてください。'], part: ['Part', 'その'],
     gap: ['Which word is missing?', '抜けていることばはどれですか？'], mixed: ['What the pieces mean, in mixed order:', '区切りの意味（順番はばらばらです）：'], blank: ['blank', '空欄'],
@@ -910,10 +917,49 @@ window.owsLearn.ready('./', function () {
   }
 
   /* ---------- one lesson: a line of steps, one screen each. A missed question comes back later; it costs nothing. ---------- */
-  function others(it, n) {
+  /* The wrong answers. In the Japanese course they grow closer to the right one with the level the learner chose (Hao Chen,
+     Vine 2026-12-17: "harder answer choices"): new or about N5 (romaji) keeps words from the same verse first, as before;
+     knows hiragana (kana) puts first the words that sound or look alike in kana; about N4 and up (kanji) adds a shared
+     kanji and the same kind of word. A question that asks the meaning (kind 'meaning' or 'listen') never takes a word for
+     its near meaning, so two answers are never both right; a question that asks for the Japanese ('say', 'gap') may.
+     A plain score over the course's own words: a list of confusable kanji (Yencken and Baldwin, CC BY 3.0) was looked at
+     on 2026-12-21 and not used, since the course has 67 words and few of them share a look. Other courses: as before. */
+  function kanaOf(x) { var s = String(x.reading || x.text || '').replace(/[\s\u3000。、！？!?.,「」]/g, ''); return window.wanakana ? window.wanakana.toHiragana(s) : s; }
+  function editDist(a, b) {
+    var d = [], i, j;
+    for (i = 0; i <= a.length; i++) { d[i] = [i]; for (j = 1; j <= b.length; j++) d[i][j] = i ? Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; }
+    return d[a.length][b.length];
+  }
+  function wordKind(x) {  /* a rough kind from the written form: a verb (信じる, 滅びる), an i-adjective (美しい), else a noun */
+    var t = String(x.text || '');
+    if (/[\u4e00-\u9fff][ぁ-ん]*[うくぐすつぬぶむる]$/.test(t)) return 'v';
+    if (/[\u4e00-\u9fff]しい$|[\u4e00-\u9fff]い$/.test(t)) return 'a';
+    return 'n';
+  }
+  var STOP = { the: 1, a: 1, an: 1, to: 1, of: 1, and: 1, or: 1, 'not': 1, be: 1, is: 1 };
+  function enWords(s) { return String(s || '').toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[^a-z]+/).filter(function (w) { return w.length > 2 && !STOP[w]; }); }
+  function closeness(it, x, kind, mode) {
+    var a = kanaOf(it.x), b = kanaOf(x.x), sc = 0, dist = editDist(a, b), i;
+    if (dist <= Math.max(1, Math.floor(Math.max(a.length, b.length) / 3))) sc += 3;  /* sounds alike: はじめ and はじまり */
+    if (a.length === b.length) sc += 1;  /* the same number of kana */
+    if (a[0] === b[0]) sc += 1;
+    if (mode === 'kanji') {
+      for (i = 0; i < it.x.text.length; i++) if (/[\u4e00-\u9fff]/.test(it.x.text[i]) && x.x.text.indexOf(it.x.text[i]) >= 0) { sc += 4; break; }  /* a shared kanji: 永遠 and 永久 */
+      if (wordKind(it.x) === wordKind(x.x)) sc += 2;
+      if (kind === 'say' || kind === 'gap') { var e = enWords(it.en); if (enWords(x.en).some(function (w) { return e.indexOf(w) >= 0; })) sc += 2; }  /* near in meaning */
+    } else if (wordKind(it.x) === wordKind(x.x)) sc += 1;
+    return sc + (x.group === it.group ? 0.5 : 0) + Math.random() * 0.9;
+  }
+  function others(it, n, kind) {
     var pool = Object.keys(ITEMS).map(function (id) { return ITEMS[id]; }).filter(function (x) { return x.id !== it.id && x.en !== it.en && x.x.text !== it.x.text && !!x.word === !!it.word && (it.x.avoid || []).indexOf(x.id) < 0; });
     var near = shuffle(pool.filter(function (x) { return x.group === it.group; })), far = shuffle(pool.filter(function (x) { return x.group !== it.group; })), out = [], seen = {};
-    near.concat(far).forEach(function (x) { if (out.length < n && !seen[x.en] && !seen[x.x.text]) { seen[x.en] = seen[x.x.text] = 1; out.push(x); } });
+    var list = near.concat(far), mode = script();
+    if (!UR && it.word && mode !== 'romaji') {
+      var sc = {};
+      list.forEach(function (x) { sc[x.id] = closeness(it, x, kind, mode); });
+      list.sort(function (p, q) { return sc[q.id] - sc[p.id]; });
+    }
+    list.forEach(function (x) { if (out.length < n && !seen[x.en] && !seen[x.x.text] && !seen[kanaOf(x.x)]) { seen[x.en] = seen[x.x.text] = seen[kanaOf(x.x)] = 1; out.push(x); } });
     return out;
   }
   function info(o) { return { info: true, html: o.html, after: o.after, check: o.check, btn: o.btn }; }
@@ -966,6 +1012,43 @@ window.owsLearn.ready('./', function () {
       };
     } };
   }
+  /* Type the answer (Hao Chen, Vine 2026-12-17: "typing and listening exercises"), Japanese course, single words only.
+     At kana and kanji levels the box turns romaji into kana as it is typed (WanaKana, MIT, the copy the site already
+     carries), so no Japanese keyboard is needed; a Japanese keyboard works too. At every level the answer is forgiving:
+     romaji, hiragana, katakana or the word as written (kanji) are all right, and spaces and 。、 are left out.
+     o: prompt, card, auto, item, answer, speak, check. */
+  function typeNorm(v) {
+    v = String(v || '').toLowerCase().replace(/[\s\u3000。、！？!?.,「」'’-]/g, '').replace(/[ōô]/g, 'ou').replace(/[ūû]/g, 'uu').replace(/[āâ]/g, 'aa').replace(/[īî]/g, 'ii').replace(/[ēê]/g, 'ei');
+    v = window.wanakana ? window.wanakana.toHiragana(v) : v;
+    return v.replace(/ー/g, '').replace(/([おこごそぞとどのほぼぽもよょろ])[うお]/g, '$1');  /* a long vowel written or not: souzou, sozo and sōzō are all そうぞう */
+  }
+  function typed(o) {
+    return { key: o.key, item: o.item, answer: o.answer, speak: o.speak, check: o.check, render: function (el, ctl) {
+      var mode = script(), kana = mode !== 'romaji' && !!window.wanakana;
+      el.innerHTML = '<h2 class="lr-q">' + o.prompt + '</h2>' + (o.card ? '<div class="lr-card">' + o.card + '</div>' : '') +
+        '<p class="lr-step" id="lr-type-hint">' + T(kana ? 'typeKana' : 'typeRoma') + '</p>' +
+        '<input type="text" class="ows-input lr-type" id="lr-type"' + TL + ' aria-label="' + T('yourAnswer') + '" aria-describedby="lr-type-hint" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">';
+      var box = el.querySelector('#lr-type');
+      if (kana) window.wanakana.bind(box, { IMEMode: 'toHiragana' });
+      box.addEventListener('input', function () { ctl.ready(box.value.trim() !== ''); });
+      box.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+        e.preventDefault();
+        var go = document.getElementById('lr-go');
+        if (go && !go.disabled) go.click();
+      });
+      if (o.auto) setTimeout(function () { vc.speak(o.auto); }, 250);
+      setTimeout(function () { try { box.focus({ preventScroll: true }); } catch (e) {} }, 0);
+      return function () {
+        var got = typeNorm(box.value), want = [typeNorm(o.x.reading || o.x.text), typeNorm(o.x.text)];
+        box.readOnly = true;
+        if (kana) try { window.wanakana.unbind(box); } catch (e) {}
+        var ok = !!got && want.indexOf(got) >= 0;
+        box.classList.add(ok ? 'is-right' : 'is-wrong');
+        return ok;
+      };
+    } };
+  }
   /* The verse with one word taken out, in the learner's script like every other step: the same three lines as jp(), with
      the gap in each. Where a line does not hold the word as written (a reading that changes inside a piece), the whole
      piece is the gap in that line. */
@@ -994,12 +1077,18 @@ window.owsLearn.ready('./', function () {
   function lazy(x, size) { return UR ? function () { return jp(x, size); } : jp(x, size); }  /* Urdu: drawn when shown, so a change of script in the bar shows at once */
   function question(it, kind) {  /* the four kinds of the lesson player: meaning, say, listen, order */
     var base = { key: it.id + '/' + kind, item: it.id, answer: UR ? function () { return answerOf(it); } : answerOf(it), speak: it.x.text, check: it.check };
+    if (kind === 'type' || kind === 'listentype') {
+      base.x = it.x;
+      if (kind === 'type') { base.prompt = T('typeQ'); base.card = '<p class="lr-en" lang="' + ML + '">' + esc(it.en) + '</p>'; }
+      else { base.prompt = T('hearType'); base.card = C.sayButtons(vc, it.x.text); base.auto = it.x.text; }
+      return typed(base);
+    }
     if (kind === 'order') {
       base.prompt = T('order'); base.hint = it.en;
       base.tiles = it.parts.map(function (p) { return { t: p[0], h: jp({ text: p[0], pronunciation: p[1] }, 'md') }; });
       return order(base);
     }
-    var opts = [it].concat(others(it, 3));
+    var opts = [it].concat(others(it, 3, kind));
     base.right = it.id;
     if (kind === 'say') {
       base.prompt = T(it.word ? 'whichWord' : 'say'); base.card = '<p class="lr-en" lang="' + ML + '">' + esc(it.en) + '</p>';
@@ -1016,8 +1105,10 @@ window.owsLearn.ready('./', function () {
     var k = ['meaning', 'say'];
     if (vc.has()) k.push('listen');
     if (it.parts && it.parts.length >= 3) k.push('order', 'order');
+    if (canType(it)) { k.push('type'); if (vc.has()) k.push('listentype'); }
     return k;
   }
+  function canType(it) { return !UR && !!it.word && !!(it.x.reading || it.x.text); }
 
   function run(o) {  /* o: id, title, back, steps, end(el, stats) */
     var queue = o.steps.slice(), n = 0, asked = {}, first = 0, missed = {}, cur = null, prevPct = 0;
@@ -1144,7 +1235,7 @@ window.owsLearn.ready('./', function () {
     if (others(vi, 1).length) steps.push(question(vi, 'meaning'));
     shuffle(words.filter(function (it) { return v.text.indexOf(it.x.text) >= 0; })).slice(0, 2).forEach(function (it) {
       steps.push(choice({ key: it.id + '/gap', verse: true, prompt: T('gap'), card: function () { return label + gapLine(v, it) + wholeEn(v); },
-        options: [it].concat(others(it, 3)).map(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; }), right: it.id, answer: function () { return answerOf(it); }, speak: v.text }));
+        options: [it].concat(others(it, 3, 'gap')).map(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; }), right: it.id, answer: function () { return answerOf(it); }, speak: v.text }));
     });
     steps.push(aloudStep(v, null));
     run({ id: r.id, title: B(v.reference), back: '#reading', verse: true, steps: steps, end: function (el, st) {
@@ -1160,10 +1251,10 @@ window.owsLearn.ready('./', function () {
     var label = verseLabel(v);
     /* 1 meet the words */
     words.forEach(function (it) { steps.push(meetStep(it)); });
-    /* 2 word to meaning, meaning to word */
-    shuffle(words).forEach(function (it, i) { steps.push(question(it, i % 2 ? 'say' : 'meaning')); });
-    /* 3 listen and choose: left out when the device has no voice for the language */
-    if (vc.has()) shuffle(words).slice(0, 2).forEach(function (it) { steps.push(question(it, 'listen')); });
+    /* 2 word to meaning, meaning to word; the last word is typed, not chosen */
+    shuffle(words).forEach(function (it, i, all) { steps.push(question(it, i === all.length - 1 && canType(it) ? 'type' : i % 2 ? 'say' : 'meaning')); });
+    /* 3 listen and choose, then listen and type: left out when the device has no voice for the language */
+    if (vc.has()) shuffle(words).slice(0, 2).forEach(function (it, i) { steps.push(question(it, i && canType(it) ? 'listentype' : 'listen')); });
     /* 4 read the pieces */
     steps.push(piecesStep(v, v.pieces, ck));
     /* 5 build the verse */
@@ -1172,7 +1263,7 @@ window.owsLearn.ready('./', function () {
     shuffle(words.filter(function (it) { return v.text.indexOf(it.x.text) >= 0; })).slice(0, 2).forEach(function (it) {
       steps.push(choice({ key: it.id + '/gap', check: ck, verse: true, prompt: T('gap'),
         card: label + gapLine(v, it) + wholeEn(v),
-        options: [it].concat(others(it, 3)).map(function (x) { return { k: x.id, h: jp(x.x, 'md') }; }), right: it.id, answer: answerOf(it), speak: v.text }));
+        options: [it].concat(others(it, 3, 'gap')).map(function (x) { return { k: x.id, h: jp(x.x, 'md') }; }), right: it.id, answer: answerOf(it), speak: v.text }));
     });
     /* 7 read it aloud */
     steps.push(aloudStep(v, ck));
@@ -1291,7 +1382,7 @@ window.owsLearn.ready('./', function () {
   function memoryDays(id) { var s = P.items[id]; return !s ? 0 : s.f ? s.f.s : s.step >= 0 ? LADDER[Math.min(s.step, LADDER.length - 1)] : 0; }
   function reviewKind(it) {
     var k = kinds(it), d = memoryDays(it.id), has = function (x) { return k.indexOf(x) >= 0; };
-    if (d >= 14) { var hard = k.filter(function (x) { return x === 'say' || x === 'order'; }); if (hard.length) return shuffle(hard)[0]; }
+    if (d >= 14) { var hard = k.filter(function (x) { return x === 'say' || x === 'order' || x === 'type' || x === 'listentype'; }); if (hard.length) return shuffle(hard)[0]; }
     if (d >= 3 && has('listen')) return 'listen';
     return 'meaning';
   }
