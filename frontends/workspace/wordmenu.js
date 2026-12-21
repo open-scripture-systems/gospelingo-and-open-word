@@ -1,11 +1,13 @@
 /* Word menu: clicking a Greek word still opens Word Study, and a small card now shows next to the word with its
  * form, lemma, Strong's number and the parsing spelled out, plus a few actions. Right-click (or a long press on a
- * phone) shows the card without moving Word Study. Escape, the close button or a click elsewhere closes it.
+ * phone) shows the card without moving Word Study. On a phone, where one tile shows at a time, a linked Japanese word
+ * opens the card of its Greek word too, over the Japanese text; closing it leaves the reader where they were. Escape, the close
+ * button or a click elsewhere closes it.
  * All data comes from the workspace's own files (SBLGNT with TAGNT); nothing new is fetched. */
 (function () {
-  var state = WS.state, esc = WS.esc, card = null;
+  var state = WS.state, esc = WS.esc, card = null, back = null;  /* back: undoes the scroll the phone sheet made */
   var M = {
-    lemma: { en: 'Lemma', ja: '見出し語' }, parse: { en: 'Parsing', ja: '解析' }, gloss: { en: 'Gloss', ja: '語釈' },
+    ja: { en: 'Japanese', ja: '日本語' }, lemma: { en: 'Lemma', ja: '見出し語' }, parse: { en: 'Parsing', ja: '解析' }, gloss: { en: 'Gloss', ja: '語釈' },
     study: { en: 'Word Study', ja: '語句研究' }, lex: { en: 'Lexicon', ja: '辞書' }, note: { en: 'Note on this verse', ja: 'この節にメモ' }, use: { en: 'Word use', ja: '使われ方' },
     say: { en: 'Read aloud', ja: '読み' }, sayNote: { en: 'Erasmian, a guide only', ja: 'エラスムス式の目安' },
     copy: { en: 'Copy', ja: 'コピー' }, copied: { en: 'Copied.', ja: 'コピーしました。' }, close: { en: 'Close', ja: '閉じる' }
@@ -26,18 +28,21 @@
     return WS.enLike() ? '<span lang="en">' + esc(k.en) + '</span>' + note : esc(k.ja) + ' · <span lang="en">' + esc(k.en) + '</span>' + note;
   }
   WS.reading = reading;
-  function close() { if (card) { card.remove(); card = null; } }
+  function close() { if (card) { card.remove(); card = null; back = null; } }
+  function closeBack() { var b = back; close(); if (b) b(); }
   function open(el) { var s = (el.closest('.pane[data-set]') || { dataset: {} }).dataset.set || 'A'; WS.use(s, function () { openIn(el, s); }); }
   function openIn(el, set) {
     close();
     var v = +el.dataset.v, i = +el.dataset.i, w = find(v, i);
     if (!w || !w.s) return;
     var lx = (WS.lex || {})[w.s] || {}, ref = WS.bookName() + ' ' + state.ch + ':' + v;
+    /* a Japanese link can stand for several Greek words: all are named, and the card describes the one it opens on */
+    var linked = el.matches('.jl') ? el.dataset.g.split(' ').map(function (g) { return find(v, +g.split(':')[1]); }).filter(Boolean) : [];
     card = document.createElement('div');
     card.className = 'wmenu'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', w.t);
-    card.innerHTML = '<div class="wm-h"><b lang="grc">' + esc(w.t) + '</b> <span class="small">' + esc(ref) + '</span>' +
+    card.innerHTML = '<div class="wm-h"><b lang="grc">' + esc(linked.length ? linked.map(function (x) { return x.t; }).join(' ') : w.t) + '</b> <span class="small">' + esc(ref) + '</span>' +
       '<button class="wm-x" data-m="x" aria-label="' + esc(L('close')) + '">×</button></div>' +
-      '<dl><dt>' + esc(L('say')) + '</dt><dd>' + reading(w.t) + '</dd>' +
+      '<dl>' + (linked.length ? '<dt>' + esc(L('ja')) + '</dt><dd lang="ja">' + esc(WS.jaFor(v, i)) + '</dd>' : '') + '<dt>' + esc(L('say')) + '</dt><dd>' + reading(w.t) + '</dd>' +
       '<dt>' + esc(L('lemma')) + '</dt><dd><span lang="grc">' + esc(lx.l || '') + '</span> · ' + esc(w.s) + '</dd>' +
       '<dt>' + esc(L('parse')) + '</dt><dd>' + esc(parse(w.m) || w.m) + ' <span class="small">(' + esc(w.m) + ')</span></dd>' +
       '<dt>' + esc(L('gloss')) + '</dt><dd lang="en">' + esc(w.g || lx.g || '') + '</dd></dl>' +
@@ -49,7 +54,7 @@
       /* phone: the card is a sheet at the bottom (app.css), and the tapped word is brought above it if it would hide */
       card.classList.add('wm-sheet');
       var pr = el.getBoundingClientRect(), over = pr.bottom - (window.innerHeight - card.offsetHeight - 12), sc = el.closest('.pane');
-      if (over > 0 && sc) sc.scrollTop += over;
+      if (over > 0 && sc) { var was = sc.scrollTop; sc.scrollTop += over; back = function () { sc.scrollTop = was; }; }
     } else {
     var r = el.getBoundingClientRect(), cw = Math.min(320, window.innerWidth - 16);
     card.style.width = cw + 'px';
@@ -61,7 +66,7 @@
     card.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-m]'); if (!b) return;
       var k = b.dataset.m;
-      if (k === 'x') return close();
+      if (k === 'x') return closeBack();
       WS.use(set, function () { act(k); });
     });
     function act(k) {
@@ -76,14 +81,14 @@
       }
     }
   }
-  function word(t) { return t && t.closest && t.closest('.iw[data-s], .gw[data-s]'); }
+  function word(t) { return t && t.closest && t.closest('.iw[data-s], .gw[data-s]' + (WS.phone() ? ', .jl[data-s]' : '')); }
   // after the workspace's own click handler has selected the word
   document.addEventListener('click', function (ev) {
     if (card && !card.contains(ev.target)) close();
     var el = word(ev.target); if (el) setTimeout(function () { open(el); }, 0);
   });
   document.addEventListener('contextmenu', function (ev) { var el = word(ev.target); if (el) { ev.preventDefault(); open(el); } });
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') close(); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeBack(); });
   window.addEventListener('resize', close);
   WS.on(function (kind) { if (kind === 'chapter' || kind === 'lang') close(); });
 })();
