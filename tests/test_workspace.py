@@ -574,6 +574,28 @@ class Page(unittest.TestCase):
                     page.close()
 
     @needs_draft
+    def test_picking_a_word_near_the_edge_does_not_move_the_text(self):
+        """A verse cut by the bottom of its tile stays where it is when one of its words is picked. The mark of the English
+        word arrives a moment later and used to pull the verse to the middle (Philippians 2:5, seen on staging)."""
+        page = self.open(1440, wait=".vs", layout=None)
+        page.evaluate("WS.go('Php', 2, 5)")
+        page.check("#alignFlag")
+        word = '.t-ja[data-verse="5"] .jl[data-s="G5547"]'
+        page.wait_for_selector(word, state="visible")
+        page.wait_for_timeout(500)
+        # put the last line of the verse just under the edge of the tile, the picked word still in view
+        at = """s => { const w = document.querySelector(s), p = w.closest('.pane'), v = w.closest('[data-verse]');
+                       p.scrollTop += v.getBoundingClientRect().bottom - p.getBoundingClientRect().bottom - 12; return p.scrollTop; }"""
+        page.evaluate("s => { document.querySelector(s).closest('.pane').style.maxHeight = '300px'; }", word)
+        top = page.evaluate(at, word)
+        page.click(word)
+        page.wait_for_selector(word + ".hit")
+        page.evaluate("WS.emit('en')")                             # the test build has no Word Study data to send it
+        self.assertEqual(page.evaluate("s => document.querySelector(s).closest('.pane').scrollTop", word), top)
+        self.assertEqual(self.errors, [])
+        page.close()
+
+    @needs_draft
     def test_a_link_with_several_greek_words_opens_on_the_one_that_carries_the_meaning(self):
         """滅びないで is μὴ ἀπόληται in John 3:16: it opens on ἀπόλλυμι, not on μή, and the card names both words."""
         page = self.open(390, wait=".vs", layout=None)

@@ -592,7 +592,7 @@ window.WS = (function () {
             use(s, function () {
               if (kind === 'chapter' || kind === 'align' || (api.onWord && kind === 'word')) refresh(origin);
               else if (kind === 'lang') refresh(origin, true);
-              else { paint(el); if (api.paint) api.paint(); if (origin !== self) reveal(el); }
+              else { paint(el); if (api.paint) api.paint(); if (origin !== self && kind !== 'en') reveal(el); }  /* 'en' only marks the English word a moment after the pick: it must not move the text */
             });
           });
         },
