@@ -1279,7 +1279,7 @@ window.WS = (function () {
       else if (ev.target.id === 'alignFlag') {
         if (ev.target.checked) showLinked();
         setAlign(ev.target.checked);
-        if (phone() && ev.target.checked) { $('rail').hidden = true; $('railToggle').setAttribute('aria-expanded', 'false'); $('railToggle').focus(); }  /* the menu covers the text on a phone */
+        if (narrow() && ev.target.checked) { $('rail').hidden = true; $('railToggle').setAttribute('aria-expanded', 'false'); $('railToggle').focus(); }  /* the menu lies over the text on a phone and a tablet */
       }
     });
     /* a menu of the rail stays as the reader left it (open or closed), on this device */

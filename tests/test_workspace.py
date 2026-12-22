@@ -524,9 +524,9 @@ class Page(unittest.TestCase):
 
     @needs_draft
     def test_two_people_go_from_a_japanese_word_to_the_greek_and_back(self):
-        """The path of two people reading one passage, from a first visit, in Japanese and English, at desktop and phone
-        width: open the passage, switch the word links on, tap a Japanese word, see its Greek word, come back."""
-        for width in (1440, 390):
+        """The path of two people reading one passage, from a first visit, in Japanese and English, at desktop, tablet and
+        phone width: open the passage, switch the word links on, tap a Japanese word, see its Greek word, come back."""
+        for width in (1440, 820, 390):
             for code in ("ja", "en"):
                 with self.subTest(width=width, lang=code):
                     page = self.open(width, wait=".vs", layout=None)
@@ -535,13 +535,13 @@ class Page(unittest.TestCase):
                     page.fill("#cmdBox", "ヨハネ 3:16" if code == "ja" else "John 3:16")
                     page.press("#cmdBox", "Enter")
                     page.wait_for_function("document.querySelector('#chLabel').textContent.includes('3:16')")
-                    if width == 390:
+                    if page.is_hidden("#alignFlag"):
                         page.click("#railToggle")
                     page.check("#alignFlag")
-                    # the text that has links comes to the front, and on a phone the menu gives way to it
+                    # the text that has links comes to the front, and where the menu lies over the text it gives way to it
                     word = '.t-ja[data-verse="16"] .jl[data-s="G0025"] >> nth=0'
                     page.wait_for_selector(word, state="visible")
-                    self.assertEqual(page.is_visible("#rail"), width != 390)
+                    self.assertEqual(page.is_visible("#rail"), width == 1440)
                     page.locator(word).scroll_into_view_if_needed()
                     top = page.evaluate("s => document.querySelector(s).closest('.pane').scrollTop", word.split(" >>")[0])
                     page.click(word)
@@ -559,6 +559,10 @@ class Page(unittest.TestCase):
                         self.lemma(page, "ἀγαπάω")
                         page.click('.dv-tab[data-tab-panel-id="kougo"]')
                         page.wait_for_selector(word, state="visible")
+                    elif width == 820:
+                        self.lemma(page, "ἀγαπάω")                             # Word Study is under the text and shows the word
+                        self.assertTrue(page.is_visible(word))
+                        self.assertEqual(page.evaluate("s => document.querySelector(s).closest('.pane').scrollTop", word.split(" >>")[0]), top)
                     else:
                         page.wait_for_selector('.iw.hit[data-g="16:3"]', state="visible")
                         self.assertIn(greek, nfc(page.inner_text('.iw.hit[data-g="16:3"]')))
