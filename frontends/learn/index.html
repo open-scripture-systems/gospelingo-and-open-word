@@ -173,15 +173,21 @@ window.owsLearn.ready('./', function () {
      exercises run it; a change of language at "Change my choices" loads the page again. */
   var COURSES = BASE.courses || {}, CUR = null;  /* the other courses of this build by language code (Urdu, Spanish, Chinese); CUR: the one chosen */
   /* Mix and match (scripts/learn_pairs.py): "I speak X, I want to learn Y" for any two languages with a Bible here. A pair
-     with a course of its own (fixed: Japanese for English speakers, English for Japanese speakers, Spanish, Chinese, Urdu)
-     opens that course unchanged; every other pair is "mx": the verse units, the learner's own Bible beside each verse. */
+     with a course of its own (fixed: Japanese for English speakers, English for Japanese speakers, Spanish, Chinese, Urdu,
+     Portuguese) opens that course unchanged; every other pair is "mx": the verse units, the learner's own Bible beside each verse. */
   var PAIRS = BASE.pairs || null;
   function pairLang(code) { return PAIRS ? PAIRS.langs.filter(function (l) { return l.language.code === code; })[0] || null : null; }
   function laneOf(f, t) { return (PAIRS && PAIRS.fixed[f + '>' + t]) || (f === 'en' && t === 'ja' ? 'ja' : 'mx'); }
+  /* The pairs that can be chosen. A language marked "only" (learn_pairs.COURSE_ONLY: Portuguese) has a course of its own and no
+     verse units yet: it is offered to the speakers that course is for, and nowhere else. */
+  function offered(f, t) {
+    var F = pairLang(f), L = pairLang(t);
+    return !!F && !!L && f !== t && !F.only && (!L.only || !!PAIRS.fixed[f + '>' + t]);
+  }
   (function () {  /* ?from=es&to=en chooses the pair: it is written into the saved choices, so the page reads one place */
     var sp = null; try { sp = new URLSearchParams(location.search); } catch (e) {}
     var f = sp && sp.get('from'), t = sp && sp.get('to');
-    if (!f || !t || f === t || !pairLang(f) || !pairLang(t)) return;
+    if (!f || !t || !offered(f, t)) return;
     try {
       var s = JSON.parse(localStorage.getItem('ows-learn') || 'null') || { v: 1, setup: null, done: {}, items: {}, days: {}, time: { d: '', ms: 0 }, notes: {} };
       var su = s.setup || { minutes: 10 }, lane = laneOf(f, t);
@@ -659,7 +665,7 @@ window.owsLearn.ready('./', function () {
   function choices() {
     var CL = Object.keys(COURSES).map(function (c) { return COURSES[c]; });
     /* "I speak": the source languages this build has courses for. Japanese (the first course) is for English speakers. */
-    var SRC = PAIRS ? PAIRS.langs.map(function (l) { return { code: l.language.code, name: l.language.name }; }) :  /* mix and match: every language with a Bible here */
+    var SRC = PAIRS ? PAIRS.langs.filter(function (l) { return !l.only; }).map(function (l) { return { code: l.language.code, name: l.language.name }; }) :  /* mix and match: every language with a Bible here */
       [BASE.for].concat(CL.map(function (c) { return c.for || BASE.for; })).filter(function (x, i, a) { return a.map(function (y) { return y.code; }).indexOf(x.code) === i; });
     var fromSaved = null; try { fromSaved = sessionStorage.getItem('ows-learn-from'); } catch (e) {}
     var from0 = fromSaved || (P.setup && P.setup.from) || (UR && CUR.for ? CUR.for.code : C.FILED.indexOf(C.LANG) >= 0 ? C.LANG : 'en');  /* a first visit in Spanish or Chinese starts from that language */
@@ -675,7 +681,7 @@ window.owsLearn.ready('./', function () {
     }
     function fitLang() {  /* a course the learner's language has: the first one that fits, with its own script and Bible */
       if (PAIRS) {
-        if (pick.to === pick.from || !pairLang(pick.to)) pick.to = pick.from === 'en' ? 'ja' : 'en';
+        if (!offered(pick.from, pick.to)) pick.to = pick.from === 'en' ? 'ja' : 'en';
         var lane = laneOf(pick.from, pick.to);
         if (lane !== pick.lang || lane === 'mx') { pick.lang = lane; fitTo(); }
         return;
@@ -755,7 +761,7 @@ window.owsLearn.ready('./', function () {
       return [
       SRC.length < 2 ? null : { q: 'q0', key: 'from', opts: SRC.map(function (x) { return { v: x.code, on: !only && pick.from === x.code, h: langName(x.code, x.name) }; })
           .concat(ONLY.map(function (x) { return { v: 'screens:' + x.code, on: only === x.code, h: '<b lang="' + esc(x.code) + '">' + esc(x.own) + '</b><span class="lr-small">' + T('screensOnly') + '</span>' }; })) },
-      PAIRS ? { q: 'q1x', key: 'to', opts: PAIRS.langs.filter(function (l) { return l.language.code !== pick.from; }).map(function (l) {  /* every other language with a Bible here */
+      PAIRS ? { q: 'q1x', key: 'to', opts: PAIRS.langs.filter(function (l) { return offered(pick.from, l.language.code); }).map(function (l) {  /* every other language with a Bible here */
           var c = COURSES[laneOf(pick.from, l.language.code)];
           return { v: l.language.code, h: langName(l.language.code, l.language.name, c && c.state === 'draft' ? ' ' + C.stateLabel('draft') : '') }; }) } :
       { q: 'q1', key: 'lang', opts: [{ v: 'ja', h: '<b>' + T('japanese') + '</b>' }].concat(CL.map(function (c) {  /* every other course is a draft, and its name says so */

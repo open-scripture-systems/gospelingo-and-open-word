@@ -59,6 +59,8 @@ mkdir -p data/raw/jpnm data/raw/byz-rp data/raw/jpn-kougo data/raw/urdoucv
 curl -sSL -o data/raw/jpnm/jpnm_usfm.zip https://ebible.org/Scriptures/jpnm_usfm.zip && unzip -o -q data/raw/jpnm/jpnm_usfm.zip -d data/raw/jpnm/usfm
 # Biblica Open Urdu Contemporary Version (CC BY-SA 4.0), for the Study Workspace; kept in its own folder (scripts/build_workspace.py)
 curl -sSL -o data/raw/urdoucv/urdoucv_usfm.zip https://ebible.org/Scriptures/urdoucv_usfm.zip && unzip -o -q data/raw/urdoucv/urdoucv_usfm.zip -d data/raw/urdoucv/usfm
+# Biblica Open Nova Bíblia Viva (Portuguese, CC BY-SA 4.0): John 3:16-17 of the learning app (frontends/learn/text-por-onbv.json)
+mkdir -p data/raw/poronbv-usfm && curl -sSL -o data/raw/poronbv-usfm/poronbv_usfm.zip https://ebible.org/Scriptures/poronbv_usfm.zip
 # The public domain Chinese Union Version and Louis Segond 1910 (the Study Workspace opens on them in Chinese and in French).
 mkdir -p data/raw/cmn-cu89s data/raw/fraLSG
 curl -sSL -o data/raw/cmn-cu89s/cmn-cu89s_usfm.zip https://ebible.org/Scriptures/cmn-cu89s_usfm.zip && unzip -o -q data/raw/cmn-cu89s/cmn-cu89s_usfm.zip -d data/raw/cmn-cu89s/usfm

@@ -205,3 +205,33 @@ were written with a computer's help and no Spanish speaker has checked them. It 
 
 Left out of both, on purpose: Translating, and Speaking for Chinese (each says "not made yet"), notes on what a listener hears, recorded
 audio, and more units. More units come only after a native speaker has checked unit 1.
+
+## Portuguese Reading unit 1 (added 2026-12-23, a machine draft)
+
+**Nothing in the unit has been seen by a person who speaks Portuguese.** It is a machine draft (`portuguese-unit1.json`) with
+the same verses, lessons and steps as the Spanish unit. The review page is `/learn/check/?course=pt`. The Bible text is not
+typed: John 3:16-17 is read from the source file of the Open Nova Bíblia Viva of Biblica (`text-por-onbv.json`, eBible.org
+poronbv, CC BY-SA 4.0, https://ebible.org/poronbv/copr.htm), a modern Bible in Brazilian Portuguese; no word is changed.
+
+For a native speaker to check first:
+
+- **The say-it line** (por-kee, feel-yoo, nowng, krehr, sahw-voo ...): a rough aid for an English speaker, Brazilian sounds, no
+  stress marked. It cannot show the vowels said through the nose in tanto, mundo and tenha.
+- **Meanings**: crer in "todo aquele que crer nele" as "believes (in the form used for what may happen)", pereça as "perish (in
+  the form used after para que)", tanto as "so much", fosse salvo as "might be saved", único as "one and only".
+- **The notes**: the stress rule; o and e at the end of a word said oo and ee; l at the end of a beat said w; r like h at the
+  start and end of a word; t and d before the sound ee; nele, ao and dele as two small words joined; ou and eu as the past.
+- **Where the verses are cut**, above all para que todo aquele que crer nele, seven words in one piece.
+- **Brazil or Portugal**: the text, the say-it line and the voice (asked for as pt-BR) are Brazilian. One line in the course
+  says that people in Portugal say many vowels more lightly. No open modern Bible in European Portuguese was found
+  (eBible.org, bible.helloao.org, Hugging Face, GitHub, 2026-12-23).
+- **The Japanese of the unit**, and the Spanish, Chinese and French names of the language and the new row of the sources page.
+
+Left out, on purpose:
+
+- **Speaking and Translating** (each says "not made yet"), notes on what a listener hears, recorded audio, and more units.
+- **Other pairs.** Portuguese is offered to English speakers only, and is not under "I speak" (`COURSE_ONLY` in
+  `scripts/learn_pairs.py`). The verse units need the other 19 verses of this Bible in `pair-verses.json`; word links for it
+  exist (bcv-commons part-alignments, `por_onbv`, CC BY 4.0) and are not used yet.
+
+The screens were not walked in a browser when the unit was added.

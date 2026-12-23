@@ -70,8 +70,9 @@ KOUGO_OFF = {'en': '口語訳 (Kougo-yaku, 1955): coming back once its readings 
 # Version of 1919 (text-cmn.json). To switch back, set OPEN_FALLBACK to True (one line); the credits on the sources page,
 # NOTICE.md and SOURCES.md then need the same switch.
 OPEN_FALLBACK = False
+# Portuguese (2026-12-23) is on the Open Nova Bíblia Viva of Biblica (text-por-onbv.json, CC BY-SA 4.0); it has no fallback.
 OPEN_UNITS = [os.path.join(ROOT, 'frontends', 'learn', n) for n in
-              (('spanish-unit1-rv1909.json', 'chinese-unit1-cuv1919.json') if OPEN_FALLBACK else ('spanish-unit1.json', 'chinese-unit1.json'))]
+              (('spanish-unit1-rv1909.json', 'chinese-unit1-cuv1919.json') if OPEN_FALLBACK else ('spanish-unit1.json', 'chinese-unit1.json')) + ('portuguese-unit1.json',)]
 OPEN_LICENCES = {'Public domain': None, 'CC BY 4.0': '/licenses/by/4.0/', 'CC BY-SA 4.0': '/licenses/by-sa/4.0/'}  # the deed's path at Creative Commons
 OPEN_CHANGES = {'en': 'Shown here cut into pieces, with a say-it line.', 'ja': 'ここでは区切りに分け、発音の行を添えています。'}
 SPEAKING_PACKS = {'es': os.path.join(ROOT, 'lessons', 'gospel-spanish', 'pack.json')}  # a course's Speaking lessons, where a lesson pack exists (a draft)
@@ -378,7 +379,7 @@ def open_course(unit, text=None):
     """A course whose Bible text is a small file in this folder (text-<id>.json): only the verses of its lessons, with where
     they came from, the licence and what was changed. Since 2026-12-10: the Palabra de Dios para ti (eBible.org, CC BY 4.0)
     for Spanish and the Open Chinese Contemporary Bible (eBible.org, CC BY-SA 4.0, a simplified and a traditional edition)
-    for Chinese; the public-domain fallbacks are the Reina-Valera 1909 (eBible.org) and the 1919 Chinese Union Version
+    for Chinese, and since 2026-12-23 the Open Nova Bíblia Viva (eBible.org, CC BY-SA 4.0) for Portuguese; the public-domain fallbacks are the Reina-Valera 1909 (eBible.org) and the 1919 Chinese Union Version
     (Wikisource). None when a file is missing."""
     if not os.path.exists(unit):
         return None

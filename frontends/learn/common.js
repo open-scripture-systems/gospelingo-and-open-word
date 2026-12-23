@@ -103,7 +103,8 @@ window.owsLearn = (function () {
     function pick() {
       if (!synth) return;
       var vs = synth.getVoices().filter(function (x) { return RX.test(x.lang); });
-      v = vs.filter(function (x) { return x.localService; })[0] || vs[0] || null;
+      var same = vs.filter(function (x) { return x.lang.replace('_', '-').toLowerCase() === speech.toLowerCase(); }), local = function (x) { return x.localService; };
+      v = same.filter(local)[0] || vs.filter(local)[0] || same[0] || vs[0] || null;  /* the course's own kind of the language first: pt-BR before pt-PT */
       if (v || synth.getVoices().length) told = true;
       tell();
     }

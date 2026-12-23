@@ -1,0 +1,32 @@
+{
+ "id": "por-onbv",
+ "ebible_id": "poronbv",
+ "name": {
+  "en": "Open Nova Bíblia Viva",
+  "ja": "ノヴァ・ビブリア・ヴィヴァ（オープン版）",
+  "own": "Open Nova Bíblia Viva"
+ },
+ "licence": "CC BY-SA 4.0",
+ "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+ "copyright_url": "https://ebible.org/poronbv/copr.htm",
+ "licence_text": "This work is made available under the Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA). To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/4.0 or send a letter to Creative Commons, PO Box 1866, Mountain View, CA 94042, USA. You have permission to copy and distribute this Work, as long as you do not change it and you keep the title as it is. Changing or translating this Work will create a derivative work. When you publish this derivative work, you must list what changes you have made where people can see them, such as on a website. You must also show where the original Work is from: “The original Work by its copyright holders is available for free at www.biblica.com and open.bible.” Notice of copyright must appear on the title or copyright page of the work as follows: Biblica® Open Nova Bíblia Viva™ Copyright © 2007, 2010 by Biblica, Inc. “Biblica” é uma marca registrada na Oficina de Patentes e Marcas dos Estados Unidos por Biblica, Inc. Usado com permissão. “Biblica” is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission. You must also make your derivative work available under the same license (CC BY-SA).",
+ "copyright": "Biblica® Open Nova Bíblia Viva™ Copyright © 2007, 2010 by Biblica, Inc. “Biblica” é uma marca registrada na Oficina de Patentes e Marcas dos Estados Unidos por Biblica, Inc. Usado com permissão. “Biblica” is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission.",
+ "attribution": "The original Work by its copyright holders is available for free at www.biblica.com and open.bible.",
+ "source_url": "https://ebible.org/Scriptures/poronbv_usfm.zip",
+ "source_file": "49-JHNporonbv.usfm",
+ "source_date": "2025-05-20",
+ "retrieved": "2026-12-23",
+ "credit": {
+  "en": "Biblica® Open Nova Bíblia Viva™ Copyright © 2007, 2010 by Biblica, Inc. “Biblica” is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission. The original Work by its copyright holders is available for free at www.biblica.com and open.bible. From eBible.org (poronbv)",
+  "ja": "Biblica® Open Nova Bíblia Viva™ Copyright © 2007, 2010 by Biblica, Inc. “Biblica” is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission. The original Work by its copyright holders is available for free at www.biblica.com and open.bible. eBible.org（poronbv）より"
+ },
+ "short": {
+  "en": "Open Nova Bíblia Viva, © Biblica, Inc., eBible.org",
+  "ja": "Open Nova Bíblia Viva、© Biblica, Inc.、eBible.org"
+ },
+ "verses": {
+  "Jhn.3.16": "Porque Deus amou tanto o mundo que deu o seu Filho único para que todo aquele que crer nele não pereça, mas tenha a vida eterna.",
+  "Jhn.3.17": "Deus não enviou o seu Filho ao mundo para condenar o mundo, mas para que o mundo fosse salvo por meio dele."
+ },
+ "changes": "Read from the USFM file with its markup taken off; no word is changed. The app cuts each verse into pieces, leaves a word blank in some exercises and shows a say-it line beside the text. These changes are ours, and Biblica does not necessarily endorse them. What we publish from it is shared under the same licence, CC BY-SA 4.0."
+}

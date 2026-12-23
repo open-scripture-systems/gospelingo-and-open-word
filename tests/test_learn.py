@@ -631,7 +631,7 @@ class TestOpenCourses(unittest.TestCase):
     def test_the_fallbacks_still_build(self):
         """The public-domain units before 2026-12-10 stay as fallbacks, each with its own cuts and text; OPEN_FALLBACK switches."""
         self.assertIs(learn_pack.OPEN_FALLBACK, False)
-        self.assertEqual([os.path.basename(u) for u in learn_pack.OPEN_UNITS], ['spanish-unit1.json', 'chinese-unit1.json'])
+        self.assertEqual([os.path.basename(u) for u in learn_pack.OPEN_UNITS], ['spanish-unit1.json', 'chinese-unit1.json', 'portuguese-unit1.json'])
         for unit, code, licence, start in (('spanish-unit1-rv1909.json', 'es', 'Public domain', 'Porque de tal manera'), ('chinese-unit1-cuv1919.json', 'zh', 'Public domain', chr(0x3000) + '神爱世人')):
             c = learn_pack.open_course(os.path.join(ROOT, 'frontends', 'learn', unit))
             self.assertEqual((c['language']['code'], c['bible']['licence']), (code, licence))
@@ -640,6 +640,95 @@ class TestOpenCourses(unittest.TestCase):
         X = json.loads(read('frontends', 'learn', 'text-cmn.json'))  # the 1919 wording, not the 1988 edition's
         self.assertIn('不至', X['verses']['Jhn.3.16'])
         self.assertEqual(json.loads(read('frontends', 'learn', 'text-spa.json'))['licence'], 'Public domain')
+
+
+class TestPortuguese(unittest.TestCase):
+    """Portuguese Reading unit 1 (2026-12-23): a machine draft in the shape of the Spanish unit, on the Open Nova Bíblia Viva of
+    Biblica (Brazilian Portuguese, CC BY-SA 4.0)."""
+    LINE = 'The original Work by its copyright holders is available for free at www.biblica.com and open.bible.'
+
+    def setUp(self):
+        self.c = learn_pack.build()['courses']['pt']
+        self.U = json.loads(read('frontends', 'learn', 'portuguese-unit1.json'))
+        self.X = json.loads(read('frontends', 'learn', 'text-por-onbv.json'))
+
+    def test_the_shape_of_the_spanish_unit(self):
+        c, S = self.c, json.loads(read('frontends', 'learn', 'spanish-unit1.json'))
+        self.assertEqual((c['state'], c['language']['code'], c['language']['direction'], c['language']['speech'], c['for']['code']), ('draft', 'pt', 'ltr', 'pt-BR', 'en'))
+        self.assertTrue(all(i['state'] == 'draft' and i['lang'] == 'pt' for i in c['items']))  # nothing says checked
+        self.assertIsNone(c['draft_note'])  # no note on any screen (Kentaro, 2026-12-10)
+        self.assertIs(c['safety'], False)
+        self.assertEqual(c['speaking'], [])  # none yet, and the app says "not made yet"
+        self.assertEqual([r['id'] for r in c['reading']], ['pt-r%d' % n for n in range(1, 9)])
+        self.assertTrue(all(i['id'].split(':')[1] == 'pt' or i['id'].startswith('script:pt-') for i in c['items']))
+        self.assertEqual(list(self.U), list(S))
+        shape = lambda U: [(L['verse'], len(L['words']), L['do'], L.get('pieces')) for L in U['lessons']]
+        self.assertEqual(shape(self.U), shape(S))
+        self.assertEqual([(v['ref'], len(v['pieces'])) for v in self.U['verses']], [(v['ref'], len(v['pieces'])) for v in S['verses']])
+        self.assertEqual(len(c['words']), 19)
+        for r in c['reading']:
+            for x in [r['title'], r['why']] + (r['script']['points'] + [l['sound'] for l in r['script']['letters'] + r['script']['marks']] if r['script'] else []):
+                self.assertTrue(x['en'] and x['ja'], r['id'])
+
+    def test_the_verses_are_the_open_text_exactly(self):
+        X = self.X
+        self.assertEqual((X['ebible_id'], X['licence'], X['copyright_url']), ('poronbv', 'CC BY-SA 4.0', 'https://ebible.org/poronbv/copr.htm'))
+        self.assertEqual(X['source_url'], 'https://ebible.org/Scriptures/poronbv_usfm.zip')
+        self.assertTrue(X['changes'] and X['retrieved'] and X['source_date'])
+        self.assertEqual(sorted(X['verses']), ['Jhn.3.16', 'Jhn.3.17'])
+        for v in self.c['verses']:
+            self.assertEqual(v['text'], X['verses'][v['ref']])  # read from the file, never typed
+            self.assertNotRegex(v['text'], r'[\\|]')  # no USFM markup left
+            self.assertEqual(' '.join(p['text'] for p in v['pieces']), v['text'])
+            self.assertTrue(all(re.fullmatch('[a-z-]+', t['r']) for t in v['tokens']), v['ref'])
+        self.assertFalse([w['text'] for w in self.c['words'] if re.search('[,.]', w['text'])])
+        import learn_pairs
+        if not os.path.exists(os.path.join(learn_pairs.RAW, learn_pairs.USFM['poronbv'][0])):
+            self.skipTest('the source file is not here (scripts/fetch_data.sh)')
+        book, name = learn_pairs.read_zip('poronbv', 'Jhn')
+        self.assertEqual(name, X['source_file'])
+        for ref, text in X['verses'].items():
+            self.assertEqual(learn_pairs.strip_usfm(learn_pairs.usfm_verse(book, *ref.split('.')[1:])), text, ref)
+
+    def test_biblicas_terms_are_kept(self):
+        X, b = self.X, self.c['bible']
+        self.assertEqual((b['licence'], b['licence_url']), ('CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'))
+        self.assertEqual(X['attribution'], self.LINE)
+        for k in ('en', 'ja'):
+            self.assertIn(self.LINE, X['credit'][k])
+            self.assertIn('Copyright © 2007, 2010 by Biblica, Inc.', X['credit'][k])
+            self.assertIn(self.LINE, b['changes'][k])
+            self.assertIn('CC BY-SA 4.0', b['changes'][k])
+        self.assertIn('Biblica does not necessarily endorse', b['changes']['en'])
+        self.assertNotIn('Biblica', b['version'])  # a changed work: the mark is not the name of what the app shows
+        for page, words in (('frontends/home/sources.html', ('Open Nova Bíblia Viva (Portuguese)', 'https://ebible.org/poronbv/copr.htm', 'The original Work by its copyright holders is available for free at')),
+                            ('NOTICE.md', ('poronbv', self.LINE)), ('SOURCES.md', ('poronbv', 'text-por-onbv.json')),
+                            ('frontends/learn/KNOWN-GAPS.md', ('text-por-onbv.json', 'portuguese-unit1.json'))):
+            for w in words:
+                self.assertIn(w, read(*page.split('/')), (page, w))
+
+    def test_what_the_notes_quote_stands_in_the_verses(self):
+        notes = json.dumps([L['script'] for L in self.U['lessons'] if L.get('script')], ensure_ascii=False)
+        verses = ' '.join(self.X['verses'].values())
+        for q in ('mundo', 'Deus', 'Filho', 'único', 'Filho único', 'nele', 'ao mundo', 'não pereça', 'todo aquele que crer nele', 'vida eterna', 'tenha', 'amou', 'deu', 'enviou',
+                  'amou tanto o mundo que deu', 'fosse', 'salvo', 'por meio dele', 'tanto'):
+            self.assertIn(q, notes)
+            self.assertRegex(verses, r'(^|\W)%s($|\W)' % q)
+        for letter in ('ch', 'j', 'õ'):  # the note says these are not in the two verses
+            self.assertNotIn(letter, verses.lower())
+
+    def test_a_gap_word_is_in_its_lessons_verse_and_inside_one_piece(self):
+        words, pieces = {w['id']: w for w in self.c['words']}, {v['ref']: v['pieces'] for v in self.c['verses']}
+        for L in self.c['reading']:
+            if 'gapwords' in L['do']:
+                self.assertEqual({words[w]['ref'] for w in L['words']}, {L['ref']}, L['id'])
+        for w in words.values():
+            self.assertTrue(any(p['from'] <= w['from'] and w['to'] <= p['to'] for p in pieces[w['ref']]), w['id'])
+
+    def test_the_voice_of_the_course_is_asked_for_first(self):
+        js = read('frontends', 'learn', 'common.js')
+        self.assertIn("return x.lang.replace('_', '-').toLowerCase() === speech.toLowerCase(); })", js)  # pt-BR before pt-PT
+        self.assertIn('v = same.filter(local)[0] || vs.filter(local)[0] || same[0] || vs[0] || null;', js)
 
 @needs_urdu
 class TestUrduSaysWhatItIs(unittest.TestCase):
@@ -668,7 +757,7 @@ class TestUrduSaysWhatItIs(unittest.TestCase):
 
     def test_the_data_carries_no_note(self):
         blob = json.dumps(learn_pack.build(), ensure_ascii=False)
-        for f in ('urdu-unit1.json', 'spanish-unit1.json', 'chinese-unit1.json'):
+        for f in ('urdu-unit1.json', 'spanish-unit1.json', 'chinese-unit1.json', 'portuguese-unit1.json'):
             d = json.loads(read('frontends', 'learn', f))
             shown = json.dumps([d['bible'].get('note'), d['bible'].get('changes'), (d.get('roman') or {}).get('note'), d.get('pron_note')], ensure_ascii=False)
             for w in self.GONE + ('draft', 'computer', 'コンピュータ', '下書き'):

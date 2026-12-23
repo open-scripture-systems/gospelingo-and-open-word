@@ -12,7 +12,7 @@ Needs the built site served at the address (scripts/build_site.py --draft, then 
 
 ur-375 and ur-1280 walk the Urdu unit: onboarding with Urdu, all of lesson R1 in Roman letters, R6 (build the verse) in
 Urdu script, the read-aloud screen, the Reading list with its two measures, the verifier page. They need a build that
-carries Urdu (the normal build; OWS_URDU=0 leaves it out) and are not run unless named. es-375, es-1280, zh-375 and zh-1280 walk the Spanish and the Mandarin Chinese course (English at 375, Japanese at 1280;
+carries Urdu (the normal build; OWS_URDU=0 leaves it out) and are not run unless named. es-375, es-1280, zh-375, zh-1280, pt-375 and pt-1280 walk the Spanish, the Mandarin Chinese and the Portuguese course (English at 375, Japanese at 1280;
 es-ja-375 and the like name both): the draft labels, every Reading lesson, Spanish Speaking, the review page. Not run unless named.
 The four Japanese walks
 pass on a build with Urdu and on one without: they read from the page whether Urdu is there.
@@ -567,7 +567,7 @@ for lang in ('en', 'ja'):
         try: run(lang, width)
         except Exception as e: note('%s-%s' % (lang, width), 'walk stopped: %r' % e)
 def run_course(code, lang, width):
-    """A course made from a unit file (Spanish es, Mandarin Chinese zh): the picker says draft, the draft line is shown in
+    """A course made from a unit file (Spanish es, Mandarin Chinese zh, Portuguese pt): the picker says draft, the draft line is shown in
     English or Japanese and in the course's own language with the way to its review page, all eight Reading lessons run to
     the end with the draft flag and the Bible credit, Spanish Speaking lesson 1 runs, and the review page lists only this
     course with how to review it. Not run unless named (es-375, zh-1280 ...)."""
@@ -617,7 +617,7 @@ def run_course(code, lang, width):
 
 
 for width in (375, 1280):
-    for code in ('es', 'zh'):
+    for code in ('es', 'zh', 'pt'):
         for lang in ('en', 'ja'):
             if '%s-%s-%s' % (code, lang, width) in only or '%s-%s' % (code, width) in only and lang == ('en' if width == 375 else 'ja'):
                 try: run_course(code, lang, width)
