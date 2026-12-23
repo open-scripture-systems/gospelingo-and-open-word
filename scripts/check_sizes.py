@@ -184,7 +184,12 @@ def check(site, only=(), widths=(1280, 790, 390), langs=('en', 'ja', 'es', 'zh')
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *args):
             pass
-    httpd = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(site)))
+
+    class Server(http.server.ThreadingHTTPServer):
+        # Python's default is 5 waiting connections: a page that asks for more at once has some reset, and a page whose
+        # language file was reset stays in English
+        request_queue_size = 128
+    httpd = Server(('127.0.0.1', 0), functools.partial(Quiet, directory=str(site)))
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     base = 'http://127.0.0.1:%d/' % httpd.server_address[1]
     problems = []
