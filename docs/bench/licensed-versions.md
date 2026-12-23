@@ -71,9 +71,8 @@ clauses apply to it.
 ## What was built
 
 1. **`bench/text/engine/similarity.py`**: chrF (Popović 2015), a character n-gram F-score that is standard for
-   machine translation. It is a stdlib port of sacrebleu's `CHRF` defaults (character orders 1 to 6, beta 2,
-   whitespace removed), because the BB engine has no dependencies. `tests/test_bench_compare.py` pins the port to
-   sacrebleu 2.4.3's numbers. Nothing else fit: sacrebleu is the reference implementation, and the existing BB scorers
+   machine translation, computed by sacrebleu with its `CHRF` defaults (character orders 1 to 6, beta 2, whitespace
+   removed). Until 2026-12-23 it was our own copy of the formula, with the same numbers. The other BB scorers
    rate one text at a time with nothing to compare against.
 2. **`python3 -m bench.text.compare`**: scores each text against each other text on one passage. It reads texts from
    any number of `--texts` folders, so open texts and a private folder of licensed texts can be read side by side. It
