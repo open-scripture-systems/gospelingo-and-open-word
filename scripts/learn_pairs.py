@@ -264,10 +264,34 @@ def _anaf_ok(link):
     return link[2] == 1 and (link[5][:1].isupper() or link[6] >= 2)
 
 
-def word_for_word(verses, langs):
+# A form that says "not" holds two words, the word and its negation (恐れない for "I will fear", "shall not perish" for 灭亡): the
+# negation is a Greek or Hebrew word of its own, and beside a Bible that keeps the two apart the meaning is turned round.
+NEGATION = {'en': r'\b(not|no)\b', 'es': r'\b(no|ni)\b', 'ja': r'ない|なかった|ません|ず$', 'zh': r'[不没无]', 'ur': r'(^|\s)(نہیں|نہ)($|\s)'}
+# Words that only carry grammar: a content word linked to one of these alone is a wrong or cut link ("Give" to "de").
+GRAMMAR_FORMS = {'en': {'a', 'an', 'the', 'of', 'to', 'that', 'in', 'for', 'and'}, 'es': {'a', 'de', 'en', 'por', 'para', 'que', 'y', 'el', 'la', 'los', 'las'},
+                 'ur': {'کو', 'کا', 'کی', 'کے', 'سے', 'میں', 'پر', 'نے', 'پاس'}}
+LEFT_OUT_FILE = os.path.join(CONC_DIR, 'left-out.tsv')  # links read in the verses and left out, each with its reason
+
+
+def left_out():
+    """{(ref, strong, lang, form)}: the links of left-out.tsv, found wrong or cut short when the verses were read."""
+    if not os.path.exists(LEFT_OUT_FILE):
+        return set()
+    with open(LEFT_OUT_FILE, encoding='utf8') as f:
+        return {(r['ref'], r['strong'], r['lang'], r['form']) for r in csv.DictReader(f, delimiter='\t')}
+
+
+def form_ok(lang, form):
+    """False for a form that holds a negation, or is a grammar word alone."""
+    return not re.search(NEGATION[lang], form, flags=re.I) and form.lower() not in GRAMMAR_FORMS.get(lang, ())
+
+
+def word_for_word(verses, langs, out_list=None):
     """{ref: {lang: [[strong, form, piece, source], ...]}}: the content words of each unit verse in each Bible, in the order
     they stand, each with the piece of the verse it is in. source 't' = strongs.tsv, 'a' = bcv-commons (anaf). A word is
-    found in the verse before it is kept, so no word is made up; grammar words (STOP) are left out."""
+    found in the verse before it is kept, so no word is made up; grammar words (STOP) are left out, and so are
+    the links form_ok refuses and those of left-out.tsv (out_list replaces that list, for its test)."""
+    skip = left_out() if out_list is None else out_list
     if not os.path.exists(ANAF_FILE):
         return {}
     links = json.load(open(ANAF_FILE, encoding='utf8'))['verses']
@@ -288,7 +312,9 @@ def word_for_word(verses, langs):
                 assert i >= 0, (lang, ref, p['text'])
                 bounds.append((i, i + len(p['text'])))
                 at = i + len(p['text'])
-            piece = lambda c: next((n for n, (a, b) in enumerate(bounds) if a <= c < b), len(bounds) - 1)
+            def piece(c, form):  # the piece that holds most of the word's letters ("of His name" is in "His name.", not in "for the sake of")
+                end = c + len(form.split(' … ')[0])
+                return max(range(len(bounds)), key=lambda n: (min(end, bounds[n][1]) - max(c, bounds[n][0]), -n))
             spaced = lang not in ('ja', 'zh')
             def find(form):
                 if not spaced:
@@ -319,15 +345,24 @@ def word_for_word(verses, langs):
                 for src in (('t', 'a') if PREFER == 'own' else ('a', 't')):
                     if src == 't' and sn in mine:
                         for form in mine[sn]:
+                            if lang == 'en':  # "go and", "and said": the tables put the linking word in the cell; it is a word of its own
+                                form = re.sub(r'^and | and$', '', form)
                             i = find(form)
-                            if i is not None:
+                            if i is not None and form_ok(lang, form) and (ref, sn, lang, form) not in skip:
                                 got = (form, i, 't'); break
-                    elif src == 'a' and sn in anaf:
+                    elif src == 'a' and sn in anaf and form_ok(lang, anaf[sn][0]) and (ref, sn, lang, anaf[sn][0]) not in skip:
                         got = (anaf[sn][0], anaf[sn][1], 'a')
                     if got:
                         break
                 if got:
-                    words.append([sn, got[0], piece(got[1]), got[2], got[1]])
+                    words.append([sn, got[0], piece(got[1], got[0]), got[2], got[1]])
+            if not spaced:  # a word found inside a longer linked word (子 in 弟子) is looked for again after it
+                for w in words:
+                    for o in sorted(words, key=lambda o: o[4]):
+                        if len(o[1]) > len(w[1]) and w[1] in o[1] and o[4] <= w[4] < o[4] + len(o[1]):
+                            i = text.find(w[1], o[4] + len(o[1]))
+                            if i >= 0:
+                                w[4], w[2] = i, piece(i, w[1])
             words.sort(key=lambda w: w[4])
             out.setdefault(ref, {})[lang] = [w[:4] for w in words]
     return out

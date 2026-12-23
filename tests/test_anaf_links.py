@@ -1,5 +1,5 @@
 """The word-for-word links of the Gospelingo verse units (scripts/anaf_links.py, scripts/learn_pairs.py word_for_word)."""
-import json, os, sys, unittest
+import csv, json, os, sys, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
@@ -30,6 +30,47 @@ class AnafLinks(unittest.TestCase):
                         self.assertIn(part, v['text'], (lang, ref, form))
         for lang in ('ja', 'zh', 'ur'):  # the Old Testament, which the eflomal concordance does not cover
             self.assertTrue(any(x[3] == 'a' for x in w['Gen.1.1'][lang]), lang)
+
+    def verses(self):
+        L = learn_pairs
+        pv = json.load(open(L.VERSES_FILE, encoding='utf8'))['texts']
+        eng = json.load(open(os.path.join(L.LEARN, 'text-eng.json'), encoding='utf8'))['verses']
+        return {k: {r: {'text': t, 'pieces': [{'text': t}]} for r, t in d.items()}
+                for k, d in [('en', eng)] + [(k, d['verses']) for k, d in pv.items()]}
+
+    def test_links_left_out_stay_out(self):
+        """Every row of left-out.tsv names a link the data still has (a row that fits nothing is out of date), gives its
+        reason, and is not shown."""
+        v = self.verses()
+        every = learn_pairs.word_for_word(v, set(v), out_list=set())
+        shown = learn_pairs.word_for_word(v, set(v))
+        with open(learn_pairs.LEFT_OUT_FILE, encoding='utf8') as f:
+            rows = list(csv.DictReader(f, delimiter='\t'))
+        self.assertEqual(len(rows), len(learn_pairs.left_out()))
+        for r in rows:
+            self.assertTrue(r['reason'], r)
+            self.assertIn((r['strong'], r['form']), [(w[0], w[1]) for w in every[r['ref']][r['lang']]], r)
+            self.assertNotIn((r['strong'], r['form']), [(w[0], w[1]) for w in shown[r['ref']][r['lang']]], r)
+
+    def test_no_negation_and_no_grammar_word_alone(self):
+        for lang, form in (('ja', '恐れない'), ('ja', '打ち勝たなかった'), ('en', 'shall not perish'), ('es', 'de'), ('es', 'a'), ('ur', 'کو')):
+            self.assertFalse(learn_pairs.form_ok(lang, form), form)
+        for lang, form in (('ja', '滅びる'), ('en', 'nothing'), ('es', 'nada'), ('zh', '灭亡'), ('ur', 'نام')):
+            self.assertTrue(learn_pairs.form_ok(lang, form), form)
+        v = self.verses()
+        for ref, langs in learn_pairs.word_for_word(v, set(v)).items():
+            for lang, words in langs.items():
+                for w in words:
+                    self.assertTrue(learn_pairs.form_ok(lang, w[1]), (ref, lang, w))
+
+    def test_a_word_stands_in_its_own_piece(self):
+        """子 (the Son) is not looked for inside 弟子 (disciple), and a word over two pieces goes to the one that holds most of it."""
+        cut = {'ja': ('Mat.28.19', ['弟子とし、', '父と子と聖霊の'], 'G5207', 1), 'en': ('Psa.23.3', ['for the sake of', 'His name.'], 'H8034', 1)}
+        v = self.verses()
+        for lang, (ref, pieces, strong, want) in cut.items():
+            one = {lang: {ref: {'text': v[lang][ref]['text'], 'pieces': [{'text': p} for p in pieces]}}}
+            got = {w[0]: w[2] for w in learn_pairs.word_for_word(one, {lang})[ref][lang]}
+            self.assertEqual(got[strong], want, lang)
 
 
 if __name__ == '__main__':

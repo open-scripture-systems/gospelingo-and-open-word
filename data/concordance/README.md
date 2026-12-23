@@ -173,3 +173,15 @@ strongs.tsv has a word for a Strong's number in a verse and it is found in the v
 where both link a word; where they differ in a way that matters, the eflomal concordance was better 14 times and anaf 2
 (a reading by K20 M4 Pro, not a person, 2026-12-15). Japanese grain: anaf cuts Japanese at changes of script, so a link
 can hold part of a word (滅 for 滅びる); these are machine links and no person has checked them.
+
+Links left out after a reading of every verse, 2026-12-23. All 552 words shown until then, in the 21 verses and five Bibles, were
+read against the Greek and Hebrew word they stand for (a machine reading by K20 M4 Pro, not a person). 38 were taken out and
+none was put in by hand:
+- rules in `scripts/learn_pairs.py` (`form_ok`): a form that holds a negation (恐れない for "I will fear") and a form that is a
+  grammar word alone ("Give" linked to "de") are not used. Where the data has a second form for the word, that one stands:
+  "perish" for "shall not perish";
+- `left-out.tsv`: 27 links that no rule catches, each with its reason: cut short (穏 of 穏やか, 幽 of 幽谷), the wrong word
+  (導かれる, "leads", for "quiet"), or two original words in one (永生, "eternal life", for "eternal"). A test fails when a row no longer fits the data;
+- a word is placed in the piece that holds most of it, and 子 is not looked for inside 弟子; "and" at the edge of an English form is left off.
+
+These are still machine links, and no person has checked them.
