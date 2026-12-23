@@ -131,7 +131,8 @@ def data_lines(folder=LEARN):
     """The lines of the courses' own data that a language file translates, English only, in order: every {'en': ..., 'ja': ...}
     written out in scripts/learn_pack.py and scripts/learn_pairs.py (the one line under a lesson, its prayer line, the names
     of the units, of the Bibles and of the scripts), the names of the languages taught and of who hears them (the unit
-    files and the lesson pack), the books of the unit verses, and the headings of the review set itself. Lesson content
+    files and the lesson pack), the scripts a pair of languages lets the learner choose from, the books of the unit verses, and
+    the headings of the review set itself. Lesson content
     (titles, goals and notes of a lesson pack, the notes of a unit file, the meanings) is not screen text and stays as it is."""
     out = []
     for name in DATA_SCRIPTS:
@@ -139,8 +140,10 @@ def data_lines(folder=LEARN):
             out += [unq(m.group(1)[1:-1]) for m in DICT.finditer(f.read())]
     packs = [os.path.join(folder, n) for n in sorted(os.listdir(folder)) if re.search(r'-unit\d[\w-]*\.json$', n)] + [os.path.join(os.path.dirname(PLAYER), 'lessons.json')]
     for path in packs:
-        lang = _load(path)['language']
+        pack = _load(path)
+        lang = pack['language']
         out += [lang['name']['en'], lang['listener']['en']] + ([lang['pronunciation']['en']] if isinstance(lang.get('pronunciation'), dict) else [])
+        out += [s[k]['en'] for s in pack.get('scripts', []) if s['id'] != 'roman' for k in ('name', 'note')]  # a pair of languages offers these (learn_pairs.py)
     out += list(BOOK_NAMES)
     out += ['Screen text, ' + p for p in dict.fromkeys(part for _, _, part in english(folder))]
     return list(dict.fromkeys(x for x in out if x.strip()))

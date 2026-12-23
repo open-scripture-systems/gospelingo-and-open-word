@@ -121,6 +121,22 @@ class Overlays(unittest.TestCase):
         self.assertIn("lang=(ja|en|es|zh|fr)", site_parts.WS_LANG)
         self.assertNotIn("lang=(ja|en)\\b", site_parts.WS_LANG)
 
+    def test_spanish_and_chinese_say_what_the_rest_of_the_site_says(self):
+        """A tool has one name on the site and in the workspace menu, and both speak to the reader the same way: the
+        Spanish of the site says tú, the Chinese says 你."""
+        import site_parts
+        site = {c: json.loads((ROOT / "frontends" / "i18n" / ("%s.json" % c)).read_text(encoding="utf-8"))["text"] for c in ("es", "zh")}
+        learn = {c: json.loads((ROOT / "frontends" / "learn" / ("ui-%s.json" % c)).read_text(encoding="utf-8")) for c in ("es", "zh")}
+        formal = {"es": re.compile(r"\b[Uu]sted\b|(?:^|[.:;(] ?)(?:Haga|Elija|Escriba|Escoja|Empiece|Lea|Vea|Toque|Compruebe|Compare|Póngale) "), "zh": re.compile("您")}
+        for code in ("es", "zh"):
+            o = overlay(code)
+            for _, en, _ja in site_parts.TOOLS:
+                self.assertEqual(o["data"].get(en) or o["ui"].get(en), site[code][en], (code, en))
+            lines = list(o["ui"].values()) + list(o["data"].values()) + list(site[code].values())
+            lines += [v[1] for v in learn[code]["ui"].values()] + list(learn[code]["data"].values())
+            for tr in lines:
+                self.assertIsNone(formal[code].search(tr), (code, tr))
+
     @unittest.skipUnless((DATA / "manifest.json").exists(), "run scripts/build_workspace.py first")
     def test_names_that_come_with_the_data(self):
         """Text names, the notes of a text and the site's tools are translated too ("data"); book codes match the build."""
