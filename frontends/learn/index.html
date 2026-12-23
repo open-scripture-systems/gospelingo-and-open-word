@@ -152,8 +152,8 @@ html.lr-wait .wrap { visibility: hidden; }
     <p class="ows-en" data-ui="index:html.aboutBible">The Bible verses are from the Freedom Bible (フリーダム・バイブル, from eBible.org, public domain), with the wording unchanged.</p>
     <p class="ows-ja" lang="ja">聖句はフリーダム・バイブル（eBible.org、パブリックドメイン）で、言葉は変えていません。</p>
   </div>
-  <p class="ows-en" data-ui="index:html.aboutFree">Free, with no account. Your choices and your progress are kept only in this browser on this device. The voice is the Japanese voice your device already has, so it can sound mechanical. A recording of your own voice stays in the page and is never uploaded. See <a href="../sources/">sources and licences</a>. Anything wrong or unnatural: use "Help check this" under a question, or the <a href="./check/">page for people who check the lessons</a>.</p>
-  <p class="ows-ja" lang="ja">無料で、アカウントは不要です。選んだ設定と進み具合は、この端末のこのブラウザにだけ保存されます。音声は端末に入っている日本語の読み上げなので、機械的に聞こえることがあります。自分の声の録音はページの中だけにあり、どこにも送信されません。<a href="../sources/">出典とライセンス</a>をご覧ください。間違いや不自然なところは、問題の下の「確認を手伝う」か、<a href="./check/">レッスンを確かめる方のページ</a>からお知らせください。</p>
+  <p class="ows-en" data-ui="index:html.aboutFree">Free, with no account. Your choices and your progress are kept only in this browser on this device, unless you choose to sign in. The voice is the Japanese voice your device already has, so it can sound mechanical. A recording of your own voice stays in the page and is never uploaded. See <a href="../sources/">sources and licences</a>. Anything wrong or unnatural: use "Help check this" under a question, or the <a href="./check/">page for people who check the lessons</a>.</p>
+  <p class="ows-ja" lang="ja">無料で、アカウントは不要です。選んだ設定と進み具合は、サインインを選ばないかぎり、この端末のこのブラウザにだけ保存されます。音声は端末に入っている日本語の読み上げなので、機械的に聞こえることがあります。自分の声の録音はページの中だけにあり、どこにも送信されません。<a href="../sources/">出典とライセンス</a>をご覧ください。間違いや不自然なところは、問題の下の「確認を手伝う」か、<a href="./check/">レッスンを確かめる方のページ</a>からお知らせください。</p>
   <p class="note" data-sync-note hidden></p>
   </details>
 </div>
@@ -353,7 +353,7 @@ window.owsLearn.ready('./', function () {
     trNot: ['This is not a translation editor. Translation teams have their own tools for that work.', 'これは翻訳の編集画面ではありません。翻訳チームには、その作業のための専用の道具があります。'],
     verses: ['Verses', '聖句'], piece: ['Piece', '区切り'],
     how: ['How would you say this piece more naturally?', 'この区切りを、もっと自然に言うとしたら？'],
-    kept: ['What you write stays on this device until you send it.', '書いたものは、送信するまでこの端末にだけ残ります。'],
+    kept: ['What you write stays on this device until you send it. If you are signed in, it is also saved with your progress.', '書いたものは、送信するまでこの端末にだけ残ります。サインインしている場合は、進み具合と一緒に保存されます。'],
     sendS: ['Send as a suggestion', '提案として送る'], writeFirst: ['Write in at least one box first.', '先に、少なくとも一つの枠に書いてください。'],
     goes: ['It goes, with the verse reference, to the people who maintain __NAME__, so they can learn what reads naturally. The Kougo-yaku itself is not changed by it.', '節の箇所と一緒に、__NAME_JA__の管理者に届きます。どんな言い方が自然に読めるかを知るためです。口語訳そのものは、これで変わることはありません。'],
     /* Translating with the Freedom Bible: a draft that its translator still revises */
@@ -374,8 +374,8 @@ window.owsLearn.ready('./', function () {
     romanBtn: ['Show Roman letters', 'ローマ字を表示'], naskh: ['Clearer letters (Naskh)', '読みやすい字形（ナスフ体）'],
     notMade: ['Not made yet', '未作成'],
     notMeasuredYet: ['not measured yet', 'まだ計測していません'], urMeasure: ['No measurement has been run for this Urdu text.', 'このウルドゥー語の本文については、まだ計測を行っていません。'],
-    urAbout: ['Free, with no account. Your choices and your progress are kept only in this browser on this device. A recording of your own voice stays in the page and is never uploaded.',
-              '無料で、アカウントは不要です。選んだ設定と進み具合は、この端末のこのブラウザにだけ保存されます。自分の声の録音はページの中だけにあり、どこにも送信されません。'],
+    urAbout: ['Free, with no account. Your choices and your progress are kept only in this browser on this device, unless you choose to sign in. A recording of your own voice stays in the page and is never uploaded.',
+              '無料で、アカウントは不要です。選んだ設定と進み具合は、サインインを選ばないかぎり、この端末のこのブラウザにだけ保存されます。自分の声の録音はページの中だけにあり、どこにも送信されません。'],
     meetScript: ['Meet the script', '文字に出会う'], scriptOpt: ['Optional when you read in Roman letters: you can go straight on.', 'ローマ字で読む場合は任意です。そのまま先へ進めます。'],
     letter: ['Letter', '文字'], lname: ['Name', '名前'], sound: ['Sound', '音'], asIn: ['as in', '例：'],
     gapSmall: ['Which small word is missing?', '抜けている小さなことばはどれですか？'],

@@ -2,7 +2,7 @@
 
 Kentaro chose it on 2026-12-15 (board card yv-signin, option B): sign in only to keep progress across devices; the site
 works the same without it. These tests hold the promises: openid scope only, PKCE, the registered callback addresses,
-off until ?signin=1, no app key in the source, no visit counter on the auth page, and an id_token check that rejects a
+no app key in the source, no visit counter on the auth page, and an id_token check that rejects a
 wrong issuer, audience, signature or nonce.
 """
 import json
@@ -26,14 +26,11 @@ def text(p):
 
 
 class Source(unittest.TestCase):
-    def test_the_preview_flag_does_nothing_on_the_live_site(self):
-        # Kentaro, 2026-12-16: a remembered ?signin=1 showed an unapproved banner on his ordinary visit of the live home page.
-        s = open(SYNC, encoding='utf8').read()
-        body = s[s.index('function enabled()'):s.index('function enabled()') + 200]
-        self.assertIn('if (!preview()) return false;', body)
-        self.assertLess(body.index('if (!preview()) return false;'), body.index('localStorage'))
-        self.assertIn("/^\\/staging\\//.test(location.pathname)", s)
-        self.assertNotIn("className = 'ows-signin'", s)
+    def test_sign_in_is_on_for_every_visitor(self):
+        # Kentaro, 2026-12-23 (board card oss-site-19, A): "turn it on for the live site". No flag and no staging-only gate is left.
+        s = text(SYNC)
+        for gone in ('preview()', 'enabled()', "get('signin')", 'ows-signin'):
+            self.assertNotIn(gone, s)
 
     def test_sign_in_is_one_nav_item_and_not_a_banner(self):
         # Kentaro, 2026-12-16: "This needs to be in the Open Scripture Systems beta products, tools, projects, join us line."
@@ -44,7 +41,6 @@ class Source(unittest.TestCase):
         self.assertNotIn('optional:', s)
         for lang in ('en', 'ja', 'es', 'zh'):
             self.assertRegex(s, lang + r": \{ signin: [^\n]+ nav: '[^']+', navin: '[^']+'")
-        self.assertIn("if (!enabled() ||", s)  # nothing is drawn without the ?signin=1 flag
 
     def test_the_browser_checks_claims_and_does_not_fetch_the_jwks(self):
         s = open(SYNC, encoding='utf8').read()
@@ -84,10 +80,17 @@ class Source(unittest.TestCase):
         self.assertIn("return root() + 'auth/'", s)
         self.assertIn("'/staging/'", s)
 
-    def test_off_until_asked(self):
+    def test_the_page_says_what_is_stored(self):
+        """Each saved key has its words on the sign-in page: the notes in Gospelingo are named, and the Study Workspace, whose
+        keys (ws.*) are not saved, is not."""
         s = text(SYNC)
-        self.assertIn("get('signin')", s)
-        self.assertIn("!enabled()", s)
+        keys = json.loads(re.search(r'SYNC_KEYS = (\[[^\]]*\])', s).group(1).replace("'", '"'))
+        self.assertFalse([k for k in keys if k.startswith('ws.')])
+        page = text(os.path.join(ROOT, 'frontends', 'home', 'signin.html'))
+        self.assertIn('the notes you write in them', page)
+        self.assertIn('Word Wheel', page)
+        self.assertNotIn('workspace', page)
+        self.assertEqual(s.count(' gone: "'), 5)  # en, ja, es, zh, fr
 
     def test_no_key_or_secret_in_source(self):
         for p in (SYNC, WORKER, os.path.join(ROOT, 'workers', 'ows-sync', 'wrangler.toml.example')):
@@ -191,6 +194,32 @@ console.log(JSON.stringify([first, later]));
         self.assertEqual(first['days'], {'d1': 1, 'd2': 1})
         self.assertEqual((first['setup']['from'], first['notes']['n1']), ('ja', 'saved'))  # first sync: the store's settings
         self.assertEqual((later['setup']['from'], later['notes']['n1']), ('en', 'here'))  # later: this device's edit
+
+    def test_a_deletion_on_one_device_holds_on_the_others(self):
+        # Device B saved before; the record was then deleted on device A. B's next visit must not send its copy back.
+        # A device that never saved (no base) starts a record as before.
+        out = self.node(r"""
+import fs from 'node:fs';
+const src = fs.readFileSync(%s, 'utf8');
+async function visit(base) {
+  const kept = { 'ows-learn': 'L', 'ows-yv-session': JSON.stringify({ sub: 'u', id_token: 'x.y.z', exp: Date.now() / 1000 + 600 }) }, calls = [];
+  if (base) kept['ows-yv-base'] = JSON.stringify(base);
+  const localStorage = { getItem: (k) => k in kept ? kept[k] : null, setItem: (k, v) => { kept[k] = String(v); }, removeItem: (k) => { delete kept[k]; } };
+  const window = {}, document = { readyState: 'loading', addEventListener() {}, documentElement: { lang: 'en' } };
+  const fetch = async (u, o) => { calls.push(o.method || 'GET'); return o.method === 'PUT' ? { ok: true, status: 204 } : { ok: false, status: 404 }; };
+  new Function('window', 'document', 'localStorage', 'fetch', 'location', src)(window, document, localStorage, fetch, { pathname: '/learn/', origin: 'https://x' });
+  const run = () => window.OWSSignin.sync().then((r) => r.how, (e) => e.message);
+  const first = await run();
+  const after = { first, calls: calls.slice(), session: 'ows-yv-session' in kept, learn: kept['ows-learn'], err: kept['ows-yv-saveerr'] || null };
+  await run();
+  return { ...after, err2: kept['ows-yv-saveerr'] || null, calls2: calls.length };
+}
+console.log(JSON.stringify([await visit({ 'ows-learn': 'L' }), await visit(null)]));
+""" % json.dumps(SYNC))
+        deleted, new = out
+        self.assertEqual((deleted['first'], deleted['calls'], deleted['session'], deleted['learn']), ('gone', ['GET'], False, 'L'))
+        self.assertEqual((deleted['err'], deleted['err2'], deleted['calls2']), ('gone', 'gone', 1))
+        self.assertEqual((new['first'], new['calls'], new['session']), ('saved', ['GET', 'PUT'], True))
 
     def test_token_check(self):
         out = self.node("""
