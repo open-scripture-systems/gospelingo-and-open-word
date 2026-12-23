@@ -12,6 +12,7 @@ from the repository root. The diagrams are in [ARCHITECTURE.md](ARCHITECTURE.md)
 | see one finished run | `mts/pilot/runs/Jhn.3.14-21.ja-nagoya/REPORT.md` ([sample](SAMPLE-MACHINE-TRANSLATION.md)) |
 | see how a text is rated | `bench/text/run.py`, then `bench/RUBRIC.md` |
 | see the rules a translation follows | `mts/TRANSLATORS-PREFACE.md` and `mts/METHOD.md` |
+| take one part for your own project | [REUSE.md](REUSE.md) |
 | run the tests | `make check` (unit tests, design check, link check) |
 
 ## The study tools (`src/ows/`, `scripts/`, `frontends/`)
@@ -53,6 +54,7 @@ The pipeline:
 | `mts/review.py` | the review sheet a named person fills in per verse, and its import |
 | `mts/family_pages.py` | the reading-aloud marking sheet and the everyday-sentences page for speakers |
 | `mts/usfm.py` | writes a draft as USFM for Paratext and other Bible tools, and reads it back |
+| `packages/numbers-names/` | the number and name checks of the script role, as a library that works alone |
 | `mts/planted_errors.py` | breaks a finished draft on purpose, one thing at a time, to measure what the script role catches |
 | `mts/check_word_order.py` | measures how well the Greek order is rebuilt against printed texts |
 | `mts/render.py` | the older single-call drafting path through the Claude API; the pipeline reuses its helpers (`slim_stage_b`, `key_terms`, `validate`, `parse_json_reply`) and never calls `call_claude` |
