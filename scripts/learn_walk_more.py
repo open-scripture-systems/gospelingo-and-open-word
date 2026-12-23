@@ -41,7 +41,7 @@ with sync_playwright() as pw:
             hrefs = p.eval_on_selector_all('#lr-app .ows-step', 'els => els.map(e => e.getAttribute("href"))')
             check(hrefs[:8] == ['#lesson/%s-r%d' % (code, n) for n in range(1, 9)] and len(hrefs) == 27 and not any('Jhn.3.1' in h for h in hrefs), '%s: 8 hand-cut lessons, then 19 verses (%d)' % (tag, len(hrefs)))
             check(p.locator('#lr-app .ows-step.is-done').count() == 2, '%s: the two lessons are still done' % tag)
-            check('More verses' in p.inner_text('#lr-app') and p.locator('#lr-app h3 .ows-state').count() == 1, '%s: the verses behind are headed More verses, Draft' % tag)
+            check('More verses' in p.inner_text('#lr-app') and p.locator('#lr-app .ows-state').count() == 0, '%s: the verses behind are headed More verses, with no mark on the list' % tag)
             check(p.evaluate('document.documentElement.scrollWidth <= innerWidth'), '%s: no sideways scroll on the list' % tag)
             p.screenshot(path=os.path.join(OUT, tag + '-list.png'), full_page=True)
             for ref in ('Gen.1.1', 'Mat.28.19'):

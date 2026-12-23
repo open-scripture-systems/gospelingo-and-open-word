@@ -192,7 +192,7 @@ class TestMoreVerses(unittest.TestCase):
         self.assertIn('CUR.verses = own0.verses.concat(MORE.verses); CUR.reading = own0.reading.concat(MORE.reading);', APP)
         self.assertIn("var FIRST = DATA.reading.length ? DATA.reading[0].id", APP)
         self.assertIn('if (!tv || !fv || have[ref]) return;', APP)  # John 3:16-17 are not taught twice
-        self.assertIn("T('moreVerses') + ' ' + C.stateLabel('draft')", APP)
+        self.assertIn("T('moreVerses') + '</h3>'", APP)  # no mark of its own: a draft course has one Draft tag, in the course picker (2026-12-10)
 
 
 class TestPairsApp(unittest.TestCase):

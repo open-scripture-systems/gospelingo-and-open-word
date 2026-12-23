@@ -892,7 +892,7 @@ window.owsLearn.ready('./', function () {
   function backHome() { return '<p><a class="ows-btn" href="#home">' + T('home') + '</a></p>'; }
   function moreUnits() {  /* the verse units behind the hand-cut lessons of a course: the first list has a plain name, since John 3:16-17 are above */
     if (!MORE) return '';
-    return '<h3>' + T('moreVerses') + ' ' + C.stateLabel('draft') + '</h3>' + UNITS.map(function (u) {
+    return '<h3>' + T('moreVerses') + '</h3>' + UNITS.map(function (u) {
       var list = DATA.reading.filter(function (r) { return r.mix && r.unit === u[0]; });
       return !list.length ? '' : (u[0] === 1 ? '' : '<h4>' + esc(B(MORE.unit_titles[u[0]])) + '</h4>') + '<ol class="ows-steps">' + list.map(function (r) {
         var v = VERSES[r.ref];
