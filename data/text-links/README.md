@@ -14,7 +14,7 @@ made by an AI model, not by a person who reads Greek, Hebrew, Chinese and Spanis
 
 The links are [bcv-commons part-alignments](https://huggingface.co/datasets/bcv-commons/part-alignments) (CC BY 4.0, made by
 [anaf](https://github.com/bcv-commons/anaf); source analysis MACULA Greek and Hebrew, Clear Bible, CC BY 4.0) at revision
-`ecf8b10a`. These two files are shared under CC BY 4.0 too. No code of anaf (GPL-3.0) is used.
+`ecf8b10a`. These two files are shared under CC BY 4.0 too. No code of anaf is used (its code is MIT since 2026-12-16, GPL-3.0 before).
 
 ## How they are read
 
@@ -68,6 +68,23 @@ links that have no word in common with the hand-made link:
 
 Some of these differences are slips on the hand-made side, so they are a ceiling and not the error rate. The filter was explored
 with these numbers in view, so they are not a held-out result; the reading above is.
+
+## The Chinese compound rule, for reuse
+
+Code: `whole_words()` in `scripts/text_links.py` (MIT, like the rest of this repository's code). Input: a verse, the character positions
+of every link, and which links were made by the strong method (`E`).
+
+1. Cut the verse into words with jieba 0.42.1 (its own word list).
+2. A word held by one strong link, or by none: a link on any of its characters takes the whole word (世 becomes 世人).
+3. A word that two or more strong links hold, on different characters and from its first character on, is divided: each link keeps its own
+   characters (神 | 爱 | 世人). A character no link holds goes with the one before it, unless it is a small word (`small` in `TEXTS`:
+   之, 里, 所, 必 and so on), which goes with none.
+4. If two links hold the same character, the word is not divided, and `keep()` then drops the links that claim it together.
+5. 的 at either edge and 了 at the end are taken off.
+
+Readings: `sample.tsv`, columns text, set, verse, original, translation, kept, reading. The two samples to start from are the sets
+`held out` with `held out, drawn from the kept links` (before the rule), and `finished file` (after it). The sets named `compound
+rule, ...` hold only links the rule changed; the second form shows what step 3 does without the exception for small words.
 
 ## What is weak
 
