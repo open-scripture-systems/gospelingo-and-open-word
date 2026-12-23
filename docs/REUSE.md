@@ -20,9 +20,9 @@ We looked before we packaged anything (npm, PyPI, GitHub, Hugging Face, 2026-12-
 
 | Job | Use | Licence, last release |
 |---|---|---|
-| Read "John 3:16" in 50 languages, Japanese included | [bible-passage-reference-parser](https://github.com/openbibleinfo/Bible-Passage-Reference-Parser) (npm); in Python [pythonbible](https://pypi.org/project/pythonbible/) | MIT, 2026-08; MIT, 2026-01 |
+| Read "John 3:16" in 50 languages, Japanese included | [bible-passage-reference-parser](https://github.com/openbibleinfo/Bible-Passage-Reference-Parser) (npm; we use it); in Python [pythonbible](https://pypi.org/project/pythonbible/) | MIT, 2026-08; MIT, 2026-01 |
 | When to review a card again | [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) (we use it) | MIT, 2026-11 |
-| Closeness of two translations (chrF, BLEU) | [sacrebleu](https://pypi.org/project/sacrebleu/) | Apache-2.0, 2026-01 |
+| Closeness of two translations (chrF, BLEU) | [sacrebleu](https://pypi.org/project/sacrebleu/) (we use it) | Apache-2.0, 2026-01 |
 | Readability | [textstat](https://pypi.org/project/textstat/); Japanese: [jreadability](https://pypi.org/project/jreadability/) | MIT, 2026-02; MIT, 2025-10 |
 | Read and write USFM | [usfm-grammar](https://pypi.org/project/usfm-grammar/) | MIT, 2026-12 |
 | Does a checker catch planted mistakes? | [CheckList](https://github.com/marcotcr/checklist) | MIT, 2021-05 |
