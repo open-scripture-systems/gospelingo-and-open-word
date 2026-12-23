@@ -1,7 +1,8 @@
 """Word links from a Bible of the Study Workspace to its Greek and Hebrew words, for every text but the Kougo-yaku.
 
 One reader and one file format for every language: a text is one row in TEXTS below, not a copy of this code. Today the
-Chinese Union Version (cmn) and the Reina-Valera 1909 (spa). The links are bcv-commons part-alignments
+Open Chinese Contemporary Bible (ccb), the Chinese Union Version (cmn), the Palabra de Dios para ti (pdt) and the
+Reina-Valera 1909 (spa). The links are bcv-commons part-alignments
 (https://huggingface.co/datasets/bcv-commons/part-alignments, CC BY 4.0, made by anaf on MACULA), read at a pinned
 revision. A program made them and no person has checked them. Only the published data is used: no code of anaf is
 copied; the file format and the "stem" fold rule are written from the dataset card.
@@ -52,13 +53,17 @@ DATASET, REVISION = "bcv-commons/part-alignments", "ecf8b10a4893c54e3afebb5790c2
 META, META_REVISION = "bcv-commons/part-alignments-meta", "00276fb86eca427cd2110c4ac052ae8146647a5e"     # 2026-12-15
 
 # text id of the workspace -> the same text in the dataset: its folder, its verse map, and how its words are read
-TEXTS = {
-    "cmn": {"folder": "c/cmn/cmn_cu1", "verses": "_versification_eng+JHN7-52", "words": "jieba", "strong": "E", "trim": "的了",
-            "small": set("的了着是在他我你她它们这那有就也都又和与并把被将从向对为以所不要而其此上下里中来去一个之于着过得地却便乃因必若")},
-    "spa": {"folder": "s/spa/spa_r09", "verses": "_versification_eng+3JN1-14+REV12-17", "words": "spaces", "strong": "EGx", "trim": "",
+ZH = {"words": "jieba", "strong": "E", "trim": "的了",
+            "small": set("的了着是在他我你她它们这那有就也都又和与并把被将从向对为以所不要而其此上下里中来去一个之于着过得地却便乃因必若")}
+ES = {"words": "spaces", "strong": "EGx", "trim": "",
             "small": set("el la los las lo un una unos unas de del a á al en con por para y é e ó o u que se su sus mas pues porque como no ni si "
                          "le les me te nos os mi tu él ella ellos ellas ello yo tú vosotros nosotros mí ti sí este esta esto estos estas ese esa "
-                         "eso aquel aquella aquellos aquellas es son era fué ha han he había sobre hasta desde entre sin cuando también ya más".split())},
+                         "eso aquel aquella aquellos aquellas es son era fué ha han he había sobre hasta desde entre sin cuando también ya más fue".split())}
+TEXTS = {
+    "ccb": dict(ZH, folder="c/cmn/cmn_cbs", verses="_versification_eng"),
+    "cmn": dict(ZH, folder="c/cmn/cmn_cu1", verses="_versification_eng+JHN7-52"),
+    "pdt": dict(ES, folder="s/spa/spa_pdt", verses="_versification_eng+2CO13-13"),
+    "spa": dict(ES, folder="s/spa/spa_r09", verses="_versification_eng+3JN1-14+REV12-17"),
 }
 NT = "MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split()
 OT = ("GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN "

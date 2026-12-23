@@ -226,11 +226,11 @@ window.WS = (function () {
    * "フリーダム訳を最初に"), else J(). J() stays one tab behind it and keeps the draft alignment and search.
    * A layout the reader already has (saved in this browser) is kept as it is. */
   function JD() { return own() || (manifest && manifest.texts && manifest.texts.jpnm ? 'jpnm' : J()); }
-  /* With the interface in Chinese, French or Spanish the first text is that language's own public domain Bible, when the
-   * build has it (Kentaro, 2026-12-17: do not open on Japanese); no Japanese tab goes with it. */
+  /* With the interface in Chinese, French or Spanish the first text is that language's own Bible, when the build has it
+   * (Kentaro, 2026-12-17: do not open on Japanese), and the modern one where there are two (2026-12-10); no Japanese tab goes with it. */
   function own() {
-    var x = manifest && manifest.texts, id = { zh: 'cmn', fr: 'fra', es: 'spa' }[state.lang] || '';
-    return id && x && x[id] ? id : '';
+    var x = manifest && manifest.texts;
+    return ({ zh: ['ccb', 'cmn'], fr: ['fra'], es: ['pdt', 'spa'] }[state.lang] || []).filter(function (id) { return x && x[id]; })[0] || '';
   }
   function addJa(position) {
     add(JD(), position);

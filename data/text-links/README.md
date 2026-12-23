@@ -1,28 +1,30 @@
 # Word links of the Chinese and Spanish Bibles
 
-A reader of the Study Workspace taps a word of the Chinese Union Version (`cmn.tsv`) or the Reina-Valera 1909 (`spa.tsv`)
-and sees the Greek or Hebrew word behind it. **These are machine links. No person has checked them.** The readings below were
-made by an AI model, not by a person who reads Greek, Hebrew, Chinese and Spanish.
+A reader of the Study Workspace taps a word of a Chinese or Spanish Bible and sees the Greek or Hebrew word behind it. **These are
+machine links. No person has checked them.** The readings below were made by an AI model, not by a person who reads Greek, Hebrew,
+Chinese and Spanish.
 
-| | Chinese (`cmn`) | Spanish (`spa`) |
-|---|---|---|
-| Text | 新标点和合本, Chinese Union Version, simplified (eBible.org cmn-cu89s), marked public domain by eBible.org | Reina-Valera 1909 (eBible.org spaRV1909), public domain |
-| Same edition in the dataset | `cmn_cu1` | `spa_r09` |
-| Chapters with the same text, linked | 1,166 of 1,189 | 1,185 of 1,189 |
-| Links | 150,374 in 29,881 verses | 194,281 in 30,616 verses |
-| Kept, of the dataset's links of content words | 54% | 68% |
+| File | `ccb.tsv` | `pdt.tsv` | `cmn.tsv` | `spa.tsv` |
+|---|---|---|---|---|
+| Text | Open Chinese Contemporary Bible (当代译本), simplified, Biblica (eBible.org cmncbs), CC BY-SA 4.0 | Palabra de Dios para ti (eBible.org spapddpt), CC BY 4.0 | 新标点和合本, Chinese Union Version, simplified (eBible.org cmn-cu89s), marked public domain by eBible.org | Reina-Valera 1909 (eBible.org spaRV1909), public domain |
+| In the workspace | opens first in Chinese | opens first in Spanish | second choice | second choice |
+| Same edition in the dataset | `cmn_cbs` | `spa_pdt` | `cmn_cu1` | `spa_r09` |
+| Chapters with the same text, linked | 1,177 of 1,189 | 1,177 of 1,189 | 1,166 of 1,189 | 1,185 of 1,189 |
+| Links | 116,170 in 29,294 verses | 173,509 in 30,463 verses | 150,374 in 29,881 verses | 194,281 in 30,616 verses |
+| Kept, of the dataset's links of content words | 43% | 62% | 54% | 68% |
 
 The links are [bcv-commons part-alignments](https://huggingface.co/datasets/bcv-commons/part-alignments) (CC BY 4.0, made by
 [anaf](https://github.com/bcv-commons/anaf); source analysis MACULA Greek and Hebrew, Clear Bible, CC BY 4.0) at revision
-`ecf8b10a`. These two files are shared under CC BY 4.0 too. No code of anaf is used (its code is MIT since 2026-12-16, GPL-3.0 before).
+`ecf8b10a`. The four link files hold numbers only, no Bible text, and are shared under CC BY 4.0 too. No code of anaf is used (its code is MIT since 2026-12-16, GPL-3.0 before).
 
 ## How they are read
 
 `scripts/text_links.py` makes the files and explains the format. In short:
 
-1. **Same text only.** Each chapter's text fingerprint must be the dataset's. Chapters that differ have no links. Chinese: 1Sa 25,
+1. **Same text only.** Each chapter's text fingerprint must be the dataset's. Chapters that differ have no links. Contemporary Bible: Gen 2, 2Ki 24,
+   1Ch 9, Sng 1 and 5 to 8, Lam 1, Oba, Luk 9, 2Co 13. Palabra de Dios para ti: Gen 2, Lev 1, Num 22, Sng 2 and 4 to 8, Luk 9, Act 18, 2Co 13. Union Version: 1Sa 25,
    2Sa 12 and 19, 2Ch 24, Sng 2 and 5 to 8, Isa 9 and 59, Dan 11, Oba, Mic 5, Luk 9, Jhn 12, 16 and 18, Act 9 and 14, 1Co 12,
-   2Co 13, 1Ti 6. Spanish: Deu 31, Psa 22, Jhn 11, 2Co 13. (2 Corinthians 13 is left out because the workspace files its last verses
+   2Co 13, 1Ti 6. Reina-Valera: Deu 31, Psa 22, Jhn 11, 2Co 13. (2 Corinthians 13 is left out because the workspace files its last verses
    under the Greek's numbers.)
 2. **The word is found again, not its number.** The dataset counts the words of Nestle 1904; the workspace shows the SBLGNT.
    Greek words are matched by their letters, Hebrew words by their Strong's number, in order. (Taking the ids over as they
@@ -43,23 +45,28 @@ changed were drawn afresh and read, and at the end the finished file again. Righ
 original word's own rendering; partly = right, with a neighbour's word in it or a part missing; wrong = another word. Every
 reading is in `sample.tsv`.
 
+The two modern texts came last (seed `20261223-modern-<text>`). The filter was not touched for them, so all 150 of their readings, a third
+each from the Gospels, the letters and the Old Testament, are held out.
+
 | | read | right | partly | wrong |
 |---|---|---|---|---|
-| Chinese, before the filter (both halves) | 150 | 113 | 18 | 19 |
+| **Open Chinese Contemporary Bible, finished file** | 150 | 141 | 6 | 3 (2.0%) |
+| **Palabra de Dios para ti, finished file** | 150 | 149 | 1 | 0 |
+| Chinese (Union Version), before the filter (both halves) | 150 | 113 | 18 | 19 |
 | Chinese, held out, kept links | 75 | 68 | 5 | 2 (2.7%) |
 | Chinese, file before the compound rule | 75 | 71 | 4 | 0 |
 | Chinese, compound rule, first form: links it changed | 75 | 71 | 4 | 0 |
 | Chinese, compound rule, second form: links it changed | 75 | 56 | 19 | 0 |
 | Chinese, compound rule, final form: links it changed | 75 | 66 | 8 | 1 (1.3%) |
 | **Chinese, finished file** | 75 | 70 | 5 | 0 |
-| Spanish, before the filter (both halves) | 150 | 141 | 5 | 4 |
+| Spanish (Reina-Valera 1909), before the filter (both halves) | 150 | 141 | 5 | 4 |
 | Spanish, held out, kept links | 75 | 75 | 0 | 0 |
 | **Spanish, finished file** | 75 | 75 | 0 | 0 |
 
 Two limits. The reader knew that the links of the fill-up and of the later sets were kept ones. And reading the held-out half is what showed
 that ids could not be taken over (step 2): that mistake was then corrected; the filter was not touched.
 
-**Against links made by people**, as a second witness (used to measure only, nothing of either is in these files). The share of kept
+**Against links made by people**, as a second witness for the two older texts (none was found for the modern ones) (used to measure only, nothing of either is in these files). The share of kept
 links that have no word in common with the hand-made link:
 
 - Spanish New Testament: 5.1% of 38,992 (10.2% before the filter), against Clear-Bible/Alignments `SBLGNT-RV09-manual` (BiblioNexus, CC BY 4.0);
@@ -88,7 +95,10 @@ rule, ...` hold only links the rule changed; the second form shows what step 3 d
 
 ## What is weak
 
-- Just under half of the Chinese and a third of the Spanish content-word links are left out, so many words open nothing.
+- More than half of the links of the Contemporary Bible, and a third or more of the others, are left out, so many words open nothing.
 - Some Chinese words are marked with a neighbour (丰年 for "years", 有大 for "great"), and a few names are cut (拦 of 以拦 in Jer 49:38).
+- Where a word stands twice in a verse, a link can sit on the other one (接待 in Mrk 9:37).
 - Articles, prepositions, pronouns and particles have no links at all.
 - Next step: a reader of each language goes through a sample on the review page, as for the Japanese links.
+
+`sample.tsv` quotes single words of the four texts; those of the Open Chinese Contemporary Bible are under CC BY-SA 4.0 (© Biblica, Inc.).

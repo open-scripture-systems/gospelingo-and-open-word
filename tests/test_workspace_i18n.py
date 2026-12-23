@@ -232,7 +232,7 @@ class Page(unittest.TestCase):
     def test_a_chinese_or_spanish_word_opens_the_greek_or_hebrew_behind_it(self):
         """The interface language's own Bible is in front; with the word links on, a tapped word opens the card of the word
         it renders, on a wide screen and on a phone. Only that language's links are fetched, and nothing before the switch."""
-        for code, tid, love, god, strong in (("zh", "cmn", "爱", "神", "G0025"), ("es", "spa", "amó", "Dios", "G0025")):
+        for code, tid, love, god, strong in (("zh", "ccb", "爱", "上帝", "G0025"), ("es", "pdt", "amó", "ʼElohim", "G0025")):
             for width in (1280, 375):
                 page = self.open("?lang=" + code, width)
                 asked = []

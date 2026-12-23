@@ -59,8 +59,10 @@ mkdir -p data/raw/jpnm data/raw/byz-rp data/raw/jpn-kougo data/raw/urdoucv
 curl -sSL -o data/raw/jpnm/jpnm_usfm.zip https://ebible.org/Scriptures/jpnm_usfm.zip && unzip -o -q data/raw/jpnm/jpnm_usfm.zip -d data/raw/jpnm/usfm
 # Biblica Open Urdu Contemporary Version (CC BY-SA 4.0), for the Study Workspace; kept in its own folder (scripts/build_workspace.py)
 curl -sSL -o data/raw/urdoucv/urdoucv_usfm.zip https://ebible.org/Scriptures/urdoucv_usfm.zip && unzip -o -q data/raw/urdoucv/urdoucv_usfm.zip -d data/raw/urdoucv/usfm
-# The public domain Chinese Union Version, Louis Segond 1910 and Reina-Valera 1909 (the Study Workspace opens on them in Chinese, French and Spanish).
-mkdir -p data/raw/cmn-cu89s data/raw/fraLSG data/raw/spaRV1909
+# The public domain Chinese Union Version, Louis Segond 1910 and Reina-Valera 1909 (the Study Workspace opens on the French one).
+mkdir -p data/raw/cmn-cu89s data/raw/fraLSG data/raw/spaRV1909 data/raw/cmncbs data/raw/spapddpt
+# and the modern texts it opens on in Chinese and Spanish: Open Chinese Contemporary Bible (CC BY-SA 4.0), Palabra de Dios para ti (CC BY 4.0)
+for t in cmncbs spapddpt; do curl -sSL -o data/raw/$t/${t}_usfm.zip https://ebible.org/Scriptures/${t}_usfm.zip && unzip -o -q data/raw/$t/${t}_usfm.zip -d data/raw/$t/usfm; done
 curl -sSL -o data/raw/spaRV1909/spaRV1909_usfm.zip https://ebible.org/Scriptures/spaRV1909_usfm.zip && unzip -o -q data/raw/spaRV1909/spaRV1909_usfm.zip -d data/raw/spaRV1909/usfm
 curl -sSL -o data/raw/cmn-cu89s/cmn-cu89s_usfm.zip https://ebible.org/Scriptures/cmn-cu89s_usfm.zip && unzip -o -q data/raw/cmn-cu89s/cmn-cu89s_usfm.zip -d data/raw/cmn-cu89s/usfm
 curl -sSL -o data/raw/fraLSG/fraLSG_usfm.zip https://ebible.org/Scriptures/fraLSG_usfm.zip && unzip -o -q data/raw/fraLSG/fraLSG_usfm.zip -d data/raw/fraLSG/usfm
