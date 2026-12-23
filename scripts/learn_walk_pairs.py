@@ -68,6 +68,12 @@ with sync_playwright() as pw:
                 txt = p.inner_text('#lr-app')
                 if credits and not all(c in txt for c in credits):
                     missing.append(steps)
+                if credits and p.query_selector('.lr-pieces'):  # the verse in pieces: the learner's own Bible's words beside them
+                    kinds.add('pieces')
+                    n = p.locator('.lr-pieces .lr-piece > span[lang="%s"]' % f).count()
+                    check(n >= 2, '%s: %d pieces show the words of the learner\'s Bible' % (tag, n))
+                    check(p.evaluate('document.documentElement.scrollWidth <= innerWidth'), '%s: no sideways scroll on the pieces' % tag)
+                    p.screenshot(path=os.path.join(OUT, '%s-pieces.png' % tag), full_page=True)
                 if p.query_selector('#lr-pool'):
                     kinds.add('build')
                     if 'shot' not in kinds:

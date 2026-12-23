@@ -1221,7 +1221,7 @@ window.owsLearn.ready('./', function () {
     shuffle(words).forEach(function (it, i) { steps.push(question(it, i % 2 ? 'say' : 'meaning')); });
     steps.push(info({ html: function () {
       return '<h2 class="lr-q">' + T('pieces') + '</h2><p>' + T('mixPiecesD') + '</p>' + label + '<ul class="lr-pieces lr-verse">' + v.pieces.map(function (p) {
-        return '<li><button type="button" class="lr-piece" data-say="' + esc(p.text) + '"' + (vc.has() ? '' : ' disabled') + '>' + jp(p, 'md') + '</button></li>';
+        return '<li><button type="button" class="lr-piece" data-say="' + esc(p.text) + '"' + (vc.has() ? '' : ' disabled') + '>' + jp(p, 'md') + (p.meaning ? '<span lang="' + ML + '" dir="auto">' + esc(p.meaning) + '</span>' : '') + '</button></li>';
       }).join('') + '</ul>' + wholeEn(v);
     } }));
     var size = v.pieces.length > 7 ? Math.ceil(v.pieces.length / Math.ceil(v.pieces.length / 6)) : v.pieces.length, parts = [], i;

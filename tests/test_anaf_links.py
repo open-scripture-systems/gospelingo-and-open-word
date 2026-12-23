@@ -72,6 +72,14 @@ class AnafLinks(unittest.TestCase):
             got = {w[0]: w[2] for w in learn_pairs.word_for_word(one, {lang})[ref][lang]}
             self.assertEqual(got[strong], want, lang)
 
+    def test_the_pieces_screen_of_a_pair_shows_the_words(self):
+        """The verse in pieces draws each piece's words from the learner's own Bible, and nothing under a piece without one."""
+        app = open(os.path.join(ROOT, 'frontends', 'learn', 'index.html'), encoding='utf8').read()
+        body = app[app.index('function mixLesson'):]
+        step = body[body.index("T('mixPiecesD')"):body.index('var size')]
+        self.assertIn('(p.meaning ? ', step)
+        self.assertIn('esc(p.meaning)', step)
+
 
 if __name__ == '__main__':
     unittest.main()
