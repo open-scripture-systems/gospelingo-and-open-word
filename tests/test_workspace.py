@@ -620,6 +620,21 @@ class Page(unittest.TestCase):
         self.assertEqual(self.errors, [])
         page.close()
 
+    def test_the_reference_library_comes_with_the_first_reference(self):
+        """bible-passage-reference-parser is fetched when a reference is typed, not with the page, and only the languages it
+        needs. A range opens at its first verse; a chapter that is not there is said."""
+        page = self.open()
+        got = "() => performance.getEntriesByType('resource').map(e => e.name).filter(n => n.includes('bcv-parser')).map(n => n.split('bcv-parser/')[1])"
+        self.assertEqual(page.evaluate(got), [])
+        page.fill("#cmdBox", "John 3:16-18")
+        page.press("#cmdBox", "Enter")
+        page.wait_for_function("WS.state.book === 'Jhn' && WS.state.ch === 3 && WS.state.v === 16")
+        self.assertEqual(sorted(page.evaluate(got)), ["bcv_parser.js", "lang/en.js"])
+        page.fill("#cmdBox", "John 99")
+        page.press("#cmdBox", "Enter")
+        page.wait_for_function("document.querySelector('#status').textContent.includes('John 99')")
+        self.assertEqual(page.evaluate("[WS.state.book, WS.state.ch]"), ["Jhn", 3])
+
     def test_a_new_reader_starts_with_three_tiles(self):
         """Start here: one Japanese text, the Greek, Word Study. The older layouts are one choice away and are kept."""
         page = self.open(layout=None)
