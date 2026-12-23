@@ -82,13 +82,13 @@ frontends/workspace/vendor/bcv-parser is bible-passage-reference-parser 4.0.0 by
 https://github.com/openbibleinfo/Bible-Passage-Reference-Parser, MIT licence, copied unchanged with its licence. The Study Workspace reads the
 references people type with it.
 
-mts/numbers_names.py (the number and name checks of the MTS script role) is a Python port of checks in Aquilla,
+packages/numbers-names (the number and name checks of the MTS script role) is a Python port of checks in Aquilla,
 https://github.com/genesis-ai-dev/aquilla, Copyright (c) 2026 Frontier R&D, MIT licence, from commit
 07762a685ec32265a5863d7c7c2320cb545247a9: db/shared/bible-checks/greek-numbers.ts, number-match.ts,
 evaluate-pack-a.ts, evaluate-names.ts, name-match.ts and text-match.ts. The idea of counting negatives in
 mts/pipeline.py and of planting errors in mts/planted_errors.py is also Aquilla's. Its table of Greek numeral values is
 in its MIT code (greek-numbers.ts), not in its data pack; we key it by Strong's number. Nothing is copied from Aquilla's
-Bible data pack, which is under CC BY and CC BY-SA. The Japanese name forms in mts/keyterms/ja-names.json are names
+Bible data pack, which is under CC BY and CC BY-SA. The Japanese name forms in packages/numbers-names/src/numbers_names/ja-names.json are names
 as the Freedom Bible (eBible.org jpnm, public domain) writes them, each counted against STEPBible TAGNT (CC BY 4.0).
 
 ## Code licence
