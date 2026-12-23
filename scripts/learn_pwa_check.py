@@ -14,7 +14,7 @@ opens the app, then changes the built page and writes the worker again as a new 
 cache is gone, the new one is whole, and the new page is what comes back online and offline. It changes files in SITE_DIR.
 It prints what it saw and ends with PROBLEMS: n. No phone and no simulator is used: this is desktop Chromium only.
 """
-import json, os, sys
+import json, os, re, sys
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,7 +22,7 @@ from quiet_browser import launch, quiet
 
 BASE = sys.argv[1].rstrip('/')
 UPDATE = sys.argv[sys.argv.index('--update') + 1] if '--update' in sys.argv else None
-LANGS = [a for a in sys.argv[2:] if a in ('en', 'ja')] or ['en', 'ja']
+LANGS = [a for a in sys.argv[2:] if a in ('en', 'ja', 'es', 'zh', 'fr')] or ['en', 'ja']  # es, zh, fr when named
 problems = []
 ORDER_JS = '''() => {
   const D = JSON.parse(document.getElementById('lr-data').textContent);
@@ -81,7 +81,7 @@ def run(lang):
         print(tag, '2 caches after both pages were opened online:', json.dumps(kept, ensure_ascii=False), flush=True)
         for name, keys in kept.items():
             for k in keys:
-                if '/learn/' not in k and not k.endswith('/i18n/ja.json'): note(tag, 'the cache %s holds %s' % (name, k))
+                if '/learn/' not in k and not re.search(r'/i18n/[a-z-]+\.json$', k): note(tag, 'the cache %s holds %s' % (name, k))  # the site's strings of the language shown may be kept
         other = ctx.new_page()
         other.goto(BASE + '/'); other.wait_for_timeout(800)
         ctl = other.evaluate('() => navigator.serviceWorker.controller ? navigator.serviceWorker.controller.scriptURL : null')
@@ -117,11 +117,14 @@ def run(lang):
               page.evaluate("() => { const b = document.querySelector('.owslang-btn[aria-pressed=true]'); return b && b.textContent; }"), page.evaluate('() => document.fonts.status')), flush=True)
         print(tag, '3 offline header in the chosen language:', page.evaluate("() => { const a = document.querySelector('.a2home, .a2bar a'); return a && a.textContent.trim(); }"), '| feedback button:', page.evaluate("() => { const f = document.querySelector('.owsfb-btn'); return f && f.textContent; }"),
               '| romaji helper:', page.evaluate("() => !!(window.wanakana && window.gjPronounce && window.gjPronounce('かみ'))"), '| mark image loaded:', page.evaluate("() => { const i = document.querySelector('.lr-title img'); return !!i && i.naturalWidth > 0; }"), flush=True)
-        for k in range(4): page.click('#lr-next'); page.wait_for_timeout(120)
+        for k in range(8):  # the choices of the first setup: four or five, by the course
+            if not page.query_selector('#lr-next'): break
+            page.click('#lr-next'); page.wait_for_timeout(120)
         steps = lesson(page, tag)
         done = page.evaluate("() => (JSON.parse(localStorage.getItem('ows-learn')) || {}).done || {}")
-        print(tag, '3 offline Reading lesson 1: %d steps, saved as done: %s' % (steps, bool(done.get('read-Gen.1.1'))), flush=True)
-        if not done.get('read-Gen.1.1'): note(tag, 'Reading lesson 1 could not be finished offline')
+        first = done.get('read-Gen.1.1') if lang in ('en', 'ja') else any(k.startswith('read-') for k in done)  # a first visit in another language starts on the course of that language
+        print(tag, '3 offline Reading lesson 1: %d steps, saved as done: %s' % (steps, bool(first)), flush=True)
+        if not first: note(tag, 'Reading lesson 1 could not be finished offline')
         page.goto(BASE + '/learn/check/' + q + '&item=phrase%3Akonnichiwa')
         try: page.wait_for_selector('.lc-item[open]', timeout=15000); print(tag, '3 offline /learn/check/: loads, %d items' % page.locator('.lc-item').count(), flush=True)
         except Exception: note(tag, '/learn/check/ did not load offline')

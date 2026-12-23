@@ -1,0 +1,271 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Screen Guide</title>
+<style>
+/* Layout: the Screen Guide, a tool for a phone held beside the TV (2026-12-14). One reading column: what the guide is, the
+   line that says whose it is not, three selects (series, season, episode), then one card per scene. Every part comes from
+   design/ (ows-select, ows-cards, ows-label, ows-more, ows-note); the rules below only place them.
+   The scene data is fetched from ./data/ (one file per series and season, built by scripts/export_screen_guide.py).
+   The words of the frame are English here and come from frontends/i18n/<code>.json in every other language; a scene's
+   own text is taken in the page's language when the data has it (description_ja) and in English otherwise. */
+* { box-sizing: border-box; }
+h1 { margin: 0; }
+.sg-pick label { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); min-width: 0; max-width: 100%; font: 650 var(--fs-sm)/1.3 var(--font-ui), var(--ja-sans); color: var(--ink-2); }
+.sg-list { margin: var(--sp-2) 0 0; padding-left: 1.3em; max-width: var(--measure); display: grid; gap: var(--sp-2); }
+.sg-keys { list-style: none; padding-left: 0; }
+.ows-card > p, .ows-card > ul, .ows-card > details { margin: var(--sp-2) 0 0; overflow-wrap: anywhere; }
+.ows-card > :first-child { margin-top: 0; }
+.ows-card a { overflow-wrap: anywhere; }
+</style>
+
+<body class="ows-page">
+<div class="wrap">
+  <h1>Screen Guide</h1>
+  <p class="ows-lede">Series about Jesus and the apostles mix what the Bible says with what the makers imagined. This guide goes through The Chosen and Testament scene by scene and says which is which, with the Bible passage for each scene.</p>
+  <p>Use it on your phone while you watch. It is built from published reviews, plot summaries and scripture indexes, not from the episodes themselves, so if the screen differs from this guide, the screen is right.</p>
+  <div class="ows-note" id="unaffiliated"><p>This guide is not affiliated with, endorsed by or sponsored by The Chosen, 5&amp;2 Studios, the Come and See Foundation, Angel Studios, Roarlight, or anyone else who makes or distributes the series named here. The series names are used only to say which series a scene belongs to.</p></div>
+
+  <div class="ows-row sg-pick">
+    <label>Series <select class="ows-select" id="work"></select></label>
+    <label>Season <select class="ows-select" id="season"></select></label>
+    <label>Episode <select class="ows-select" id="ep"></select></label>
+  </div>
+  <div id="maker">
+    <p class="ows-note-small" data-work="the-chosen" hidden><span>Made by:</span> <span>5&amp;2 Studios (Dallas Jenkins); earlier seasons with VidAngel and Angel Studios</span></p>
+    <p class="ows-note-small" data-work="testament" hidden><span>Made by:</span> <span>Roarlight (Paul Syrstad, creator and director); distributed by Angel Studios</span></p>
+  </div>
+
+  <details class="ows-more">
+    <summary>What the labels mean</summary>
+    <ul class="sg-list sg-keys">
+      <li><span class="ows-label ows-label-scripture">From the Bible</span> Shows a Bible passage.</li>
+      <li><span class="ows-label ows-label-scripture">From the Bible, new setting</span> A Bible event moved to another time, language or place.</li>
+      <li><span class="ows-label">Supported by history</span> Not in the Bible, but supported by sources of the time or by research.</li>
+      <li><span class="ows-label ows-label-added">Invented, fits the time</span> Invented, but fits the period and the way the Bible tells it.</li>
+      <li><span class="ows-label ows-label-added">Invented</span> Added by the makers; not in the Bible or in sources of the time.</li>
+      <li><span class="ows-label ows-label-conflict">Differs from the Bible or history</span> Goes against what the Bible says or what historians hold.</li>
+    </ul>
+    <p>An invented scene is not a mistake. It is where the makers imagined what the Bible does not say.</p>
+  </details>
+
+  <section id="episode"><p class="ows-muted" id="loading">Loading the scenes.</p></section>
+  <div id="seasonnote"></div>
+  <div id="about">
+    <h2>How this guide was made</h2>
+    <div data-work="the-chosen" hidden>
+      <p>Scenes follow the plot summaries on English Wikipedia, compared with the episode reviews of film critic Peter T. Chattaway, who watched each episode. A scene his review confirms is marked "Confirmed by a review".</p>
+      <p>Which Bible passage a scene shows comes first from Chattaway's scripture index, compared with the text. The order of events is compared with A. T. Robertson's harmony of the Gospels (1922). "Jesus's words" lists the Gospel sayings for the scene.</p>
+    </div>
+    <div data-work="testament" hidden>
+      <p>Testament (made by Roarlight, distributed by Angel Studios, 2025, Season 1, eight episodes) sets the Book of Acts in Salem, an invented city that looks like modern Britain. The modern clothes and streets are the makers' deliberate choice. Here "faithful" means faithful to the events and teaching that Acts records. Scene order and Bible passages come from published reviews (Bible Films Blog by Matt Page, The Bible Artist by Kevin Keating), the Christianity Today review and the distributor's own episode summaries. The labels and the points to look for were added by this guide.</p>
+    </div>
+    <p>"Confidence" is how sure the label is. Bible references open this site's Reader (Berean Standard Bible, public domain).</p>
+    <p>The scene descriptions are written in our own words. This page has no dialogue transcripts, images or video from the series. Jesus's words from the Gospels are given in the Berean Standard Bible (public domain), not in the words the series uses. A line Jesus says that the Gospels do not have is summarized in a few words, with the review that reports it in its sources.</p>
+    <p>If what you see on screen differs from this guide, please tell us with the Feedback button.</p>
+    <h2>Sources and thanks</h2>
+    <ul class="sg-list" id="credits"></ul>
+    <p>Each scene's own historical sources (Josephus, the Mishnah, excavation reports and others) are listed under "Sources" on the scene.</p>
+  </div>
+  <noscript><p>This guide needs JavaScript turned on. このガイドには JavaScript が必要です。</p></noscript>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement, HOME = '../';
+  /* The page's language, read from the class the language script sets (design/README.md, Languages). A field of the data
+     is taken in that language when the data has it (description_ja), in English otherwise. */
+  var code = (/(?:^| )ows-lang-([a-z-]+)/.exec(root.className) || [])[1] || 'en';
+  function pick(o, k) { return (o && ((code !== 'en' && o[k + '_' + code]) || o[k])) || ''; }
+  /* The six labels: the word, and the design system's label it is drawn as (Scripture, Added, Conflicts, or plain) */
+  var LABELS = {
+    scripture: ['From the Bible', 'ows-label-scripture'], transposed: ['From the Bible, new setting', 'ows-label-scripture'],
+    historical: ['Supported by history', ''], plausible: ['Invented, fits the time', 'ows-label-added'],
+    invented: ['Invented', 'ows-label-added'], conflicts: ['Differs from the Bible or history', 'ows-label-conflict']
+  };
+  var CLOSE = { close: 'Close to the text', paraphrase: 'A paraphrase of the text', loose: 'Loosely told' };
+  var CONF = { high: 'Confidence: high', medium: 'Confidence: medium', low: 'Confidence: low' };
+  var KIND = { verbatim: 'As written', paraphrase: 'Paraphrased', merged: 'Combined', invented: 'Added line' };
+  var BOOK = {  /* STEPBible code -> the English book name the strings files know */
+    Gen: 'Genesis', Lev: 'Leviticus', Num: 'Numbers', Deu: 'Deuteronomy', Rut: 'Ruth', '1Sa': '1 Samuel', '2Sa': '2 Samuel',
+    '1Ch': '1 Chronicles', Psa: 'Psalms', Isa: 'Isaiah', Ezk: 'Ezekiel', Dan: 'Daniel', Hos: 'Hosea', Zec: 'Zechariah',
+    Mat: 'Matthew', Mrk: 'Mark', Luk: 'Luke', Jhn: 'John', Act: 'Acts', '1Co': '1 Corinthians', '2Co': '2 Corinthians', Gal: 'Galatians'
+  };
+  /* Where a reference opens: this site's Reader (Berean Standard Bible), or an open Bible in the page's language when
+     the data quotes one (Japanese: the Freedom Bible on eBible.org, public domain) */
+  var BIBLE = {
+    ja: function (m) { var b = m[1].toUpperCase(), ch = b === 'PSA' ? ('00' + m[2]).slice(-3) : ('0' + m[2]).slice(-2); return 'https://ebible.org/jpnm/' + b + ch + '.htm#V' + m[3]; }
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function ext(a) { a.target = '_blank'; a.rel = 'noopener'; return a; }
+  function refLink(r) {
+    var m = r && r.match(/^(\w+)\.(\d+)\.(\d+)(?:-(?:(\d+)\.)?(\d+))?$/);
+    if (!m || !BOOK[m[1]]) return el('span', null, r || '');
+    var a = el('a', null, BOOK[m[1]] + ' ' + m[2] + ':' + m[3] + (m[5] ? '-' + (m[4] ? m[4] + ':' : '') + m[5] : ''));
+    if (BIBLE[code]) { a.href = BIBLE[code](m); ext(a); }
+    else a.href = HOME + 'reader/#' + m[1] + '.' + m[2] + '.' + m[3];
+    return a;
+  }
+  function more(summary, count) {
+    var d = el('details', 'ows-more'), s = el('summary');
+    s.appendChild(document.createTextNode(summary));
+    if (count != null) s.appendChild(el('span', 'ows-count', String(count)));
+    d.appendChild(s); return d;
+  }
+  function label(l) { return el('span', 'ows-label' + (LABELS[l][1] ? ' ' + LABELS[l][1] : ''), LABELS[l][0]); }
+
+  var IDX, cur = { w: 0, season: 1, episode: -1 }, cache = {}, token = 0;
+  function work() { return IDX.works[cur.w]; }
+  function seasonInfo() { return work().seasons.filter(function (s) { return s.season === cur.season; })[0]; }
+  function parseHash() {
+    var m = (location.hash || '').match(/^#([a-z0-9-]+)-s(\d+)(?:e(\d+))?$/);
+    if (!m) return false;
+    for (var i = 0; i < IDX.works.length; i++) if (IDX.works[i].id === m[1]) { cur.w = i; cur.season = +m[2]; cur.episode = m[3] != null ? +m[3] : -1; return true; }
+    return false;
+  }
+  function setHash() { try { history.replaceState(null, '', '#' + work().id + '-s' + cur.season + 'e' + cur.episode); } catch (e) {} }
+  function load(file) {
+    if (cache[file]) return Promise.resolve(cache[file]);
+    return fetch('./data/' + file).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { cache[file] = d; return d; });
+  }
+
+  function renderPickers() {
+    var w = work(), ws = $('work'), ss = $('season'), es = $('ep'), have = {};
+    ws.innerHTML = '';
+    IDX.works.forEach(function (x, i) { var o = el('option', null, x.title); o.value = i; ws.appendChild(o); });
+    ws.value = cur.w;
+    w.seasons.forEach(function (s) { have[s.season] = s; });
+    if (!have[cur.season]) cur.season = w.seasons[0].season;
+    ss.innerHTML = '';
+    w.seasons.forEach(function (s) { var o = el('option', null, String(s.season)); o.value = s.season; ss.appendChild(o); });
+    ss.value = cur.season;
+    var s = seasonInfo();
+    if (!s.episodes.some(function (e) { return e.episode === cur.episode; })) cur.episode = (s.episodes.filter(function (e) { return e.episode > 0; })[0] || s.episodes[0]).episode;
+    es.innerHTML = '';
+    s.episodes.forEach(function (e) {
+      var o = el('option', null, e.episode === 0 ? pick(e, 'title') : e.episode + '. ' + pick(e, 'title')); o.value = e.episode; es.appendChild(o);
+    });
+    es.value = cur.episode;
+  }
+  function lookFor(es) {
+    var items = [];
+    es.forEach(function (s) {
+      if (s.check) items.push([s.order, document.createTextNode(pick(s, 'description'))]);
+      (s.jesus || []).forEach(function (j) {
+        if (j.kind === 'unknown' && j.ref) { var sp = el('span'); sp.appendChild(el('span', null, 'How Jesus\'s words are spoken here:')); sp.appendChild(document.createTextNode(' ')); sp.appendChild(refLink(j.ref)); items.push([s.order, sp]); }
+      });
+    });
+    if (!items.length) return null;
+    var d = more('What to look for while you watch', items.length), ul = el('ul', 'sg-list');
+    items.forEach(function (t) { var li = el('li'); li.appendChild(el('span', null, 'Scene ' + t[0])); li.appendChild(document.createTextNode(': ')); li.appendChild(t[1]); ul.appendChild(li); });
+    d.appendChild(ul);
+    return d;
+  }
+  function scene(s) {
+    var li = el('li', 'ows-card'), top = el('p'), facts = [];
+    top.appendChild(label(s.label)); top.appendChild(document.createTextNode(' '));
+    facts.push('Scene ' + s.order);
+    var ts = s.timestamp ? String(s.timestamp).replace(/ \(.*\)$/, '') : '';
+    if (ts) facts.push(ts);
+    if (s.closeness && CLOSE[s.closeness]) facts.push(CLOSE[s.closeness]);
+    if (s.arranged) facts.push('Order or place changed');
+    if (CONF[s.confidence]) facts.push(CONF[s.confidence]);
+    if (s.confirmed && !s.check) facts.push('Confirmed by a review');
+    var fl = el('span', 'ows-note-small');
+    facts.forEach(function (f, i) { if (i) fl.appendChild(document.createTextNode(' · ')); fl.appendChild(el('span', null, f)); });
+    top.appendChild(fl); li.appendChild(top);
+    if (s.title && code === 'en') li.appendChild(el('p')).appendChild(el('b', null, s.title));
+    li.appendChild(el('p', null, pick(s, 'description')));
+    if (s.refs) {
+      var rf = el('p');
+      s.refs.forEach(function (r, i) { if (i) rf.appendChild(document.createTextNode(' · ')); rf.appendChild(refLink(r)); });
+      li.appendChild(rf);
+    }
+    var note = pick(s, 'note');
+    if (note) li.appendChild(el('p', 'ows-muted', note));
+    var c = s.chrono;
+    if (c) {
+      var p = el('p', 'ows-note-small'); p.appendChild(el('span', null, 'Section ' + c.harmony_section + ' of Robertson\'s harmony of the Gospels'));
+      if (c.flashback) { p.appendChild(document.createTextNode(' · ')); p.appendChild(el('span', null, 'Told as a flashback')); }
+      if (c.out_of_order) { p.appendChild(document.createTextNode(' · ')); p.appendChild(el('span', null, 'The series tells it in a different order.')); }
+      li.appendChild(p);
+    }
+    if (s.jesus) {
+      li.appendChild(el('p', 'ows-note-small', 'Jesus\'s words (Gospel text: Berean Standard Bible)'));
+      var ul = el('ul', 'sg-list');
+      s.jesus.forEach(function (j) {
+        var it = el('li');
+        if (KIND[j.kind]) { it.appendChild(el('span', 'ows-label' + (j.kind === 'invented' ? ' ows-label-added' : ''), KIND[j.kind])); it.appendChild(document.createTextNode(' ')); }
+        it.appendChild(el('span', null, pick(j, 'saying')));
+        if (j.ref) { it.appendChild(document.createTextNode(' ')); it.appendChild(refLink(j.ref)); }
+        ul.appendChild(it);
+      });
+      li.appendChild(ul);
+    }
+    if (s.sources && s.sources.length) {
+      var d = more('Sources', s.sources.length), su = el('ul', 'sg-list');
+      s.sources.forEach(function (x) { var it = el('li'), a = ext(el('a', null, x.note)); a.href = x.url; a.lang = 'en'; a.setAttribute('translate', 'no'); it.appendChild(a); su.appendChild(it); });
+      d.appendChild(su); li.appendChild(d);
+    }
+    return li;
+  }
+
+  function renderEpisode() {
+    var s = seasonInfo(), mine = ++token, sec = $('episode');
+    setHash();
+    load(s.file).then(function (data) {
+      if (mine !== token) return;
+      var ep = data.episodes.filter(function (e) { return e.episode === cur.episode; })[0];
+      sec.innerHTML = '';
+      if (!ep) { sec.appendChild(el('p', 'ows-muted', 'This episode is not ready yet.')); return; }
+      var es = ep.scenes.slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+      var whole = ep.episode === 0;
+      sec.appendChild(el('h2', null, pick(ep, 'title')));
+      var sub = el('p', 'ows-muted');
+      sub.appendChild(el('span', null, whole ? 'Not one episode: what is true across the season.' : 'Season ' + cur.season + ', episode ' + ep.episode));
+      if (!whole && ep.year) sub.appendChild(document.createTextNode(' · ' + ep.year));
+      if (!whole && code !== 'en' && pick(ep, 'title') !== ep.title) { sub.appendChild(document.createTextNode(' · ')); var en = el('span', null, ep.title); en.lang = 'en'; en.setAttribute('translate', 'no'); sub.appendChild(en); }
+      sec.appendChild(sub);
+      var counts = el('ul', 'ows-chips'); counts.setAttribute('aria-label', 'Scenes by label');
+      IDX.labels.forEach(function (l) {
+        var n = es.filter(function (x) { return x.label === l; }).length;
+        if (!n) return;
+        var ci = el('li'); ci.appendChild(label(l)); ci.appendChild(document.createTextNode(' ' + n)); counts.appendChild(ci);
+      });
+      sec.appendChild(counts);
+      if (s.confirmed) sec.appendChild(el('p', 'ows-note-small', s.confirmed + ' of ' + s.scenes + ' scenes of this season match a review by a critic who watched the episode.'));
+      var lf = lookFor(es); if (lf) sec.appendChild(lf);
+      var list = el('ol', 'ows-cards'); list.setAttribute('aria-label', 'Scenes');
+      es.forEach(function (x) { list.appendChild(scene(x)); });
+      sec.appendChild(list);
+      renderSeasonNote(data);
+    }).catch(function () {
+      if (mine !== token) return;
+      sec.innerHTML = ''; var p = el('p', 'ows-muted'); p.appendChild(el('span', null, 'The scenes could not be loaded.')); p.appendChild(document.createTextNode(' '));
+      var a = el('a', null, 'Reload the page'); a.href = ''; p.appendChild(a); sec.appendChild(p);
+    });
+  }
+  function renderSeasonNote(data) {
+    var box = $('seasonnote'); box.innerHTML = '';
+    var n = data.season_note; if (!n) return;
+    var d = more('Jesus in this season: how close to the Gospels');
+    d.appendChild(el('h3', null, 'Where it follows the Gospels')); d.appendChild(el('p', null, code !== 'en' && n['follows_' + code] ? n['follows_' + code] : n.follows_en.replace(/^Where it follows the Gospels[^:]*: /, '')));
+    d.appendChild(el('h3', null, 'What it adds')); d.appendChild(el('p', null, code !== 'en' && n['adds_' + code] ? n['adds_' + code] : n.adds_en.replace(/^(?:What|Where) it adds: /, '')));
+    box.appendChild(d);
+  }
+  function renderAbout() {  /* the paragraphs are in the page; here only the series shown and its list of sources */
+    var w = work(), ul = $('credits'); ul.innerHTML = '';
+    [].forEach.call(document.querySelectorAll('#about [data-work], #maker [data-work]'), function (d) { d.hidden = d.getAttribute('data-work') !== w.id; });
+    w.credits.forEach(function (c) { var li = el('li'), a = ext(el('a', null, c.what)); a.href = c.url; a.lang = 'en'; a.setAttribute('translate', 'no'); li.appendChild(a); ul.appendChild(li); });
+  }
+
+  function show() { renderPickers(); renderAbout(); renderEpisode(); }
+  $('work').addEventListener('change', function () { cur.w = +$('work').value; cur.season = work().seasons[0].season; cur.episode = -1; show(); });
+  $('season').addEventListener('change', function () { cur.season = +$('season').value; cur.episode = -1; show(); });
+  $('ep').addEventListener('change', function () { cur.episode = +$('ep').value; renderEpisode(); });
+  addEventListener('hashchange', function () { if (parseHash()) show(); });
+  fetch('./data/index.json').then(function (r) { return r.json(); }).then(function (d) {
+    IDX = d; parseHash(); show();
+  }).catch(function () { $('loading').textContent = 'The guide could not be loaded. Reload the page, or try a newer browser.'; });
+})();
+</script>

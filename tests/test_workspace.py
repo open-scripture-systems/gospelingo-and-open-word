@@ -36,6 +36,13 @@ def rail_open(page, panel):
     page.click('#rail [data-open="%s"]' % panel)
 
 
+def pick_lang(page, code):
+    """Choose an interface language. The switch was three buttons in a row (#langSeg); with Spanish, Chinese and French
+    added, six no longer fit at 320px, so it is the site's globe menu now: open it, then press the language."""
+    page.click('#langBtn')
+    page.click('#langSeg [data-lang="%s"]' % code)
+
+
 # The tests below were written on the "Japanese and English" layout (two Japanese texts, the Greek, the BSB, Word Study).
 # A new reader now starts on the simpler "Start here" layout, so the tests name the layout they are about.
 CLASSIC = "try { if (!localStorage.getItem('ws.layoutName')) localStorage.setItem('ws.layoutName', '\"nichiei\"'); } catch (e) {}"
@@ -139,7 +146,7 @@ class DataLayer(unittest.TestCase):
         self.assertEqual(self.manifest["books"]["Rom"]["verses"]["14"], 26)
 
     def test_five_versions_for_the_parallel_panel(self):
-        self.assertEqual(list(self.manifest["texts"]), ["grc", "kougo", "bungo", "bsb", "web", "kjv", "denmo", "jpnm", "urd", "hbo"])
+        self.assertEqual(list(self.manifest["texts"]), ["grc", "kougo", "bungo", "bsb", "web", "kjv", "denmo", "jpnm", "cmn", "fra", "urd", "hbo"])
         # the Urdu Bible (CC BY-SA 4.0): its own folder, right to left, its notice in the sources, joined verses labelled
         urd = self.manifest["texts"]["urd"]
         self.assertEqual((urd["lang"], urd.get("dir")), ("ur", "rtl"))
@@ -463,7 +470,11 @@ class Page(unittest.TestCase):
         page.wait_for_function("w => { const h = document.querySelector('.ws h2'); return h && h.textContent.normalize('NFC') === w; }",
                                arg=nfc(want))
 
-    def test_phone_width_is_tabs_in_two_tiles(self):
+    def test_phone_width_is_tabs_in_one_tile(self):
+        """Under 768px every panel is a tab of one tile (2026-12-16); from 768 to 900px the texts and the study tile stack."""
+        page = self.open(800, wait=".vs")
+        self.assertEqual(page.evaluate("document.querySelectorAll('.dv-groupview').length"), 2)
+        page.close()
         for width in (320, 414):
             page = self.open(width, wait=".vs")
             box = page.evaluate("""() => ({
@@ -476,7 +487,7 @@ class Page(unittest.TestCase):
             self.assertTrue(box["rail"])                # the rail is a closed drawer
             self.assertLess(box["top"], 160)
             self.assertGreater(box["cmd"], 140)          # the box shares the second row with the chapter arrows since 2026-11-29
-            self.assertEqual(box["tiles"], [width, width])
+            self.assertEqual(box["tiles"], [width])
             page.click("#railToggle")
             rail_open(page, "greek")     # opens the panel and closes the drawer
             page.wait_for_selector(".il .iw")
@@ -484,22 +495,30 @@ class Page(unittest.TestCase):
             self.assertEqual(self.errors, [])
             page.close()
 
-    def test_phone_word_study_hint_opens_the_greek_tab(self):
-        """On a phone the Start here layout opens on a Japanese text with the Greek interlinear behind it in the same
-        tile, so the Word Study hint names that tab and has a button that brings it to the front."""
-        page = self.open(375, wait=".vs", layout=None)
-        page.wait_for_selector(".ws [data-open-alt=greek]")
-        self.assertFalse(page.is_visible(".il .iw"))          # no Greek word on screen yet
-        self.assertEqual(page.text_content(".ws p"), page.evaluate("WS.t('pickWordPhone')"))
-        page.click(".ws [data-open-alt=greek]")
-        page.wait_for_selector(".il .iw", state="visible")   # the Greek tab is in front and the Word Study tile stays
-        self.assertTrue(page.is_visible(".ws"))
+    def test_opens_with_a_word_chosen_and_a_phone_word_card_is_a_sheet(self):
+        """The workspace opens with the Word of John 1:1 already chosen, so Word Study is never an empty tile. On a
+        phone a tapped Greek word keeps the text in front and its card is a sheet across the bottom; the card's
+        Word Study button brings that tab forward."""
+        page = self.open(1440, wait=".vs", layout=None)
+        page.wait_for_function("WS.state.strong === 'G3056'")
+        page.wait_for_function("/λόγος/.test((document.querySelector('.ws') || {}).textContent || '')")
+        self.assertEqual(page.locator(".ws [data-open-alt=greek]").count(), 0)
         self.assertEqual(self.errors, [])
         page.close()
-        page = self.open(1440, wait=".vs", layout=None)       # side by side the Greek is on screen: the plain hint, no button
-        page.wait_for_selector(".ws p")
-        self.assertEqual(page.text_content(".ws p"), page.evaluate("WS.t('pickWord')"))
-        self.assertEqual(page.locator(".ws [data-open-alt=greek]").count(), 0)
+        page = self.open(375, wait=".vs", layout=None)
+        page.wait_for_function("WS.state.strong === 'G3056'")
+        self.assertEqual(page.evaluate("document.querySelectorAll('.dv-groupview').length"), 1)
+        self.assertFalse(page.is_visible(".il .iw"))          # the Japanese text is in front, the Greek is a tab behind it
+        page.click('.dv-tab[data-tab-panel-id="greek"]')
+        page.wait_for_selector(".il .iw", state="visible")
+        page.locator(".il .iw[data-s]").nth(9).click()
+        page.wait_for_selector(".wmenu.wm-sheet")
+        box = page.evaluate("(r => [r.left, r.right, Math.round(r.bottom), r.height])(document.querySelector('.wmenu').getBoundingClientRect())")
+        self.assertEqual(box[:3], [0, 375, page.viewport_size["height"]])
+        self.assertLessEqual(box[3], page.viewport_size["height"] / 2)
+        self.assertTrue(page.is_visible(".il .iw"))           # the text stays in front
+        page.click(".wmenu [data-m=study]")
+        page.wait_for_selector(".ws", state="visible")
         self.assertEqual(self.errors, [])
         page.close()
 
@@ -567,7 +586,8 @@ class Page(unittest.TestCase):
         page.wait_for_selector('.t-ja[data-verse="16"] rt', state="attached")  # the readings are in the page, hidden at first
         # grammar terms in Japanese
         page.click('.iw[data-g="3:16"]')
-        page.wait_for_selector(".ws .rend, .ws .draft, .ws h2")
+        page.wait_for_function("WS.state.word === '3:16' || /3:16/.test(WS.state.word || '')")
+        page.wait_for_function("/動詞|名詞|接続詞|副詞|冠詞|代名詞|前置詞|小辞|形容詞/.test((document.querySelector('.ws') || {}).innerText || '')")
         self.assertRegex(page.inner_text(".ws"), "動詞|名詞|接続詞|副詞|冠詞|代名詞|前置詞|小辞|形容詞")
         # furigana starts off (2026-12-07: the 口語訳 readings are not yet checked against the printed edition), then on and off
         self.assertEqual(page.evaluate("getComputedStyle(document.querySelector('.t-ja rt')).display"), "none")
@@ -607,7 +627,11 @@ class Page(unittest.TestCase):
         self.assertEqual(page.input_value("#layoutPick"), "start")
         self.assertEqual(page.eval_on_selector_all(".dv-tab", "ns => ns.map(n => n.dataset.tabPanelId)"), [ja, "greek", "word"])
         self.assertEqual(page.eval_on_selector_all("#layoutPick option", "ns => ns.map(n => n.value)"), ["start", "nichiei", "passage", "word", "guided"])
-        self.assertEqual(page.locator(".top button, .top select, .top input").count(), 9)
+        # 7 controls in view (it was 9): the language switch is now one globe button, not three buttons in a row, and
+        # its six choices (Japanese, English, both, Spanish, Chinese, French) stay in a closed menu until it is pressed
+        self.assertEqual(page.locator(".top button:visible, .top select:visible, .top input:visible").count(), 7)
+        self.assertEqual(page.locator("#langMenu button").count(), 6)
+        self.assertFalse(page.is_visible("#langMenu"))
         self.assertEqual(page.locator(".tab .tabset:visible").count(), 0)   # no link set letter until a tile leaves set A
         page.select_option("#layoutPick", "nichiei")                       # the layout a returning reader may have
         page.wait_for_selector('.dv-tab[data-tab-panel-id="bsb"]')
@@ -736,7 +760,7 @@ class Page(unittest.TestCase):
 
     def test_parallel_marks_differences(self):
         page = self.open()
-        page.click('#langSeg [data-lang="both"]')               # Japanese alone compares the Japanese versions and the Greek
+        pick_lang(page, "both")               # Japanese alone compares the Japanese versions and the Greek
         page.evaluate("WS.go('Jhn', 3, 16)")
         rail_open(page, "parallel")
         page.wait_for_selector('.par .t-en[data-verse="16"] mark.df')
@@ -772,7 +796,7 @@ class Page(unittest.TestCase):
 
     def test_lexicon_and_commentary_follow_the_study(self):
         page = self.open()
-        page.click('#langSeg [data-lang="both"]')
+        pick_lang(page, "both")
         page.select_option("#layoutPick", "word")                # Word study: Bible, Word Study, lexicon
         page.wait_for_selector(".lexi")
         page.click('.iw[data-g="1:5"]')
@@ -943,7 +967,7 @@ class Page(unittest.TestCase):
         # layouts and language
         page.select_option("#layoutPick", "word")
         page.wait_for_selector(".lexi")
-        page.click('#langSeg [data-lang="en"]')
+        pick_lang(page, "en")
         self.assertIn("Word Study", page.inner_text("#rail"))
         # reload: flag is off again, layout and place are remembered
         page.reload()

@@ -6,7 +6,7 @@
    motion; nothing loops, nothing plays by itself, nothing bounces; nothing is hidden until a script shows it (a section
    that has not risen yet is fully visible), so a page without scripts, a screenshot and a screen reader see everything;
    only transform and opacity move, so nothing shifts the layout. scripts/build_site.py puts this file inline on every
-   page (with the tokens) and in the Study Workspace; MOTION_JS in scripts/site_parts.py runs the reveals. */
+   page (with the tokens) and in the Study Workspace; design/kit.js (KIT_JS in scripts/site_parts.py) runs the reveals. */
 
 /* Page to page: the browser's own cross-document View Transitions (Chrome and Edge 126+, Safari 18.2+). A browser without
    them simply opens the next page, as before. The header bar keeps its place while the page under it changes. */
@@ -16,8 +16,26 @@
   .a2bar { view-transition-name: ows-bar; }
 }
 
-/* A section rises once as it comes into view (MOTION_JS adds .ows-rise-in; the first screen is never animated). */
+/* A section rises once as it comes into view (design/kit.js adds .ows-rise-in to data-ows-rise and the shared parts; the first screen is never animated). */
 .ows-rise-in { animation: ows-rise var(--motion-slow) ease both; }
+/* The larger parts of a band (a product with its picture, the verse to try) come a little further and slower. */
+.ows-product.ows-rise-in, .ows-cols > li.ows-rise-in { animation: ows-lift var(--motion-reveal) cubic-bezier(.2, .7, .2, 1) both; }
+/* The verse to try: its words arrive one after another, in the order they are read. */
+.ows-il.ows-rise-in { animation: none; }
+.ows-il.ows-rise-in .ows-il-w { animation: ows-lift var(--motion-reveal) cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i, 0) * 50ms); }
+
+/* The marker: the stroke behind a way on, a row's name or a place in the header grows from the left under a pointer
+   or the keyboard (design/components.css, .ows-go). Only the background's size moves. */
+.ows-go, a.ows-card b, .ows-index b, .ows-product h3 a, .a2links a { transition: background-size var(--motion-fast) ease; }
+
+/* The horizon of the home page (design/components.css, "Horizon"): the ring turns slowly, one turn in --motion-orbit
+   (four minutes), for as long as it is on screen. It moves for longer than five seconds, so it has a pause button
+   beside it (WCAG 2.2.2), it stops while it is off screen, and with less motion asked for it does not turn at all. */
+.ows-orbit-turn { animation: ows-turn var(--motion-orbit) linear infinite; will-change: transform; }
+.ows-orbit.is-paused .ows-orbit-turn, .ows-orbit.is-away .ows-orbit-turn { animation-play-state: paused; }
+/* Any loop of the interaction kit (data-ows-loop, design/kit.js) stops while its pause button is pressed or while it is off
+   screen. A page's own loop needs this pause button: motion longer than five seconds must be pausable (WCAG 2.2.2). */
+[data-ows-loop].is-paused, [data-ows-loop].is-paused *, [data-ows-loop].is-away, [data-ows-loop].is-away * { animation-play-state: paused !important; }
 
 /* Pressed: a control gives a little under the finger or the mouse, and comes back. */
 .ows-btn, .ows-choice, .ows-tile, .ows-step, .ows-card, .owslang-btn, .owsbig-btn {
@@ -30,11 +48,37 @@
 #lr-body, .ows-tile { animation: ows-rise var(--motion-fast) ease both; }
 .ows-choice.is-right { animation: ows-grow var(--motion-slow) ease; }
 .ows-choice.is-right .ows-choice-word, .ows-choice.is-wrong .ows-choice-word { animation: ows-rise var(--motion-fast) ease both; }
+/* The ring turns (2026-12-14, the group's owner: "animate the Open Scripture Systems wheel, make it turn", and the same
+   day: "make all the rings rotate on hover too ... all of them everywhere wherever they are"). The ring mark is a wheel
+   of the word "word" in six scripts, so it may turn. One class does it everywhere: .ows-ring on the element that wraps
+   the ring image (the header mark, the footer mark, the Study Workspace mark, the large marks on the home pages, the
+   marks of the two beta products). The ring makes one turn while a pointer is on it or while it is pressed, while a
+   link or a button that holds it is under a pointer or has keyboard focus, while the name beside it in the header
+   (.brandname, not a link on every page) or the title link of its card is under a pointer, while that title link has
+   keyboard focus, and while the ring itself has keyboard focus where it can take it; it turns back after. On a touch
+   screen a tap counts as a pointer on it and a press, so one tap turns it once. On the home page the large ring is the
+   horizon above (.ows-orbit-turn); .ows-ring-open stays for a page that wants one slow turn when it opens. A mark with a letter (the G of
+   Gospelingo, the O of Open Word) is two layers (.ows-ringmark in components.css): only the ring layer carries
+   .ows-ring, so the ring turns and the letter stays upright. One turn takes --motion-turn (4 s, under the five seconds
+   after which WCAG 2.2.2 asks for a pause control), it never loops, and only transform moves, so nothing shifts. */
+.ows-ring img { transition: transform var(--motion-turn) ease-in-out; }
+.ows-ring.ows-ring-open img { animation: ows-turn var(--motion-turn) ease-in-out 1; }
+.ows-ring:hover img, .ows-ring:active img, .ows-ring:focus-visible img,
+a:hover .ows-ring img, a:focus-visible .ows-ring img, button:hover .ows-ring img, button:focus-visible .ows-ring img,
+.brandname:hover .ows-ring img, .ows-card:has(h3 a:hover) .ows-ring img, .ows-card:has(h3 a:focus-visible) .ows-ring img { transform: rotate(360deg); }
+@keyframes ows-turn { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes ows-grow { 0%, 100% { transform: none; } 45% { transform: scale(1.03); } }
 @keyframes ows-rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes ows-lift { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
+  .ows-orbit-turn, .ows-product.ows-rise-in, .ows-cols > li.ows-rise-in, .ows-il.ows-rise-in .ows-il-w { animation: none; }
+  .ows-go, a.ows-card b, .ows-index b, .ows-product h3 a, .a2links a, .ows-shot img { transition: none; }
   .ows-rise-in, #lr-body, .ows-tile, .ows-choice.is-right, .ows-choice-word { animation: none; }
+  .ows-ring img, .ows-ring.ows-ring-open img { animation: none; transition: none; }
+  .ows-ring:hover img, .ows-ring:active img, .ows-ring:focus-visible img,
+  a:hover .ows-ring img, a:focus-visible .ows-ring img, button:hover .ows-ring img, button:focus-visible .ows-ring img,
+  .brandname:hover .ows-ring img, .ows-card:has(h3 a:hover) .ows-ring img, .ows-card:has(h3 a:focus-visible) .ows-ring img { transform: none; }
   .ows-btn:active, .ows-choice:active, .ows-tile:active, .ows-step:active, a.ows-card:active,
   .owslang-btn:active, .owsbig-btn:active { transform: none; }
 }

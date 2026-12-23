@@ -18,8 +18,9 @@ TOKENS = os.path.join(ROOT, 'design', 'tokens.css')
 BASELINE = os.path.join(ROOT, 'design', 'color-baseline.json')
 SOURCES = ['frontends/home/*.html', 'frontends/*/template.html', 'frontends/workspace/app.css', 'frontends/workspace/index.html',
            'design/*.html', 'design/*.css', 'scripts/site_parts.py', 'scripts/build_site.py', 'scripts/build_tract.py']
-# Built pages that carry no header by design: the /ja/ redirects, the relay page the review page posts through, and data.
-NO_HEADER = ('ja/', 'review-send/')
+# Built pages that carry no header by design: the redirects of each language (/ja/, /es/, /zh/, /fr/), the relay page
+# the review page posts through, and data.
+NO_HEADER = ('ja/', 'es/', 'zh/', 'fr/', 'review-send/')
 COLOR = re.compile(r'#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)')
 
 

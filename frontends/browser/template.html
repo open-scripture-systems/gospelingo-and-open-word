@@ -4,68 +4,100 @@
 <title>Verse Finder</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* Layout: a query bench. Conditions stack on top like index cards; results below as a book chart, the matched forms, then the verses. */
-:root {
-  --paper: #f3f5f7; --sheet: #ffffff; --ink: #1c2430; --ink-2: #4a5566; --rule: #d9dee5; --focus: #2f5fb3; --bar: #2f62ad;
-  --c1: #2f62ad; --c2: #c27a1f; --c3: #23897a; --c4: #a63f6f;
-  --greek: "Gentium Book Plus", "Gentium Plus", "Times New Roman", serif;
-  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --paper: #12161c; --sheet: #1a2028; --ink: #e6eaf0; --ink-2: #a4aebb; --rule: #2c3540; --focus: #8fb3ff; --bar: #6f9be0;
-  --c1: #6f9be0; --c2: #e0a24f; --c3: #4fc0ad; --c4: #dc77a6; color-scheme: dark; } }
-:root[data-theme="dark"] {
-  --paper: #12161c; --sheet: #1a2028; --ink: #e6eaf0; --ink-2: #a4aebb; --rule: #2c3540; --focus: #8fb3ff; --bar: #6f9be0;
-  --c1: #6f9be0; --c2: #e0a24f; --c3: #4fc0ad; --c4: #dc77a6; color-scheme: dark; }
+/* Layout (2026-12-15 redesign, to the bands of the home page): a query bench. The question is built on paper, one
+   condition a row with its own color; the answer comes on the deep band: how many verses, the books they are in as bars
+   you can press to keep one book, and the Greek forms that matched; then the verses, each with the words that met the
+   conditions. Colors, type, space and motion come only from design/ (tokens.css, components.css, motion.css): the
+   condition colors are the tokens --c1 to --c4 and the bars --signal on the deep band. */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--body); }
-.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 48px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-h1 { font: 700 28px/1.1 var(--greek); margin: 0; }
-h2 { font: 700 18px var(--greek); margin: 0 0 8px; }
-.lede { margin: 6px 0 0; color: var(--ink-2); max-width: 66ch; }
-.label { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-2); }
-.num { font: 12px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+body { background: var(--paper); color: var(--ink); font: var(--fs-base)/1.55 var(--body); }
+.wrap { max-width: var(--grid-max); margin: 0 auto; padding-block: var(--sp-7) var(--sp-8); padding-left: var(--gutter); padding-right: var(--gutter-r); }
+h1 { margin: 0; font: 600 var(--fs-h1)/1.05 var(--display); letter-spacing: var(--track-display); text-wrap: balance; }
+h2 { font: 600 var(--fs-h3)/1.25 var(--display); margin: 0 0 var(--sp-3); }
+html:lang(ja) :is(h1, h2), html.owsja :is(h1, h2) { font-family: var(--display), var(--ja-sans); letter-spacing: 0; line-height: 1.3; }
+.lede { margin: var(--sp-4) 0 0; color: var(--ink-2); max-width: 52ch; font-size: var(--fs-lede); line-height: 1.4; }
+.num { font: 500 var(--fs-sm) var(--font-ui); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gk { font-family: var(--greek); }
-.presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-.presets button, .add { font: inherit; font-size: 13px; color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
+.presets { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-6); }
+.presets button, .add { display: inline-flex; align-items: center; min-height: var(--tap); font: 500 var(--fs-sm) var(--font-ui); color: var(--ink); background: var(--sheet); border: 1px solid var(--field-line); border-radius: var(--r-pill); padding: 0 var(--sp-4); cursor: pointer; }
+.presets button:hover, .add:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.presets button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .add { border-style: dashed; background: transparent; }
-button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.conds { display: grid; gap: 10px; margin-top: 16px; }
-.cond { position: relative; display: grid; grid-template-columns: 6px minmax(0, 1fr) auto; gap: 12px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px 10px 0; overflow: visible; }
-.cond .stripe { background: var(--k); border-radius: 10px 0 0 10px; margin: -10px 0 -10px 0; }
-.cond .body { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
-.cond .what { position: relative; flex: 1 1 220px; min-width: 0; }
-.cond input { width: 100%; font: 15px var(--body); color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 9px; }
-.cond select { font: 13px var(--body); color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 5px 6px; }
-.cond .x { border: 0; background: none; color: var(--ink-2); font-size: 18px; cursor: pointer; align-self: start; }
-.pick { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--k) 15%, transparent); }
-.pick button { border: 0; background: none; color: var(--ink-2); cursor: pointer; padding: 0; min-width: 24px; min-height: 24px; }
-.drop { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); list-style: none; margin: 0; padding: 4px; background: var(--sheet);
-  border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.12); max-height: 280px; overflow: auto; }
-.drop li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 5px 7px; border-radius: 6px; cursor: pointer; }
-.drop li:hover, .drop li[aria-selected="true"] { background: color-mix(in srgb, var(--ink) 8%, transparent); }
-.summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-top: 22px; }
-.summary .big { font: 700 30px var(--greek); }
-.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 12px; }
+/* ---- The conditions ---- */
+.conds { display: grid; gap: var(--sp-3); margin-top: var(--sp-5); }
+.cond { position: relative; display: grid; grid-template-columns: 6px minmax(0, 1fr) auto; gap: var(--sp-3); background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-md); padding: var(--sp-3) var(--sp-2) var(--sp-3) 0; }
+.cond .stripe { background: var(--k); border-radius: var(--r-md) 0 0 var(--r-md); margin: calc(-1 * var(--sp-3)) 0; }
+.cond .body { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; min-width: 0; }
+.cond .label { font: 600 var(--fs-sm) var(--font-ui); color: var(--ink-2); }
+.cond .what { position: relative; flex: 1 1 240px; min-width: 0; }
+.cond input { width: 100%; min-height: var(--tap); font: var(--fs-base) var(--body); color: var(--ink); background: var(--paper); border: 1px solid var(--field-line); border-radius: var(--r-ctl); padding: 0 var(--sp-3); }
+.cond select { min-height: var(--tap); max-width: 100%; font: var(--fs-sm) var(--font-ui); color: var(--ink); background: var(--paper); border: 1px solid var(--field-line); border-radius: var(--r-ctl); padding: 0 var(--sp-2); }
+.cond .gram { flex: 1 1 100%; }
+.cond .gram > summary { display: inline-flex; font: 600 var(--fs-sm) var(--font-ui); color: var(--ink-2); }
+.cond .gram .ows-count { margin-left: var(--sp-1); min-width: 22px; padding: 0 6px; border-radius: var(--r-pill); background: var(--k); color: var(--sheet); text-align: center; }
+.cond .gsel { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-2); margin-top: var(--sp-2); }
+.cond .x { width: var(--tap); height: var(--tap); border: 0; border-radius: var(--r-ctl); background: none; color: var(--ink-2); font-size: var(--fs-lg); line-height: 1; cursor: pointer; align-self: start; }
+.cond .x:hover { background: var(--accent-soft); color: var(--ink); }
+.pick { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--tap); padding: 0 var(--sp-1) 0 var(--sp-3); border-radius: var(--r-pill); background: var(--sheet); border: 2px solid var(--k); font-weight: 600; }
+.pick .gk { font-size: 1.15em; }
+.pick button { border: 0; background: none; color: var(--ink-2); cursor: pointer; padding: 0; min-width: var(--ctl); min-height: var(--ctl); border-radius: var(--r-pill); font-size: var(--fs-md); }
+.pick button:hover { background: var(--accent-soft); color: var(--ink); }
+.drop { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); list-style: none; margin: 0; padding: var(--sp-1); background: var(--sheet);
+  border: 1px solid var(--field-line); border-radius: var(--r-md); box-shadow: 0 8px 24px var(--ows-shadow); max-height: 300px; overflow: auto; }
+.drop li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2); min-height: var(--tap); padding: 0 var(--sp-2); border-radius: var(--r-sm); cursor: pointer; }
+.drop li:hover, .drop li[aria-selected="true"] { background: var(--accent-soft); }
+.drop .gk { font-size: 1.15em; }
+/* ---- The answer, on the deep band ---- */
+/* full bleed at every width: the band's color reaches both edges of the window, its content stays on the site grid */
+.answer { margin-top: var(--sp-6); padding-block: var(--sp-7); background: var(--deep); color: var(--on-deep); box-shadow: 0 0 0 100vmax var(--deep); clip-path: inset(0 -100vmax); }
+.answer :focus-visible { outline-color: var(--signal); }
+.answer .num { color: var(--deep-muted); }
+.answer h2 { color: var(--on-deep); }
+#lstatus { margin: 0 0 var(--sp-3); white-space: normal; }
+#lstatus:empty { display: none; }
+#lstatus button { font: inherit; color: var(--on-deep); background: none; border: 0; padding: 0; min-height: var(--tap); text-decoration: underline; cursor: pointer; }
+.summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-4); }
+.summary .big { font: 600 calc(var(--fs-h1) * 1.6)/1 var(--display); letter-spacing: var(--track-display); font-variant-numeric: tabular-nums; border-bottom: 4px solid var(--signal); }
+.summary .num { font-size: var(--fs-lede); white-space: normal; }
+.summary .none { flex-basis: 100%; margin: var(--sp-2) 0 0; color: var(--on-deep); }
+.grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--sp-6) clamp(24px, 5vw, 64px); margin-top: var(--sp-6); }
 @media (max-width: 800px) { .grid { grid-template-columns: minmax(0, 1fr); } }
-.box { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 14px; min-width: 0; }
-svg { display: block; width: 100%; height: auto; }
-.bars text { font: 10px var(--mono); fill: var(--ink-2); }
-.bars .v { fill: var(--ink); }
-.forms { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: 14px; }
-.forms li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.grid > section { min-width: 0; }
+/* the books, as bars: press one to keep only its verses, press it again to show every book */
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.bars button { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) 3.5em; align-items: center; gap: var(--sp-2); width: 100%; min-height: 32px; padding: 0 var(--sp-2); font: 500 var(--fs-sm) var(--font-ui);
+  color: var(--on-deep); background: none; border: 1px solid transparent; border-radius: var(--r-sm); cursor: pointer; text-align: left; font-variant-numeric: tabular-nums; }
+.bars button:hover { background: var(--feature-tile); }
+.bars button[aria-pressed="true"] { background: var(--feature-tile); border-color: var(--signal); }
+.bars .track { display: block; height: 12px; }
+.bars .fill { display: block; height: 100%; width: 100%; border-radius: 2px; background: var(--signal); transform-origin: 0 50%; transform: scaleX(var(--f, 0)); transition: transform var(--motion-slow) cubic-bezier(.2, .7, .2, 1); }
+.bars .off .fill, .bars.picked button:not([aria-pressed="true"]) .fill { background: var(--deep-rule); }
+.bars .n { text-align: right; }
+.bars .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bars li { position: relative; }
+.forms { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--sp-1); }
+.forms li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: var(--sp-2); align-items: center; min-height: 32px; border-bottom: 1px solid var(--feature-tile-line); }
+.forms .gk { font-size: 1.2em; }
+.forms .num { white-space: normal; }
 .sw { width: 10px; height: 10px; border-radius: 2px; background: var(--k); }
-.verses { list-style: none; padding: 0; margin: 0; }
-.verses li { padding: 9px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 12px; }
-@media (max-width: 560px) { .verses li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
-#lstatus button { font: inherit; color: var(--accent, inherit); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
-.verses .r { font: 13px var(--mono); color: var(--accent, var(--ink-2)); display: inline-flex; align-items: center; min-height: 24px; }
-.verses .m { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px; }
-.more { margin-top: 10px; }
-.note { margin-top: 28px; font-size: 13px; color: var(--ink-2); max-width: 80ch; }
+/* ---- The verses ---- */
+.vbox { margin-top: var(--sp-6); }
+.vhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-4); }
+.vhead h2 { margin: 0; }
+.vhead button { font: 600 var(--fs-sm) var(--font-ui); color: var(--accent); background: none; border: 0; padding: 0; min-height: var(--tap); text-decoration: underline; cursor: pointer; }
+.verses { list-style: none; padding: 0; margin: var(--sp-3) 0 0; border-top: 1px solid var(--ink); }
+.verses li { padding: var(--sp-3) 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: var(--sp-1) var(--sp-4); }
+@media (max-width: 560px) { .verses li { grid-template-columns: minmax(0, 1fr); } }
+.verses .r { font: 600 var(--fs-sm) var(--font-ui); color: var(--accent); display: inline-flex; align-items: center; min-height: var(--tap); align-self: start; }
+.verses .txt { max-width: var(--measure); }
+.verses .hits { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin: var(--sp-1) 0 0; padding: 0; list-style: none; border: 0; }
+.verses .hits li { display: inline-flex; padding: 0 var(--sp-2); border: 0; border-left: 3px solid var(--k); background: var(--paper); border-radius: 0 var(--r-sm) var(--r-sm) 0; font-size: var(--fs-sm); }
+.verses .hits .gk { font-size: 1.1em; }
+.more { margin-top: var(--sp-4); }
+.note { margin-top: var(--sp-7); font-size: var(--fs-sm); color: var(--ink-2); max-width: 80ch; }
+@media (prefers-reduced-motion: reduce) { .bars .fill { transition: none; } }
 </style>
 
 <div class="wrap">
@@ -73,15 +105,17 @@ svg { display: block; width: 100%; height: auto; }
   <p class="lede">Ask the New Testament a question with more than one part. Each condition matches a Greek word: a word, a person or place, a grammatical form, or a mix. A verse shows up when it meets every condition.</p>
   <div class="presets" id="presets" aria-label="Examples"></div>
   <div class="conds" id="conds"></div>
-  <div style="margin-top:10px"><button class="add" id="add">+ Add a condition</button></div>
+  <div style="margin-top:var(--sp-3)"><button class="add" id="add">+ Add a condition</button></div>
 
-  <p class="num" id="lstatus" role="status" style="margin:12px 0 0; white-space:normal"></p>
-  <div class="summary" id="summary"></div>
-  <div class="grid" id="charts">
-    <section class="box" aria-labelledby="h-b"><h2 id="h-b">By book</h2><svg id="bars" class="bars" role="img"></svg></section>
-    <section class="box" aria-labelledby="h-f"><h2 id="h-f">Matched forms</h2><ul class="forms" id="forms"></ul></section>
-  </div>
-  <section class="box" style="margin-top:16px" aria-labelledby="h-v"><h2 id="h-v">Verses</h2><ul class="verses" id="verses"></ul>
+  <section class="answer" aria-label="Results">
+    <p class="num" id="lstatus" role="status"></p>
+    <div class="summary" id="summary" aria-live="polite"></div>
+    <div class="grid" id="charts">
+      <section aria-labelledby="h-b"><h2 id="h-b">By book</h2><ul class="bars" id="bars"></ul></section>
+      <section aria-labelledby="h-f"><h2 id="h-f">Matched forms</h2><ul class="forms" id="forms"></ul></section>
+    </div>
+  </section>
+  <section class="vbox" aria-labelledby="h-v"><div class="vhead"><h2 id="h-v">Verses</h2><span class="num" id="vbook"></span><button type="button" id="allbooks" hidden>Show every book</button></div><ul class="verses" id="verses"></ul>
     <button class="add more" id="more" hidden>Show more</button></section>
 
   <p class="note">A free study aid from open data. Greek words, lemmas and grammar: STEPBible TAGNT (CC BY 4.0), NA28 words. People and places: STEPBible TIPNR (CC BY 4.0), so a pronoun like "he" is not counted as the person. English text: Berean Standard Bible (public domain). Not affiliated with any Bible software company.</p>
@@ -94,10 +128,12 @@ const G = { pos: ['verb', 'noun', 'adjective', 'pronoun', 'article', 'prepositio
   voice: ['active', 'middle', 'passive', 'middle or passive'], mood: ['indicative', 'subjunctive', 'optative', 'imperative', 'infinitive', 'participle'], case: ['nominative', 'genitive', 'dative', 'accusative', 'vocative'] };
 const COL = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)'];
 const $ = id => document.getElementById(id);
-const NS = 'http://www.w3.org/2000/svg';
-const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const strip = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// Book names in the page language: the site's translator rewrites <option> text with its own book names, so a hidden
+// list of options gives the translated name without a second copy of the names here.
+const BN = b => { const o = document.querySelector(`#bknames option[data-b="${b}"]`); return (o && o.textContent) || NAMES[b]; };
+document.body.insertAdjacentHTML('beforeend', `<datalist id="bknames">${Object.entries(NAMES).map(([k, v]) => `<option data-b="${k}">${v}</option>`).join('')}</datalist>`);
 const ref = n => `${NAMES[D.books[Math.floor(n / 1e6)]]} ${Math.floor(n / 1e3) % 1e3}:${n % 1e3}`;
 // Two builds share this page. The single-file build has every verse in D.verses. The website build has the word and
 // name counts (D.lc, D.ec) and loads the verses one book at a time from data/<book>.json, searching what has arrived.
@@ -122,7 +158,7 @@ function loadBooks() {
 const LIDX = Object.fromEntries(D.lemmas.map((l, i) => [l[0], i])), EIDX = Object.fromEntries(D.ents.map((e, i) => [e[0], i]));
 const SEARCH = D.lemmas.map((l, i) => ({ t: 'l', i, g: strip(l[1]), e: (l[2] || '').toLowerCase(), n: LCOUNT[i] }))
   .concat(D.ents.map((e, i) => ({ t: 'e', i, g: e[1].toLowerCase(), e: (e[3] || '').toLowerCase(), n: ECOUNT[i] })));
-let conds = [], shown = 60;
+let conds = [], shown = 60, BOOK = -1, uid = 0;  // BOOK: the book whose bar is pressed (-1: every book)
 
 const PRESETS = [
   ['Peter and Jesus together', [{ e: 'G4074G' }, { e: 'G2424G' }]],
@@ -133,39 +169,52 @@ const PRESETS = [
 ];
 function load(p) {
   conds = p.map(c => ({ l: c.l != null ? LIDX[c.l] : null, e: c.e != null ? EIDX[c.e] : null, pos: c.pos || '', tense: c.tense || '', voice: c.voice || '', mood: c.mood || '', case: c.case || '' }));
-  shown = 60; renderConds(); run();
+  shown = 60; BOOK = -1; renderConds(); run();
 }
-$('presets').innerHTML = PRESETS.slice(0, 4).map((p, i) => `<button data-i="${i}">${esc(p[0])}</button>`).join('');
-$('presets').querySelectorAll('button').forEach(b => b.onclick = () => load(PRESETS[+b.dataset.i][1]));
-$('add').onclick = () => { conds.push({ l: null, e: null, pos: '', tense: '', voice: '', mood: '', case: '' }); renderConds(); const ins = document.querySelectorAll('.cond input'); if (ins.length) ins[ins.length - 1].focus(); };
+$('presets').innerHTML = PRESETS.slice(0, 4).map((p, i) => `<button type="button" data-i="${i}" aria-pressed="false">${esc(p[0])}</button>`).join('');
+$('presets').querySelectorAll('button').forEach(b => b.onclick = () => { load(PRESETS[+b.dataset.i][1]); pressPreset(b); });
+const pressPreset = b => $('presets').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+$('add').onclick = () => { pressPreset(null); conds.push({ l: null, e: null, pos: '', tense: '', voice: '', mood: '', case: '' }); renderConds(); const ins = document.querySelectorAll('.cond input'); if (ins.length) ins[ins.length - 1].focus(); };
 
 function renderConds() {
   $('conds').innerHTML = conds.map((c, i) => {
-    const picks = (c.l != null ? `<span class="pick" style="--k:${COL[i % 4]}"><span class="gk">${esc(D.lemmas[c.l][1])}</span> ${esc(D.lemmas[c.l][2])}<button data-clr="l" aria-label="Clear word">×</button></span>` : '') +
-      (c.e != null ? `<span class="pick" style="--k:${COL[i % 4]}">${esc(D.ents[c.e][1])}<button data-clr="e" aria-label="Clear person or place">×</button></span>` : '');
+    const picks = (c.l != null ? `<span class="pick" style="--k:${COL[i % 4]}"><span class="gk">${esc(D.lemmas[c.l][1])}</span> ${esc(D.lemmas[c.l][2])}<button type="button" data-clr="l" aria-label="Clear word">×</button></span>` : '') +
+      (c.e != null ? `<span class="pick" style="--k:${COL[i % 4]}">${esc(D.ents[c.e][1])}<button type="button" data-clr="e" aria-label="Clear person or place">×</button></span>` : '');
+    const set = Object.keys(G).filter(k => c[k]).length;
     const sel = Object.keys(G).map(k => `<select data-g="${k}" aria-label="${k}"><option value="">any ${k === 'pos' ? 'part of speech' : k}</option>${G[k].map(o => `<option${c[k] === o ? ' selected' : ''}>${o}</option>`).join('')}</select>`).join('');
     return `<div class="cond" data-i="${i}" style="--k:${COL[i % 4]}"><span class="stripe"></span><div class="body"><span class="label">Condition ${i + 1}</span>${picks}
-      <span class="what"><input placeholder="word, person or place: ἀγάπη, love, Peter" aria-label="Search for a word, person or place" autocomplete="off"><ul class="drop" hidden></ul></span>${sel}</div>
-      <button class="x" aria-label="Remove condition ${i + 1}">×</button></div>`;
+      <span class="what"><input placeholder="word, person or place: ἀγάπη, love, Peter" aria-label="Search for a word, person or place" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="drop${i}"><ul class="drop" id="drop${i}" role="listbox" aria-label="Search for a word, person or place" hidden></ul></span>
+      <details class="ows-more gram"${c.open || set ? ' open' : ''}><summary>Form${set ? `<span class="ows-count">${set}</span>` : ''}</summary><div class="gsel">${sel}</div></details></div>
+      <button type="button" class="x" aria-label="Remove condition ${i + 1}">×</button></div>`;
   }).join('');
   document.querySelectorAll('.cond').forEach(div => {
     const i = +div.dataset.i, c = conds[i], inp = div.querySelector('input'), drop = div.querySelector('.drop');
-    div.querySelector('.x').onclick = () => { conds.splice(i, 1); renderConds(); run(); };
-    div.querySelectorAll('[data-clr]').forEach(b => b.onclick = () => { c[b.dataset.clr] = null; renderConds(); run(); });
-    div.querySelectorAll('select').forEach(s => s.onchange = () => { c[s.dataset.g] = s.value; run(); });
-    let hits = [];
+    div.querySelector('.x').onclick = () => { pressPreset(null); conds.splice(i, 1); renderConds(); run(); const xs = document.querySelectorAll('.cond .x'); (xs[Math.min(i, xs.length - 1)] || $('add')).focus(); };
+    div.querySelectorAll('[data-clr]').forEach(b => b.onclick = () => { pressPreset(null); c[b.dataset.clr] = null; renderConds(); run(); const x = document.querySelectorAll('.cond input')[i]; if (x) x.focus(); });
+    div.querySelectorAll('select').forEach(s => s.onchange = () => { pressPreset(null); c[s.dataset.g] = s.value; run();
+      const n = Object.keys(G).filter(k => c[k]).length, sm = div.querySelector('.gram > summary'); sm.innerHTML = 'Form' + (n ? `<span class="ows-count">${n}</span>` : ''); });
+    div.querySelector('.gram').ontoggle = e => { c.open = e.target.open; };
+    let hits = [], at = -1;
+    const open = on => { drop.hidden = !on; inp.setAttribute('aria-expanded', String(on)); if (!on) { at = -1; inp.removeAttribute('aria-activedescendant'); } };
+    const choose = h => { pressPreset(null); if (h.t === 'l') c.l = h.i; else c.e = h.i; renderConds(); run(); const x = document.querySelectorAll('.cond input')[i]; if (x) x.focus(); };
+    const mark = j => { at = j; drop.querySelectorAll('li[data-j]').forEach(li => li.setAttribute('aria-selected', String(+li.dataset.j === j)));
+      const li = drop.querySelector(`li[data-j="${j}"]`); if (li) { inp.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); } };
     inp.oninput = () => {
       const q = inp.value.trim(); if (!q) { drop.hidden = true; return; }
       const s = strip(q), gk = /[Ͱ-Ͽἀ-῿]/.test(q);
       hits = SEARCH.filter(x => x.n && (gk ? x.t === 'l' && x.g.startsWith(s) : (x.t === 'e' ? x.g.startsWith(s.toLowerCase()) : x.e.split(/[^a-z]+/).some(w => w.startsWith(s))))).sort((a, b) => b.n - a.n).slice(0, 10);
-      drop.innerHTML = hits.map((h, j) => h.t === 'l' ? `<li data-j="${j}"><span><span class="gk">${esc(D.lemmas[h.i][1])}</span> ${esc(D.lemmas[h.i][2])}</span><span class="num">word · ${h.n}×</span></li>`
-        : `<li data-j="${j}"><span>${esc(D.ents[h.i][1])} <span class="num">${esc(D.ents[h.i][3] || '')}</span></span><span class="num">${D.ents[h.i][2]} · ${h.n}×</span></li>`).join('');
+      drop.innerHTML = hits.map((h, j) => h.t === 'l' ? `<li data-j="${j}" id="o${i}-${j}" role="option" aria-selected="false"><span><span class="gk">${esc(D.lemmas[h.i][1])}</span> ${esc(D.lemmas[h.i][2])}</span><span class="num">word · ${h.n}×</span></li>`
+        : `<li data-j="${j}" id="o${i}-${j}" role="option" aria-selected="false"><span>${esc(D.ents[h.i][1])} <span class="num">${esc(D.ents[h.i][3] || '')}</span></span><span class="num">${D.ents[h.i][2]} · ${h.n}×</span></li>`).join('');
       if (!hits.length) drop.innerHTML = '<li class="num" style="cursor:default">No word, person or place found. Try Greek letters, an English word, or a name.</li>';
-      drop.hidden = false;
-      drop.querySelectorAll('li[data-j]').forEach(li => li.onmousedown = e => { e.preventDefault(); const h = hits[+li.dataset.j]; if (h.t === 'l') c.l = h.i; else c.e = h.i; renderConds(); run(); });
+      open(true); at = -1;
+      drop.querySelectorAll('li[data-j]').forEach(li => { li.onmousedown = e => e.preventDefault(); li.onclick = () => choose(hits[+li.dataset.j]); });
     };
-    inp.onkeydown = e => { if (e.key === 'Enter' && hits[0]) { e.preventDefault(); const h = hits[0]; if (h.t === 'l') c.l = h.i; else c.e = h.i; renderConds(); run(); } if (e.key === 'Escape') drop.hidden = true; };
-    inp.onblur = () => setTimeout(() => { drop.hidden = true; }, 120);
+    inp.onkeydown = e => {
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && hits.length && !drop.hidden) { e.preventDefault(); mark((at + (e.key === 'ArrowDown' ? 1 : hits.length - 1 + (at < 0 ? 1 : 0))) % hits.length); }
+      else if (e.key === 'Enter' && hits.length && !drop.hidden) { e.preventDefault(); choose(hits[Math.max(0, at)]); }
+      else if (e.key === 'Escape') open(false);
+    };
+    inp.onblur = () => setTimeout(() => open(false), 120);
   });
 }
 
@@ -181,7 +230,7 @@ function active() { return conds.filter(c => c.l != null || c.e != null || c.pos
 
 function run() {
   const cs = active();
-  if (!cs.length) { $('summary').innerHTML = '<span class="num">Add a condition or pick an example above.</span>'; $('charts').hidden = true; $('verses').innerHTML = ''; $('more').hidden = true; return; }
+  if (!cs.length) { $('summary').innerHTML = '<span class="num">Add a condition or pick an example above.</span>'; $('charts').hidden = true; window.__res = []; window.__cs = []; BOOK = -1; renderVerses(); return; }
   const res = [], forms = new Map();
   for (const v of D.verses) {
     const found = [];
@@ -193,29 +242,44 @@ function run() {
       found.push(hit);
     }
     if (!ok) continue;
-    res.push(v);
+    res.push([v, found]);
     cs.forEach((c, ci) => { for (let k = 0; k < v[2].length; k += 3) if (wordOk(c, v, k)) { const key = ci + '|' + v[2][k] + '|' + v[2][k + 1]; forms.set(key, (forms.get(key) || 0) + 1); } });
   }
-  const by = new Array(D.books.length).fill(0); res.forEach(v => by[Math.floor(v[0] / 1e6)]++);
-  $('summary').innerHTML = `<span class="big">${res.length}</span><span class="num">verses meet ${cs.length === 1 ? 'the condition' : 'all ' + cs.length + ' conditions'}${LOADED < D.books.length ? ' so far' : ''}</span>`;
+  const by = new Array(D.books.length).fill(0); res.forEach(([v]) => by[Math.floor(v[0] / 1e6)]++);
+  if (BOOK >= 0 && !by[BOOK]) BOOK = -1;
+  $('summary').innerHTML = `<span class="big">${res.length}</span><span class="num">verses meet ${cs.length === 1 ? 'the condition' : 'all ' + cs.length + ' conditions'}${LOADED < D.books.length ? ' so far' : ''}</span>` +
+    (!res.length && LOADED === D.books.length ? '<p class="none">No verse meets every condition. Remove a condition, or pick an example above.</p>' : '');
   $('charts').hidden = !res.length;
-  const used = D.books.map((b, i) => [b, by[i]]).filter(x => x[1]), max = Math.max(1, ...used.map(x => x[1])), svg = $('bars'), W = 400, rh = 17;
-  svg.innerHTML = ''; svg.setAttribute('viewBox', `0 0 ${W} ${used.length * rh + 4}`); svg.setAttribute('aria-label', used.map(x => `${NAMES[x[0]]} ${x[1]}`).join(', '));
-  used.forEach(([b, n], j) => { const y = j * rh + 2, w = Math.max(2, (W - 80) * n / max);
-    el('text', { x: 0, y: y + 12 }, svg).textContent = b; el('rect', { x: 40, y: y + 3, width: w, height: rh - 7, rx: 2, fill: 'var(--bar)' }, svg);
-    el('text', { x: 46 + w, y: y + 12, class: 'v' }, svg).textContent = n; });
+  const used = D.books.map((b, i) => [b, by[i], i]).filter(x => x[1]), max = Math.max(1, ...used.map(x => x[1])), bars = $('bars');
+  bars.classList.toggle('picked', BOOK >= 0);
+  bars.innerHTML = used.map(([b, n, i]) => `<li><button type="button" data-b="${i}" aria-pressed="${i === BOOK}" title="${esc(BN(b))}"><span class="sr">${esc(BN(b))}</span><span class="code" aria-hidden="true">${esc(b)}</span><span class="track" aria-hidden="true"><span class="fill" style="--f:0" data-f="${Math.max(0.02, n / max).toFixed(3)}"></span></span><span class="n">${n}</span></button></li>`).join('');
+  // the bars grow to their length after they are drawn (a transform, so nothing else moves; none with less motion asked for)
+  requestAnimationFrame(() => requestAnimationFrame(() => bars.querySelectorAll('.fill').forEach(f => f.style.setProperty('--f', f.dataset.f))));
+  bars.querySelectorAll('button').forEach(b => b.onclick = () => {
+    BOOK = BOOK === +b.dataset.b ? -1 : +b.dataset.b; shown = 60;
+    bars.classList.toggle('picked', BOOK >= 0);
+    bars.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.b === BOOK)));
+    renderVerses();
+  });
   const top = [...forms.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
   $('forms').innerHTML = top.map(([k, n]) => { const [ci, li, co] = k.split('|').map(Number), p = D.codes[co];
     const parse = ['tense', 'voice', 'mood', 'case', 'number'].filter(x => p[x]).map(x => p[x]).join(' ') || p.pos;
     return `<li><span class="sw" style="--k:${COL[conds.indexOf(cs[ci]) % 4]}"></span><span><span class="gk">${esc(D.lemmas[li][1])}</span> <span class="num">${esc(parse)}</span></span><span class="num">${n}</span></li>`; }).join('');
-  window.__res = res; shown = Math.min(shown, Math.max(60, shown)); renderVerses();
+  window.__res = res; window.__cs = cs; shown = Math.min(shown, Math.max(60, shown)); renderVerses();
 }
+// The verses (of the pressed book only, when a bar is pressed), each with the Greek word that met each condition
 function renderVerses() {
-  const res = window.__res || [];
-  $('verses').innerHTML = res.slice(0, shown).map(v => `<li><a class="r" href="../reader/#${D.books[Math.floor(v[0] / 1e6)]}.${Math.floor(v[0] / 1e3) % 1e3}.${v[0] % 1e3}">${esc(ref(v[0]))}</a><span>${esc(v[1]) || '<span class="num">no BSB text</span>'}</span></li>`).join('');
+  const all = window.__res || [], cs = window.__cs || [], res = BOOK < 0 ? all : all.filter(([v]) => Math.floor(v[0] / 1e6) === BOOK);
+  $('vbook').textContent = BOOK < 0 ? '' : BN(D.books[BOOK]);
+  $('allbooks').hidden = BOOK < 0;
+  $('verses').innerHTML = res.slice(0, shown).map(([v, found]) => {
+    const hits = found.map((k, ci) => `<li style="--k:${COL[conds.indexOf(cs[ci]) % 4]}"><span class="gk" lang="grc">${esc(D.lemmas[v[2][k]][1])}</span></li>`).join('');
+    return `<li><a class="r" href="../reader/#${D.books[Math.floor(v[0] / 1e6)]}.${Math.floor(v[0] / 1e3) % 1e3}.${v[0] % 1e3}">${esc(ref(v[0]))}</a><div><span class="txt" lang="en">${esc(v[1]) || '<span class="num">no BSB text</span>'}</span><ul class="hits">${hits}</ul></div></li>`;
+  }).join('');
   $('more').hidden = res.length <= shown; $('more').textContent = `Show more (${res.length - shown} left)`;
 }
+$('allbooks').onclick = () => { BOOK = -1; shown = 60; $('bars').classList.remove('picked'); $('bars').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false')); renderVerses(); const f = $('bars').querySelector('button'); if (f) f.focus(); };
 $('more').onclick = () => { shown += 100; renderVerses(); };
-load(PRESETS[0][1]);
+load(PRESETS[0][1]); pressPreset($('presets').querySelector('button'));
 if (LOADED < D.books.length) loadBooks();
 </script>

@@ -74,7 +74,7 @@
    },
    {
     "en": "q is like ch in \"cheese\" and x is like sh in \"she\", both with the tongue flat behind the lower teeth. j is like j in \"jeep\", said the same way.",
-    "ja": "q は「チ」、x は「シ」に近い音で、どちらも舌先を下の歯の裏に付けて平らにします。j は「ジ」に近い音で、同じ舌の形です。"
+    "ja": "q は息を強く出す「チ」、x は「シ」に近い音で、どちらも舌先を下の歯の裏に付けて平らにします。j は息を強く出さない「チ」で、同じ舌の形です。濁った「ジ」ではありません。"
    },
    {
     "en": "zh, ch and sh are said with the tongue curled back: zh is like j in \"judge\". r is said in the same place.",
@@ -82,7 +82,7 @@
    },
    {
     "en": "c is ts, as in \"cats\" (cì). z is dz (zi, zuì). After z, c, s, zh, ch, sh and r, the letter i is only a buzz that holds the consonant, not \"ee\".",
-    "ja": "c は「ツ」の子音（cì）、z は「ヅ」に近い音です（zi, zuì）。z, c, s, zh, ch, sh, r の後ろの i は「イ」ではなく、子音をそのまま伸ばした音です。"
+    "ja": "c は息を強く出す「ツ」の子音（cì）、z は息を強く出さない「ツ」の子音です（zi, zuì）。z も濁った「ヅ」ではありません。z, c, s, zh, ch, sh, r の後ろの i は「イ」ではなく、子音をそのまま伸ばした音です。"
    },
    {
     "en": "ü is \"ee\" said with rounded lips. After j, q, x and y it is written u without the dots (ju, qu, xu, yu). It does not occur in these two verses.",
@@ -541,7 +541,7 @@
       "name": "zǐ",
       "sound": {
        "en": "son, child. z is dz, and the i is only a buzz. Third tone, light in 儿子.",
-       "ja": "子。z は「ヅ」に近い音で、i は子音を伸ばすだけです。第三声。儿子 では軽く読みます。"
+       "ja": "子。z は息を強く出さない「ツ」の子音で、i は子音を伸ばすだけです。第三声。儿子 では軽く読みます。"
       }
      },
      {
@@ -756,7 +756,7 @@
     "points": [
      {
       "en": "c is ts, as in \"cats\". It is never k or s.",
-      "ja": "c は「ツ」の子音です。k や s の音にはなりません。"
+      "ja": "c は息を強く出す「ツ」の子音です。k や s の音にはなりません。"
      },
      {
       "en": "Many words are two characters that mean nearly the same thing: 灭 (to put out, destroy; 滅 in traditional characters) and 亡 (to die, be lost) together are \"perish\".",
@@ -777,7 +777,7 @@
       "name": "cì",
       "sound": {
        "en": "to give as a gift, to grant. c is ts, and the i is only a buzz. Fourth tone.",
-       "ja": "賜る、与える。c は「ツ」の子音で、i は子音を伸ばすだけです。第四声。"
+       "ja": "賜る、与える。c は息を強く出す「ツ」の子音で、i は子音を伸ばすだけです。第四声。"
       }
      },
      {
@@ -870,7 +870,7 @@
       "name": "zuì",
       "sound": {
        "en": "sin, guilt. z is dz. Fourth tone.",
-       "ja": "罪。z は「ヅ」に近い音です。第四声。"
+       "ja": "罪。z は息を強く出さない「ツ」の子音です。第四声。"
       }
      },
      {
@@ -907,7 +907,7 @@
    ],
    "pray": {
     "en": "Thank God, in your own words, that he gave his only Son. Then pray for one Chinese-speaking friend by name.",
-    "ja": "ひとり子をお与えになった神に、自分の言葉で感謝しましょう。それから、中国語を話す友だち一人の名前を挙げて祈りましょう。"
+    "ja": "ひとり子をお与えになった神に、自分のことばで感謝しましょう。それから、中国語を話す友だち一人の名前を挙げて祈りましょう。"
    }
   }
  ]

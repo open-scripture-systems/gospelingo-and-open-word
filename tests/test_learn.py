@@ -213,7 +213,7 @@ class TestPages(unittest.TestCase):
         self.assertIn('./check/?item=', APP)    # and the way to the verifier page at that item
         for word in ('MediaRecorder', 'getUserMedia', 'download'):
             self.assertIn(word, COMMON)
-        for needle in ('../languages/nagoya/', '../languages/mikawa/', '../workshop/', 'sRomaji', 'sKana', 'sKanji', '<ruby>', 'localStorage', 'serviceWorker'):
+        for needle in ('../languages/nagoya/', '../languages/mikawa/', '../workspace/', 'sRomaji', 'sKana', 'sKanji', '<ruby>', 'localStorage', 'serviceWorker'):
             self.assertIn(needle, APP, needle)
         for needle in ('natural', 'stiff', 'wrong', 'C.recorder({ save: true', 'cannot receive audio', 'not open yet', 'No name is asked', 'will record your address'):
             self.assertIn(needle, CHECK, needle)
@@ -293,7 +293,10 @@ class TestPages(unittest.TestCase):
         self.assertEqual(sw.count("var CACHE = 'ows-learn-__BUILD__';"), 1)  # the build puts a hash of the kept files here
         files = re.findall(r"'(\.\.?/[^']*)'", re.search(r'var FILES = \[(.*?)\];', sw, flags=re.S).group(1))
         outside = [f for f in files if not f.startswith('./')]
-        self.assertEqual(outside, ['../i18n/ja.json'])  # the one file outside /learn/: the Japanese strings of the shared header
+        self.assertEqual(outside, ['../i18n/ja.json'])  # the one file outside /learn/ kept from the start: the Japanese strings of the shared header
+        self.assertIn("/\\/i18n\\/[a-z-]+\\.json$/", sw)  # the strings of another language are kept when that language is shown
+        for code in learn_pack.review_sets.LANGS:
+            self.assertIn('ui-%s.json' % code, learn_pack.ASSETS)  # the app's own screen text in that language, kept from the start
         for name in ('./', './check/', './wanakana.min.js', './fsrs.js', './manifest.webmanifest') + tuple('./' + a for a in learn_pack.ASSETS):
             self.assertIn(name, files, name)  # every file the app needs offline is kept from the start
         self.assertIn('url.origin !== self.location.origin', sw)  # nothing from another site is kept
@@ -328,6 +331,21 @@ class TestPages(unittest.TestCase):
             self.assertIn(learn_pack.NAME, s)
         man = json.loads(learn_pack.manifest())
         self.assertEqual((man['name'], man['start_url'], man['scope']), (learn_pack.NAME, './', './'))  # the app's own folder only
+
+    @unittest.skipUnless(shutil.which('node'), 'node not installed')
+    def test_typed_answer_is_forgiving(self):
+        """A typed answer (Hao Chen, Vine 2026-12-17) is right in romaji, hiragana or katakana, with or without a long vowel
+        written; a word that is not the answer is not right."""
+        src = APP
+        fn = re.search(r'  function typeNorm\(v\) \{.*?\n  \}\n', src, flags=re.S).group(0)
+        wk = os.path.join(ROOT, 'frontends', 'workspace', 'vendor', 'wanakana', 'wanakana.min.js')
+        cases = [['souzou', 'そうぞう', True], ['sozo', 'そうぞう', True], ['sōzō', 'そうぞう', True], ['shinjiru', 'しんじる', True],
+                 ['ツミ', 'つみ', True], ['Kami ', 'かみ', True], ['kame', 'かみ', False], ['kam', 'かみ', False]]
+        js = 'global.window = { wanakana: require(%s) };\n%s\nconsole.log(JSON.stringify(%s.map(function (c) { return (typeNorm(c[0]) === typeNorm(c[1])) === c[2]; })));' % (
+            json.dumps(wk), fn, json.dumps(cases, ensure_ascii=False))
+        r = subprocess.run(['node', '-e', js], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr[:600])
+        self.assertEqual(json.loads(r.stdout), [True] * len(cases))
 
     @unittest.skipUnless(shutil.which('node'), 'node not installed')
     def test_page_scripts_parse(self):
@@ -445,10 +463,10 @@ class TestPairs(unittest.TestCase):
 
     def test_japanese_is_not_labelled_draft_on_the_review_page(self):
         # Kentaro, 2026-12-10: no Draft or not-checked badge for Japanese; the dialect sets keep their tag
-        self.assertIn("(dl ? C.stateLabel('draft') + ' ' : '')", CHECK)
+        self.assertIn("(ui ? '' : C.stateLabel('draft') + ' ')", CHECK)  # ui is the Japanese screen text only; a set in Spanish, Chinese or French says Draft
         self.assertIn("uiText: ['Japanese', '日本語']", CHECK)
         self.assertIn("<summary>' + (/^(review|checked)$/.test(it.state) ? C.stateLabel(it.state) + ' ' : '')", CHECK)
-        self.assertIn('<div class="ows-note" role="note">\n    <p class="ows-en">The Bible verses are from the Freedom Bible', APP)
+        self.assertIn('<div class="ows-note" role="note">\n    <p class="ows-en" data-ui="index:html.aboutBible">The Bible verses are from the Freedom Bible', APP)
         self.assertIn("return '<h3>' + T('twoM') + '</h3>", APP)
 
     def test_english_for_japanese_speakers_is_not_a_draft(self):
@@ -473,7 +491,10 @@ class TestPairs(unittest.TestCase):
         self.assertIn("SRC.length < 2 ? null : { q: 'q0', key: 'from'", APP)  # "I speak" is asked only when there is a choice
         self.assertIn("P.setup = { from: pick.from, lang: pick.lang,", APP)
         self.assertIn("return forOf(o.v) === pick.from;", APP)  # "I want to learn" lists the courses for that language
-        self.assertIn("localStorage.setItem('ows-lang', pick.from === 'ja' ? 'ja' : 'en')", APP)  # the interface follows the learner's language
+        self.assertIn("localStorage.setItem('ows-lang', to)", APP)  # the interface follows the learner's language
+        self.assertIn("var SCREENS = ['en', 'ja'].concat(C.FILED)", APP)  # every language that has screens, not English and Japanese only
+        self.assertIn("if (to && to !== C.LANG) return relang(to);", APP)
+        self.assertNotIn("pick.from === 'ja' ? 'ja' : 'en'", APP)
 
 
 class TestSiteAudit(unittest.TestCase):
@@ -481,7 +502,7 @@ class TestSiteAudit(unittest.TestCase):
 
     def test_the_action_button_stays_in_reach_on_a_phone(self):
         css = APP[:APP.index('</style>')]
-        self.assertIn('@media (max-width: 600px) { html.lr-in .lr-act.lr-go { position: sticky; bottom: 0;', css)
+        self.assertIn('@media (min-width: 360px) and (max-width: 600px) { html.lr-in .lr-act.lr-go { position: sticky; bottom: 0;', css)
         self.assertIn('<div class="lr-act lr-go"><button type="button" class="ows-btn ows-btn-main" id="lr-go">', APP)
 
     def test_the_step_count_does_not_grow(self):
@@ -492,7 +513,8 @@ class TestSiteAudit(unittest.TestCase):
     def test_one_day_and_japanese_brackets(self):
         self.assertIn("T(n === 1 ? 'day1' : 'days')", APP)
         self.assertIn("day1: ['Day in the Word'", APP)
-        self.assertIn("(JA ? '（' + T('today') + '）' : ' (' + T('today') + ')')", APP)
+        self.assertIn("T('lp') + T('today') + T('rp')", APP)  # the brackets are of the language: lp and rp
+        self.assertIn("lp: [' (', '（'], rp: [')', '）']", APP)
 
     def test_the_whole_verse_in_english_is_english(self):
         self.assertEqual(APP.count("wholeEn(v)"), 7)  # the gap card and the end screen, and the function itself; four in the verse units of a pair (mixLesson)
@@ -1172,13 +1194,99 @@ class TestOpeningLine(unittest.TestCase):
     """The opening line names no one language now that Urdu is offered too, and shows for every course."""
 
     def test_the_lede_is_language_neutral(self):
-        en = re.search(r'<p class="([^"]*)ows-lede ows-en">(.*?)</p>', APP)
+        en = re.search(r'<p class="([^"]*)ows-lede ows-en" data-ui="index:html.lede">(.*?)</p>', APP)  # data-ui: the line's name in ui-<code>.json
         ja = re.search(r'<p class="([^"]*)ows-lede ows-ja" lang="ja">(.*?)</p>', APP)
-        self.assertEqual(en.group(2), 'A free language course that points to Jesus Christ. Learn to read Scripture in another language, to talk about the Gospel with a friend in that language, and then to help check and improve open Bible translations.')
+        self.assertEqual(en.group(2), 'Free Bible and gospel lessons to go with the language app or class you already use. A few minutes a day: read Scripture in the language you are learning, and practice talking about Jesus with a friend in it.')
         self.assertNotIn('Japanese', en.group(2))
         self.assertNotIn('日本', ja.group(2))
-        self.assertIn('ほかの国の言葉で聖書を読み', ja.group(2))
+        self.assertIn('学んでいるほかの国の言葉で聖書を読み', ja.group(2))
         for m in (en, ja):
             self.assertNotIn('lr-jaonly', m.group(1))  # shown for the Urdu course too
         self.assertIn('Japanese came first, then Urdu, Spanish and Mandarin Chinese, and an English course for Japanese speakers.', APP)
         self.assertNotIn('Japanese friend', APP + read('scripts', 'build_site.py').split("'learn':")[1].split('\n')[0])
+
+
+class TestLessonFirst(unittest.TestCase):
+    """A first visit opens on a lesson, not on questions (UX findings, 2026-12-16). In a browser: scripts/learn_walk.py, first_visit."""
+
+    def route(self):
+        r = APP[APP.index('  function route() {'):]
+        return r[:r.index('\n  }\n')]
+
+    def test_a_first_visit_lands_on_the_first_lesson_with_no_setup_screen(self):
+        r = self.route()
+        self.assertIn("if (h === 'start') return onboard();", r)  # the setup screens open only where they are asked for
+        self.assertEqual(r.count('onboard()'), 1)
+        self.assertNotIn('!P.setup.minutes || h ===', r)  # nothing saved no longer means the setup screens
+        first = r[r.index('if (!P.setup || !P.setup.minutes) {'):r.index("if (h === 'first')")]
+        self.assertIn('if (firstVisit()) return;', first)  # the defaults are saved; true: the page loads again for another course
+        self.assertIn("if (!h) h = 'first';", first)
+        self.assertIn("if (h === 'first') return go(DATA.reading.concat(DATA.speaking).some(function (x) { return P.done[x.id]; }) ? '#home' : '#lesson/' + FIRST);", r)
+        self.assertLess(r.index("if (h === 'start')"), r.index('firstVisit()'))
+
+    def test_the_defaults_come_from_the_same_place_as_the_setup_screens(self):
+        fv = APP[APP.index('  function firstVisit() {'):]
+        fv = fv[:fv.index('\n  }\n')]
+        self.assertIn('var ch = choices();', fv)
+        self.assertIn('ch.pick.minutes = 5;', fv)
+        self.assertIn('return ch.keep(true);', fv)
+        ob = APP[APP.index('  function onboard() {'):APP.index('  /* ---------- home: the three tracks')]
+        self.assertIn('var ch = choices(),', ob)
+        self.assertIn('if (ch.keep()) return;', ob)
+        for name in ('function fitLang()', 'function fitTo()', 'var from0 = '):  # written once, in choices()
+            self.assertEqual(APP.count(name), 1, name)
+            self.assertNotIn(name, ob)
+        self.assertIn("if (auto) P.setup.auto = true; else keepSafe();", APP)
+        self.assertIn("if (!kept) {", APP)  # nothing can be saved (private mode): no reload that would come back to the same place
+
+    def test_minutes_a_day_is_asked_once_at_the_end_of_the_first_lesson(self):
+        self.assertIn("      if (P.setup && P.setup.auto) askMinutes(app);\n", APP)
+        ask = APP[APP.index('  function askMinutes(el) {'):]
+        ask = ask[:ask.index('\n  }\n')]
+        self.assertIn('delete P.setup.auto; save();', ask)  # once
+        self.assertIn("T('q4')", ask)
+        self.assertIn('[5, 10, 15]', ask)
+        self.assertIn("P.setup.minutes = +b.getAttribute('data-v'); save();", ask)
+
+    def test_one_change_link_in_the_lesson_bar_and_on_the_home(self):
+        self.assertIn("function changeLink() { return '<a class=\"lr-link\" href=\"#start\">' + T('change') + '</a>'; }", APP)
+        self.assertEqual(APP.count('changeLink()'), 3)  # written once, used in the lesson bar and on the home
+        self.assertIn("T('leave') + '</a>' + scriptControl() + changeLink() + '</div>'", APP)
+        self.assertIn("continueBlock() + '<p>' + changeLink() + '</p>'", APP)
+        self.assertEqual(APP.count('href="#start"'), 1)
+
+    def test_the_purpose_is_said_once_and_about_waits_behind_a_link(self):
+        self.assertNotIn('purpose', APP.split('<script id="lr-data"')[1])  # not again inside the setup screens
+        self.assertNotIn('s.lead', APP)
+        for code in ('es', 'zh', 'fr'):
+            self.assertNotIn('"index:purpose"', read('frontends', 'learn', 'ui-%s.json' % code))
+        self.assertEqual(APP.count('unreached nations'), 1)  # the About text, closed until asked for
+        self.assertIn('<details class="ows-more lr-chrome lr-jaonly" id="about">\n  <summary><span class="ows-en" data-ui="index:html.about">About</span><span class="ows-ja" lang="ja">このページについて</span></summary>', APP)
+        self.assertNotIn('<details class="ows-more lr-chrome lr-jaonly" id="about" open', APP)
+        self.assertIn("if (h === 'about') { var ab = document.getElementById('about'); if (ab) ab.open = true; }", APP)
+
+    def test_a_language_is_named_once_when_both_names_are_the_same(self):
+        self.assertIn("sub = (here.toLowerCase() !== name.own.toLowerCase() ? esc(here) : '') + (more || '');", APP)
+        self.assertIn("'<b lang=\"' + esc(code) + '\" translate=\"no\">' + esc(name.own) + '</b>'", APP)  # the site's translation leaves a language's own name alone
+        self.assertIn('h: langName(x.code, x.name) }; })', APP)
+        self.assertNotIn("esc(x.name.own) + '</b><span class=\"lr-small\">' + esc(B(x.name))", APP)
+
+    def test_a_build_the_verse_answer_is_read_from_the_tiles(self):
+        # the tiles carry data-t; read from another attribute, every order question was judged wrong and no lesson could end
+        self.assertIn("var got = [].map.call(ans.querySelectorAll('.ows-tile'), function (b) { return b.getAttribute('data-t'); });", APP)
+        self.assertIn('class="ows-tile" data-t="', APP)
+
+
+class TestSupplement(unittest.TestCase):
+    """Gospelingo goes with the course a learner already uses (Kentaro, 2026-12-21: "gospelingo is christian supplement to
+    duolingo"), and the first choice asks for a level (Hao Chen, Vine, 2026-12-17), on the same three stored values."""
+
+    def test_the_home_screen_says_it_goes_with_another_course(self):
+        self.assertIn("function duoLine() { return MX || UR ? '' :", APP)
+        self.assertIn("'<p>' + changeLink() + '</p>' + duoLine() +", APP)
+        self.assertIn('It does not teach the whole language.', APP)
+
+    def test_the_level_question_keeps_the_script_values(self):
+        self.assertIn("q2: ['How much Japanese do you know?', '日本語はどのくらい分かりますか？']", APP)
+        self.assertIn("[['romaji', 'lvRomaji', 'lvRomajiD'], ['kana', 'lvKana', 'lvKanaD'], ['kanji', 'lvKanji', 'lvKanjiD']]", APP)
+        self.assertIn("o('romaji', 'sRomaji') + o('kana', 'sKana') + o('kanji', 'sKanji')", APP)  # the lesson bar still names scripts

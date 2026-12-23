@@ -11,7 +11,7 @@ body { background: var(--paper); color: var(--ink); font: 16px/1.6 var(--body); 
 .wrap { max-width: 760px; margin: 0 auto; padding-block: 40px 56px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 h1 { font: 700 34px/1.1 var(--greek); margin: 0; }
-.verse { font: italic 19px/1.5 var(--greek); color: var(--ink-2); margin: 14px 0 0; }
+.verse { font: italic 16px/1.6 var(--greek); color: var(--ink-2); margin: 14px 0 0; }
 .verse span { font-style: normal; font-size: 14px; font-family: var(--body); }
 p.lede { margin: 18px 0 0; max-width: 62ch; }
 ul { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 10px; }
@@ -62,46 +62,27 @@ html:not([lang="ja"]) .demo-ja { display: none; }
 .go { margin: 22px 0 0; max-width: 620px; }
 .go label { display: block; font: 600 var(--fs-sm, 14px) var(--font-ui, var(--body)); color: var(--ink-2); margin-bottom: 6px; }
 .go .gorow { display: flex; gap: var(--gap-ctl, 8px); }
-.go input { flex: 1; min-width: 0; min-height: var(--tap, 44px); font: var(--fs-base, 16px) var(--body); color: var(--ink); background: var(--sheet); border: 1px solid var(--field-line, var(--rule)); border-radius: var(--r-pill, 999px); padding: 0 16px; }
-.go button { min-height: var(--tap, 44px); padding: 0 var(--ctl-pad, 14px); font: 600 var(--fs-sm, 14px) var(--font-ui, var(--body)); color: var(--on-brand); background: var(--brand); border: 0; border-radius: var(--r-pill, 999px); cursor: pointer; }
+.go input { flex: 1; min-width: 0; min-height: var(--ctl, 40px); font: var(--fs-base, 16px) var(--body); color: var(--ink); background: var(--sheet); border: 1px solid var(--field-line, var(--rule)); border-radius: var(--r-pill, 999px); padding: 0 16px; }
+.go button { min-height: var(--ctl, 40px); padding: 0 var(--ctl-pad, 14px); font: 600 var(--fs-sm, 14px) var(--font-ui, var(--body)); color: var(--on-brand); background: var(--brand); border: 0; border-radius: var(--r-pill, 999px); cursor: pointer; }
 .go input:focus-visible, .go button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .go .gohint { margin: 6px 0 0; font-size: var(--fs-sm, 14px); color: var(--ink-2); }
 </style>
 
 <div class="wrap">
-  <p class="homelogo"><picture><source srcset="./brand/mark-o-dark.svg" media="(prefers-color-scheme: dark)"><img src="./brand/mark-o.svg" width="112" height="112" alt="Open Word mark: the Open Scripture Systems ring with an O"></picture></p>
+  <p class="homelogo"><span class="ows-ringmark"><picture class="ows-ring"><source srcset="./brand/oss-mark-sm-dark.svg" media="(prefers-color-scheme: dark)"><img src="./brand/oss-mark-sm.svg" width="112" height="112" alt="Open Word mark: the Open Scripture Systems ring with an O"></picture><picture class="ows-ringmark-letter"><source srcset="./brand/letter-o-dark.svg" media="(prefers-color-scheme: dark)"><img src="./brand/letter-o.svg" width="112" height="112" alt=""></picture></span></p>
   <h1>Open Word</h1>
   <p class="formerly">Formerly Open Logos, Word of God Workshop and Open Word Study.</p>
-  <p class="lede"><strong>Free tools for studying the words of the Bible in Greek and Hebrew.</strong> No account and no cost. Every source and its licence is listed on the <a href="./sources/">sources page</a>.</p>
+  <p class="lede"><strong>A free study space for reading the Bible beside its Greek and Hebrew.</strong> No account and no cost. Every source and its licence is listed on the <a href="./sources/">sources page</a>.</p>
   <form class="go" id="go" role="search">
     <label for="goq">Go to a verse, a passage or a word</label>
     <div class="gorow"><input id="goq" type="search" autocomplete="off" placeholder="John 3:16, ヨハネ 3:16-21, G26, λόγος, love"><button type="submit">Go</button></div>
     <p class="gohint" id="gohint" role="status">A verse opens the Interlinear Reader, a range opens the Passage Workbench, a Strong's number opens Word Study, and a Greek, Hebrew or English word opens Word Study's search.</p>
   </form>
   <!-- ows-allinone -->
-  <h2>Single tools</h2>
-  <p class="sub">Simple pages for one thing at a time: one word, one chapter, one comparison.</p>
-  <ul>
-    <li><a class="tool" href="./reader/"><b>Interlinear Reader</b><span>Read the English with the Greek or Hebrew word under each word. Start here if you do not read the original languages.</span></a></li>
-    <li><a class="tool" href="./compare/"><b>Compare Translations</b><span>Three open English translations of a New Testament verse, with differences traced back to the Greek.</span></a></li>
-    <li><a class="tool" href="https://claude.ai/artifact/XTrBBYGzKywuQwd5xshDU4" target="_blank" rel="noopener"><b>Word Study</b><span>Any Greek word: where it appears, its forms, how open translations render it, and words translated the same way.</span></a></li>
-    <li><a class="tool" href="https://claude.ai/artifact/N7yjH4Rbx35e9ZV1sufgv2" target="_blank" rel="noopener"><b>Hebrew Word Study</b><span>The same for every word of the Old Testament. Start with חֶסֶד, "loving devotion".</span></a></li>
-    <li><a class="tool" href="https://claude.ai/artifact/XR9MCnaRK3GbQa27DxU6c5" target="_blank" rel="noopener"><b>Word Wheel</b><span>One word, every occurrence, a ring per translation. Start with σκηνόω, "to dwell".</span></a></li>
-    <li><a class="tool" href="https://claude.ai/artifact/Sa7v75WN1EfVS7wZkeCEVp" target="_blank" rel="noopener"><b>Passage Workbench</b><span>Any New Testament chapter word by word: rare words, repeated words, and where Greek editions differ.</span></a></li>
-    <li><a class="tool" href="https://claude.ai/artifact/3FA5TqMvivFDkB7iEaAiFD" target="_blank" rel="noopener"><b>Passage Companion</b><span>Read any chapter of the Bible with the margin open: cross references readers found helpful and, in the New Testament, notes on hard phrases, people and places.</span></a></li>
-    <li><a class="tool" href="https://claude.ai/artifact/SUmSbQ8Egvny9JbwyHwNck" target="_blank" rel="noopener"><b>Grammar Lens</b><span>Color the commands, the participles, or one word through any chapter to see its shape: Greek in the New Testament, Hebrew in the Old.</span></a></li>
-    <li><a class="tool" href="https://claude.ai/artifact/XeddsR4NtNhiVW4j2Xvbww" target="_blank" rel="noopener"><b>Verse Finder</b><span>Verses that meet several conditions at once: words, people, places and grammar.</span></a></li>
-    <li><a class="tool" href="https://claude.ai/artifact/B9YXty85PkdBk2zwY6mVeT" target="_blank" rel="noopener"><b>People and Places</b><span>People, places and things the New Testament names, with every mention.</span></a></li>
-  </ul>
-  <p class="try">Try one: <a href="./reader/#Jhn.1.14">read John 1:14 with the Greek under each word</a>, see <a href="./wheel/#G4637/NT">σκηνόω, "to dwell", in its 5 New Testament places</a>, or <a href="./wheel/#G1343/Mat">δικαιοσύνη, "righteousness", in Matthew</a>.</p>
-  <h2>Three ways to start</h2>
-  <ol class="how">
-    <li><b>From a verse.</b> Open the <a href="./reader/#Jhn.3.16">Reader at John 3:16</a> and tap any word. From there you can see its cross references, compare translations, or color the grammar of the chapter.</li>
-    <li><b>From a word.</b> In <a href="./word-study/">Word Study</a>, type an English word like "love" or a spelling like "agape", and see everywhere it appears and how it is translated. For Old Testament words such as "hesed", use <a href="https://claude.ai/artifact/N7yjH4Rbx35e9ZV1sufgv2">Hebrew Word Study</a>.</li>
-    <li><b>From a person or place.</b> In <a href="./factbook/">People and Places</a>, find Peter or Jerusalem and open any verse that names them.</li>
-  </ol>
+  <h2>Looking for a single tool?</h2>
+  <p class="about">Word Study, the Interlinear Reader, the Word Wheel and the other single tools are multilingual tools of Open Scripture Systems. They are on the <a href="./tools/">Tools page</a>.</p>
   <h2>About Open Word</h2>
-  <p class="lede">Open Word is for seminaries among unreached people groups whose language has no scholarly study tools yet. It brings them seminary-level Bible study like what Logos Bible Software offers in English (the original languages, the culture and the history), built on open scholarly resources, and free. It starts with Japan; Urdu or any other language could be next. It has two parts: the Study Workspace, where you read several texts side by side, and single tools that each do one thing.</p>
+  <p class="lede">Open Word is for seminaries among unreached people groups whose language has no scholarly study tools yet. It brings them seminary-level Bible study like what Logos Bible Software offers in English (the original languages, the culture and the history), built on open scholarly resources, and free. It starts with Japan; Urdu or any other language could be next. It is the Study Workspace: several texts side by side, with the Greek or Hebrew word by word, a lexicon and word study.</p>
   <figure class="demo demo-en" id="demo">
     <h2>Watch the demo</h2>
     <video controls preload="none" playsinline poster="./demo/demo-en-poster.webp" aria-label="Demo of Open Word, about 5 minutes, English captions" width="1920" height="1080">
@@ -116,7 +97,7 @@ html:not([lang="ja"]) .demo-ja { display: none; }
     </video>
     <figcaption>約5分です。作者がスタディ・ワークスペースを案内します。ヨハネ3章を口語訳で読み、ギリシア語と英語を並べて、語をタップして用例を調べます。日本語の字幕つきで、再生ボタンを押すまで音は出ません。<a href="./?lang=en#demo">English version (英語版)</a></figcaption>
   </figure>
-  <p class="verse">“The Word became flesh and made His dwelling among us.” <span>John 1:14, BSB</span></p>
+  <p class="verse" lang="en">“The Word became flesh and made His dwelling among us.” <span>John 1:14, BSB</span></p>
   <p class="about">A side project and a work in progress, made to help people slow down with the words of Scripture. It is not a replacement for a full Bible software library. Spotted a mistake or have an idea? <a href="https://github.com/open-scripture-systems/open-scripture-systems.github.io/issues">Tell us on GitHub</a>.</p>
   <p class="about">Projects that are still drafts are listed with <a href="./#projects">our other projects</a>, marked as drafts.</p>
   <p class="note">Data: STEPBible TAGNT, TAHOT and TIPNR (CC BY 4.0, Tyndale House Cambridge), Berean Standard Bible (public domain), unfoldingWord Literal and Simplified Texts and Translation Notes (CC BY-SA 4.0), OpenBible.info cross references (CC BY 4.0). Not affiliated with any Bible software company. <a href="./sources/">Full sources and licences</a>.</p>

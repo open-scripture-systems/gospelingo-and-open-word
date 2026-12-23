@@ -1,0 +1,27 @@
+/* Tier: tool (design/README.md, "The tree"). Working screens: Word Study, the Reader, the Factbook, the Wheel, the
+   Finder, the Passage Companion and the other tools. Dense: a 15 pixel body, compact 34 pixel controls with a mouse,
+   panes side by side. Larger text is the reader's choice (the button top right), never the default, and it grows a
+   tool less than a reading page, so the panes still fit. Touch targets stay 44 pixels where the pointer is a finger. */
+html.ows-tier-tool {
+  --fs-base: 15px;
+  --fs-md: 16px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+  --fs-body: 15px;
+  --fs-lede: 15px;
+  --fs-display: clamp(20px, 1.8vw, 24px);
+  --fs-h1: clamp(20px, 1.8vw, 24px);
+  --fs-h2: 18px;
+  --fs-h3: 16px;
+  --fs-statement: clamp(20px, 1.8vw, 24px);
+  --ctl: 34px;
+  --ctl-pad: 10px;
+  --gap-ctl: 6px;
+  --lh-body: 1.5;
+  --ows-big-zoom: 1.15;
+}
+@media (pointer: fine) { html.ows-tier-tool { --tap: 34px; } }
+@media (max-width: 600px) { html.ows-tier-tool { --ctl: 34px; --ctl-pad: 8px; --gap-ctl: 4px; } }
+/* Labels in a tool are plain words in sentence case: no capitals, no letter spacing (2026-12-15). */
+html.ows-tier-tool .label, html.ows-tier-tool .eyebrow, html.ows-tier-tool .kicker, html.ows-tier-tool th,
+html.ows-tier-product .label, html.ows-tier-product .eyebrow, html.ows-tier-product .kicker { text-transform: none !important; letter-spacing: 0 !important; }

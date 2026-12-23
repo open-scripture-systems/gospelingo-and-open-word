@@ -161,7 +161,7 @@ class TestPairsApp(unittest.TestCase):
         self.assertIn("sp.get('from'), t = sp && sp.get('to')", APP)
         self.assertIn("localStorage.setItem('ows-learn', JSON.stringify(s))", APP)
         self.assertIn('history.replaceState', APP)
-        self.assertIn("if (PAIRS) { P.setup.to = pick.to; save(); pairQuery(pick.from, pick.to); }", APP)  # before the reload
+        self.assertIn("if (PAIRS) { P.setup.to = pick.to; pairQuery(pick.from, pick.to); }", APP)  # before the reload
 
     def test_ids_carry_the_pair(self):
         self.assertIn("var key = 'mx-' + f + '-' + t", APP)

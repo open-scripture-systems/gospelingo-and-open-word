@@ -176,6 +176,23 @@ class TestPlayer(unittest.TestCase):
         for w in ('Japanese', 'romaji(', 'Romaji', '日本', 'ローマ字', '口語訳', 'Kougo', 'ja-JP', 'wanakana', 'こんにちは'):
             self.assertNotIn(w, s)
 
+    def test_the_player_has_its_screens_in_the_languages_that_are_files(self):
+        s = self.page()
+        ui = json.loads(re.search(r'var UI = (\{.*?\}), CODES = ', s, re.S).group(1))
+        self.assertEqual(sorted(ui), sorted(lesson_pack.SCREENS))
+        with open(PLAYER, encoding='utf8') as f:
+            src = f.read()
+        pairs = set(re.findall(r"(\w+): \['", re.search(r'var S = \{(.*?)\n  \};', src, re.S).group(1)))
+        fixed = set(re.findall(r'data-ui="gj:(html\.\w+)"', src))
+        self.assertGreater(len(pairs), 30)
+        for code, d in ui.items():
+            self.assertEqual({k[3:] for k in d['ui']}, pairs | fixed, code)  # every pair and every fixed line of the player
+            self.assertTrue(all(v.strip() or k in ('gj:sep',) for k, v in d['ui'].items()), code)
+            self.assertFalse(re.findall(r'__[A-Z_]+__', json.dumps(d)), code)  # the names of the pack are put in
+            self.assertTrue(d['N'] and d['listener'])
+        self.assertEqual(ui['es']['ui']['gj:lessonN'], 'Lección {n}')
+        self.assertIn('Sample credit', ui['fr']['ui']['gj:html.bible'])
+
     def test_another_pack(self):
         s = self.page()
         for w in ('<title>Sample title</title>', 'Sample description.', 'Draft note.', 'Show sound line', 'Bible text: Sample credit;', '"code":"tlh"', '"version":"Sample Version"', '--gj-font: var(--body)'):

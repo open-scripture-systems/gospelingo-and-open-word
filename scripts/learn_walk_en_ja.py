@@ -1,5 +1,5 @@
 """Walk of the English course for Japanese speakers (the en-from-ja pair): python3 scripts/learn_walk_en_ja.py BASE_URL OUTDIR
-The first screen asks "I speak", choosing 日本語 turns the site Japanese, English is the only course offered, with no label;
+The first screen of the choices (#start; a first visit opens a lesson, not the choices) asks "I speak", choosing 日本語 turns the site Japanese, English is the only course offered, with no label;
 lessons, speaking with its conversation, the five units and the review page are walked at 375 and 1280 wide."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -16,18 +16,18 @@ with sync_playwright() as pw:
     for w in (375, 1280):
         p = quiet(b.new_context(viewport={'width': w, 'height': 800})).new_page(); p.set_default_timeout(10000)
         errs = []; p.on('pageerror', lambda e: errs.append(str(e)))
-        p.goto(BASE + '/learn/'); p.wait_for_selector('#lr-app .ows-choice')
+        p.goto(BASE + '/learn/#start'); p.wait_for_selector('#lr-app .ows-choice')
         opts = p.eval_on_selector_all('#lr-app .ows-choice', 'els => els.map(e => e.dataset.v)')
-        check(opts == ['en', 'ja'], '%d: first screen asks I speak: %s' % (w, opts))
+        check(opts[:2] == ['en', 'ja'], '%d: first screen asks I speak: %s' % (w, opts))  # then every other language with a Bible here
         p.screenshot(path=os.path.join(OUT, 'speak-%d.png' % w), full_page=True)
         p.click('#lr-app .ows-choice[data-v="ja"]'); p.wait_for_timeout(2500); p.wait_for_selector('#lr-app .ows-choice')
         check(p.evaluate("document.documentElement.classList.contains('owsja')"), '%d: the interface turned Japanese' % w)
         opts = p.eval_on_selector_all('#lr-app .ows-choice', 'els => els.map(e => e.dataset.v)')
-        check(opts == ['en', 'ja'] and p.locator('#lr-app .ows-choice[data-v="ja"]').get_attribute('aria-pressed') == 'true', '%d: back on I speak, 日本語 chosen: %s' % (w, opts))
+        check(opts[:2] == ['en', 'ja'] and p.locator('#lr-app .ows-choice[data-v="ja"]').get_attribute('aria-pressed') == 'true', '%d: back on I speak, 日本語 chosen: %s' % (w, opts))
         p.click('#lr-next'); p.wait_for_timeout(300)
         opts = p.eval_on_selector_all('#lr-app .ows-choice', 'els => els.map(e => e.dataset.v)')
         txt = p.inner_text('#lr-app .ows-choice[data-v="en"]') if opts else ''
-        check(opts == ['en'] and '下書き' not in txt and '訂正歓迎' not in txt, '%d: I want to learn lists English only, with no label: %s %s' % (w, opts, txt.replace('\n', ' ')[:60]))
+        check(opts[:1] == ['en'] and 'ja' not in opts and '下書き' not in txt and '訂正歓迎' not in txt, '%d: I want to learn lists English first, with no label, and not Japanese: %s %s' % (w, opts, txt.replace('\n', ' ')[:60]))
         check(p.locator('#lr-urline').count() == 0, '%d: no note under the choice' % w)
         p.screenshot(path=os.path.join(OUT, 'learn-%d.png' % w), full_page=True)
         for _ in range(5):

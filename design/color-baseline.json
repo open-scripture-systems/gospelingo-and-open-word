@@ -2,14 +2,12 @@
  "_readme": "Colors outside design/tokens.css still in files that predate the design system. Each number may only go down (scripts/check_design.py). A file not listed must have none.",
  "files": {
   "frontends/browser/template.html": 33,
-  "frontends/factbook/template.html": 26,
   "frontends/guide/template.html": 26,
   "frontends/highlight/template.html": 35,
   "frontends/home/review-send.html": 5,
   "frontends/kougo-review/template.html": 32,
   "frontends/kougo-volunteer/template.html": 41,
   "frontends/passage/template.html": 29,
-  "frontends/study/template.html": 51,
-  "frontends/wheel/template.html": 41
+  "frontends/study/template.html": 51
  }
 }
