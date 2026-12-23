@@ -1142,7 +1142,7 @@ window.WS = (function () {
   }
 
   /* ---------- command box ---------- */
-  function nameKey(s) { return s.normalize('NFKC').toLowerCase().replace(/[\s.。・の]/g, ''); }
+  var nameKey = WSRef.nameKey;
   function bare(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ'); }
   /* the book names of the overlay language in view, as a reader types them ("Juan 3:16", "约翰福音 3:16", "Jean 3:16") */
   function ovAlias() {
@@ -1151,19 +1151,20 @@ window.WS = (function () {
     if (!o.alias) { o.alias = {}; Object.keys(o.books).forEach(function (code) { o.books[code].forEach(function (n) { if (n) o.alias[nameKey(n)] = code; }); }); }
     return o.alias;
   }
-  /* "John 3:16", "ヨハネ 3:16", "1コリント13章4節", "第一コリント 13:4", "3:16", "16" (a chapter), "Jude 5" (a verse) */
-  function parseRef(q) {
-    var m = q.normalize('NFKC').match(/^(.*?)(\d+)(?:\s*[:.章,、]\s*(\d+))?\s*[節节]?$/);
-    if (!m) return null;
-    var name = nameKey(m[1]), book = name ? ovAlias()[name] || manifest.alias[name] : state.book;
-    if (!book) return name ? { unknown: m[1].trim() } : null;
-    var b = manifest.books[book], ch = +m[2], v = +m[3] || 0;
-    if (b.chapters === 1 && !m[3]) { v = ch; ch = 1; }
-    if (ch < 1 || ch > b.chapters) return { unknown: q };
-    return { book: book, ch: ch, v: Math.max(1, Math.min(v || 1, b.verses[ch])) };
+  function bookNames() { return Object.assign({}, manifest.alias, ovAlias()); }
+  /* A reference as people type it ("John 3:16-18", "ヨハネ3章16節", "3:16", "Jude 5"), read by the library behind bibleref.js: a promise
+   * of { book, ch, v } at its first verse, { unknown } when this build has no such chapter, or null when it is no reference. */
+  function readRef(q) {
+    return WSRef.read(q, { names: bookNames(), book: state.book, lang: state.lang }).then(function (r) {
+      var b = r && manifest.books[r.book];
+      if (!r) return null;
+      if (!b || r.ch < 1 || r.ch > b.chapters) return { unknown: q };
+      return { book: r.book, ch: r.ch, v: Math.max(1, Math.min(r.v || 1, b.verses[r.ch])) };
+    });
   }
+  var asked = 0;
   function command(raw) {
-    var q = raw.trim();
+    var q = raw.trim(), turn = ++asked, set = view !== 'A' ? view : routeSet;
     if (!q) return;
     say('');
     var ls = q.normalize('NFKC').match(/^(?:set|セット)\s*([ABCabc])$/);
@@ -1178,10 +1179,19 @@ window.WS = (function () {
       if (!key) return say(t('notFound') + ' ' + q);
       return selectWord(state.v, null, key);
     }
-    var r = parseRef(q);
-    if (r && r.book) return go(r.book, r.ch, r.v);
-    if (r && r.unknown && /\d/.test(q)) return say(t('notFound') + ' ' + r.unknown);
-    var bookOnly = manifest.alias[nameKey(q)];
+    if (!WSRef.hasNumber(q)) return look(q);
+    return use(set, function () { return readRef(q); }).then(function (r) {
+      if (turn !== asked) return;   /* the reader has typed something else since */
+      use(set, function () {
+        if (r && r.book) go(r.book, r.ch, r.v);
+        else if (r || /\d\s*[章節节]?$/.test(q.normalize('NFKC'))) say(t('notFound') + ' ' + q);
+        else look(q);
+      });
+    }).catch(fail);
+  }
+  /* A book name alone, a Greek word, an English gloss, or words to search for. */
+  function look(q) {
+    var bookOnly = bookNames()[nameKey(q)];
     if (bookOnly) return go(bookOnly, 1, 1);
     var nq = bare(q), hits = Object.keys(lex).filter(function (k) {
       var e = lex[k];
@@ -1349,7 +1359,7 @@ window.WS = (function () {
     getJSON: getJSON, load: load, text: text, verse: verse, label: label, pointer: pointer, lastVerse: lastVerse,
     covers: covers, use: use, setOf: setOf, setPanelSet: setPanelSet, links: links, plainJa: plainJa, jaFor: jaFor, linkFor: linkFor, stateText: stateText, refs: refs, lexAlign: function () { return lexAlign; },
     bookName: bookName, textName: textName, textShort: textShort, textInfo: textInfo, textClass: textClass, verseHTML: verseHTML, notSbl: notSbl,
-    go: go, goWord: goWord, selectVerse: selectVerse, selectWord: selectWord, selectHebrew: selectHebrew, LT: LT, phone: phone, setAlign: setAlign, command: command, parseRef: parseRef,
+    go: go, goWord: goWord, selectVerse: selectVerse, selectWord: selectWord, selectHebrew: selectHebrew, LT: LT, phone: phone, setAlign: setAlign, command: command, readRef: readRef,
     panel: panel, ensurePanel: ensurePanel, noteHTML: noteHTML, itemName: itemName, versionPicker: versionPicker, swapText: swapText, layouts: LAYOUTS, say: say, start: start, gram: gram
   };
   window.workspace = api;  /* for tests and the console */
