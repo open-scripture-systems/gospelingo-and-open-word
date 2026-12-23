@@ -222,6 +222,7 @@
   "index:mixRead": ["Read the verse", "读这节经文", "the app"],
   "index:mixReadD": ["The verse in the language you are learning, with your own Bible under it. Listen, then read it.", "用你正在学的语言显示的经文，下面是你自己的圣经。先听，再读。", "the app"],
   "index:mixPiecesD": ["The verse in pieces. Tap a piece to hear it.", "切分成小段的经文。点一个小段就能听。", "the app"],
+  "index:wfwNote": ["The word links are made by machine. No person has checked them yet.", "词语对应由机器生成，尚未经人核对。", "the app"],
   "index:helpVerse": ["Your own Bible:", "你自己的圣经：", "the app"],
   "index:helpCredit": ["Beside it", "对照文本", "the app"],
   "index:mixPray": ["Pray this verse to God in your own words.", "用你自己的话把这节经文向神祷告。", "the app"],

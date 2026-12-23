@@ -97,6 +97,16 @@ class AnafLinks(unittest.TestCase):
         for lang, piece in (('es', 'Todas las cosas'), ('en', 'He leads me'), ('ja', '恵みの賜物は、'), ('zh', '领我到幽静的溪水旁。'), ('ur', 'کے نام سے')):
             self.assertFalse(re.search(N[lang], piece, flags=re.I), piece)
 
+    def test_the_pieces_screen_says_the_links_are_not_checked(self):
+        """One line beside the linked words, asked for by the release coordinator on 2026-12-23. It is an exception to the rule
+        of 2026-12-10 (no made-by-AI or not-checked notes in the app, tests/test_learn.py) and waits for the owner's yes."""
+        app = open(os.path.join(ROOT, 'frontends', 'learn', 'index.html'), encoding='utf8').read()
+        self.assertIn("T('mixPiecesD') + '</p>' + wfwNote(v)", app)
+        self.assertEqual(app.count('data-wfw-note'), 2)
+        for code in ('es', 'zh', 'fr'):
+            ui = json.load(open(os.path.join(ROOT, 'frontends', 'learn', 'ui-%s.json' % code), encoding='utf8'))['ui']
+            self.assertTrue(ui['index:wfwNote'][1], code)
+
 
 if __name__ == '__main__':
     unittest.main()

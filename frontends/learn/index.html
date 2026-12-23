@@ -417,6 +417,7 @@ window.owsLearn.ready('./', function () {
     mixMore: ['More units are coming for this pair.', 'この組み合わせの単元は、これから増えていきます。'],
     mixRead: ['Read the verse', 'この節を読む'], mixReadD: ['The verse in the language you are learning, with your own Bible under it. Listen, then read it.', '学んでいることばの節と、その下にあなたのことばの聖書です。聞いてから、読んでみましょう。'],
     mixPiecesD: ['The verse in pieces. Tap a piece to hear it.', '節を区切ったものです。区切りを押すと音声が聞けます。'],
+    wfwNote: ['The word links are made by machine. No person has checked them yet.', 'ことばの対応は機械で付けたもので、人による確認はまだです。'],
     helpVerse: ['Your own Bible:', 'あなたのことばの聖書：'], helpCredit: ['Beside it', '並べて表示'],
     mixPray: ['Pray this verse to God in your own words.', 'この聖句を、自分のことばで神に祈りましょう。']
   };
@@ -1217,6 +1218,10 @@ window.owsLearn.ready('./', function () {
   /* ---------- a verse unit of a pair with no course of its own: the verse with the learner's own Bible beside it, its words
      where the concordance has them in both languages, the pieces, the verse built back, the verse told from the others,
      a word left out, and the verse read aloud. The whole verse goes on the review ladder. ---------- */
+  function wfwNote(v) {  /* one line where linked words are shown beside the pieces, in the language of the screens; Urdu has no screens of its own, so an Urdu speaker gets it here */
+    if (!v.pieces.some(function (p) { return p.meaning; })) return '';
+    return ML === 'ur' ? '<p class="lr-small" data-wfw-note lang="ur" dir="rtl">یہ الفاظ مشین نے جوڑے ہیں۔ ابھی کسی شخص نے ان کی جانچ نہیں کی۔</p>' : '<p class="lr-small" data-wfw-note>' + T('wfwNote') + '</p>';
+  }
   function mixLesson(r) {
     var v = VERSES[r.ref], vi = ITEMS[v.words[0].id], words = v.words.slice(1).map(function (w) { return ITEMS[w.id]; }), steps = [], label = verseLabel(v);
     steps.push(info({ html: function () {
@@ -1225,7 +1230,7 @@ window.owsLearn.ready('./', function () {
     words.forEach(function (it) { steps.push(meetStep(it)); });
     shuffle(words).forEach(function (it, i) { steps.push(question(it, i % 2 ? 'say' : 'meaning')); });
     steps.push(info({ html: function () {
-      return '<h2 class="lr-q">' + T('pieces') + '</h2><p>' + T('mixPiecesD') + '</p>' + label + '<ul class="lr-pieces lr-verse">' + v.pieces.map(function (p) {
+      return '<h2 class="lr-q">' + T('pieces') + '</h2><p>' + T('mixPiecesD') + '</p>' + wfwNote(v) + label + '<ul class="lr-pieces lr-verse">' + v.pieces.map(function (p) {
         return '<li><button type="button" class="lr-piece" data-say="' + esc(p.text) + '"' + (vc.has() ? '' : ' disabled') + '>' + jp(p, 'md') + (p.meaning ? '<span lang="' + ML + '" dir="auto">' + esc(p.meaning) + '</span>' : '') + '</button></li>';
       }).join('') + '</ul>' + wholeEn(v);
     } }));

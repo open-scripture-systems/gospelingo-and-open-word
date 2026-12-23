@@ -222,6 +222,7 @@
   "index:mixRead": ["Read the verse", "Lee el versículo", "the app"],
   "index:mixReadD": ["The verse in the language you are learning, with your own Bible under it. Listen, then read it.", "El versículo en el idioma que estás aprendiendo, con tu propia Biblia debajo. Escucha y luego léelo.", "the app"],
   "index:mixPiecesD": ["The verse in pieces. Tap a piece to hear it.", "El versículo en partes. Toca una parte para escucharla.", "the app"],
+  "index:wfwNote": ["The word links are made by machine. No person has checked them yet.", "Los vínculos entre palabras los hizo una máquina. Ninguna persona los ha revisado todavía.", "the app"],
   "index:helpVerse": ["Your own Bible:", "Tu propia Biblia:", "the app"],
   "index:helpCredit": ["Beside it", "Junto a él", "the app"],
   "index:mixPray": ["Pray this verse to God in your own words.", "Ora este versículo a Dios con tus propias palabras.", "the app"],
