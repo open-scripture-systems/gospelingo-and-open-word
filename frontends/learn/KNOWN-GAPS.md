@@ -189,6 +189,17 @@ Mandarin Chinese, for a native reader to check first:
 - **A token is one character**, with the mark after it kept on it, so a blank in "fill the gap" takes its comma with it.
 - **The safety note** of the verifier page is shown for Chinese items too, as for Urdu.
 
+**More verses behind both units** (2026-12-23). After the hand-cut lessons on John 3:16-17, both courses go on with the other 19 verses
+of the five units, made by the pair machinery (`PAIRS.extend`, `mixCourse` in index.html): the verse, its words from the word links
+(data/concordance/README.md), its pieces, and the Berean Standard Bible beside it. Nobody who speaks Spanish or Chinese has read them.
+- Read by machine on 2026-12-23: 70 Spanish and 55 Chinese pieces. Pieces with no linked word show none.
+- **Where the verses are cut** is by punctuation and length, not by meaning (principio era el | Verbo; 遵守我 | 吩咐你们的一切).
+- **The English words** are the Berean Standard Bible's own, so some carry more than the word ("He leads me" for conduce and 领).
+- **Pinyin** (`pinyin-ccb.json`, scripts/learn_pinyin.py): pypinyin 0.55.0, with 一 and 不 as they are said. To confirm: 了 le and 得 dé in
+  饶恕了得罪, 子 zǐ in 父、子、圣灵, 一无 as yì wú, 末了 as mò liǎo, 应当 as yīng dāng.
+- **No say-it line** in the Spanish verses: the one in the unit was written by hand and has no source to make more from.
+- Matthew 6:13 ends with the doxology in this Chinese Bible and not in the Berean Standard Bible beside it.
+
 **A second opinion on the meanings, from the UBS dictionaries** (2026-12-09, made on the fallback texts; not redone for the new texts, so dio, perezca, juzgar, 上帝, 独一 and 拯救 were not compared). The United Bible Societies' Dictionary of New
 Testament Greek has Spanish and Chinese editions under CC BY-SA 4.0 (github.com/ubsicap/ubs-open-license). For the thirteen
 Greek words behind the main words of John 3:16-17 its Spanish and simplified Chinese glosses were read beside the units

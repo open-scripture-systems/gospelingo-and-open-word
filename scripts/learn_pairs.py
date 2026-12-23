@@ -27,6 +27,9 @@ import csv, io, json, os, re, sys, zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LEARN = os.path.join(ROOT, 'frontends', 'learn')
 VERSES_FILE = os.path.join(LEARN, 'pair-verses.json')
+PINYIN_FILE = os.path.join(LEARN, 'pinyin-ccb.json')  # scripts/learn_pinyin.py
+# Courses of their own for English speakers that go on with the verse units after their hand-cut lessons (John 3:16-17).
+EXTEND = ('es', 'zh')
 CONC_DIR = os.path.join(ROOT, 'data', 'concordance')
 CONC_FILE = os.path.join(CONC_DIR, 'strongs.tsv')
 RAW = os.path.join(ROOT, 'data', 'raw')
@@ -488,6 +491,8 @@ def pairs(cs, jp, base_language):
             if r in jv:
                 assert jv[r]['text'] == PV['ja']['verses'][r], r
                 verses['ja'][r] = {'text': jv[r]['text'], 'pieces': [{'text': p['text'], 'pronunciation': p['pronunciation']} for p in jv[r]['pieces']]}
+    with open(PINYIN_FILE, encoding='utf8') as f:
+        pinyin = json.load(f)['verses']
     for code in ('es', 'zh', 'ur'):
         if code not in cs or code not in PV:
             continue
@@ -519,6 +524,10 @@ def pairs(cs, jp, base_language):
                     p['alt'] = alt[at:at + len(p['text'])]
                     at += len(p['text'])
                 v['alt'] = alt
+            if code == 'zh' and r in pinyin:  # one syllable for each character, in the places of the characters (Mandarin for English speakers)
+                syl = iter(pinyin[r].split(' '))
+                v['say'] = [next(syl) if '\u3400' <= c <= '\u9fff' else '' for c in text]
+                assert next(syl, None) is None, r
             verses[code][r] = v
     import learn_pack
     why = {r: w for r, w, _ in learn_pack.READING + learn_pack.READING2 + learn_pack.READING3 + learn_pack.READING4 + learn_pack.READING5}
@@ -530,6 +539,7 @@ def pairs(cs, jp, base_language):
     return {
         'langs': [langs[k] for k in LANGS if k in langs], 'verses': verses, 'refs': refs, 'reference': reference,
         'units': [[u, t, rs] for u, t, rs in learn_pack.EN_UNITS], 'fixed': fixed, 'why': why,
+        'extend': [k for k in EXTEND if k in cs and k in langs and fixed.get('en>' + k) == k],
         'strongs': load_concordance(set(langs)),
         'wfw': word_for_word(verses, set(langs)),
         'negation': {k: v for k, v in PIECE_NEGATION.items() if k in langs},
