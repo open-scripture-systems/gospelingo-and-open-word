@@ -15,6 +15,7 @@ Writes, under frontends/workspace/data/:
         morph.json                   every morphology code, parsed
         refs/<Book>.json             where each Strong's number occurs in that book
         align/<Book>/<n>.json        UNVERIFIED alignment links for that chapter
+        links/<text>/<Book>/<n>.json UNVERIFIED word links of the other linked texts, same shape (scripts/text_links.py)
         lex.align.json               UNVERIFIED Kougo-yaku renderings per Strong's number
         ws/<shard>.json              Word Study: every occurrence of a word with its BSB and TAGNT rendering
         ws-sa/<shard>.json           the same occurrences in the ULT and UST (CC BY-SA 4.0, kept apart)
@@ -46,6 +47,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "src"))
 import kougo_align_prep as prep  # noqa: E402  (reuse the TAGNT reader and the book table)
+import text_links  # noqa: E402
 import workspace_books  # noqa: E402
 import workspace_resources as resources  # noqa: E402
 from ows.filters import parse_morph  # noqa: E402
@@ -61,7 +63,7 @@ SIGLA = dict.fromkeys(map(ord, "⸀⸁⸂⸃⸄⸅"))
 # Where a translation numbers verses differently from the Greek, its verses are filed under the Greek number
 # and keep their own number as a label. (text id, own ref) -> (Greek ref, label)
 KJV_NUMBERS = {"2Co.13.13": ("2Co.13.12", "13:12-13"), "2Co.13.14": ("2Co.13.13", "13:14")}
-RENUMBER = {"bsb": KJV_NUMBERS, "web": KJV_NUMBERS, "kjv": KJV_NUMBERS, "bungo": KJV_NUMBERS, "jpnm": KJV_NUMBERS, "urd": dict(KJV_NUMBERS), "cmn": dict(KJV_NUMBERS), "fra": dict(KJV_NUMBERS)}  # urd gets its joined verses added: a copy of its own
+RENUMBER = {"bsb": KJV_NUMBERS, "web": KJV_NUMBERS, "kjv": KJV_NUMBERS, "bungo": KJV_NUMBERS, "jpnm": KJV_NUMBERS, "urd": dict(KJV_NUMBERS), "cmn": dict(KJV_NUMBERS), "fra": dict(KJV_NUMBERS), "spa": dict(KJV_NUMBERS), "ccb": dict(KJV_NUMBERS), "pdt": dict(KJV_NUMBERS)}  # urd gets its joined verses added: a copy of its own
 # Where a text has no verse of its own for a number that other texts have: which verse holds the words.
 KJV_POINTERS = {"3Jn.1.15": "1:14", "Rev.12.18": "13:1"}
 DOXOLOGY = {"Rom.14.24": "16:25", "Rom.14.25": "16:26", "Rom.14.26": "16:27"}   # the WEB prints it after 14:23
@@ -71,7 +73,8 @@ POINTERS = {
     "jpnm": dict(KJV_POINTERS, **{"Rom.16.25": "14:24", "Rom.16.26": "14:25", "Rom.16.27": "14:26"}),  # numbered like the WEB
     "kougo": DOXOLOGY, "grc": DOXOLOGY,
     "urd": dict(KJV_POINTERS, **DOXOLOGY),  # set by check_urdu_numbers() from the file itself
-    "cmn": dict(KJV_POINTERS, **DOXOLOGY), "fra": dict(KJV_POINTERS, **DOXOLOGY),  # joined verses are added from the files, as for urd
+    "cmn": dict(KJV_POINTERS, **DOXOLOGY), "fra": dict(KJV_POINTERS, **DOXOLOGY), "spa": dict(KJV_POINTERS, **DOXOLOGY),
+    "ccb": dict(KJV_POINTERS, **DOXOLOGY), "pdt": dict(KJV_POINTERS, **DOXOLOGY),  # joined verses are added from the files, as for urd
 }
 
 # The draft alignment as the page shows it. Articles and particles are where a reader is most likely to read too
@@ -168,15 +171,28 @@ TEXTS = {
              "note": {"en": "A public domain translation from eBible.org that is still a draft. Its words have no links to the Greek or Hebrew.",
                       "ja": "eBible.org が公開しているパブリックドメインの翻訳で、まだ草案です。語とギリシア語・ヘブライ語の対応はありません。"}},
 }
-# The two public domain Bibles the interface in Chinese and in French opens on (Kentaro, 2026-12-17: "do not leave zh/fr opening on
-# Japanese"), both from eBible.org, both shown as they are published, in their own folders (t/cmn, t/fra). Neither has links to the
-# Greek or Hebrew. Nobody who reads the language has checked how they are shown here.
+# The Bibles in Chinese, Spanish and French, all from eBible.org, all shown as they are published, each in its own folder (t/<id>).
+# The interface opens on its own language's Bible (Kentaro, 2026-12-17: "do not leave zh/fr opening on Japanese"), and on the modern
+# one where there are two (Kentaro, 2026-12-10: "there's gotta be a more modern one"): own() in frontends/workspace/app.js. The Chinese and
+# the Spanish have word links (scripts/text_links.py). Nobody who reads the language has checked how they are shown here.
+TEXTS["ccb"] = {"short": "当代译本", "en": "Open Chinese Contemporary Bible (simplified)", "ja": "当代訳本（中国語、簡体字）", "lang": "zh", "kind": "plain", "source": "cmncbs",
+                "note": {"en": "Open Chinese Contemporary Bible (当代译本), copyright © 1979, 2005, 2007, 2011, 2022 by Biblica, Inc. CC BY-SA 4.0. Footnotes and headings are not shown. Many of its words are linked to the Greek and Hebrew.",
+                         "ja": "当代訳本（Open Chinese Contemporary Bible）、著作権 © 1979, 2005, 2007, 2011, 2022 Biblica, Inc.。CC BY-SA 4.0。脚注と見出しは表示していません。多くの語にギリシア語・ヘブライ語との対応があります。"}}
 TEXTS["cmn"] = {"short": "CUV", "en": "Chinese Union Version (simplified)", "ja": "新標点和合本（簡体字）", "lang": "zh", "kind": "plain", "source": "cmn-cu89s",
-                "note": {"en": "新标点和合本, the Chinese Union Version in simplified characters, from eBible.org (public domain). Footnotes and headings are not shown. Its words have no links to the Greek or Hebrew.",
-                         "ja": "eBible.org の新標点和合本（簡体字、パブリックドメイン）です。脚注と見出しは表示していません。語とギリシア語・ヘブライ語の対応はありません。"}}
+                "note": {"en": "新标点和合本, the Chinese Union Version in simplified characters, from eBible.org (public domain). Footnotes and headings are not shown. Many of its words are linked to the Greek and Hebrew.",
+                         "ja": "eBible.org の新標点和合本（簡体字、パブリックドメイン）です。脚注と見出しは表示していません。多くの語にギリシア語・ヘブライ語との対応があります。"}}
 TEXTS["fra"] = {"short": "LSG", "en": "Louis Segond 1910 (French)", "ja": "ルイ・スゴン訳 1910（フランス語）", "lang": "fr", "kind": "plain", "source": "fraLSG",
                 "note": {"en": "The Louis Segond Bible of 1910, from eBible.org (public domain). Footnotes and headings are not shown. Its words have no links to the Greek or Hebrew.",
                          "ja": "eBible.org のルイ・スゴン訳 1910 年（パブリックドメイン）です。脚注と見出しは表示していません。語とギリシア語・ヘブライ語の対応はありません。"}}
+TEXTS["pdt"] = {"short": "PDT", "en": "Palabra de Dios para ti (Spanish)", "ja": "Palabra de Dios para ti（スペイン語）", "lang": "es", "kind": "plain", "source": "spapddpt",
+                "note": {"en": "Palabra de Dios para ti, copyright © 2020 Asociacion Biblica Latinoamericana. CC BY 4.0. Footnotes and headings are not shown. Many of its words are linked to the Greek and Hebrew.",
+                         "ja": "Palabra de Dios para ti、著作権 © 2020 Asociacion Biblica Latinoamericana。CC BY 4.0。脚注と見出しは表示していません。多くの語にギリシア語・ヘブライ語との対応があります。"}}
+TEXTS["spa"] = {"short": "RV1909", "en": "Reina-Valera 1909 (Spanish)", "ja": "レイナ・バレラ訳 1909（スペイン語）", "lang": "es", "kind": "plain", "source": "spaRV1909",
+                "note": {"en": "The Reina-Valera Bible of 1909, from eBible.org (public domain). Footnotes and headings are not shown. Many of its words are linked to the Greek and Hebrew.",
+                         "ja": "eBible.org のレイナ・バレラ訳 1909 年（パブリックドメイン）です。脚注と見出しは表示していません。多くの語にギリシア語・ヘブライ語との対応があります。"}}
+# Those texts' files: text id -> (the start of the name of its John, written without spaces between words)
+EBIBLE = {"ccb": ("49-JHN", True), "cmn": ("73-JHN", True), "fra": ("73-JHN", False), "pdt": ("73-JHN", False), "spa": ("73-JHN", False)}
+EBIBLE_FOLDER = {tid: TEXTS[tid]["source"] for tid in EBIBLE}
 # 口語訳 furigana: the readings are copied unchanged from the volunteer digital file (seven1m/open-bibles jpn-kougo.osis.xml)
 # and nobody has checked them against a printed copy yet. Until someone has, the page says so wherever they are shown.
 # ONE switch, two values:
@@ -274,13 +290,39 @@ SOURCES = [
      "url": "https://ebible.org/details.php?id=urdoucv",
      "credit": "Biblica® Open Urdu Contemporary Version™ Copyright © 1999, 2005, 2022, 2024 by Biblica, Inc. “Biblica” is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission. The original Work by its copyright holders is available for free at www.biblica.com and open.bible. Official distribution: eBible.org (urdoucv_usfm.zip)",
      "changes": "None to the wording of the verses. Footnotes, cross references, section headings, psalm titles and acrostic letters are not shown. Verse numbers follow the Greek where the Urdu numbers a verse differently (listed in the build). Not a product of Biblica, which does not necessarily endorse this page."},
+    {"id": "cmncbs", "name": "Open Chinese Contemporary Bible (当代译本), simplified script (eBible.org cmncbs), all 66 books",
+     "used": "Chinese text, the text the workspace opens on when its interface is in Chinese. Kept in its own folder (t/ccb), apart from every other text",
+     "license": "CC BY-SA 4.0 (its copyright page, read 2026-12-10). What we publish from it is shared under the same licence.",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "url": "https://ebible.org/details.php?id=cmncbs",
+     "credit": "Biblica® Open Chinese Contemporary Bible™ (Simplified Script) Copyright © 1979, 2005, 2007, 2011, 2022 by Biblica, Inc. “Biblica” is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Official distribution: eBible.org (cmncbs_usfm.zip)",
+     "changes": "None to the wording of the verses. Footnotes, cross references, section headings, speaker labels and psalm titles are not shown. Its word links are described in the row on word links. Not a product of Biblica, which does not necessarily endorse this page."},
+    {"id": "spapddpt", "name": "Palabra de Dios para ti (eBible.org spapddpt), all 66 books",
+     "used": "Spanish text, the text the workspace opens on when its interface is in Spanish. In the parallel panel and on its own, in its own folder (t/pdt)",
+     "license": "CC BY 4.0 (its copyright page, read 2026-12-10)", "license_url": "https://creativecommons.org/licenses/by/4.0/",
+     "url": "https://ebible.org/details.php?id=spapddpt",
+     "credit": "The Holy Bible in Spanish, Palabra de Dios para ti translation, copyright © 2020 Asociacion Biblica Latinoamericana. Contributor: Latinamerican Textual Bible Foundation, Inc. Official distribution: eBible.org (spapddpt_usfm.zip)",
+     "changes": "None to the wording of the verses. Footnotes, cross references, section headings and psalm titles, the red letters and the italics of added words are not shown. Its word links are described in the row on word links. Its translators do not necessarily endorse this page."},
     {"id": "cmn-cu89s", "name": "新标点和合本 Chinese Union Version, simplified script (eBible.org cmn-cu89s), all 66 books",
-     "used": "Chinese text, the text the workspace opens on when its interface is in Chinese. In the parallel panel and on its own, in its own folder (t/cmn)",
+     "used": "Chinese text, a second choice beside the Open Chinese Contemporary Bible. In the parallel panel and on its own, in its own folder (t/cmn)",
      "license": "Public domain: \"Public Domain\" (its copyright page, read 2026-12-17).",
      "license_url": "https://ebible.org/cmn-cu89s/copyright.htm",
      "url": "https://ebible.org/details.php?id=cmn-cu89s",
      "credit": "新标点和合本 Chinese Union Version (simplified). Official distribution: eBible.org (cmn-cu89s_usfm.zip)",
-     "changes": "None to the wording. Footnotes, cross references, section headings and psalm titles are not shown. No links from its words to the Greek or Hebrew exist."},
+     "changes": "None to the wording. Footnotes, cross references, section headings and psalm titles are not shown. Its word links are described in the row on word links."},
+    {"id": "spaRV1909", "name": "Reina-Valera 1909 (eBible.org spaRV1909), all 66 books",
+     "used": "Spanish text, a second choice beside the Palabra de Dios para ti. In the parallel panel and on its own, in its own folder (t/spa)",
+     "license": "Public domain: \"Public Domain\" (its copyright page, read 2026-12-09).",
+     "license_url": "https://ebible.org/spaRV1909/copyright.htm",
+     "url": "https://ebible.org/details.php?id=spaRV1909",
+     "credit": "Santa Biblia, Reina-Valera 1909. Official distribution: eBible.org (spaRV1909_usfm.zip)",
+     "changes": "None to the wording. Footnotes, cross references, section headings and psalm titles are not shown. Its word links are the row \"Word links of the Chinese and Spanish Bibles\"."},
+    {"id": "text-links", "name": "Word links of the Chinese and Spanish Bibles: bcv-commons part-alignments",
+     "used": "Off until the reader turns the word links on: the Greek or Hebrew word behind a word of the four Chinese and Spanish Bibles",
+     "license": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0/",
+     "url": "https://huggingface.co/datasets/bcv-commons/part-alignments",
+     "credit": "bcv-commons (part-alignments, made by anaf); source analysis: MACULA Greek and Hebrew, Clear Bible, CC BY 4.0",
+     "changes": "Content words only, the weaker links left out, Chinese shown as whole words, and renumbered to the Greek and Hebrew words shown here. The site's sources page says how they were made and measured."},
     {"id": "fraLSG", "name": "Louis Segond 1910 (eBible.org fraLSG), all 66 books",
      "used": "French text, the text the workspace opens on when its interface is in French. In the parallel panel and on its own, in its own folder (t/fra)",
      "license": "Public domain: \"This Bible is in the Public Domain. It is not copyrighted.\" (its details page, read 2026-12-17).",
@@ -491,7 +533,7 @@ def read_ebible_usfm(path, suffix, skip=(), ranges=None, cjk=False):
         return nt, ot
     import workspace_books
     nt_codes = list(workspace_books.table()[0])
-    files = sorted(path.parent.glob("*%s.usfm" % suffix))
+    files = [f for f in sorted(path.parent.glob("*%s.usfm" % suffix)) if f.name[3:6] in JPNM_OT + JPNM_NT]  # not an introduction
     assert len(files) == 66, len(files)
     for f in files:
         text = f.read_text(encoding="utf-8")
@@ -1055,19 +1097,21 @@ def main():
         for v in range(first + 1, last + 1):
             POINTERS["urd"][f"{book}.{ch}.{v}"] = f"{ch}:{label}"
     print("Urdu: %d NT and %d OT verses, %d joined verses" % (len(urd), len(urd_ot), len(urd_ranges)))
-    cmn_ranges, fra_ranges = {}, {}
-    cmn, cmn_ot = read_ebible_usfm(find("raw/cmn-cu89s/usfm/73-JHNcmn-cu89s.usfm", "OWS_DATA", HOME_DATA), "cmn-cu89s", ranges=cmn_ranges, cjk=True)
-    fra, fra_ot = read_ebible_usfm(find("raw/fraLSG/usfm/73-JHNfraLSG.usfm", "OWS_DATA", HOME_DATA), "fraLSG", ranges=fra_ranges)
-    for tid, got, rng in (("cmn", cmn, cmn_ranges), ("fra", fra, fra_ranges)):
-        if not got:  # a build without the file leaves the text out
+    ebible = {}                       # text id -> ({NT ref: verse}, {OT ref: verse}) of the texts read from an eBible.org folder
+    for tid, (first, cjk) in EBIBLE.items():
+        joins, folder = {}, TEXTS[tid]["source"]
+        got, got_ot = read_ebible_usfm(find(f"raw/{folder}/usfm/{first}{folder}.usfm", "OWS_DATA", HOME_DATA), folder, ranges=joins, cjk=cjk)
+        if got:
+            ebible[tid] = (got, got_ot)
+        else:  # a build without the file leaves the text out
             TEXTS.pop(tid)
-        for ref, label in rng.items():  # a joined verse keeps its own label; the number it joins points to it
+        for ref, label in joins.items():  # a joined verse keeps its own label; the number it joins points to it
             book, ch, _ = ref.split(".")
-            first, last = (int(x) for x in label.split("-"))
+            first_v, last = (int(x) for x in label.split("-"))
             RENUMBER[tid][ref] = (ref, f"{ch}:{label}")
-            for v in range(first + 1, last + 1):
+            for v in range(first_v + 1, last + 1):
                 POINTERS[tid][f"{book}.{ch}.{v}"] = f"{ch}:{label}"
-    print("Chinese Union Version: %d NT and %d OT verses; Louis Segond: %d NT and %d OT verses" % (len(cmn), len(cmn_ot), len(fra), len(fra_ot)))
+        print(f"{tid}: {len(got)} NT and {len(got_ot)} OT verses, {len(joins)} joined verses")
     # The draft alignment is looked for on its own: it lives only where the alignment lane left it.
     align_path = find("kougo-align/kougo-nt-alignment.jsonl", "OWS_DATA", HOME_DATA)
     align_dir = align_path.parent if align_path else None
@@ -1110,10 +1154,7 @@ def main():
         plain["jpnm"] = jpnm
     if urd:
         plain["urd"] = urd
-    if cmn:
-        plain["cmn"] = cmn
-    if fra:
-        plain["fra"] = fra
+    plain.update({tid: got for tid, (got, _) in ebible.items()})
     for n, code in enumerate(books):
         osis = books[code]["osis"]
         for (b, c, v), text in web_vpl.items():
@@ -1303,7 +1344,8 @@ def main():
     print('MACULA sentence parts: marked', role_n[0], 'not matched', role_n[1])
     print('MACULA structure lines:', write_macula_struct())
     print('MACULA verbs:', mac_n)
-    sources = [x for x in SOURCES if (with_draft or not x.get("unverified")) and (x["id"] != "jpnm" or "jpnm" in TEXTS) and (x["id"] != "urdoucv" or "urd" in TEXTS) and (x["id"] != "cmn-cu89s" or "cmn" in TEXTS) and (x["id"] != "fraLSG" or "fra" in TEXTS)]
+    left_out = {folder for tid, folder in EBIBLE_FOLDER.items() if tid not in ebible}
+    sources = [x for x in SOURCES if (with_draft or not x.get("unverified")) and (x["id"] != "jpnm" or "jpnm" in TEXTS) and (x["id"] != "urdoucv" or "urd" in TEXTS) and (x["id"] not in left_out)]
     if mac_n:
         sources.append({"id": "macula", "name": "MACULA Greek Linguistic Datasets (SBLGNT)", "used": "Who does what: sentence parts under the Greek words, the usual subjects and objects of each verb (Word use panel), and the clause outline of the Structure panel",
                         "license": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0/", "url": "https://github.com/Clear-Bible/macula-greek",
@@ -1357,7 +1399,7 @@ def main():
             for v in chap["verses"]:
                 if v["text"].strip():
                     bsb_ot[f"{OT_ORDER_OSIS[n]}.{chap['chapter']}.{v['verse']}"] = v["text"].strip()
-    ot_books, ot_alias = write_ot(TEXTS, dict({"bsb": bsb_ot, "web": web_ot, "kjv": kjv_osis}, **({"jpnm": jpnm_ot} if jpnm else {}), **({"urd": urd_ot} if urd else {}), **({"cmn": cmn_ot} if cmn else {}), **({"fra": fra_ot} if fra else {})),
+    ot_books, ot_alias = write_ot(TEXTS, dict({"bsb": bsb_ot, "web": web_ot, "kjv": kjv_osis}, **({"jpnm": jpnm_ot} if jpnm else {}), **({"urd": urd_ot} if urd else {}), **{tid: got for tid, (_, got) in ebible.items()}),
                                   {"kougo": kougo, "bungo": bungo}, stats)
     sources.append({"id": "tahot", "name": "STEPBible TAHOT (Translators Amalgamated Hebrew OT)",
                     "used": "Hebrew text of the Old Testament with transliteration, English glosses, Strong's numbers and morphology (Hebrew panel)",
@@ -1374,6 +1416,17 @@ def main():
     TEXTS["hbo"] = {"short": "ヘブライ語", "en": "Hebrew (TAHOT)", "ja": "ヘブライ語（TAHOT）", "lang": "hbo", "kind": "hebrew", "source": "tahot",
                     "books": list(ot_books)}
     TEXTS["grc"]["books"] = nt_order
+    # Which texts have word links, where their files are, and which original they point at. The page reads only this.
+    if with_draft:
+        TEXTS["kougo"]["links"] = {"path": "align/", "to": ["grc"]}
+    for tid in text_links.TEXTS:
+        if tid not in TEXTS:
+            continue
+        n, stale = text_links.write_chapters(tid, OUT, write)
+        stats.setdefault("text_links", {})[tid] = n
+        print("word links of", tid + ":", n, "links;", stale, "verses changed since the links were made and show none")
+        if n:
+            TEXTS[tid]["links"] = {"path": f"links/{tid}/", "to": ["grc", "hbo"]}
     books = dict(ot_books, **books)
     alias = dict(ot_alias, **alias)
     manifest = {"order": list(ot_books) + nt_order, "books": books, "texts": TEXTS,
