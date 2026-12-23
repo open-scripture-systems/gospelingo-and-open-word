@@ -1,0 +1,77 @@
+# Word links of the Chinese and Spanish Bibles
+
+A reader of the Study Workspace taps a word of the Chinese Union Version (`cmn.tsv`) or the Reina-Valera 1909 (`spa.tsv`)
+and sees the Greek or Hebrew word behind it. **These are machine links. No person has checked them.** The readings below were
+made by an AI model, not by a person who reads Greek, Hebrew, Chinese and Spanish.
+
+| | Chinese (`cmn`) | Spanish (`spa`) |
+|---|---|---|
+| Text | 新标点和合本, Chinese Union Version, simplified (eBible.org cmn-cu89s), marked public domain by eBible.org | Reina-Valera 1909 (eBible.org spaRV1909), public domain |
+| Same edition in the dataset | `cmn_cu1` | `spa_r09` |
+| Chapters with the same text, linked | 1,166 of 1,189 | 1,185 of 1,189 |
+| Links | 150,374 in 29,881 verses | 194,281 in 30,616 verses |
+| Kept, of the dataset's links of content words | 54% | 68% |
+
+The links are [bcv-commons part-alignments](https://huggingface.co/datasets/bcv-commons/part-alignments) (CC BY 4.0, made by
+[anaf](https://github.com/bcv-commons/anaf); source analysis MACULA Greek and Hebrew, Clear Bible, CC BY 4.0) at revision
+`ecf8b10a`. These two files are shared under CC BY 4.0 too. No code of anaf (GPL-3.0) is used.
+
+## How they are read
+
+`scripts/text_links.py` makes the files and explains the format. In short:
+
+1. **Same text only.** Each chapter's text fingerprint must be the dataset's. Chapters that differ have no links. Chinese: 1Sa 25,
+   2Sa 12 and 19, 2Ch 24, Sng 2 and 5 to 8, Isa 9 and 59, Dan 11, Oba, Mic 5, Luk 9, Jhn 12, 16 and 18, Act 9 and 14, 1Co 12,
+   2Co 13, 1Ti 6. Spanish: Deu 31, Psa 22, Jhn 11, 2Co 13. (2 Corinthians 13 is left out because the workspace files its last verses
+   under the Greek's numbers.)
+2. **The word is found again, not its number.** The dataset counts the words of Nestle 1904; the workspace shows the SBLGNT.
+   Greek words are matched by their letters, Hebrew words by their Strong's number, in order. (Taking the ids over as they
+   are puts 5,221 Greek words on a wrong neighbour.)
+3. **Filter.** Content words only; links of the dataset's strong method only; a pair of words linked at least twice; two methods that
+   agree, or a usual rendering of that word; no word of the translation claimed twice; no link that holds only small words.
+4. **Whole words in Chinese.** The dataset links single characters. A link grows to the whole word (jieba), without 的 or 了 at its edge.
+   A phrase that the word list holds as one entry (神爱世人 in John 3:16, 天地) is divided where the strong links divide it.
+5. **Pinned.** Each verse carries a hash of its text and of its Greek or Hebrew words. If either changes, that verse loses its links.
+
+## How they were measured (2026-12-23)
+
+**Reading of a drawn sample.** Seed 20261223, 150 links a language before the filter, a third each from the Gospels, the letters and the Old
+Testament, cut in two halves. The filter was set on the first half and then not changed. Held out: the second half's links that the
+filter keeps, filled up to 75 with fresh kept links. Then 75 more a language drawn from the files, all books. After that the
+compound rule (step 4) was added for Chinese, because John 3:16 had lost its first words. It took three forms; after each one the links it
+changed were drawn afresh and read, and at the end the finished file again. Right = the
+original word's own rendering; partly = right, with a neighbour's word in it or a part missing; wrong = another word. Every
+reading is in `sample.tsv`.
+
+| | read | right | partly | wrong |
+|---|---|---|---|---|
+| Chinese, before the filter (both halves) | 150 | 113 | 18 | 19 |
+| Chinese, held out, kept links | 75 | 68 | 5 | 2 (2.7%) |
+| Chinese, file before the compound rule | 75 | 71 | 4 | 0 |
+| Chinese, compound rule, first form: links it changed | 75 | 71 | 4 | 0 |
+| Chinese, compound rule, second form: links it changed | 75 | 56 | 19 | 0 |
+| Chinese, compound rule, final form: links it changed | 75 | 66 | 8 | 1 (1.3%) |
+| **Chinese, finished file** | 75 | 70 | 5 | 0 |
+| Spanish, before the filter (both halves) | 150 | 141 | 5 | 4 |
+| Spanish, held out, kept links | 75 | 75 | 0 | 0 |
+| **Spanish, finished file** | 75 | 75 | 0 | 0 |
+
+Two limits. The reader knew that the links of the fill-up and of the later sets were kept ones. And reading the held-out half is what showed
+that ids could not be taken over (step 2): that mistake was then corrected; the filter was not touched.
+
+**Against links made by people**, as a second witness (used to measure only, nothing of either is in these files). The share of kept
+links that have no word in common with the hand-made link:
+
+- Spanish New Testament: 5.1% of 38,992 (10.2% before the filter), against Clear-Bible/Alignments `SBLGNT-RV09-manual` (BiblioNexus, CC BY 4.0);
+- Chinese: 3.9% of 30,761 in the New Testament and 3.8% of 112,120 in the Old (13.0% and 12.5% before), against the Strong's tags of the
+  CrossWire ChiUns module (from bible.fhl.net, which states the GNU FDL for them).
+
+Some of these differences are slips on the hand-made side, so they are a ceiling and not the error rate. The filter was explored
+with these numbers in view, so they are not a held-out result; the reading above is.
+
+## What is weak
+
+- Just under half of the Chinese and a third of the Spanish content-word links are left out, so many words open nothing.
+- Some Chinese words are marked with a neighbour (丰年 for "years", 有大 for "great"), and a few names are cut (拦 of 以拦 in Jer 49:38).
+- Articles, prepositions, pronouns and particles have no links at all.
+- Next step: a reader of each language goes through a sample on the review page, as for the Japanese links.

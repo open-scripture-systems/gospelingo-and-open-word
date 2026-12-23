@@ -776,6 +776,7 @@ def build_workspace(site, draft, preview=False, ja='kougo'):
             src['license'] = KOUGO_RISK_EN + ' ' + KOUGO_RISK_JA
     if not draft:
         m['rings']['draft'] = ''
+        m['texts'].get('kougo', {}).pop('links', None)  # its files are left out above; the other texts' word links (links/) stay
     for t in skip_text:
         left.add(m['texts'].pop(t)['source'])
     m['sources'] = [s for s in m['sources'] if s['id'] not in left]

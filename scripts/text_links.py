@@ -1,0 +1,367 @@
+"""Word links from a Bible of the Study Workspace to its Greek and Hebrew words, for every text but the Kougo-yaku.
+
+One reader and one file format for every language: a text is one row in TEXTS below, not a copy of this code. Today the
+Chinese Union Version (cmn) and the Reina-Valera 1909 (spa). The links are bcv-commons part-alignments
+(https://huggingface.co/datasets/bcv-commons/part-alignments, CC BY 4.0, made by anaf on MACULA), read at a pinned
+revision. A program made them and no person has checked them. Only the published data is used: no code of anaf (GPL-3.0)
+is copied; the file format and the "stem" fold rule are written from the dataset card.
+
+    python3 scripts/text_links.py --fetch      download the dataset files into data/raw/text-links (gitignored)
+    python3 scripts/build_workspace.py         the Bible texts and the Greek and Hebrew words the links point at
+    python3 scripts/text_links.py --refresh    write data/text-links/<text>.tsv (Chinese needs `pip install jieba==0.42.1`, MIT)
+    python3 scripts/text_links.py              check the files against the built workspace
+
+A build reads only data/text-links/<text>.tsv, so it needs neither the download nor jieba. Each line is
+
+    <verse> TAB <pin> TAB <word>:<start>-<end>[,<start>-<end>...] ...
+
+<word> is the number the workspace gives the Greek or Hebrew word in that verse, start and end are character offsets in the
+verse as the workspace shows it, and <pin> is a hash of that verse and of its Greek or Hebrew words: when either changes, the
+verse loses its links instead of showing them on the wrong words.
+
+What is left out, and why (measured in data/text-links/README.md):
+- a chapter whose text is not the one the links were made on (compared by the dataset's chapter fingerprints), 2 Corinthians 13
+  among them, whose last verses the workspace files under the Greek's numbers;
+- function words of the Greek and Hebrew (articles, prepositions, particles), and a link that holds only small words of
+  the translation;
+- links the dataset's own signals call weak: another method than the strong ones, a pair of words linked only once, one
+  method alone where the pair is not a usual one for that word;
+- a translation word that two original words claim;
+- for Chinese, the links are made on single characters: a link grows to the whole word (jieba), so no word is shown cut; a
+  phrase that the word list holds as one entry is divided where the links divide it (神 | 爱 | 世人).
+"""
+import argparse
+import hashlib
+import json
+import logging
+import re
+import sys
+import unicodedata
+from collections import Counter, defaultdict
+from difflib import SequenceMatcher
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import workspace_books  # noqa: E402
+
+RAW = ROOT / "data" / "raw" / "text-links"
+OUT = ROOT / "data" / "text-links"
+BUILT = ROOT / "frontends" / "workspace" / "data"
+DATASET, REVISION = "bcv-commons/part-alignments", "ecf8b10a4893c54e3afebb5790c22ca9b8380315"            # 2026-12-21
+META, META_REVISION = "bcv-commons/part-alignments-meta", "00276fb86eca427cd2110c4ac052ae8146647a5e"     # 2026-12-15
+
+# text id of the workspace -> the same text in the dataset: its folder, its verse map, and how its words are read
+TEXTS = {
+    "cmn": {"folder": "c/cmn/cmn_cu1", "verses": "_versification_eng+JHN7-52", "words": "jieba", "strong": "E", "trim": "的了",
+            "small": set("的了着是在他我你她它们这那有就也都又和与并把被将从向对为以所不要而其此上下里中来去一个之于着过得地却便乃因必若")},
+    "spa": {"folder": "s/spa/spa_r09", "verses": "_versification_eng+3JN1-14+REV12-17", "words": "spaces", "strong": "EGx", "trim": "",
+            "small": set("el la los las lo un una unos unas de del a á al en con por para y é e ó o u que se su sus mas pues porque como no ni si "
+                         "le les me te nos os mi tu él ella ellos ellas ello yo tú vosotros nosotros mí ti sí este esta esto estos estas ese esa "
+                         "eso aquel aquella aquellos aquellas es son era fué ha han he había sobre hasta desde entre sin cuando también ya más".split())},
+}
+NT = "MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split()
+OT = ("GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN "
+      "HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL").split()
+
+
+def books():
+    """{USFM book: (workspace book code, "grc" or "hbo")}, in canon order."""
+    nt, alias = workspace_books.table()
+    ot, _ = workspace_books.ot_table(set(alias))
+    out = {u: (c, "hbo") for u, c in zip(OT, ot)}
+    out.update({u: (c, "grc") for u, c in zip(NT, nt)})
+    return out
+
+
+# ---------- the committed file ----------
+def pin(text, words):
+    """A hash of a verse and of the forms of its Greek or Hebrew words, in order."""
+    return hashlib.sha256((text + "\n" + " ".join(words)).encode("utf-8")).hexdigest()[:8]
+
+
+def read(tid):
+    """{verse: (pin, [(word number, [[start, end], ...]), ...])} of one text, or {} when it has no links."""
+    path, out = OUT / f"{tid}.tsv", {}
+    if not path.exists():
+        return out
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            continue
+        ref, p, links = line.split("\t")
+        out[ref] = (p, [(int(i), [[int(x) for x in s.split("-")] for s in spans.split(",")])
+                        for i, _, spans in (e.partition(":") for e in links.split())])
+    return out
+
+
+def chapter(tid, book, ch, built=BUILT):
+    """(source text id, {verse: text}, {verse: [Greek or Hebrew word, ...]}) of one built chapter; words carry n, s, t."""
+    text = json.loads((built / "t" / tid / book / f"{ch}.json").read_text(encoding="utf-8"))["v"]
+    grc = built / "t" / "grc" / book / f"{ch}.json"
+    src = "grc" if grc.exists() else "hbo"
+    rows = json.loads((built / "t" / src / book / f"{ch}.json").read_text(encoding="utf-8"))["verses"]
+    return src, {int(v): t for v, t in text.items()}, {
+        x["v"]: [{"n": w.get("i") or w.get("n"), "s": w.get("s", ""), "t": w["t"], "x": w.get("x") if src == "grc" else None}
+                 for w in x["w"] if w.get("i") or w.get("n")] for x in rows}
+
+
+def write_chapters(tid, built, write):
+    """links/<text>/<Book>/<n>.json for every chapter of the text, in the shape of the Kougo-yaku's align/ files. Returns
+    (links written, verses whose text or original words changed since the links were made)."""
+    data, n, stale = read(tid), 0, 0
+    for path in sorted((built / "t" / tid).glob("*/*.json")):
+        book, ch = path.parent.name, int(path.stem)
+        _, text, words = chapter(tid, book, ch, built)
+        verses, count = {}, 0
+        for v, t in text.items():
+            got = data.get(f"{book}.{ch}.{v}")
+            if not got:
+                continue
+            ws = words.get(v, [])
+            if got[0] != pin(t, [w["t"] for w in ws]):
+                stale += 1
+                continue
+            strong = {w["n"]: w["s"] for w in ws}
+            verses[str(v)] = [{"g": [i], "s": [strong[i]], "sp": sp} for i, sp in got[1]]
+            count += len(got[1])
+        write(built / "links" / tid / book / f"{ch}.json",
+              {"status": "unverified", "note": "Machine links. No person has checked them.", "verses": verses, "count": {"m": count}})
+        n += count
+    return n, stale
+
+
+# ---------- making it from the dataset ----------
+def fetch():
+    from anaf_links import _get
+    _get(DATASET, REVISION, "bcv_tokenize.py", str(RAW / "bcv_tokenize.py"))
+    for u in OT + NT:
+        _get(DATASET, REVISION, f"_index/{u}.json", str(RAW / "_index" / f"{u}.json"))
+        if u in NT:
+            _get(DATASET, REVISION, f"_index/{u}_units.json", str(RAW / "_index" / f"{u}_units.json"))
+    for t in TEXTS.values():
+        fp = RAW / t["folder"] / "_fingerprints.txt"
+        _get(DATASET, REVISION, f"{t['folder']}/_fingerprints.txt", str(fp))
+        for u, row in prints(t).items():
+            name = f"{t['folder']}/{u}_{row[0]}"
+            _get(DATASET, REVISION, name + ".json", str(RAW / (name + ".json")))
+            _get(META, META_REVISION, name + ".meta.json", str(RAW / (name + ".meta.json")))
+            lab = f"_index/verses/{t['verses']}/{u}.json"
+            _get(DATASET, REVISION, lab, str(RAW / lab))
+    print("fetched into", RAW.relative_to(ROOT))
+
+
+def load(*rel):
+    return json.loads(RAW.joinpath(*rel).read_text(encoding="utf-8"))
+
+
+def prints(t):
+    """{USFM book: [the book's fingerprint, date, one fingerprint per chapter ...]}"""
+    lines = (RAW / t["folder"] / "_fingerprints.txt").read_text(encoding="utf-8").splitlines()
+    return {l.split()[0]: l.split()[1:] for l in lines if l.strip()}
+
+
+def letters(word):
+    s = unicodedata.normalize("NFD", word)
+    return "".join(c for c in s if unicodedata.category(c) in ("Lu", "Ll", "Lo")).lower().replace("ς", "σ")
+
+
+def number(strong):
+    m = re.search(r"\d+", strong)
+    return int(m.group()) if m else 0
+
+
+def originals(entry, units, words, greek):
+    """{token of the dataset's index: word number of the workspace} for one verse. The dataset counts the words of Nestle
+    1904 and of MACULA Hebrew, the workspace those of the SBLGNT and of TAHOT, so no number is carried over: Greek words are
+    matched by their letters in order, Hebrew content words by their Strong's number in order. What does not match has no link."""
+    toks = entry["tokens"]
+    if greek:
+        form = defaultdict(str)
+        for at, u in enumerate(units):
+            form[entry["unit_token"][at]] += u[1]
+        mine, a, b = list(range(len(toks))), [letters(form[k]) for k in range(len(toks))], [letters(w["t"]) for w in words]
+    else:
+        mine = [k for k, t in enumerate(toks) if t[2]]
+        a, b = [number(toks[k][1].split("+")[0]) for k in mine], [number(w["s"]) for w in words]
+    out = {}
+    for op, a0, a1, b0, b1 in SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op == "equal" or (greek and op == "replace" and a1 - a0 == b1 - b0):
+            for x, y in zip(range(a0, a1), range(b0, b1)):
+                # another spelling of the same word (movable nu, an elision): only when the Strong's number is the same
+                if op == "equal" or number(toks[mine[x]][1]) == number(words[y]["s"]) != 0:
+                    out[mine[x]] = words[y]["n"]
+    return out
+
+
+def offsets(text, toks):
+    """(start, end) of each token in the verse, read in order."""
+    out, at = [], 0
+    for t in toks:
+        i = text.find(t, at)
+        assert i >= 0, (t, text)
+        out.append((i, i + len(t)))
+        at = i + len(t)
+    return out
+
+
+def positions(span):
+    out = []
+    for part in span.split(","):
+        a, _, b = part.partition("-")
+        out += range(int(a), int(b or a) + 1)
+    return out
+
+
+def whole_words(text, off, linked, trim, small):
+    """A function that grows a link's token positions to the whole Chinese words they
+    stand in, without a 的 or 了 at the edge. The word list joins phrases (神爱世人 is one entry, 天地 another): where the
+    strong links divide such an entry between them from its first character on, each keeps its own part."""
+    import jieba
+    jieba.setLogLevel(logging.ERROR)
+    at, word_of = 0, {}
+    for n, w in enumerate(jieba.cut(text)):
+        word_of.update({c: n for c in range(at, at + len(w))})
+        at += len(w)
+    members = defaultdict(set)
+    for k, (start, _) in enumerate(off):
+        members[word_of[start]].add(k)
+    char = lambda k: text[off[k][0]:off[k][1]]
+    piece = {}   # a character of a divided entry -> the characters that go with it
+    for ks in members.values():
+        parts = [ks & set(p) for p in linked if ks & set(p)]
+        owner = {k: n for n, part in enumerate(parts) for k in part}
+        if len(parts) < 2 or sum(map(len, parts)) != len(owner) or min(ks) not in owner:
+            continue
+        for k in sorted(ks):   # a character no link holds goes with the one before it (世 of 神 | 爱 | 世人 takes 人), a small word with none
+            if k not in owner and char(k) not in small and k - 1 in owner:
+                owner[k] = owner[k - 1]
+        piece.update({k: {q for q in owner if owner[q] == owner[k]} for k in owner})
+    def grow(pos):
+        out = sorted({k for q in pos for k in piece.get(q) or members[word_of[off[q][0]]]})
+        while out and char(out[0]) == trim[:1]:
+            out = out[1:]
+        while len(out) > 1 and char(out[-1]) in trim:
+            out = out[:-1]
+        return out
+    return grow
+
+
+def candidates(tid):
+    """Every link of a content word in the chapters that hold the same text, with the signals the filter reads."""
+    t = TEXTS[tid]
+    sys.path.insert(0, str(RAW))
+    import bcv_tokenize as T
+    rows, same, chapters, differ = [], 0, 0, []
+    for u, (book, src) in books().items():
+        row = prints(t)[u]
+        name = f"{u}_{row[0]}"
+        main, meta = load(t["folder"], name + ".json"), load(t["folder"], name + ".meta.json")
+        lab, index = load("_index", "verses", t["verses"], f"{u}.json"), load("_index", f"{u}.json")
+        units = load("_index", f"{u}_units.json") if src == "grc" else {}
+        got = {int(p.stem): chapter(tid, book, int(p.stem)) for p in (BUILT / "t" / tid / book).glob("*.json")}
+        _, fp = T.fingerprints({(c, v): x for c, g in got.items() for v, x in g[1].items()})
+        ok = {c for c, f in enumerate(row[2:], 1) if fp.get(c, "")[:5] == f}
+        chapters, same = chapters + len(row[2:]), same + len(ok)
+        differ += [f"{book}.{c}" for c in range(1, len(row[2:]) + 1) if c not in ok]
+        for n, (key, entry) in enumerate(index.items()):
+            c, _, v = lab[n].partition(":")
+            if not main[n] or not (c.isdigit() and v.isdigit()) or int(c) not in ok:
+                continue
+            c, v = int(c), int(v)
+            text = got[c][1].get(v)
+            if text is None:
+                continue
+            toks = T.tokenize(text)
+            off = offsets(text, toks)
+            word = originals(entry, units.get(key), got[c][2].get(v, []), src == "grc")
+            links = [e.split(":", 1) for e in main[n].split()]
+            at = {int(a): k for k, (a, _) in enumerate(links)}
+            pos = [positions(s) for _, s in links]
+            whole = None
+            if t["words"] == "jieba":
+                mine = {at[e[3]] for e in entry["tokens"] if e[2] and e[3] in at}
+                whole = whole_words(text, off, [pos[j] for j in mine if meta["method"][n][j] in t["strong"]], t["trim"], t["small"])
+            held = Counter(p for e in entry["tokens"] if e[3] in at for p in pos[at[e[3]]])
+            some = lambda ch: [int(x) for x in meta[ch][n].split()] if meta.get(ch) else None
+            pairs, lexn, dom = some("pairs"), some("lexn"), some("dom")
+            for k, (_, lexeme, content, carrier) in enumerate(entry["tokens"]):
+                if not content or carrier not in at:   # the "stem" fold: a word's links are those of the part that carries its lexeme
+                    continue
+                j = at[carrier]
+                p = whole(pos[j]) if whole else sorted(pos[j])
+                rows.append({"ref": f"{book}.{c}.{v}", "src": src, "lexeme": lexeme, "word": word.get(k), "p": p, "off": off, "text": text,
+                             "says": "".join(toks[q] for q in p) if t["words"] == "jieba" else "", "method": meta["method"][n][j],
+                             "agree": int(meta["conf"][n][j]), "shared": any(held[q] > 1 for q in pos[j]),
+                             "small": all(toks[q].lower() in t["small"] for q in p),
+                             "pairs": pairs and pairs[j], "of": lexn and lexn[j], "main": bool(dom and dom[j])})
+    return rows, same, chapters, differ
+
+
+def keep(tid, rows):
+    """The filter, set on half of a drawn sample and measured on the other half (data/text-links/README.md)."""
+    t = TEXTS[tid]
+    if t["words"] == "jieba":   # the dataset gives these editions no pair counts, and the words grew: counted here
+        pair = Counter((r["lexeme"], r["src"], r["says"]) for r in rows)
+        of = Counter((r["lexeme"], r["src"]) for r in rows)
+        for r in rows:
+            r["pairs"], r["of"] = pair[(r["lexeme"], r["src"], r["says"])], of[(r["lexeme"], r["src"])]
+            r["main"], r["shared"] = r["pairs"] / r["of"] >= .1, False
+    good = [r for r in rows if r["p"] and r["method"] in t["strong"] and not r["small"] and not r["shared"]
+            and r["pairs"] >= 2 and (r["agree"] >= 2 or r["main"])]
+    held = Counter((r["ref"], q) for r in good for q in r["p"])
+    return [r for r in good if r["word"] and all(held[(r["ref"], q)] == 1 for q in r["p"])]
+
+
+def refresh(tid):
+    rows, same, chapters, differ = candidates(tid)
+    kept, by = keep(tid, rows), defaultdict(list)
+    for r in kept:
+        runs = []
+        for q in r["p"]:
+            if runs and q == runs[-1][1] + 1:
+                runs[-1][1] = q
+            else:
+                runs.append([q, q])
+        by[r["ref"]].append((r["off"][r["p"][0]][0], r["word"], ",".join(f"{r['off'][a][0]}-{r['off'][b][1]}" for a, b in runs)))
+    order = {b: n for n, (b, _) in enumerate(books().values())}
+    key = lambda ref: (order[ref.split(".")[0]], int(ref.split(".")[1]), int(ref.split(".")[2]))
+    OUT.mkdir(parents=True, exist_ok=True)
+    pins, last = {}, None
+    with open(OUT / f"{tid}.tsv", "w", encoding="utf-8") as f:
+        f.write(f"# Word links of {tid}: machine links, no person has checked them. From https://huggingface.co/datasets/{DATASET} "
+                f"({TEXTS[tid]['folder']}, revision {REVISION[:12]}), CC BY 4.0, bcv-commons; source analysis MACULA Greek and Hebrew, Clear Bible, "
+                "CC BY 4.0. Changes: filtered and renumbered, see README.md. Written by scripts/text_links.py --refresh.\n")
+        for ref in sorted(by, key=key):
+            book, c, v = ref.split(".")
+            if last != (book, c):
+                pins, last = chapter(tid, book, int(c)), (book, c)
+            f.write(f"{ref}\t{pin(pins[1][int(v)], [w['t'] for w in pins[2][int(v)]])}\t" + " ".join(f"{i}:{s}" for _, i, s in sorted(by[ref])) + "\n")
+    print(f"{tid}: {same} of {chapters} chapters hold the same text; not linked: {' '.join(differ) or 'none'}")
+    print(f"{tid}: {len(kept)} links kept of {len(rows)} content words linked, in {len(by)} verses")
+
+
+def check():
+    for tid in TEXTS:
+        data = read(tid)
+        assert data, tid
+        for ref, (_, links) in data.items():
+            taken = set()
+            for _, spans in links:
+                for a, b in spans:
+                    assert a < b and not taken & set(range(a, b)), (tid, ref, "two links on one letter")
+                    taken |= set(range(a, b))
+        print("text links OK:", tid, len(data), "verses,", sum(len(l) for _, l in data.values()), "links")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--fetch", action="store_true")
+    ap.add_argument("--refresh", nargs="*", metavar="TEXT")
+    a = ap.parse_args()
+    if a.fetch:
+        fetch()
+    elif a.refresh is not None:
+        for tid in a.refresh or TEXTS:
+            refresh(tid)
+    else:
+        check()

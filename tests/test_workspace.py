@@ -146,7 +146,7 @@ class DataLayer(unittest.TestCase):
         self.assertEqual(self.manifest["books"]["Rom"]["verses"]["14"], 26)
 
     def test_five_versions_for_the_parallel_panel(self):
-        self.assertEqual(list(self.manifest["texts"]), ["grc", "kougo", "bungo", "bsb", "web", "kjv", "denmo", "jpnm", "cmn", "fra", "urd", "hbo"])
+        self.assertEqual(list(self.manifest["texts"]), ["grc", "kougo", "bungo", "bsb", "web", "kjv", "denmo", "jpnm", "cmn", "fra", "spa", "urd", "hbo"])
         # the Urdu Bible (CC BY-SA 4.0): its own folder, right to left, its notice in the sources, joined verses labelled
         urd = self.manifest["texts"]["urd"]
         self.assertEqual((urd["lang"], urd.get("dir")), ("ur", "rtl"))

@@ -1,0 +1,890 @@
+text	set	verse	original	translation	kept	reading
+spa	setting	Luk.9.51	ἀναλήμψεως	arriba	no	partly
+spa	setting	Luk.5.30	λέγοντες·	diciendo	yes	right
+spa	setting	Mat.21.31	-	primero	no	right
+spa	setting	Jhn.9.24	ἁμαρτωλός	pecador	yes	right
+spa	setting	Mrk.10.42	μεγάλοι	grandes	yes	right
+spa	setting	Luk.4.17	τόπον	lugar	yes	right
+spa	setting	Luk.22.53	ἐξουσία	potestad	yes	right
+spa	setting	Luk.9.24	ψυχὴν	vida	no	right
+spa	setting	Mat.6.33	πρῶτον	primeramente	yes	right
+spa	setting	Jhn.1.18	οὐδεὶς	nadie	yes	right
+spa	setting	Mat.22.13	διακόνοις·	servían	yes	right
+spa	setting	Luk.9.57	ὁδῷ	camino	yes	right
+spa	setting	Luk.24.10	ἀποστόλους	apóstoles	yes	right
+spa	setting	Luk.9.37	Ἐγένετο	aconteció	yes	right
+spa	setting	Mrk.10.33	παραδώσουσιν	entregarán	yes	right
+spa	setting	Luk.15.4	εὕρῃ	halle	yes	right
+spa	setting	Luk.7.32	λέγει·	dicen	yes	right
+spa	setting	Luk.2.41	ἑορτῇ	fiesta	yes	right
+spa	setting	Mrk.5.5	μνήμασιν	sepulcros	yes	right
+spa	setting	Luk.24.32	καρδία	corazón	yes	right
+spa	setting	Luk.15.12	βίον.	hacienda	yes	right
+spa	setting	Jhn.3.11	οἴδαμεν	sabemos	yes	right
+spa	setting	Mat.28.8	ἀπαγγεῖλαι	nuevas	yes	wrong
+spa	setting	Mat.16.13	υἱὸν	Hijo	yes	right
+spa	setting	Luk.8.4	ἐπιπορευομένων	vinieron	no	right
+spa	setting	2Jn.1.4	περιπατοῦντας	andan	yes	right
+spa	setting	Rom.8.28	ἀγαπῶσι	aman	yes	right
+spa	setting	Col.4.11	Ἰησοῦς	Jesús	yes	right
+spa	setting	2Co.2.17	εἰλικρινείας,	sinceridad	yes	right
+spa	setting	Col.1.24	σαρκί	carne	yes	right
+spa	setting	Php.1.13	λοιποῖς	los demás	no	right
+spa	setting	1Th.3.6	ἐλθόντος	volviendo	no	right
+spa	setting	Gal.2.14	ζῇς,	vives	no	right
+spa	setting	1Co.9.6	ἔχομεν	tenemos	yes	right
+spa	setting	Eph.1.18	ἐλπὶς	esperanza	yes	right
+spa	setting	1Jn.4.14	πατὴρ	Padre	yes	right
+spa	setting	1Co.13.5	ζητεῖ	busca	yes	right
+spa	setting	2Co.3.2	ἀνθρώπων·	hombres	yes	right
+spa	setting	Gal.4.24	ἐστὶν	es	no	right
+spa	setting	2Co.9.5	ἑτοίμην	aparejada	no	right
+spa	setting	2Co.5.20	Χριστοῦ,	de Cristo	yes	right
+spa	setting	Rom.4.25	παρεδόθη	entregado	yes	right
+spa	setting	Eph.4.15	πάντα,	todas	yes	right
+spa	setting	2Ti.4.5	κακοπάθησον,	aflicciones	no	partly
+spa	setting	1Ti.6.4	ἐπιστάμενος,	sabe	yes	right
+spa	setting	Php.2.15	ἀκέραιοι,	sencillos	yes	right
+spa	setting	1Co.16.5	Ἐλεύσομαι	iré	no	right
+spa	setting	Rom.11.36	πάντα·	todas	yes	right
+spa	setting	Eph.3.17	καρδίαις	corazones	yes	right
+spa	setting	Heb.4.15	ἀσθενείαις	flaquezas	yes	right
+spa	setting	Deu.12.12	וְנַחֲלָ֖ה	heredad	yes	right
+spa	setting	Num.14.30	לְשַׁכֵּ֥ן	habitar	yes	right
+spa	setting	Num.8.16	כָּל־	todo	yes	right
+spa	setting	Lam.3.48	בַּת־	la hija	no	right
+spa	setting	2Ki.9.7	הַנְּבִיאִ֗ים	profetas	yes	right
+spa	setting	Exo.33.18	וַיֹּאמַ֑ר	dijo	yes	right
+spa	setting	2Sa.4.9	צָרָֽה׃	angustia	yes	right
+spa	setting	1Ch.12.33	יוֹצְאֵ֣י	salían	no	right
+spa	setting	1Sa.27.12	בְּעַמּ֣וֹ	su pueblo	yes	right
+spa	setting	1Sa.17.9	לְהִלָּחֵ֤ם	pelear	yes	right
+spa	setting	2Ch.7.15	קַשֻּׁב֑וֹת	atentos	no	right
+spa	setting	Psa.29.2	לַ֝יהוָ֗ה	Jehová	yes	right
+spa	setting	1Sa.11.15	וַיַּמְלִכוּ֩	rey	no	partly
+spa	setting	1Ch.29.2	פ֣וּךְ	negras	no	right
+spa	setting	Job.9.4	חֲכַ֣ם	sabio	yes	right
+spa	setting	1Ki.17.21	פְּעָמִ֔ים	veces	yes	right
+spa	setting	2Ch.5.12	וְלַאֲחֵיהֶ֜ם	hermanos	yes	right
+spa	setting	Isa.8.2	יְבֶרֶכְיָֽהוּ׃	de Jeberechîas	no	right
+spa	setting	Num.22.12	בִּלְעָ֔ם	Balaam	yes	right
+spa	setting	Pro.26.3	מֶ֣תֶג	el cabestro	yes	right
+spa	setting	Jer.11.3	יִשְׂרָאֵ֑ל	Israel	yes	right
+spa	setting	Psa.79.2	חֲ֝סִידֶ֗יךָ	santos	yes	right
+spa	setting	Isa.14.6	בְּעֶבְרָ֔ה	ira	yes	right
+spa	setting	Ezk.25.3	בֵּ֣ית	la casa	yes	right
+spa	setting	Deu.19.13	הַנָּקִ֛י	inocente	yes	right
+spa	held out	Mat.17.7	εἶπεν·	dijo	yes	right
+spa	held out	Jhn.16.2	ἔρχεται	viene	yes	right
+spa	held out	Luk.10.21	ἀπέκρυψας	escondiste	no	right
+spa	held out	Mat.7.29	γραμματεῖς	escribas	yes	right
+spa	held out	Luk.5.12	πόλεων	ciudad	yes	right
+spa	held out	Luk.24.45	νοῦν	sentido	yes	right
+spa	held out	Luk.7.5	ᾠκοδόμησεν	edificó	yes	right
+spa	held out	Mat.4.18	λεγόμενον	llamado	no	right
+spa	held out	Mrk.1.40	ἔρχεται	vino	no	right
+spa	held out	Jhn.13.18	πληρωθῇ·	cumpla	yes	right
+spa	held out	Jhn.8.22	λέγει·	dice	yes	right
+spa	held out	Jhn.3.9	ἀπεκρίθη	Respondió	yes	right
+spa	held out	Luk.9.62	εὔθετός	apto	no	right
+spa	held out	Luk.12.18	οἰκοδομήσω,	edificaré	yes	right
+spa	held out	Luk.22.52	λῃστὴν	ladrón	yes	right
+spa	held out	Jhn.18.37	ὢν	es	no	right
+spa	held out	Luk.8.1	κηρύσσων	predicando	yes	right
+spa	held out	Mrk.15.40	Σαλώμη,	Salomé	yes	right
+spa	held out	Jhn.12.35	καταλάβῃ,	sorprendan	no	right
+spa	held out	Mat.15.28	θέλεις.	quieres	yes	right
+spa	held out	Mat.22.24	λέγοντες·	Diciendo	yes	right
+spa	held out	Luk.2.28	ἀγκάλας	brazos	no	right
+spa	held out	Luk.6.25	ἐμπεπλησμένοι	estáis	no	wrong
+spa	held out	Jhn.9.13	τυφλόν.	ciego	yes	right
+spa	held out	Mrk.2.16	ἔλεγον	dijeron	yes	right
+spa	held out	Heb.4.12	ἐννοιῶν	las intenciones	no	right
+spa	held out	1Co.15.25	δεῖ	menester	yes	right
+spa	held out	Eph.3.12	ἔχομεν	tenemos	yes	right
+spa	held out	Rom.12.1	ἁγίαν	santo	yes	right
+spa	held out	1Pe.3.4	ἐστιν	es	no	right
+spa	held out	Rom.8.25	βλέπομεν	vemos	no	right
+spa	held out	Gal.1.7	εἰσιν	hay	no	right
+spa	held out	1Th.4.11	πράσσειν	hacer	yes	right
+spa	held out	Rom.1.17	δικαιοσύνη	la justicia	yes	right
+spa	held out	Php.1.25	πίστεως,	fe	yes	right
+spa	held out	Jas.1.14	δελεαζόμενος·	cebado	no	right
+spa	held out	1Co.1.23	ἐσταυρωμένον,	crucificado	yes	right
+spa	held out	1Pe.5.14	φιλήματι	ósculo	yes	right
+spa	held out	Heb.13.18	πᾶσιν	todo	yes	right
+spa	held out	Rom.15.19	πνεύματος·	del Espíritu	yes	right
+spa	held out	Eph.5.31	μητέρα	madre	yes	right
+spa	held out	Heb.13.23	ἔρχηται	iré	no	wrong
+spa	held out	2Th.2.3	ἀνομίας,	pecado	no	right
+spa	held out	1Co.14.8	δῷ,	incierto	no	wrong
+spa	held out	2Co.5.17	κτίσις·	criatura	yes	right
+spa	held out	Heb.8.1	ἐκάθισεν	asentó	yes	right
+spa	held out	1Co.6.15	ἄρας	Quitaré	no	right
+spa	held out	1Co.14.34	σιγάτωσαν,	callen	no	right
+spa	held out	1Ti.1.11	θεοῦ,	Dios	yes	right
+spa	held out	Eph.2.18	προσαγωγὴν	entrada	yes	right
+spa	held out	Ezk.15.3	עֵ֔ץ	madera	yes	right
+spa	held out	Rut.1.13	הֱי֣וֹת	casar	no	partly
+spa	held out	Jer.25.5	נָתַ֧ן	dió	yes	right
+spa	held out	Exo.6.8	נָשָׂ֙אתִי֙	alcé	no	right
+spa	held out	Gen.21.19	הַחֵ֙מֶת֙	odre	yes	right
+spa	held out	Jos.21.32	בַּגָּלִ֤יל	Galilea	yes	right
+spa	held out	2Sa.15.34	הָעִ֣יר	ciudad	yes	right
+spa	held out	1Ch.29.29	דִּבְרֵי֙	las crónicas	no	right
+spa	held out	Lev.8.7	וַיִּתֵּ֥ן	puso	no	right
+spa	held out	2Ki.23.3	הַכְּתֻבִ֖ים	escritas	yes	right
+spa	held out	Num.4.30	בֶּן־	el de	no	right
+spa	held out	1Ki.5.7	בָּר֤וּךְ	Bendito	yes	right
+spa	held out	Exo.39.15	הַחֹ֛שֶׁן	racional	yes	right
+spa	held out	2Sa.18.6	וַיֵּצֵ֥א	Salió	yes	right
+spa	held out	Ezk.35.7	שֵׂעִ֔יר	de Seir	yes	right
+spa	held out	Lam.2.17	עָשָׂ֨ה	hecho	yes	right
+spa	held out	Gen.21.26	אֲבִימֶ֔לֶךְ	Abimelech	yes	right
+spa	held out	Isa.17.10	יִשְׁעֵ֔ךְ	salud	yes	right
+spa	held out	Psa.55.18	בְ֝רַבִּ֗ים	muchos	yes	right
+spa	held out	1Ki.20.7	וְלִזְהָבִ֔י	oro	yes	right
+spa	held out	Num.4.16	בֶּן־	hijo	yes	right
+spa	held out	2Sa.22.49	מֵאֹֽיְבָ֑י	enemigos	yes	right
+spa	held out	Exo.39.7	הָאֵפֹ֔ד	ephod	yes	right
+spa	held out	Hos.4.15	בֵּ֣ית	Beth aven	yes	right
+spa	held out	Jol.3.18	עָסִ֗יס	destilarán mosto	no	partly
+spa	held out, drawn from the kept links	Luk.1.17	λαὸν	un pueblo	yes	right
+spa	held out, drawn from the kept links	Jhn.10.38	πατὴρ	Padre	yes	right
+spa	held out, drawn from the kept links	Mat.27.64	Ἠγέρθη	Resucitó	yes	right
+spa	held out, drawn from the kept links	Jhn.7.20	ἔχεις·	tienes	yes	right
+spa	held out, drawn from the kept links	Mat.3.2	λέγων·	diciendo	yes	right
+spa	held out, drawn from the kept links	Jhn.18.37	βασιλεὺς	rey	yes	right
+spa	held out, drawn from the kept links	Mat.21.8	ἔκοπτον	cortaban	yes	right
+spa	held out, drawn from the kept links	Luk.5.3	γῆς	tierra	yes	right
+spa	held out, drawn from the kept links	1Co.11.9	γυναῖκα,	mujer	yes	right
+spa	held out, drawn from the kept links	Jas.2.19	θεός;	Dios	yes	right
+spa	held out, drawn from the kept links	1Co.16.5	Μακεδονίαν	por Macedonia	yes	right
+spa	held out, drawn from the kept links	Rom.3.8	ἔνδικόν	justa	yes	right
+spa	held out, drawn from the kept links	Eph.1.10	καιρῶν,	tiempos	yes	right
+spa	held out, drawn from the kept links	Gal.3.18	ἐπαγγελίας	la promesa	yes	right
+spa	held out, drawn from the kept links	Heb.5.5	ἀρχιερέα,	Pontífice	yes	right
+spa	held out, drawn from the kept links	1Co.16.24	ἀγάπη	amor	yes	right
+spa	held out, drawn from the kept links	2Co.11.26	λῃστῶν,	de ladrones	yes	right
+spa	held out, drawn from the kept links	Eph.4.6	πᾶσιν.	todos	yes	right
+spa	held out, drawn from the kept links	Jos.17.14	לֵאמֹ֑ר	diciendo	yes	right
+spa	held out, drawn from the kept links	1Ch.9.44	בְּנֵ֥י	los hijos	yes	right
+spa	held out, drawn from the kept links	Neh.3.6	יֽוֹיָדָע֙	Joiada	yes	right
+spa	held out, drawn from the kept links	Neh.12.21	נְתַנְאֵֽל׃	Nathanael	yes	right
+spa	held out, drawn from the kept links	Amo.5.15	יוֹסֵֽף׃ ס	de José	yes	right
+spa	held out, drawn from the kept links	Isa.56.2	שַׁבָּת֙	el sábado	yes	right
+spa	finished file	Gen.17.23	כָּל־	todos	yes	right
+spa	finished file	Gen.5.12	וַֽיְחִ֥י	vivió	yes	right
+spa	finished file	Gen.46.3	גָּד֖וֹל	gran	yes	right
+spa	finished file	Gen.43.27	וַיֹּ֗אמֶר	dijo	yes	right
+spa	finished file	Exo.12.8	וְאָכְל֥וּ	comerán	yes	right
+spa	finished file	Exo.37.16	טָהֽוֹר׃ פ	fino	yes	right
+spa	finished file	Exo.12.14	לְדֹרֹ֣תֵיכֶ֔ם	generaciones	yes	right
+spa	finished file	Exo.34.9	מָצָ֨אתִי	hallado	yes	right
+spa	finished file	Lev.17.15	נֶ֗פֶשׁ	persona	yes	right
+spa	finished file	Lev.23.5	הָעַרְבָּ֑יִם	tardes	yes	right
+spa	finished file	Num.20.1	וַתָּ֤מָת	murió	yes	right
+spa	finished file	Num.5.15	שְׂעֹרִ֑ים	de cebada	yes	right
+spa	finished file	Num.5.17	קְדֹשִׁ֖ים	santa	yes	right
+spa	finished file	Num.31.31	מֹשֶֽׁה׃	Moisés	yes	right
+spa	finished file	Deu.28.20	הִשָּֽׁמֶדְךָ֤	destruído	yes	right
+spa	finished file	Deu.4.17	צִפּ֣וֹר	ave	yes	right
+spa	finished file	Jos.13.3	הַגִּתִּ֔י	Getheos	yes	right
+spa	finished file	Jos.10.39	לְלִבְנָ֖ה	Libna	yes	right
+spa	finished file	Jos.21.28	מִגְרָשֶֽׁהָ׃	sus ejidos	yes	right
+spa	finished file	Jos.12.12	עֶגְלוֹן֙	de Eglón	yes	right
+spa	finished file	Jdg.8.1	אֶפְרַ֗יִם	de Ephraim	yes	right
+spa	finished file	1Sa.10.25	בַּסֵּ֔פֶר	un libro	yes	right
+spa	finished file	2Sa.20.1	שֶׁ֥בַע	Seba	yes	right
+spa	finished file	2Sa.19.43	יְהוּדָ֔ה	de Judá	yes	right
+spa	finished file	1Ki.9.7	פָּנָ֑י	delante	yes	right
+spa	finished file	1Ki.1.21	וּבְנִ֥י	hijo	yes	right
+spa	finished file	1Ki.5.9	חֶפְצִ֔י	voluntad	yes	right
+spa	finished file	2Ki.4.27	וַיֹּאמֶר֩	dijo	yes	right
+spa	finished file	2Ki.22.10	הַמֶּֽלֶךְ׃	rey	yes	right
+spa	finished file	2Ki.16.15	הַמֶּ֣לֶךְ	rey	yes	right
+spa	finished file	1Ch.12.1	קִ֑ישׁ	de Cis	yes	right
+spa	finished file	1Ch.24.25	לִבְנֵ֥י	hijo	yes	right
+spa	finished file	1Ch.9.33	הַ֠מְשֹׁרְרִים	cantores	yes	right
+spa	finished file	2Ch.9.1	כָּבֵ֣ד	grande	yes	right
+spa	finished file	2Ch.14.1	וַיִּקְבְּר֤וּ	sepultado	yes	right
+spa	finished file	Est.4.5	לְפָנֶ֔יהָ	delante	yes	right
+spa	finished file	Psa.50.5	זָֽבַח׃	sacrificio	yes	right
+spa	finished file	Psa.119.89	יְהוָ֑ה	Jehová	yes	right
+spa	finished file	Psa.148.3	כּ֥וֹכְבֵי	estrellas	yes	right
+spa	finished file	Psa.96.7	לַ֭יהוָה	Jehová	yes	right
+spa	finished file	Psa.106.31	וָ֝דֹ֗ר	generación	yes	right
+spa	finished file	Psa.140.9	יְכַסֵּֽמוֹ׃	cubrirá	yes	right
+spa	finished file	Psa.68.12	יִדֹּד֑וּן	huyeron	yes	right
+spa	finished file	Pro.26.12	לִכְסִ֣יל	necio	yes	right
+spa	finished file	Isa.33.20	צִיּ֔וֹן	Sión	yes	right
+spa	finished file	Jer.36.23	הַמְּגִלָּ֔ה	rollo	yes	right
+spa	finished file	Jer.5.29	נַפְשִֽׁי׃ ס	alma	yes	right
+spa	finished file	Jer.43.10	וְשַׂמְתִּ֣י	pondré	yes	right
+spa	finished file	Jer.51.61	הַדְּבָרִ֖ים	cosas	yes	right
+spa	finished file	Ezk.18.20	הָרָשָׁ֖ע	impío	yes	right
+spa	finished file	Dan.9.12	נֶעֶשְׂתָ֗ה	hecho	yes	right
+spa	finished file	Hos.1.2	בְּהוֹשֵׁ֑עַ פ	Oseas	yes	right
+spa	finished file	Hos.9.11	יִתְעוֹפֵ֣ף	volará	yes	right
+spa	finished file	Amo.8.9	יְהוִ֔ה	Jehová	yes	right
+spa	finished file	Amo.8.14	דָּ֔ן	Dan	yes	right
+spa	finished file	Zec.14.10	וּמִגְדַּ֣ל	la torre	yes	right
+spa	finished file	Mat.14.27	Θαρσεῖτε,	Confiad	yes	right
+spa	finished file	Mat.24.28	ἀετοί.	águilas	yes	right
+spa	finished file	Mat.20.24	ἠγανάκτησαν	enojaron	yes	right
+spa	finished file	Mat.1.11	Βαβυλῶνος.	Babilonia	yes	right
+spa	finished file	Mrk.7.10	Τίμα	Honra	yes	right
+spa	finished file	Luk.5.24	ἁμαρτίας	pecados	yes	right
+spa	finished file	Luk.2.34	εὐλόγησεν	bendijo	yes	right
+spa	finished file	Luk.1.30	εἶπεν	dijo	yes	right
+spa	finished file	Jhn.6.4	Ἰουδαίων.	Judíos	yes	right
+spa	finished file	Act.10.35	ἐργαζόμενος	obra	yes	right
+spa	finished file	Act.2.40	Σώθητε	salvos	yes	right
+spa	finished file	Rom.3.18	ὀφθαλμῶν	ojos	yes	right
+spa	finished file	Rom.4.16	πίστεως,	la fe	yes	right
+spa	finished file	1Co.7.33	γυναικί,	mujer	yes	right
+spa	finished file	2Co.7.2	ἐπλεονεκτήσαμεν.	engañado	yes	right
+spa	finished file	Jas.4.7	θεῷ·	Dios	yes	right
+spa	finished file	1Pe.3.6	Σάρρα	Sara	yes	right
+spa	finished file	1Jn.2.22	ἀρνούμενος	niega	yes	right
+spa	finished file	Rev.13.13	ποιεῖ	hace	yes	right
+cmn	setting	Mrk.10.46	μαθητῶν	门徒	yes	right
+cmn	setting	Luk.15.23	μόσχον	牛犊	yes	right
+cmn	setting	Mrk.14.45	λέγει·	说	yes	right
+cmn	setting	Jhn.20.26	Εἰρήνη	平安	yes	right
+cmn	setting	Mat.18.26	προσεκύνει	拜	yes	right
+cmn	setting	Jhn.14.14	αἰτήσητέ	名求	no	partly
+cmn	setting	Jhn.20.23	ἀφῆτε	赦免	yes	right
+cmn	setting	Mrk.14.3	κατέχεεν	浇	no	right
+cmn	setting	Mat.17.17	διεστραμμένη,	悖谬	yes	right
+cmn	setting	Mat.2.19	ὄναρ	梦中	yes	right
+cmn	setting	Luk.8.35	καθήμενον	坐在	yes	right
+cmn	setting	Jhn.17.23	γινώσκῃ	知道	yes	right
+cmn	setting	Luk.8.15	καρποφοροῦσιν	结实	yes	right
+cmn	setting	Mat.26.24	γέγραπται	写	yes	right
+cmn	setting	Jhn.11.43	ἐκραύγασεν·	呼叫说	no	partly
+cmn	setting	Mat.24.9	θλῖψιν	患难	yes	right
+cmn	setting	Mrk.3.29	αἰωνίου	永远	no	right
+cmn	setting	Luk.16.19	πορφύραν	紫色袍	no	right
+cmn	setting	Mat.22.18	ὑποκριταί;	假冒为善	no	right
+cmn	setting	Luk.11.31	ἦλθεν	来	no	right
+cmn	setting	Mrk.5.20	πάντες	都	no	partly
+cmn	setting	Jhn.1.23	εἶπεν	所说	yes	right
+cmn	setting	Mat.14.5	εἶχον.	以约翰	no	wrong
+cmn	setting	Mat.9.23	ἄρχοντος	会堂	no	wrong
+cmn	setting	Luk.13.14	ἡμέρᾳ	安息日	no	partly
+cmn	setting	Phm.1.2	Ἀρχίππῳ	亚腓亚	no	wrong
+cmn	setting	Rom.8.20	ματαιότητι	虚空	no	right
+cmn	setting	Jas.5.11	ἐστιν	是	no	wrong
+cmn	setting	Heb.10.2	ἐπαύσαντο	止住	yes	right
+cmn	setting	Heb.8.5	ὄρει)·	山上	yes	right
+cmn	setting	Rom.1.29	ἔριδος	争竞	yes	right
+cmn	setting	Rom.10.18	ῥήματα	言语	no	right
+cmn	setting	1Th.1.8	μόνον	不但	yes	partly
+cmn	setting	Gal.3.24	πίστεως	因信称义	no	partly
+cmn	setting	2Co.1.12	μαρτύριον	见证	yes	right
+cmn	setting	Jas.2.8	ποιεῖτε·	全守	no	wrong
+cmn	setting	Rom.8.39	κυρίῳ	主基督	yes	partly
+cmn	setting	3Jn.1.3	ἀληθείᾳ,	真理	yes	right
+cmn	setting	Rom.8.33	ἐκλεκτῶν	拣选	yes	right
+cmn	setting	Heb.2.4	τέρασιν	奇事	yes	right
+cmn	setting	1Jn.2.19	εἰσὶν	不是属	no	partly
+cmn	setting	1Ti.2.7	ἀπόστολος	使徒	yes	right
+cmn	setting	2Co.7.6	θεὸς	神	yes	right
+cmn	setting	1Jn.2.24	μενεῖτε.	必住在	no	right
+cmn	setting	Heb.6.7	βοτάνην	田地	no	wrong
+cmn	setting	2Ti.2.23	ζητήσεις	辩论	yes	right
+cmn	setting	1Jn.2.13	νενικήκατε	胜	yes	right
+cmn	setting	2Co.7.4	χαρᾷ	快乐	yes	right
+cmn	setting	Heb.12.25	ἐξέφυγον	不能逃罪	no	partly
+cmn	setting	Col.1.27	θεὸς	神	yes	right
+cmn	setting	2Ki.11.12	וַיַּמְלִ֥כוּ	作王	yes	right
+cmn	setting	2Ch.23.13	קֶ֥שֶׁר	反	yes	right
+cmn	setting	Lev.25.54	בִּשְׁנַ֣ת	年	no	right
+cmn	setting	Lam.1.5	רֹב־	许多	yes	right
+cmn	setting	Job.30.17	עֲ֭צָמַי	骨头	yes	right
+cmn	setting	Jer.6.12	יֹשְׁבֵ֥י	居民	yes	right
+cmn	setting	Isa.38.5	דָּוִ֣ד	大卫	yes	right
+cmn	setting	Num.9.20	יִסָּֽעוּ׃	起行	yes	right
+cmn	setting	1Sa.9.26	וַיְהִ֞י	时候	no	wrong
+cmn	setting	Num.36.8	אִ֖ישׁ	各自	no	right
+cmn	setting	Exo.7.4	מִצְרַ֔יִם	埃及	no	right
+cmn	setting	Isa.44.24	שָׁמַ֙יִם֙	诸天	yes	right
+cmn	setting	2Ch.32.19	יְדֵ֥י	人手	yes	partly
+cmn	setting	Hab.2.2	הַלֻּח֑וֹת	版	yes	right
+cmn	setting	2Ch.9.23	נָתַ֥ן	赐给	yes	right
+cmn	setting	Isa.33.8	עֹבֵ֣ר	敌人	no	wrong
+cmn	setting	2Ki.24.15	הַמֶּ֜לֶךְ	大官	no	wrong
+cmn	setting	Isa.31.3	וְנָפַ֣ל	跌倒	no	right
+cmn	setting	2Ki.5.8	הַמֶּ֣לֶךְ	王	yes	right
+cmn	setting	1Sa.20.23	דִּבַּ֖רְנוּ	所说	yes	right
+cmn	setting	Dan.8.7	כֹ֛חַ	它	no	wrong
+cmn	setting	Dan.9.4	אֱלֹהַ֖י	神	yes	right
+cmn	setting	Ezk.25.14	בְּיַד֙	手	yes	right
+cmn	setting	Ezk.33.21	הַפָּלִ֧יט	逃到	no	right
+cmn	setting	Gen.49.3	עָֽז׃	权力	no	right
+cmn	held out	Mat.9.9	εἶδεν	看见	yes	right
+cmn	held out	Mat.9.38	θερισμὸν	庄稼	yes	right
+cmn	held out	Mat.24.22	κολοβωθήσονται	减少	yes	right
+cmn	held out	Jhn.4.9	αἰτεῖς	要水	no	right
+cmn	held out	Jhn.21.23	μαθητὴς	门徒	yes	right
+cmn	held out	Luk.2.10	παντὶ	万民	no	partly
+cmn	held out	Mat.28.2	ἰδοὺ	忽然	no	right
+cmn	held out	Mrk.16.6	ἐκθαμβεῖσθε·	惊恐	yes	right
+cmn	held out	Mat.15.39	ἐνέβη	耶稣	no	wrong
+cmn	held out	Luk.1.46	ψυχή	我心	no	right
+cmn	held out	Luk.22.11	οἰκίας·	那家	yes	right
+cmn	held out	Luk.16.3	ἀφαιρεῖται	辞	no	right
+cmn	held out	Luk.22.67	λέγοντες·	说	yes	right
+cmn	held out	Mrk.12.6	λέγων	说	yes	right
+cmn	held out	Mat.19.8	ἀρχῆς	起初	yes	right
+cmn	held out	Luk.5.9	θάμβος	惊讶	yes	right
+cmn	held out	Mrk.9.21	εἶπεν·	回答说	no	right
+cmn	held out	Mat.23.28	ὑποκρίσεως	假善	yes	right
+cmn	held out	Luk.5.1	ἑστὼς	站在	yes	right
+cmn	held out	Mat.28.9	ὑπήντησεν	遇见	no	right
+cmn	held out	Jhn.20.26	μαθηταὶ	门徒	yes	right
+cmn	held out	Luk.24.23	λέγουσαι	告诉	no	right
+cmn	held out	Luk.20.35	γαμίζονται·	嫁	no	right
+cmn	held out	Jhn.8.52	-	对	no	wrong
+cmn	held out	Mat.17.20	κόκκον	一粒芥菜	yes	partly
+cmn	held out	1Co.13.6	συγχαίρει	喜欢	no	right
+cmn	held out	Php.2.17	σπένδομαι	被浇奠在	no	right
+cmn	held out	Rom.11.1	ἀπώσατο	弃绝	yes	right
+cmn	held out	Heb.10.31	ἐμπεσεῖν	落在	yes	right
+cmn	held out	1Co.1.30	σοφία	智慧	yes	right
+cmn	held out	Gal.3.17	ἔτη	三十年	no	partly
+cmn	held out	Rom.15.28	σφραγισάμενος	办完	no	right
+cmn	held out	2Jn.1.7	ἀντίχριστος.	敌基督	yes	right
+cmn	held out	1Ti.5.13	λαλοῦσαι	说些	no	right
+cmn	held out	Rom.7.6	νόμου,	律法	yes	right
+cmn	held out	Heb.6.1	ἔργων,	行	yes	right
+cmn	held out	1Co.9.9	γέγραπται·	记着说	no	right
+cmn	held out	Php.2.12	φόβου	恐惧	yes	right
+cmn	held out	2Co.8.6	προενήρξατο	因此	no	wrong
+cmn	held out	Rom.11.17	πιότητος	肥汁	no	right
+cmn	held out	1Co.4.19	θελήσῃ,	所要	no	wrong
+cmn	held out	Rom.16.12	ἀγαπητήν,	亲爱	yes	right
+cmn	held out	2Co.3.5	ἱκανότης	能承担	no	right
+cmn	held out	Col.2.13	συνεζωοποίησεν	便叫	yes	wrong
+cmn	held out	1Co.3.2	ἐδύνασθε.	不能	yes	partly
+cmn	held out	Rom.2.1	κατακρίνεις,	罪	yes	partly
+cmn	held out	Jas.1.25	γενόμενος	了就	no	wrong
+cmn	held out	Rom.1.27	φυσικὴν	顺性	no	right
+cmn	held out	Tit.3.12	κέκρικα	定意在	no	right
+cmn	held out	1Co.16.11	ἀδελφῶν.	弟兄们	yes	right
+cmn	held out	1Sa.10.18	בְּנֵ֣י	以色列	no	wrong
+cmn	held out	Est.5.3	הַמֶּ֔לֶךְ	王后	yes	wrong
+cmn	held out	Jdg.9.49	בָּאֵ֑שׁ	放火烧	no	partly
+cmn	held out	Jer.42.3	יְהוָ֣ה	耶和华	yes	right
+cmn	held out	Gen.27.17	בְּיַ֖ד	手里	yes	right
+cmn	held out	Exo.12.48	כָל־	所有	no	right
+cmn	held out	Isa.21.17	דִּבֵּֽר׃ ס	说	yes	right
+cmn	held out	2Sa.7.1	בְּבֵית֑וֹ	宫中	no	right
+cmn	held out	Exo.37.9	הַכַּפֹּ֔רֶת	施恩	no	partly
+cmn	held out	Num.9.10	בְדֶ֨רֶךְ	行路	no	right
+cmn	held out	Jos.13.4	הַֽכְּנַעֲנִ֗י	迦南人	yes	right
+cmn	held out	2Ki.22.4	הַסַּ֖ף	守门	no	partly
+cmn	held out	1Ch.28.10	לִבְנֽוֹת־	建造	yes	right
+cmn	held out	2Sa.14.14	נָמ֔וּת	必死	no	right
+cmn	held out	1Sa.5.11	כָּל־	众	no	right
+cmn	held out	Hos.2.19	וְאֵרַשְׂתִּ֥יךְ	聘	yes	right
+cmn	held out	Jos.22.28	רְא֣וּ	看	no	right
+cmn	held out	Ezk.18.16	וּגְזֵלָ֖ה	抢夺	no	right
+cmn	held out	Jer.5.5	נִתְּק֖וּ	折断	no	right
+cmn	held out	Job.19.5	תַּגְדִּ֑ילוּ	夸大	no	right
+cmn	held out	Ezr.4.3	וְיֵשׁ֗וּעַ	耶书亚	yes	right
+cmn	held out	Psa.39.9	נֶ֭אֱלַמְתִּי	默然不语	no	right
+cmn	held out	2Sa.7.14	בְּנֵ֥י	用人	no	wrong
+cmn	held out	Jer.44.28	אֶ֥רֶץ	地	no	right
+cmn	held out	Gen.46.20	בַּת־	女儿	yes	right
+cmn	held out, drawn from the kept links	Mat.25.23	πολλῶν	许多	yes	right
+cmn	held out, drawn from the kept links	Luk.7.19	προσδοκῶμεν;	等候	yes	right
+cmn	held out, drawn from the kept links	Mat.3.9	δύναται	神能	yes	partly
+cmn	held out, drawn from the kept links	Mat.25.33	εὐωνύμων.	左边	yes	right
+cmn	held out, drawn from the kept links	Luk.2.22	κυρίῳ,	主	yes	right
+cmn	held out, drawn from the kept links	Luk.17.21	ἐροῦσιν·	说	yes	right
+cmn	held out, drawn from the kept links	Jhn.5.18	ἐζήτουν	想要	yes	right
+cmn	held out, drawn from the kept links	Mat.12.4	εἰσῆλθεν	进	yes	right
+cmn	held out, drawn from the kept links	Mat.15.31	βλέποντας	看见	yes	right
+cmn	held out, drawn from the kept links	Luk.18.22	εἶπεν	说	yes	right
+cmn	held out, drawn from the kept links	Mat.13.54	ἐλθὼν	来到	yes	right
+cmn	held out, drawn from the kept links	2Co.1.12	καύχησις	所夸	yes	right
+cmn	held out, drawn from the kept links	Rom.4.11	ἀκροβυστίας,	未受割礼	yes	right
+cmn	held out, drawn from the kept links	2Co.12.12	ὑπομονῇ,	忍耐	yes	right
+cmn	held out, drawn from the kept links	2Co.8.8	ἑτέρων	别人	yes	right
+cmn	held out, drawn from the kept links	1Th.2.9	νυκτὸς	昼夜	yes	partly
+cmn	held out, drawn from the kept links	Php.4.19	πλοῦτος	丰富	yes	right
+cmn	held out, drawn from the kept links	2Th.1.1	Σιλουανὸς	西拉	yes	right
+cmn	held out, drawn from the kept links	Phm.1.8	παρρησίαν	放胆	yes	right
+cmn	held out, drawn from the kept links	1Co.3.10	θεμέλιον	根基	yes	right
+cmn	held out, drawn from the kept links	1Ti.5.25	κρυβῆναι	隐藏	yes	right
+cmn	held out, drawn from the kept links	Heb.13.18	θέλοντες	愿意	yes	right
+cmn	held out, drawn from the kept links	Heb.1.9	μετόχους	同伴	yes	right
+cmn	held out, drawn from the kept links	1Pe.1.25	κυρίου	主	yes	right
+cmn	held out, drawn from the kept links	1Ki.4.7	לְכַלְכֵּֽל׃ ס	供给	yes	right
+cmn	held out, drawn from the kept links	2Ki.15.19	כָּ֑סֶף	银子	yes	right
+cmn	held out, drawn from the kept links	1Ki.2.19	לִֽימִינֽוֹ׃	右边	yes	right
+cmn	held out, drawn from the kept links	Num.7.84	נְשִׂיאֵ֣י	首领	yes	right
+cmn	held out, drawn from the kept links	Num.4.29	תִּפְקֹ֥ד	数点	yes	right
+cmn	held out, drawn from the kept links	1Ki.22.20	יְפַתֶּה֙	引诱	yes	right
+cmn	held out, drawn from the kept links	Jos.12.2	מֹשֵׁ֡ל	所管	yes	right
+cmn	held out, drawn from the kept links	2Ki.17.13	בְּיִשְׂרָאֵ֣ל	以色列	yes	right
+cmn	held out, drawn from the kept links	1Ki.9.8	וְאָמְר֗וּ	说	yes	right
+cmn	held out, drawn from the kept links	1Ki.8.64	יְהוָ֔ה	耶和华	yes	right
+cmn	held out, drawn from the kept links	1Ki.15.18	בֶּן־	儿子	yes	right
+cmn	held out, drawn from the kept links	Isa.66.8	שָׁמַ֣ע	听见	yes	right
+cmn	held out, drawn from the kept links	Gen.19.15	הַמַּלְאָכִ֖ים	天使	yes	right
+cmn	held out, drawn from the kept links	Jer.36.13	בָר֛וּךְ	巴录	yes	right
+cmn	held out, drawn from the kept links	Jer.15.4	מַמְלְכ֣וֹת	万国	yes	right
+cmn	held out, drawn from the kept links	2Ki.6.17	וַיֹּאמַ֔ר	说	yes	right
+cmn	file before the compound rule	Gen.27.27	וַיֹּ֗אמֶר	说	yes	right
+cmn	file before the compound rule	Exo.27.19	וְכָל־	一切	yes	right
+cmn	file before the compound rule	Exo.29.5	הָאֵפֹ֔ד	以弗得	yes	right
+cmn	file before the compound rule	Exo.3.15	אֱלֹהֵ֣י	神	yes	right
+cmn	file before the compound rule	Exo.19.14	הָהָ֖ר	下山	yes	partly
+cmn	file before the compound rule	Exo.39.32	וַתֵּ֕כֶל	完	yes	right
+cmn	file before the compound rule	Exo.9.33	הָעִ֔יר	城	yes	right
+cmn	file before the compound rule	Exo.17.12	אֶ֛בֶן	石头	yes	right
+cmn	file before the compound rule	Lev.11.8	וּבְנִבְלָתָ֖ם	死	yes	right
+cmn	file before the compound rule	Lev.22.12	הַקֳּדָשִׁ֖ים	圣物	yes	right
+cmn	file before the compound rule	Lev.7.30	הַחֵ֤לֶב	脂油	yes	right
+cmn	file before the compound rule	Num.1.50	הַלְוִיִּם֩	派利未人	yes	partly
+cmn	file before the compound rule	Num.25.8	יִשְׂרָאֵ֔ל	以色列	yes	right
+cmn	file before the compound rule	Num.15.31	יְהוָה֙	耶和华	yes	right
+cmn	file before the compound rule	Num.28.9	בַשֶּׁ֖מֶן	调油	yes	partly
+cmn	file before the compound rule	Deu.8.18	בְּרִית֛וֹ	约	yes	right
+cmn	file before the compound rule	Deu.11.3	מִצְרַ֖יִם	埃及	yes	right
+cmn	file before the compound rule	Jos.22.30	רְאוּבֵ֥ן	吕便	yes	right
+cmn	file before the compound rule	Jos.22.31	יְהוָ֔ה	耶和华	yes	right
+cmn	file before the compound rule	Rut.4.5	בֹּ֔עַז	波阿斯	yes	right
+cmn	file before the compound rule	1Sa.1.22	יְהוָ֔ה	耶和华	yes	right
+cmn	file before the compound rule	1Sa.15.33	אִמֶּ֑ךָ	母亲	yes	right
+cmn	file before the compound rule	1Sa.8.16	בַּחוּרֵיכֶ֧ם	少年人	yes	right
+cmn	file before the compound rule	1Sa.9.27	לַנַּ֛עַר	仆人	yes	right
+cmn	file before the compound rule	2Sa.3.5	יִתְרְעָ֔ם	以特念	yes	right
+cmn	file before the compound rule	1Ki.2.34	וַיִּקָּבֵ֥ר	葬在	yes	right
+cmn	file before the compound rule	2Ki.16.6	לַֽאֲרָ֔ם	亚兰	yes	right
+cmn	file before the compound rule	2Ki.3.23	דָּ֣ם	血	yes	right
+cmn	file before the compound rule	2Ki.15.35	וּֽמְקַטְּרִ֖ים	烧香	yes	right
+cmn	file before the compound rule	2Ki.20.5	אָמַ֤ר	说	yes	right
+cmn	file before the compound rule	2Ki.12.18	מֶ֣לֶךְ	王哈	yes	partly
+cmn	file before the compound rule	2Ki.17.20	יִשְׂרָאֵל֙	以色列	yes	right
+cmn	file before the compound rule	1Ch.12.39	דָּוִיד֙	大卫	yes	right
+cmn	file before the compound rule	1Ch.17.5	הַיּ֣וֹם	今日	yes	right
+cmn	file before the compound rule	2Ch.11.22	בְּאֶחָ֑יו	弟兄	yes	right
+cmn	file before the compound rule	2Ch.4.22	הַ֠בַּיִת	殿	yes	right
+cmn	file before the compound rule	2Ch.29.21	יְהוּדָ֑ה	犹大	yes	right
+cmn	file before the compound rule	Neh.5.10	וּנְעָרַ֔י	仆人	yes	right
+cmn	file before the compound rule	Psa.96.5	אֱלִילִ֑ים	虚无	yes	right
+cmn	file before the compound rule	Psa.12.5	יְהוָ֑ה	耶和华	yes	right
+cmn	file before the compound rule	Psa.21.9	יְבַלְּעֵ֑ם	吞灭	yes	right
+cmn	file before the compound rule	Pro.17.12	דֹּ֣ב	母熊	yes	right
+cmn	file before the compound rule	Isa.60.16	חֲלֵ֣ב	奶	yes	right
+cmn	file before the compound rule	Isa.22.21	לְיוֹשֵׁ֥ב	居民	yes	right
+cmn	file before the compound rule	Jer.45.5	נְאֻם־	说	yes	right
+cmn	file before the compound rule	Jer.33.22	הַשָּׁמַ֔יִם	天上	yes	right
+cmn	file before the compound rule	Jer.15.19	יָקָ֛ר	宝贵	yes	right
+cmn	file before the compound rule	Jer.17.22	הַשַּׁבָּ֔ת	安息日	yes	right
+cmn	file before the compound rule	Jer.48.32	נְטִֽישֹׁתַ֙יִךְ֙	枝子	yes	right
+cmn	file before the compound rule	Jer.51.53	מְר֣וֹם	高处	yes	right
+cmn	file before the compound rule	Jer.50.2	בָבֶ֜ל	巴比伦	yes	right
+cmn	file before the compound rule	Jer.44.12	מִקָּטֹן֙	最小	yes	right
+cmn	file before the compound rule	Ezk.31.13	ע֣וֹף	飞鸟	yes	right
+cmn	file before the compound rule	Ezk.40.46	לְשָׁרְתֽוֹ׃	事奉	yes	right
+cmn	file before the compound rule	Dan.9.2	לְמַלֹּ֛אות	满	yes	right
+cmn	file before the compound rule	Zep.2.7	שְׁבִיתָֽם׃	被掳	yes	right
+cmn	file before the compound rule	Zec.4.10	זְרֻבָּבֶ֖ל	所罗巴伯	yes	right
+cmn	file before the compound rule	Mat.28.5	φοβεῖσθε	害怕	yes	right
+cmn	file before the compound rule	Mat.27.20	ἀρχιερεῖς	祭司长	yes	right
+cmn	file before the compound rule	Mrk.1.40	δύνασαί	必能	yes	right
+cmn	file before the compound rule	Mrk.7.24	γνῶναι,	知道	yes	right
+cmn	file before the compound rule	Luk.14.9	Δὸς	给	yes	right
+cmn	file before the compound rule	Luk.1.76	κληθήσῃ,	称为	yes	right
+cmn	file before the compound rule	Jhn.9.21	λαλήσει.	说	yes	right
+cmn	file before the compound rule	Jhn.11.54	ἔμεινεν	住	yes	right
+cmn	file before the compound rule	Jhn.20.31	Ἰησοῦς	耶稣	yes	right
+cmn	file before the compound rule	Act.24.18	εὗρόν	看见	yes	right
+cmn	file before the compound rule	Act.5.27	Ἀγαγόντες	带到	yes	right
+cmn	file before the compound rule	Rom.9.33	καταισχυνθήσεται.	羞愧	yes	right
+cmn	file before the compound rule	Gal.3.13	κρεμάμενος	挂	yes	right
+cmn	file before the compound rule	Eph.1.13	εὐαγγέλιον	福音	yes	right
+cmn	file before the compound rule	Jas.1.4	ὑπομονὴ	忍耐	yes	right
+cmn	file before the compound rule	1Pe.2.4	θεῷ	神	yes	right
+cmn	file before the compound rule	1Jn.4.17	ἀγάπη	爱	yes	right
+cmn	file before the compound rule	Rev.3.5	ἀγγέλων	使者	yes	right
+cmn	compound rule, first form: changed links	Job.28.10	רָאֲתָ֥ה	看见	yes	right
+cmn	compound rule, first form: changed links	Col.3.24	Χριστῷ	基督	yes	right
+cmn	compound rule, first form: changed links	Psa.5.12	צַ֫דִּ֥יק	义人	yes	right
+cmn	compound rule, first form: changed links	Isa.22.13	וְשָׁחֹ֣ט	宰	yes	right
+cmn	compound rule, first form: changed links	Act.8.10	μεγάλου	大	yes	right
+cmn	compound rule, first form: changed links	Gen.47.31	הַמִּטָּֽה׃ פ	床	yes	right
+cmn	compound rule, first form: changed links	Isa.22.7	עֲמָקַ֖יִךְ	谷	yes	right
+cmn	compound rule, first form: changed links	Jhn.7.38	ζῶντος.	活	yes	right
+cmn	compound rule, first form: changed links	Luk.4.33	μεγάλῃ·	大	yes	right
+cmn	compound rule, first form: changed links	Jer.25.26	הַצָּפ֗וֹן	北	yes	right
+cmn	compound rule, first form: changed links	2Ki.7.18	הַמֶּ֖לֶךְ	王	yes	right
+cmn	compound rule, first form: changed links	Luk.24.30	εὐλόγησεν	祝谢	yes	right
+cmn	compound rule, first form: changed links	Psa.145.7	טוּבְךָ֣	恩	yes	right
+cmn	compound rule, first form: changed links	1Sa.28.12	בְּק֣וֹל	声	yes	right
+cmn	compound rule, first form: changed links	Exo.31.2	קָרָ֣אתִֽי	召	yes	right
+cmn	compound rule, first form: changed links	Jdg.3.22	וַיֵּצֵ֖א	出来	yes	right
+cmn	compound rule, first form: changed links	Jdg.9.55	וַיִּרְא֥וּ	见	yes	right
+cmn	compound rule, first form: changed links	Mat.1.19	ἀπολῦσαι	休	yes	right
+cmn	compound rule, first form: changed links	2Ki.12.13	כָ֑סֶף	银	yes	right
+cmn	compound rule, first form: changed links	1Ch.2.49	שַׁ֚עַף	沙亚弗	yes	right
+cmn	compound rule, first form: changed links	Exo.4.7	וַיּֽוֹצִאָהּ֙	出来	yes	right
+cmn	compound rule, first form: changed links	Jer.22.9	וַיַּעַבְדֽוּם׃ ס	事奉	yes	right
+cmn	compound rule, first form: changed links	Gal.1.1	πατρὸς	父	yes	right
+cmn	compound rule, first form: changed links	Jol.2.5	קָ֑שׁ	碎秸	yes	right
+cmn	compound rule, first form: changed links	Est.1.5	בִּיתַ֖ן	御	yes	right
+cmn	compound rule, first form: changed links	Psa.97.1	אִיִּ֥ים	众海岛	yes	right
+cmn	compound rule, first form: changed links	Hag.2.19	וְעֵ֥ץ	树	yes	right
+cmn	compound rule, first form: changed links	Mrk.13.31	οὐρανὸς	天	yes	right
+cmn	compound rule, first form: changed links	Jos.19.51	בְּשִׁלֹה֙	示罗	yes	right
+cmn	compound rule, first form: changed links	Dan.3.26	עִלָּאָ֖ה	至高	yes	right
+cmn	compound rule, first form: changed links	Jdg.5.24	חֶ֣בֶר	人希百	yes	partly
+cmn	compound rule, first form: changed links	Jhn.7.37	ἐσχάτῃ	末	yes	right
+cmn	compound rule, first form: changed links	1Sa.9.15	בֽוֹא־	到	yes	right
+cmn	compound rule, first form: changed links	Ezk.47.20	הַיָּ֣ם	海	yes	right
+cmn	compound rule, first form: changed links	Jer.17.24	י֣וֹם	日	yes	right
+cmn	compound rule, first form: changed links	Deu.18.16	שָׁאַ֜לְתָּ	求	yes	right
+cmn	compound rule, first form: changed links	Dan.10.1	מֶ֣לֶךְ	王	yes	right
+cmn	compound rule, first form: changed links	Psa.102.18	יְהַלֶּל־	要赞美	yes	right
+cmn	compound rule, first form: changed links	Mat.12.25	βασιλεία	国	yes	right
+cmn	compound rule, first form: changed links	Mat.12.25	οἰκία	家	yes	right
+cmn	compound rule, first form: changed links	Lev.15.10	יְכַבֵּ֧ס	要洗	yes	right
+cmn	compound rule, first form: changed links	Mat.27.40	ἡμέραις	日	yes	right
+cmn	compound rule, first form: changed links	Neh.3.27	הַגָּדוֹל֙	大	yes	right
+cmn	compound rule, first form: changed links	2Ki.4.9	אִ֥ישׁ	人	yes	right
+cmn	compound rule, first form: changed links	2Sa.1.13	אִ֛ישׁ	人	yes	right
+cmn	compound rule, first form: changed links	1Jn.3.16	θεῖναι.	舍	yes	right
+cmn	compound rule, first form: changed links	Gen.11.15	עֵ֔בֶר	希伯	yes	right
+cmn	compound rule, first form: changed links	Isa.13.7	אֱנ֖וֹשׁ	人	yes	right
+cmn	compound rule, first form: changed links	Jer.49.38	בְּעֵילָ֑ם	拦	yes	partly
+cmn	compound rule, first form: changed links	Ecc.1.8	עַ֙יִן֙	眼	yes	right
+cmn	compound rule, first form: changed links	Deu.10.1	הָהָ֑רָה	山	yes	right
+cmn	compound rule, first form: changed links	Lev.25.10	שָׁנָ֔ה	年	yes	right
+cmn	compound rule, first form: changed links	2Ki.9.19	סוּס֮	马	yes	right
+cmn	compound rule, first form: changed links	Est.4.4	לְהַלְבִּ֣ישׁ	穿	yes	right
+cmn	compound rule, first form: changed links	1Sa.24.8	הַמֶּ֑לֶךְ	王	yes	right
+cmn	compound rule, first form: changed links	Mat.19.19	Τίμα	孝敬	yes	right
+cmn	compound rule, first form: changed links	Psa.3.4	קָדְשׁ֣וֹ	圣	yes	right
+cmn	compound rule, first form: changed links	Jos.12.15	מֶ֤לֶךְ	王	yes	right
+cmn	compound rule, first form: changed links	Ezk.23.25	תִּפּ֑וֹל	倒	yes	right
+cmn	compound rule, first form: changed links	Rom.4.15	παράβασις.	过犯	yes	right
+cmn	compound rule, first form: changed links	Luk.1.72	διαθήκης	约	yes	right
+cmn	compound rule, first form: changed links	Jos.11.1	שִׁמְר֖וֹן	伸	yes	right
+cmn	compound rule, first form: changed links	Lev.19.18	עַמֶּ֔ךָ	民	yes	right
+cmn	compound rule, first form: changed links	Isa.56.6	שֹׁמֵ֤ר	守	yes	right
+cmn	compound rule, first form: changed links	Ezr.2.65	וְאַמְהֹֽתֵיהֶם֙	婢	yes	right
+cmn	compound rule, first form: changed links	Rev.2.17	καινὸν	新	yes	right
+cmn	compound rule, first form: changed links	2Ki.24.17	שְׁמ֖וֹ	名叫	yes	partly
+cmn	compound rule, first form: changed links	Jer.46.22	יֵלֵ֑ךְ	行	yes	right
+cmn	compound rule, first form: changed links	1Co.10.20	θύουσιν,	祭	yes	right
+cmn	compound rule, first form: changed links	Rom.12.19	κύριος.	主	yes	right
+cmn	compound rule, first form: changed links	Jos.16.5	אֶפְרַ֖יִם	以法莲	yes	right
+cmn	compound rule, first form: changed links	Jdg.16.27	וְאִשָּׁ֔ה	女	yes	right
+cmn	compound rule, first form: changed links	2Ki.12.13	זָהָ֖ב	金	yes	right
+cmn	compound rule, first form: changed links	Ecc.3.13	וְשָׁתָ֔ה	喝	yes	right
+cmn	compound rule, first form: changed links	Jdg.2.5	שֵֽׁם־	名叫	yes	partly
+cmn	compound rule, first form: file	Exo.14.18	וּבְפָרָשָֽׁיו׃	马兵	yes	right
+cmn	compound rule, first form: file	Act.13.3	προσευξάμενοι	祷告	yes	right
+cmn	compound rule, first form: file	Jer.25.38	חֲר֥וֹן	猛烈	yes	right
+cmn	compound rule, first form: file	Pro.21.20	יְבַלְּעֶֽנּוּ׃	吞下	yes	right
+cmn	compound rule, first form: file	Amo.1.7	אַרְמְנֹתֶֽיהָ׃	宫殿	yes	right
+cmn	compound rule, first form: file	Jer.44.8	לָג֣וּר	寄居	yes	right
+cmn	compound rule, first form: file	Rev.7.12	αἰώνων·	永永远远	yes	partly
+cmn	compound rule, first form: file	Luk.13.6	Ἔλεγεν	说	yes	right
+cmn	compound rule, first form: file	Jer.37.4	הָעָ֑ם	民	yes	right
+cmn	compound rule, first form: file	Rut.1.8	יְהוָ֤ה	耶和华	yes	right
+cmn	compound rule, first form: file	Act.10.43	ἄφεσιν	得蒙赦	yes	partly
+cmn	compound rule, first form: file	Pro.25.23	לְשׁ֣וֹן	舌头	yes	right
+cmn	compound rule, first form: file	Deu.21.1	בַּשָּׂדֶ֑ה	田野	yes	right
+cmn	compound rule, first form: file	2Ki.12.13	יֵעָשֶׂ֜ה	做	yes	right
+cmn	compound rule, first form: file	Rom.7.11	ἀπέκτεινεν.	杀	yes	right
+cmn	compound rule, first form: file	Neh.3.10	חַטּ֖וּשׁ	哈突	yes	right
+cmn	compound rule, first form: file	Job.36.5	יִמְאָ֑ס	藐视	yes	right
+cmn	compound rule, first form: file	2Sa.20.11	חָפֵ֧ץ	喜悦	yes	right
+cmn	compound rule, first form: file	Job.1.18	מְדַבֵּ֔ר	说话	yes	right
+cmn	compound rule, first form: file	Jos.18.12	יְרִיח֜וֹ	耶利哥	yes	right
+cmn	compound rule, first form: file	Eph.5.2	ἠγάπησεν	爱	yes	right
+cmn	compound rule, first form: file	Isa.24.7	גָ֑פֶן	葡萄树	yes	right
+cmn	compound rule, first form: file	Psa.10.11	אָמַ֣ר	说	yes	right
+cmn	compound rule, first form: file	Jdg.11.39	וַתָּ֙שָׁב֙	回到	yes	right
+cmn	compound rule, first form: file	2Ki.3.6	מִשֹּׁמְר֑וֹן	撒马利亚	yes	right
+cmn	compound rule, first form: file	Jer.6.13	מִקְּטַנָּם֙	最小	yes	right
+cmn	compound rule, first form: file	1Ki.2.44	עָשִׂ֖יתָ	所行	yes	right
+cmn	compound rule, first form: file	Lev.1.10	הַכְּשָׂבִ֛ים	绵羊	yes	right
+cmn	compound rule, first form: file	Jer.49.38	נְאֻם־	说	yes	right
+cmn	compound rule, first form: file	Num.23.8	קַבֹּ֖ה	咒诅	yes	right
+cmn	compound rule, first form: file	Num.21.30	אָבַ֥ד	毁灭	yes	right
+cmn	compound rule, first form: file	1Pe.3.16	Χριστῷ	基督	yes	right
+cmn	compound rule, first form: file	Jer.7.1	יְהוָ֖ה	耶和华	yes	right
+cmn	compound rule, first form: file	Ezr.9.1	וְהַכֹּהֲנִ֣ים	祭司	yes	right
+cmn	compound rule, first form: file	Gen.38.25	אֵ֣לֶּה	这些	yes	right
+cmn	compound rule, first form: file	Jol.2.12	וּבְמִסְפֵּֽד׃	悲哀	yes	right
+cmn	compound rule, first form: file	Exo.16.8	בַּבֹּ֙קֶר֙	早晨	yes	right
+cmn	compound rule, first form: file	Exo.31.7	אֹ֣הֶל	幕	yes	right
+cmn	compound rule, first form: file	1Ch.11.7	קָרְאוּ־	叫作	yes	right
+cmn	compound rule, first form: file	2Ch.18.23	צִדְקִיָּ֣הוּ	西底家	yes	right
+cmn	compound rule, first form: file	Jer.28.1	בֶן־	儿子	yes	right
+cmn	compound rule, first form: file	Pro.28.25	וּבוֹטֵ֖חַ	倚靠	yes	right
+cmn	compound rule, first form: file	Num.31.43	הַצֹּ֑אן	羊	yes	right
+cmn	compound rule, first form: file	Zep.1.3	הַשָּׁמַ֙יִם֙	空中	yes	right
+cmn	compound rule, first form: file	1Jn.3.3	ἁγνός	洁净	yes	right
+cmn	compound rule, first form: file	Gen.2.21	מִצַּלְעֹתָ֔יו	肋骨	yes	right
+cmn	compound rule, first form: file	2Sa.4.12	בְּחֶבְר֑וֹן	希伯	yes	right
+cmn	compound rule, first form: file	Gen.9.24	בְּנ֥וֹ	儿子	yes	right
+cmn	compound rule, first form: file	Jos.6.10	מִפִּיכֶ֖ם	口	yes	right
+cmn	compound rule, first form: file	Gen.24.31	לַגְּמַלִּֽים׃	骆驼	yes	right
+cmn	compound rule, first form: file	Exo.30.16	אֹ֣הֶל	会幕	yes	right
+cmn	compound rule, first form: file	Phm.1.1	ἀδελφὸς	兄弟	yes	right
+cmn	compound rule, first form: file	Isa.43.18	וְקַדְמֹנִיּ֖וֹת	古时	yes	right
+cmn	compound rule, first form: file	Rom.13.3	φόβος	惧怕	yes	right
+cmn	compound rule, first form: file	2Ch.9.18	אֲרָי֔וֹת	狮子	yes	right
+cmn	compound rule, first form: file	Neh.8.9	תִּֽתְאַבְּל֖וּ	悲哀	yes	right
+cmn	compound rule, first form: file	1Sa.26.3	וַיִּ֨חַן	安营	yes	right
+cmn	compound rule, first form: file	1Ch.8.36	וְאָחָז֙	亚哈斯	yes	right
+cmn	compound rule, first form: file	Jdg.10.2	וַיִּשְׁפֹּט֙	士师	yes	right
+cmn	compound rule, first form: file	1Ki.4.22	לֶֽחֶם־	食物	yes	right
+cmn	compound rule, first form: file	Deu.24.1	וְנָתַ֣ן	交在	yes	right
+cmn	compound rule, first form: file	Pro.14.22	וֶ֝אֱמֶ֗ת	诚实	yes	right
+cmn	compound rule, first form: file	Num.22.20	ק֖וּם	起来	yes	right
+cmn	compound rule, first form: file	Jer.31.34	יֵדְע֨וּ	认识	yes	right
+cmn	compound rule, first form: file	Deu.12.30	הִשָּׁמְדָ֣ם	除灭	yes	right
+cmn	compound rule, first form: file	Psa.120.1	יְ֭הוָה	耶和华	yes	right
+cmn	compound rule, first form: file	Act.2.6	ἤκουον	听见	yes	right
+cmn	compound rule, first form: file	1Ch.13.5	שִׁיח֥וֹר	西曷河	yes	right
+cmn	compound rule, first form: file	Exo.19.25	וַיֵּ֥רֶד	下到	yes	right
+cmn	compound rule, first form: file	Jhn.7.38	ποταμοὶ	江河	yes	right
+cmn	compound rule, first form: file	Isa.50.4	יָעֵ֖ף	疲乏	yes	right
+cmn	compound rule, first form: file	Act.7.18	ᾔδει	晓得	yes	right
+cmn	compound rule, first form: file	Ezr.7.16	לְבֵ֥ית	殿	yes	right
+cmn	compound rule, first form: file	Luk.1.16	κύριον	主	yes	right
+cmn	compound rule, first form: file	Ezr.9.1	יִשְׂרָאֵל֙	以色列	yes	right
+cmn	compound rule, second form: changed links	1Sa.17.4	גָּלְיָ֥ת	歌	yes	partly
+cmn	compound rule, second form: changed links	Jhn.3.16	κόσμον	世人	yes	right
+cmn	compound rule, second form: changed links	Exo.26.29	זָהָ֔ב	金	yes	right
+cmn	compound rule, second form: changed links	2Sa.15.9	וַיֵּ֥לֶךְ	往	yes	right
+cmn	compound rule, second form: changed links	Luk.15.24	ἀνέζησεν,	活	yes	right
+cmn	compound rule, second form: changed links	Ezk.44.21	הֶחָצֵ֥ר	院	yes	right
+cmn	compound rule, second form: changed links	Mat.26.59	ὅλον	全	yes	right
+cmn	compound rule, second form: changed links	2Co.3.3	καρδίαις	心	yes	right
+cmn	compound rule, second form: changed links	Rom.11.15	ζωὴ	生	yes	right
+cmn	compound rule, second form: changed links	Mat.10.9	χρυσὸν	金	yes	right
+cmn	compound rule, second form: changed links	Rev.20.4	θεοῦ,	神之	yes	partly
+cmn	compound rule, second form: changed links	2Ch.29.14	וְשִׁמְעִ֑י ס	示每	yes	right
+cmn	compound rule, second form: changed links	Gal.3.11	ζήσεται,	生	yes	right
+cmn	compound rule, second form: changed links	Rom.8.11	οἰκεῖ	住	yes	right
+cmn	compound rule, second form: changed links	Rom.7.9	ἀνέζησεν,	活	yes	right
+cmn	compound rule, second form: changed links	Gen.31.29	מִדַּבֵּ֥ר	说	yes	right
+cmn	compound rule, second form: changed links	Gen.34.25	שִׁמְע֨וֹן	西缅和	yes	partly
+cmn	compound rule, second form: changed links	Mat.12.12	προβάτου.	羊	yes	right
+cmn	compound rule, second form: changed links	Exo.3.8	וּדְבָ֑שׁ	蜜之	yes	partly
+cmn	compound rule, second form: changed links	Ezk.28.2	אֱלֹהִ֛ים	神之	yes	partly
+cmn	compound rule, second form: changed links	Deu.8.14	וְרָ֖ם	高气傲	yes	right
+cmn	compound rule, second form: changed links	Eph.1.2	κυρίου	主	yes	right
+cmn	compound rule, second form: changed links	Psa.23.6	חַיָּ֑י	生一世	yes	partly
+cmn	compound rule, second form: changed links	Ezr.4.17	מַלְכָּ֗א	王	yes	right
+cmn	compound rule, second form: changed links	2Sa.8.2	חֲבָלִים֙	绳	yes	right
+cmn	compound rule, second form: changed links	Ezk.25.12	בִּנְקֹ֥ם	报	yes	right
+cmn	compound rule, second form: changed links	Luk.1.66	καρδίᾳ	心里	yes	right
+cmn	compound rule, second form: changed links	Exo.26.8	בָּאַמָּ֔ה	肘	yes	right
+cmn	compound rule, second form: changed links	Lev.16.17	בְּאֹ֣הֶל	幕里	yes	partly
+cmn	compound rule, second form: changed links	Jos.7.7	לָתֵ֥ת	交在	yes	right
+cmn	compound rule, second form: changed links	Act.27.17	ἐχρῶντο	用	yes	right
+cmn	compound rule, second form: changed links	Ezr.5.14	כּ֣וֹרֶשׁ	塞鲁士	yes	right
+cmn	compound rule, second form: changed links	Gen.24.50	דַּבֵּ֥ר	说	yes	right
+cmn	compound rule, second form: changed links	Heb.2.15	ζῆν	生	yes	right
+cmn	compound rule, second form: changed links	Ezk.42.19	קָנִ֖ים	用竿	yes	right
+cmn	compound rule, second form: changed links	1Ch.4.11	אֶשְׁתּֽוֹן׃	伊施屯	yes	right
+cmn	compound rule, second form: changed links	1Ch.11.28	אֲבִיעֶ֖זֶר	亚比以谢	yes	right
+cmn	compound rule, second form: changed links	Deu.1.27	לָתֵ֥ת	交在	yes	right
+cmn	compound rule, second form: changed links	Zep.1.10	הַדָּגִ֔ים	鱼	yes	right
+cmn	compound rule, second form: changed links	Heb.6.3	ἐπιτρέπῃ	许	yes	right
+cmn	compound rule, second form: changed links	Heb.6.10	ἐνεδείξασθε	显	yes	right
+cmn	compound rule, second form: changed links	Ezk.12.2	רָא֗וּ	见	yes	right
+cmn	compound rule, second form: changed links	Hag.2.9	יִֽהְיֶ֡ה	必	yes	partly
+cmn	compound rule, second form: changed links	1Sa.30.4	וַיִּבְכּ֑וּ	哭	yes	right
+cmn	compound rule, second form: changed links	Gen.23.7	וַיִּשְׁתַּ֥חוּ	下拜	yes	right
+cmn	compound rule, second form: changed links	Exo.6.23	אֲבִיה֔וּא	户	yes	partly
+cmn	compound rule, second form: changed links	Isa.33.20	תִרְאֶ֨ינָה	见	yes	right
+cmn	compound rule, second form: changed links	Hag.2.9	גָּד֣וֹל	大过	yes	partly
+cmn	compound rule, second form: changed links	Num.4.33	בְּאֹ֣הֶל	幕里	yes	partly
+cmn	compound rule, second form: changed links	Jos.24.5	עָשִׂ֖יתִי	行	yes	right
+cmn	compound rule, second form: changed links	Jos.23.3	עָשָׂ֜ה	行	yes	right
+cmn	compound rule, second form: changed links	1Sa.18.28	וַיַּ֤רְא	见	yes	right
+cmn	compound rule, second form: changed links	2Co.5.1	θεοῦ	神所	yes	partly
+cmn	compound rule, second form: changed links	2Sa.21.19	גָּלְיָ֣ת	歌	yes	partly
+cmn	compound rule, second form: changed links	Job.31.34	אֵ֥צֵא	出	yes	right
+cmn	compound rule, second form: changed links	2Sa.15.9	חֶבְרֽוֹנָה׃ פ	希伯去	yes	partly
+cmn	compound rule, second form: changed links	Act.8.36	ἐπορεύοντο	往前	yes	partly
+cmn	compound rule, second form: changed links	1Ki.21.28	הַתִּשְׁבִּ֖י	提斯比人	yes	right
+cmn	compound rule, second form: changed links	Jer.51.16	ר֖וּחַ	风来	yes	partly
+cmn	compound rule, second form: changed links	Psa.18.43	יַֽעַבְדֽוּנִי׃	事奉	yes	right
+cmn	compound rule, second form: changed links	2Ki.14.10	לִבֶּ֑ךָ	心	yes	right
+cmn	compound rule, second form: changed links	2Ch.18.15	תְדַבֵּ֥ר	说	yes	right
+cmn	compound rule, second form: changed links	Deu.28.29	יְמַשֵּׁ֤שׁ	摸索	yes	right
+cmn	compound rule, second form: changed links	Gen.34.30	לֵוִי֮	利未	yes	right
+cmn	compound rule, second form: changed links	Rev.8.11	ὑδάτων	众水	yes	right
+cmn	compound rule, second form: changed links	1Jn.4.14	πατὴρ	父	yes	right
+cmn	compound rule, second form: changed links	2Sa.21.19	הַגִּתִּ֔י	迦特人	yes	right
+cmn	compound rule, second form: changed links	Ezk.27.6	מִשּׁוֹטָ֑יִךְ	桨	yes	right
+cmn	compound rule, second form: changed links	Isa.40.26	בְּשֵׁ֣ם	名	yes	right
+cmn	compound rule, second form: changed links	Luk.1.36	μὴν	月	yes	right
+cmn	compound rule, second form: changed links	Mat.13.27	ἔσπειρας	撒	yes	right
+cmn	compound rule, second form: changed links	2Ti.4.18	κύριος	主必	yes	partly
+cmn	compound rule, second form: changed links	1Ch.2.23	וַ֠אֲרָם	亚兰人	yes	right
+cmn	compound rule, second form: changed links	Jer.4.22	סְכָלִים֙	愚昧无	yes	partly
+cmn	compound rule, second form: changed links	Mat.8.2	Κύριε,	主若	yes	partly
+cmn	compound rule, final form: changed links	Job.34.14	רוּח֥וֹ	灵	yes	right
+cmn	compound rule, final form: changed links	Isa.33.20	עֵינֶיךָ֩	眼	yes	right
+cmn	compound rule, final form: changed links	Jer.42.2	רֹא֥וֹת	见	yes	right
+cmn	compound rule, final form: changed links	Isa.26.1	בְּאֶ֣רֶץ	地人	yes	partly
+cmn	compound rule, final form: changed links	Heb.12.6	κύριος	主	yes	right
+cmn	compound rule, final form: changed links	Exo.21.28	שׁ֥וֹר	牛	yes	right
+cmn	compound rule, final form: changed links	Mrk.6.39	χλωρῷ	青	yes	right
+cmn	compound rule, final form: changed links	2Ki.9.36	אֵלִיָּ֥הוּ	以利亚	yes	right
+cmn	compound rule, final form: changed links	1Sa.2.30	אָבִ֔יךָ	父	yes	right
+cmn	compound rule, final form: changed links	Rev.16.9	θεοῦ	神	yes	right
+cmn	compound rule, final form: changed links	Jdg.15.5	בַּלַּפִּידִ֔ים	狐狸	yes	wrong
+cmn	compound rule, final form: changed links	Jer.52.22	אַמּוֹת֒	肘	yes	right
+cmn	compound rule, final form: changed links	Lev.12.7	הַיֹּלֶ֔דֶת	生	yes	right
+cmn	compound rule, final form: changed links	Exo.25.23	וְאַמָּ֣ה	肘	yes	right
+cmn	compound rule, final form: changed links	1Sa.22.10	גָּלְיָ֥ת	歌利亚	yes	right
+cmn	compound rule, final form: changed links	2Sa.21.19	הַגִּתִּ֔י	迦特人	yes	right
+cmn	compound rule, final form: changed links	Ezk.41.26	וְהָעֻבִּֽים׃	槛	yes	right
+cmn	compound rule, final form: changed links	Gen.32.8	עֵשָׂ֛ו	以扫	yes	right
+cmn	compound rule, final form: changed links	2Ch.28.5	גְדוֹלָֽה׃ ס	大行	yes	partly
+cmn	compound rule, final form: changed links	Jos.2.10	וּלְע֔וֹג	噩	yes	right
+cmn	compound rule, final form: changed links	2Ch.29.14	וְשִׁמְעִ֑י ס	示每	yes	right
+cmn	compound rule, final form: changed links	Mat.12.12	προβάτου.	羊	yes	right
+cmn	compound rule, final form: changed links	Lam.2.13	כַּיָּ֛ם	海	yes	right
+cmn	compound rule, final form: changed links	Exo.21.7	אִ֛ישׁ	人	yes	right
+cmn	compound rule, final form: changed links	1Sa.19.6	וַיִּשְׁמַ֥ע	听	yes	right
+cmn	compound rule, final form: changed links	Pro.18.5	צַ֝דִּ֗יק	义人	yes	right
+cmn	compound rule, final form: changed links	Dan.8.1	בִּשְׁנַ֣ת	年	yes	right
+cmn	compound rule, final form: changed links	Exo.36.15	רֹ֖חַב	宽四	yes	partly
+cmn	compound rule, final form: changed links	Exo.27.18	וְקֹמָ֛ה	高五	yes	partly
+cmn	compound rule, final form: changed links	Psa.21.5	גָּד֣וֹל	大	yes	right
+cmn	compound rule, final form: changed links	Eph.4.25	λαλεῖτε	说	yes	right
+cmn	compound rule, final form: changed links	Mal.2.10	בְּרָאָ֑נוּ	造	yes	right
+cmn	compound rule, final form: changed links	1Jn.5.1	γεννήσαντα	生	yes	right
+cmn	compound rule, final form: changed links	Lev.16.33	אֹ֧הֶל	幕	yes	right
+cmn	compound rule, final form: changed links	Ezk.21.4	צָפֽוֹן׃	北	yes	right
+cmn	compound rule, final form: changed links	Rev.7.2	θάλασσαν,	海	yes	right
+cmn	compound rule, final form: changed links	2Sa.23.1	אֱלֹהֵ֣י	神	yes	right
+cmn	compound rule, final form: changed links	Exo.21.32	יִגַּ֥ח	触	yes	right
+cmn	compound rule, final form: changed links	1Sa.11.13	שָׁא֔וּל	扫罗	yes	right
+cmn	compound rule, final form: changed links	Luk.7.30	Φαρισαῖοι	法利赛人	yes	right
+cmn	compound rule, final form: changed links	Lev.11.3	פַּרְסָ֗ה	蹄分	yes	partly
+cmn	compound rule, final form: changed links	Exo.12.19	וּבְאֶזְרַ֥ח	是本	yes	partly
+cmn	compound rule, final form: changed links	Exo.9.33	וְהַבָּרָ֔ד	雹	yes	right
+cmn	compound rule, final form: changed links	Gen.4.22	יָֽלְדָה֙	生	yes	right
+cmn	compound rule, final form: changed links	2Ki.5.20	הָֽאֲרַמִּי֙	亚兰人	yes	right
+cmn	compound rule, final form: changed links	Exo.26.8	בָּאַמָּ֔ה	肘	yes	right
+cmn	compound rule, final form: changed links	2Ch.7.16	שְׁמִ֥י	名	yes	right
+cmn	compound rule, final form: changed links	Ezk.28.4	זָהָ֥ב	金	yes	right
+cmn	compound rule, final form: changed links	Isa.33.17	תֶּחֱזֶ֣ינָה	见	yes	right
+cmn	compound rule, final form: changed links	1Jn.5.1	γεγέννηται,	生	yes	right
+cmn	compound rule, final form: changed links	1Sa.14.36	שָׁא֡וּל	扫罗	yes	right
+cmn	compound rule, final form: changed links	1Ch.22.14	וְלַבַּרְזֶל֙	铁	yes	right
+cmn	compound rule, final form: changed links	Exo.13.18	וַיַּסֵּ֨ב	绕	yes	right
+cmn	compound rule, final form: changed links	Jos.17.10	לִמְנַשֶּׁ֔ה	玛拿西	yes	right
+cmn	compound rule, final form: changed links	Rom.1.17	ζήσεται.	生	yes	right
+cmn	compound rule, final form: changed links	Lev.16.33	מִקְדַּ֣שׁ	圣所	yes	right
+cmn	compound rule, final form: changed links	Exo.36.15	אַמּ֔וֹת	肘	yes	right
+cmn	compound rule, final form: changed links	1Ch.23.7	וְשִׁמְעִֽי׃ ס	示每	yes	right
+cmn	compound rule, final form: changed links	Job.38.28	אָ֑ב	父	yes	right
+cmn	compound rule, final form: changed links	1Co.7.31	χρώμενοι	用	yes	right
+cmn	compound rule, final form: changed links	2Sa.17.3	הָעָ֖ם	民	yes	right
+cmn	compound rule, final form: changed links	Heb.6.10	ὄνομα	名	yes	right
+cmn	compound rule, final form: changed links	Psa.3.3	רֹאשִֽׁי׃	头	yes	right
+cmn	compound rule, final form: changed links	2Sa.22.44	עַ֥ם	民	yes	right
+cmn	compound rule, final form: changed links	Psa.38.7	כְ֭סָלַי	腰	yes	right
+cmn	compound rule, final form: changed links	Exo.6.23	נָדָב֙	拿答、亚比	yes	partly
+cmn	compound rule, final form: changed links	Ezk.41.22	אַמּ֗וֹת	肘	yes	right
+cmn	compound rule, final form: changed links	Exo.21.28	יִגַּ֨ח	触	yes	right
+cmn	compound rule, final form: changed links	1Pe.1.5	θεοῦ	神	yes	right
+cmn	compound rule, final form: changed links	Mrk.14.55	ὅλον	全	yes	right
+cmn	compound rule, final form: changed links	Luk.8.21	λόγον	道	yes	right
+cmn	compound rule, final form: changed links	Isa.28.1	נֹבֵ֖ל	残	yes	right
+cmn	compound rule, final form: changed links	1Sa.18.28	וַיַּ֤רְא	见	yes	right
+cmn	compound rule, final form: changed links	Rut.2.9	וְצָמִ֗ת	渴	yes	right
+cmn	compound rule, final form: changed links	Jer.28.14	עֹ֣ל	轭加	yes	partly
+cmn	finished file	Psa.94.12	הַגֶּ֣בֶר	人	yes	right
+cmn	finished file	Pro.10.27	יָמִ֑ים	日子	yes	right
+cmn	finished file	Luk.22.49	ἰδόντες	见	yes	right
+cmn	finished file	Rev.14.8	οἴνου	酒	yes	right
+cmn	finished file	Jhn.20.4	προέδραμεν	跑	yes	right
+cmn	finished file	Jos.24.6	בְּרֶ֥כֶב	车辆	yes	right
+cmn	finished file	Rev.1.14	κεφαλὴ	头	yes	right
+cmn	finished file	Isa.10.9	כְדַמֶּ֖שֶׂק	大马士革	yes	right
+cmn	finished file	Act.20.3	μῆνας	月	yes	right
+cmn	finished file	2Sa.5.7	עִ֥יר	城	yes	right
+cmn	finished file	Deu.11.21	בְנֵיכֶ֔ם	子孙	yes	right
+cmn	finished file	Jol.3.15	קָדָ֑רוּ	昏暗	yes	right
+cmn	finished file	Isa.44.28	תִּוָּסֵֽד׃ ס	根基	yes	right
+cmn	finished file	Ecc.7.27	אָמְרָ֖ה	说	yes	right
+cmn	finished file	Jas.4.11	ἀδελφὸν	弟兄	yes	right
+cmn	finished file	Rut.4.6	לִגְאָל	赎	yes	right
+cmn	finished file	Deu.4.25	אֱלֹהֶ֖יךָ	神	yes	right
+cmn	finished file	Gen.11.5	בָּנ֖וּ	建造	yes	right
+cmn	finished file	1Ki.6.36	הֶחָצֵ֣ר	院	yes	right
+cmn	finished file	Neh.12.36	חֲנָ֔נִי	哈拿尼	yes	right
+cmn	finished file	2Ch.21.12	מֵֽאֵלִיָּ֥הוּ	以利亚	yes	right
+cmn	finished file	2Sa.20.7	וַיֵּֽצְאוּ֙	出去	yes	right
+cmn	finished file	Jer.34.22	הָעִ֤יר	城	yes	right
+cmn	finished file	2Sa.9.2	שָׁא֥וּל	扫罗	yes	right
+cmn	finished file	Act.17.2	σάββατα	安息日	yes	right
+cmn	finished file	Deu.33.1	אִ֥ישׁ	人	yes	right
+cmn	finished file	Job.22.30	נָקִ֑י	无辜	yes	right
+cmn	finished file	2Sa.3.27	יוֹאָב֙	约押	yes	right
+cmn	finished file	Exo.33.12	בְשֵׁ֔ם	名	yes	right
+cmn	finished file	Ezk.32.16	קִינָ֥ה	哀歌	yes	right
+cmn	finished file	Num.1.1	לְצֵאתָ֛ם	人出	yes	partly
+cmn	finished file	Rev.1.14	φλὸξ	焰	yes	right
+cmn	finished file	Luk.17.11	Γαλιλαίας.	加利利	yes	right
+cmn	finished file	Mrk.1.3	φωνὴ	声	yes	right
+cmn	finished file	Ezk.43.7	בֵּֽית־	家	yes	right
+cmn	finished file	Lev.8.31	פֶּ֣תַח	门口	yes	right
+cmn	finished file	Mat.7.7	Αἰτεῖτε,	祈求	yes	right
+cmn	finished file	Heb.7.11	ἀνίστασθαι	兴起	yes	right
+cmn	finished file	Exo.9.4	יְהוָ֔ה	耶和华	yes	right
+cmn	finished file	2Ti.3.6	ἐπιθυμίαις	私欲	yes	right
+cmn	finished file	2Ki.2.14	וַיַּכֶּ֣ה	打	yes	right
+cmn	finished file	2Ch.9.29	שְׁלֹמֹ֔ה	所罗门	yes	right
+cmn	finished file	Mrk.14.27	Πατάξω	击打	yes	right
+cmn	finished file	Jhn.7.33	μικρὸν	不多	yes	right
+cmn	finished file	Lev.13.46	הַנֶּ֥גַע	灾病	yes	right
+cmn	finished file	Exo.40.10	כֵּלָ֑יו	器具	yes	right
+cmn	finished file	Mat.21.42	κυρίου	主所	yes	partly
+cmn	finished file	Jer.14.18	חֶ֔רֶב	刀	yes	right
+cmn	finished file	1Sa.31.13	עַצְמֹ֣תֵיהֶ֔ם	骸骨	yes	right
+cmn	finished file	2Ki.9.18	הַסּ֜וּס	马	yes	right
+cmn	finished file	Rev.12.10	μεγάλην	有大	yes	partly
+cmn	finished file	2Ki.17.19	יְהוּדָ֕ה	犹大	yes	right
+cmn	finished file	Jdg.17.4	הַכֶּ֖סֶף	银子	yes	right
+cmn	finished file	Hab.3.2	שָׁנִים֙	年	yes	right
+cmn	finished file	Psa.6.6	יָגַ֤עְתִּי׀	困乏	yes	right
+cmn	finished file	Job.11.19	וְֽ֭רָבַצְתָּ	躺卧	yes	right
+cmn	finished file	Hab.2.5	הַיַּ֣יִן	因酒	yes	partly
+cmn	finished file	Isa.41.29	ר֥וּחַ	风	yes	right
+cmn	finished file	Isa.19.1	קַל֙	快	yes	right
+cmn	finished file	Gen.41.47	שְׁנֵ֣י	丰年	yes	partly
+cmn	finished file	Job.30.12	רַגְלַ֥י	脚	yes	right
+cmn	finished file	Deu.8.7	אֱלֹהֶ֔יךָ	神领	yes	right
+cmn	finished file	Isa.34.4	מִגֶּ֔פֶן	葡萄树	yes	right
+cmn	finished file	Luk.4.12	θεόν	神	yes	right
+cmn	finished file	Num.29.37	מִנְחָתָ֣ם	素祭	yes	right
+cmn	finished file	Mat.9.36	ποιμένα.	牧人	yes	right
+cmn	finished file	Exo.15.19	בְּרִכְבּ֤וֹ	车辆	yes	right
+cmn	finished file	Job.19.15	וְ֭אַמְהֹתַי	使女	yes	right
+cmn	finished file	Jer.36.8	בָּרוּךְ֙	巴录	yes	right
+cmn	finished file	Psa.58.3	דֹּבְרֵ֥י	说	yes	right
+cmn	finished file	Neh.7.34	אַחֵ֔ר	别	yes	right
+cmn	finished file	2Pe.1.3	εὐσέβειαν	虔敬	yes	right
+cmn	finished file	1Sa.2.21	חַנָּ֔ה	哈拿	yes	right
+cmn	finished file	Deu.22.15	בְּתוּלֵ֧י	贞洁	yes	right
+cmn	finished file	Gen.49.30	לַאֲחֻזַּת־	为业	yes	right
