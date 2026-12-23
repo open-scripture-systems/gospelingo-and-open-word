@@ -76,6 +76,10 @@ no audio is shipped.
 
 ## Code from other projects
 
+frontends/workspace/vendor/bcv-parser is bible-passage-reference-parser 4.0.0 by Stephen Smith (OpenBible.info),
+https://github.com/openbibleinfo/Bible-Passage-Reference-Parser, MIT licence, copied unchanged with its licence. The Study Workspace reads the
+references people type with it.
+
 mts/numbers_names.py (the number and name checks of the MTS script role) is a Python port of checks in Aquilla,
 https://github.com/genesis-ai-dev/aquilla, Copyright (c) 2026 Frontier R&D, MIT licence, from commit
 07762a685ec32265a5863d7c7c2320cb545247a9: db/shared/bible-checks/greek-numbers.ts, number-match.ts,
