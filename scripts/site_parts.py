@@ -321,8 +321,8 @@ def site_bar(home, folder=''):
             '<div class="a2links">%s</div>%s</nav>\n' % (home, brand_mark(home, 30), links, CONTROLS))
 
 
-# The optional Sign in with YouVersion (frontends/yv/sync.js): one small script on every page. It does nothing until a
-# reader opts in with ?signin=1, and on the auth/ page it finishes the sign-in.
+# The optional Sign in with YouVersion (frontends/yv/sync.js): one small script on every page. It adds the
+# Sign in item to the nav line, and on the auth/ page it finishes the sign-in.
 SIGNIN_JS = '<script src="{home}yv/sync.js"></script>\n'
 
 
@@ -911,8 +911,8 @@ DESCRIBE_JA = {
     'sources': 'みんなのみことばが使っているすべてのデータと、そのライセンス、加えた変更の一覧です。',
     'jpnm-review': '日本語のフリーダム・バイブル（jpnm）マルコ1章への訂正案を、ビザンチン本文のギリシア語と単語ごとに照らし合わせたページです。日本語を母語とする人が確かめた行だけを載せています。eBible.org の編集者に向けた英語のページです。',
 }
-NO_DATA = 'No accounts, no ads, no cookies. We count page visits with Cloudflare Web Analytics, which does not track you across sites; pages that show licensed Bibles are not counted.'
-NO_DATA_JA = 'アカウントも広告もクッキーもありません。ページの閲覧数は Cloudflare Web Analytics で数えています。サイトをまたいで利用者を追跡することはありません。許諾を受けた聖書を表示するページは数えていません。'
+NO_DATA = 'No account needed, no ads, no cookies. We count page visits with Cloudflare Web Analytics, which does not track you across sites; pages that show licensed Bibles are not counted.'
+NO_DATA_JA = 'アカウントは不要で、広告もクッキーもありません。ページの閲覧数は Cloudflare Web Analytics で数えています。サイトをまたいで利用者を追跡することはありません。許諾を受けた聖書を表示するページは数えていません。'
 NO_DATA_P = '<p class="a2foot ows-nodata">' + NO_DATA + '</p>\n'
 # Who the site is built on, text links only, no logos and no partner wording (private outreach note, 2026-12-10)
 CREDIT = ('<p class="a2foot a2credit">Built with open data from <a href="https://www.stepbible.org/">STEP Bible</a>, <a href="https://www.openbible.info/">OpenBible.info</a>, <a href="https://ebible.org/">eBible.org</a>, the <a href="https://github.com/openscriptures/HebrewLexicon">Open Scriptures Hebrew Bible Project</a>, <a href="https://github.com/ubsicap/ubs-open-license">United Bible Societies</a> and the <a href="https://berean.bible/">Berean Bible</a>. Built using openly licensed Scripture resources from <a href="https://www.biblica.com/">Biblica, Inc.</a> None of them made or endorse this site. <a href="{home}sources/">Every source and its licence</a>.</p>')
