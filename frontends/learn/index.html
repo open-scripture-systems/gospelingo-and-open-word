@@ -212,16 +212,19 @@ window.owsLearn.ready('./', function () {
         var WT = (PAIRS.wfw && PAIRS.wfw[ref] && PAIRS.wfw[ref][t]) || [], WF = (PAIRS.wfw && PAIRS.wfw[ref] && PAIRS.wfw[ref][f]) || [], own = {};
         WF.forEach(function (w) { (own[w[0]] = own[w[0]] || []).indexOf(w[1]) < 0 && own[w[0]].push(w[1]); });
         var gj = F.join ? ' ' : '・';
+        /* a piece that says "not" beside words that do not would say the opposite, so it keeps none (learn_pairs.PIECE_NEGATION) */
+        var says = function (code, x) { var n = (PAIRS.negation || {})[code]; return !!n && new RegExp(n, 'i').test(x); };
         var pieces = tv.pieces.map(function (p, i) {
           var g = [];
           WT.forEach(function (w) { if (w[2] === i) (own[w[0]] || []).forEach(function (x) { if (g.indexOf(x) < 0) g.push(x); }); });
-          return { id: 'piece:' + key + ':' + ref + ':' + (i + 1), text: p.text, alt: p.alt || null, reading: '', pronunciation: p.pronunciation || '', meaning: g.join(gj), ruby: null, state: 'open' }; });
+          return { id: 'piece:' + key + ':' + ref + ':' + (i + 1), text: p.text, alt: p.alt || null, reading: '', pronunciation: p.pronunciation || '', meaning: says(t, p.text) && !says(f, g.join(gj)) ? '' : g.join(gj), ruby: null, state: 'open' }; });
         var words = [{ id: key + ':' + ref, verse: true, text: tv.text, alt: tv.alt || null, reading: '', pronunciation: pieces.map(function (p) { return p.pronunciation; }).join(' ').trim(), meaning: fv.text,
                        parts: pieces.map(function (p) { return [p.text, p.pronunciation]; }), state: 'open' }];
         WT.forEach(function (w) {
           if (!own[w[0]] || words.length > 6 || used[w[1].toLowerCase()] || used['=' + own[w[0]].join(' / ')]) return;
           used[w[1].toLowerCase()] = used['=' + own[w[0]].join(' / ')] = 1;
-          words.push({ id: key + ':' + ref + ':' + w[0], text: w[1], reading: '', pronunciation: '', meaning: own[w[0]].join(' / '), strong: w[0], state: 'open' });
+          var at = tv.alt ? tv.text.indexOf(w[1]) : -1;  /* the word in traditional characters: the same place in the other edition */
+          words.push({ id: key + ':' + ref + ':' + w[0], text: w[1], alt: at >= 0 ? tv.alt.substr(at, w[1].length) : null, reading: '', pronunciation: '', meaning: own[w[0]].join(' / '), strong: w[0], state: 'open' });
         });
         if (!WT.length) (PAIRS.strongs[ref] || []).forEach(function (e) {  /* no word-for-word file in this build: the concordance alone */
           var a = e[1][t], b = e[1][f], form;
@@ -1054,9 +1057,11 @@ window.owsLearn.ready('./', function () {
      piece is the gap in that line. */
   function gapLine(v, it) {
     var GAP = '<span class="lr-gap" role="img" aria-label="' + T('blank') + '">?</span>', mode = script(), gone = false, wr = pron(it.x).toLowerCase();
-    if (CARDS) {  /* a card course in one script: the verse with the word left out */
-      return urLines(v.pieces.map(function (p) { var hit = !gone && new RegExp('\\b' + it.x.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(p.text); if (hit) gone = true;
-        return hit ? esc(p.text).replace(esc(it.x.text), GAP) : esc(p.text); }).join(CUR.join), '', 'lg');
+    if (CARDS) {  /* a card course in one script: the verse with the word left out, in any writing (\b knows only a to z: it never found a Chinese word, or one that ends in ó) */
+      var hant = script() === 'hant' && it.x.alt && v.alt, w = (hant ? it.x.alt : it.x.text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      var re = CUR.join ? new RegExp('(^|[^\\p{L}])' + w + '(?!\\p{L})', 'u') : new RegExp('()' + w);
+      return urLines(v.pieces.map(function (p) { var s = hant ? p.alt : p.text; if (gone || !re.test(s)) return esc(s); gone = true;
+        return esc(s.replace(re, '$1\u0001')).replace('\u0001', GAP); }).join(CUR.join), '', 'lg');
     }
     var cut = function (whole, part) { var s = esc(whole), q = esc(part); return q && s.indexOf(q) >= 0 ? s.replace(q, GAP) : GAP; };
     var kanji = [], kana = [], roma = [];
@@ -1221,7 +1226,7 @@ window.owsLearn.ready('./', function () {
     shuffle(words).forEach(function (it, i) { steps.push(question(it, i % 2 ? 'say' : 'meaning')); });
     steps.push(info({ html: function () {
       return '<h2 class="lr-q">' + T('pieces') + '</h2><p>' + T('mixPiecesD') + '</p>' + label + '<ul class="lr-pieces lr-verse">' + v.pieces.map(function (p) {
-        return '<li><button type="button" class="lr-piece" data-say="' + esc(p.text) + '"' + (vc.has() ? '' : ' disabled') + '>' + jp(p, 'md') + '</button></li>';
+        return '<li><button type="button" class="lr-piece" data-say="' + esc(p.text) + '"' + (vc.has() ? '' : ' disabled') + '>' + jp(p, 'md') + (p.meaning ? '<span lang="' + ML + '" dir="auto">' + esc(p.meaning) + '</span>' : '') + '</button></li>';
       }).join('') + '</ul>' + wholeEn(v);
     } }));
     var size = v.pieces.length > 7 ? Math.ceil(v.pieces.length / Math.ceil(v.pieces.length / 6)) : v.pieces.length, parts = [], i;
@@ -1233,7 +1238,7 @@ window.owsLearn.ready('./', function () {
         answer: function () { return '<div class="lr-verse">' + jp(whole, 'md') + '</div>'; }, speak: whole.text }));
     });
     if (others(vi, 1).length) steps.push(question(vi, 'meaning'));
-    shuffle(words.filter(function (it) { return v.text.indexOf(it.x.text) >= 0; })).slice(0, 2).forEach(function (it) {
+    shuffle(words.filter(function (it) { return v.pieces.some(function (p) { return p.text.indexOf(it.x.text) >= 0; }); })).slice(0, 2).forEach(function (it) {
       steps.push(choice({ key: it.id + '/gap', verse: true, prompt: T('gap'), card: function () { return label + gapLine(v, it) + wholeEn(v); },
         options: [it].concat(others(it, 3, 'gap')).map(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; }), right: it.id, answer: function () { return answerOf(it); }, speak: v.text }));
     });

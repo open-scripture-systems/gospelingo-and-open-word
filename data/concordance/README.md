@@ -147,7 +147,7 @@ Every Bible is linked to the same original words, so two Bibles are linked to ea
 pair of languages gets a word-for-word breakdown, and how Old Testament verses get words, which the eflomal concordance
 above does not cover.
 
-How it is read (`scripts/anaf_links.py`, written from the dataset card; no code of anaf, which is GPL-3.0, is used):
+How it is read (`scripts/anaf_links.py`, written from the dataset card; no code of anaf, MIT since 2026-12-16, is used):
 - a source word's target words are the links of the part that carries its lexeme (the card's `stem` fold rule);
 - positions count the verse's words as bcv_tokenize.py v3 cuts them (CC0, downloaded with the data);
 - Strong's numbers are anaf's lexemes written as the app writes them (`0430` and `1254a` become H430 and H1254).
@@ -173,3 +173,17 @@ strongs.tsv has a word for a Strong's number in a verse and it is found in the v
 where both link a word; where they differ in a way that matters, the eflomal concordance was better 14 times and anaf 2
 (a reading by K20 M4 Pro, not a person, 2026-12-15). Japanese grain: anaf cuts Japanese at changes of script, so a link
 can hold part of a word (滅 for 滅びる); these are machine links and no person has checked them.
+
+Links left out after a reading of every verse, 2026-12-23. All 552 words shown until then, in the 21 verses and five Bibles, were
+read against the Greek and Hebrew word they stand for (a machine reading by K20 M4 Pro, not a person). 46 were taken out and
+none was put in by hand:
+- rules in `scripts/learn_pairs.py` (`form_ok`): a form that holds a negation (恐れない for "I will fear") and a form that is a
+  grammar word alone ("Give" linked to "de") are not used. Where the data has a second form for the word, that one stands:
+  "perish" for "shall not perish";
+- `left-out.tsv`: 35 links that no rule catches, each with its reason: cut short (穏 of 穏やか, 幽 of 幽谷), the wrong word
+  (導かれる, "leads", for "quiet"), or two original words in one (永生, "eternal life", for "eternal"). A test fails when a row no longer fits the data;
+- a word is placed in the piece that holds most of it, and 子 is not looked for inside 弟子; "and" at the edge of an English form is left off.
+- a piece of a verse that says "not" shows no words of the learner's Bible unless they say it too (`PIECE_NEGATION`): "I will fear evil"
+  beside "No temeré algún mal" would turn the verse round. The whole verse in the learner's Bible stands under the pieces.
+
+These are still machine links, and no person has checked them.

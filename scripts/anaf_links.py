@@ -7,7 +7,7 @@ each other through it, so any pair of the app's languages gets a word-for-word b
 language being learned, the words of the learner's own Bible that stand for the same Greek or Hebrew words. This is how the
 New Testament and the Old Testament verses of every pair get word links without an aligner of our own.
 
-Only the data is used. No code of anaf is copied here (anaf's code is GPL-3.0; this repo is MIT): the file format and the
+Only the data is used. No code of anaf is copied here (anaf's own code is MIT since 2026-12-16, commit 3add1f1a): the file format and the
 "stem" fold rule (a word's target words are its carrying part's links) are written from the dataset card. The tokenizer every
 position refers to, bcv_tokenize.py, is CC0 1.0 (bcv-commons/bibles) and is read from the downloaded dataset at the pinned
 revision, never vendored.
