@@ -1,5 +1,5 @@
 """The word-for-word links of the Gospelingo verse units (scripts/anaf_links.py, scripts/learn_pairs.py word_for_word)."""
-import csv, json, os, sys, unittest
+import csv, json, os, re, sys, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
@@ -86,6 +86,16 @@ class AnafLinks(unittest.TestCase):
         gap = app[app.index('function gapLine'):app.index('function answerOf')]
         self.assertIn("(?!\\\\p{L})', 'u') : new RegExp('()' + w)", gap)
         self.assertNotIn("new RegExp('\\\\b'", gap)
+
+    def test_a_piece_that_says_not_is_never_shown_as_its_opposite(self):
+        app = open(os.path.join(ROOT, 'frontends', 'learn', 'index.html'), encoding='utf8').read()
+        self.assertIn("says(t, p.text) && !says(f, g.join(gj)) ? '' : g.join(gj)", app)
+        N = learn_pairs.PIECE_NEGATION
+        for lang, piece in (('es', 'No temeré algún mal,'), ('es', 'Nada me faltará.'), ('en', 'For God did not send'), ('ja', '誘惑に陥らせず、'),
+                            ('ja', 'だれも滅びることなく、'), ('zh', '也不怕遭害，'), ('zh', '我必一无所缺。'), ('ur', 'ہلاک نہ ہو')):
+            self.assertTrue(re.search(N[lang], piece, flags=re.I), piece)
+        for lang, piece in (('es', 'Todas las cosas'), ('en', 'He leads me'), ('ja', '恵みの賜物は、'), ('zh', '领我到幽静的溪水旁。'), ('ur', 'کے نام سے')):
+            self.assertFalse(re.search(N[lang], piece, flags=re.I), piece)
 
 
 if __name__ == '__main__':

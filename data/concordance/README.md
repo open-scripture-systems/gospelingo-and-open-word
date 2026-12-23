@@ -183,5 +183,7 @@ none was put in by hand:
 - `left-out.tsv`: 27 links that no rule catches, each with its reason: cut short (穏 of 穏やか, 幽 of 幽谷), the wrong word
   (導かれる, "leads", for "quiet"), or two original words in one (永生, "eternal life", for "eternal"). A test fails when a row no longer fits the data;
 - a word is placed in the piece that holds most of it, and 子 is not looked for inside 弟子; "and" at the edge of an English form is left off.
+- a piece of a verse that says "not" shows no words of the learner's Bible unless they say it too (`PIECE_NEGATION`): "I will fear evil"
+  beside "No temeré algún mal" would turn the verse round. The whole verse in the learner's Bible stands under the pieces.
 
 These are still machine links, and no person has checked them.

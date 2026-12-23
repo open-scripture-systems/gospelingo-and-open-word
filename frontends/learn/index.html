@@ -212,10 +212,12 @@ window.owsLearn.ready('./', function () {
         var WT = (PAIRS.wfw && PAIRS.wfw[ref] && PAIRS.wfw[ref][t]) || [], WF = (PAIRS.wfw && PAIRS.wfw[ref] && PAIRS.wfw[ref][f]) || [], own = {};
         WF.forEach(function (w) { (own[w[0]] = own[w[0]] || []).indexOf(w[1]) < 0 && own[w[0]].push(w[1]); });
         var gj = F.join ? ' ' : '・';
+        /* a piece that says "not" beside words that do not would say the opposite, so it keeps none (learn_pairs.PIECE_NEGATION) */
+        var says = function (code, x) { var n = (PAIRS.negation || {})[code]; return !!n && new RegExp(n, 'i').test(x); };
         var pieces = tv.pieces.map(function (p, i) {
           var g = [];
           WT.forEach(function (w) { if (w[2] === i) (own[w[0]] || []).forEach(function (x) { if (g.indexOf(x) < 0) g.push(x); }); });
-          return { id: 'piece:' + key + ':' + ref + ':' + (i + 1), text: p.text, alt: p.alt || null, reading: '', pronunciation: p.pronunciation || '', meaning: g.join(gj), ruby: null, state: 'open' }; });
+          return { id: 'piece:' + key + ':' + ref + ':' + (i + 1), text: p.text, alt: p.alt || null, reading: '', pronunciation: p.pronunciation || '', meaning: says(t, p.text) && !says(f, g.join(gj)) ? '' : g.join(gj), ruby: null, state: 'open' }; });
         var words = [{ id: key + ':' + ref, verse: true, text: tv.text, alt: tv.alt || null, reading: '', pronunciation: pieces.map(function (p) { return p.pronunciation; }).join(' ').trim(), meaning: fv.text,
                        parts: pieces.map(function (p) { return [p.text, p.pronunciation]; }), state: 'open' }];
         WT.forEach(function (w) {

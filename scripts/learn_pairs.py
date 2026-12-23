@@ -267,6 +267,10 @@ def _anaf_ok(link):
 # A form that says "not" holds two words, the word and its negation (恐れない for "I will fear", "shall not perish" for 灭亡): the
 # negation is a Greek or Hebrew word of its own, and beside a Bible that keeps the two apart the meaning is turned round.
 NEGATION = {'en': r'\b(not|no)\b', 'es': r'\b(no|ni)\b', 'ja': r'ない|なかった|ません|ず$', 'zh': r'[不没无]', 'ur': r'(^|\s)(نہیں|نہ)($|\s)'}
+# A piece of a verse that says "not" shows no words of the learner's Bible unless they say it too: "No temeré algún mal" beside
+# "I will fear evil" would turn the verse round. The page reads these (mixCourse in frontends/learn/index.html).
+PIECE_NEGATION = {'en': r'\b(not|no|nothing|never)\b', 'es': r'\b(no|ni|nada|nunca)\b', 'ja': r'ない|なかった|なく|ません|ず(?=[、。]|$)', 'zh': r'[不没无]',
+                  'ur': r'(^|\s)(نہیں|نہ)($|\s)'}
 # Words that only carry grammar: a content word linked to one of these alone is a wrong or cut link ("Give" to "de").
 GRAMMAR_FORMS = {'en': {'a', 'an', 'the', 'of', 'to', 'that', 'in', 'for', 'and'}, 'es': {'a', 'de', 'en', 'por', 'para', 'que', 'y', 'el', 'la', 'los', 'las'},
                  'ur': {'کو', 'کا', 'کی', 'کے', 'سے', 'میں', 'پر', 'نے', 'پاس'}}
@@ -528,6 +532,7 @@ def pairs(cs, jp, base_language):
         'units': [[u, t, rs] for u, t, rs in learn_pack.EN_UNITS], 'fixed': fixed, 'why': why,
         'strongs': load_concordance(set(langs)),
         'wfw': word_for_word(verses, set(langs)),
+        'negation': {k: v for k, v in PIECE_NEGATION.items() if k in langs},
         'wfw_credit': {'en': 'Word links: bcv-commons part-alignments, made by anaf (CC BY 4.0), on MACULA Greek and Hebrew (Clear Bible, CC BY 4.0), with the Strong\'s concordance of this site.',
                        'ja': '単語の対応：bcv-commons の part-alignments（anaf 作成、CC BY 4.0）、MACULA ギリシャ語・ヘブライ語（Clear Bible、CC BY 4.0）と、このサイトのストロング番号対照表による。'},
     }
