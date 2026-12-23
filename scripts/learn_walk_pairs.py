@@ -1,6 +1,6 @@
 """Walk of mix and match on /learn/ (scripts/learn_pairs.py): python3 scripts/learn_walk_pairs.py BASE_URL OUTDIR
 
-Four pairs at 390 and 1440 wide: Spanish to English, Chinese to English and Japanese to Spanish (verse units, no course of
+Five pairs at 390 and 1440 wide: Spanish to English, Chinese to English, Japanese to Spanish and Japanese to Chinese (verse units, no course of
 their own) and English to Japanese (the Japanese course, unchanged). Each opens from its address (?from=..&to=..), shows the
 two Bibles' credits on every step, finishes its first lesson and keeps the pair in the address and in the saved choices.
 Then the picker ("I speak", "I want to learn") and an old saved choice with no pair in it."""
@@ -34,6 +34,7 @@ def check(c, m):
 PAIRS = [('es', 'en', 'read-mx-es-en-Gen.1.1', ('Berean Standard Bible', 'Palabra de Dios para ti'), 'In the beginning', 'principio'),
          ('zh', 'en', 'read-mx-zh-en-Gen.1.1', ('Berean Standard Bible', 'Biblica'), 'In the beginning', '上帝创造了天地'),
          ('ja', 'es', 'read-mx-ja-es-Gen.1.1', ('Palabra de Dios para ti', 'Freedom Bible'), 'principio', '神は天と地を創造された'),
+         ('ja', 'zh', 'read-mx-ja-zh-Gen.1.1', ('Biblica', 'Freedom Bible'), '上帝创造了天地', '神は天と地を創造された'),
          ('en', 'ja', 'read-Gen.1.1', (), '', '')]
 with sync_playwright() as pw:
     b = launch(pw)
@@ -74,6 +75,8 @@ with sync_playwright() as pw:
                     check(n >= 2, '%s: %d pieces show the words of the learner\'s Bible' % (tag, n))
                     check(p.evaluate('document.documentElement.scrollWidth <= innerWidth'), '%s: no sideways scroll on the pieces' % tag)
                     p.screenshot(path=os.path.join(OUT, '%s-pieces.png' % tag), full_page=True)
+                if p.query_selector('#lr-body .lr-gap'):
+                    kinds.add('gap')
                 if p.query_selector('#lr-pool'):
                     kinds.add('build')
                     if 'shot' not in kinds:
@@ -92,6 +95,8 @@ with sync_playwright() as pw:
                     p.click('#lr-go')
             done = p.evaluate("id => JSON.parse(localStorage.getItem('ows-learn')).done[id] === true", first)
             check(done, '%s: first lesson finished (%d steps, %s)' % (tag, steps, sorted(kinds)))
+            if credits:
+                check('gap' in kinds and 'pieces' in kinds, '%s: a word is blanked in the verse, and the pieces were shown' % tag)
             check(not missing, '%s: both credits on every step %s' % (tag, missing[:5]))
             p.screenshot(path=os.path.join(OUT, '%s-end.png' % tag), full_page=True)
             check(('from=%s' % f) in p.url and ('to=%s' % t) in p.url, '%s: the pair stays in the address: %s' % (tag, p.url.split('/learn/')[-1]))

@@ -80,6 +80,13 @@ class AnafLinks(unittest.TestCase):
         self.assertIn('(p.meaning ? ', step)
         self.assertIn('esc(p.meaning)', step)
 
+    def test_the_missing_word_is_blanked_in_any_writing(self):
+        """The gap of a pair is found by letters of any script; \\b alone never found a Chinese word, or "amó"."""
+        app = open(os.path.join(ROOT, 'frontends', 'learn', 'index.html'), encoding='utf8').read()
+        gap = app[app.index('function gapLine'):app.index('function answerOf')]
+        self.assertIn("(?!\\\\p{L})', 'u') : new RegExp('()' + w)", gap)
+        self.assertNotIn("new RegExp('\\\\b'", gap)
+
 
 if __name__ == '__main__':
     unittest.main()
