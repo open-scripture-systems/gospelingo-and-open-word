@@ -54,8 +54,8 @@ class WorkspaceDiagrams(unittest.TestCase):
         off = body.split("names.indexOf(JA) < 0", 1)[1].split("}", 1)[0]
         self.assertIn("t('rendOff')", off)
         self.assertIn('data-flag-on="1"', off)
-        # a build without the draft has no Japanese diagram at all
-        self.assertIn("if (ja && !(WS.manifest.alignment.present && WS.manifest.rings.draft)) return '';", body)
+        # a build without the draft has no Japanese diagram at all, and neither has a page whose own Bible has the links
+        self.assertIn("if (ja && !(WS.manifest.alignment.present && WS.manifest.rings.draft && WS.LT() === WS.ja())) return '';", body)
 
     def test_selection_and_keyboard_still_work(self):
         self.assertIn("ev.target.closest('[data-label]')", WORDSTUDY)

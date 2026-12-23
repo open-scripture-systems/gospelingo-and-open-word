@@ -131,14 +131,14 @@ class DataLayer(unittest.TestCase):
         self.assertNotIn("NA28", self.greek("Mat", 17, 21)["ed"])
         self.assertNotIn("21", load("t/bsb/Mat/17.json")["v"])   # the BSB leaves it out too
         self.assertIn("21", load("t/kougo/Mat/17.json")["v"])
-        # the Kougo-yaku prints Romans 1:9-10 together
-        self.assertEqual(notes["Rom.1.10"], {"kougo": "1:9"})
+        # the Kougo-yaku and the Contemporary Bible print Romans 1:9-10 together
+        self.assertEqual(notes["Rom.1.10"], {"kougo": "1:9", "ccb": "1:9-10"})
         # 2 Corinthians 13: the English 13:14 is the Greek 13:13 and keeps its own number as a label
         co = load("t/bsb/2Co/13.json")
         self.assertEqual(co["lab"], {"12": "13:12-13", "13": "13:14"})
         self.assertTrue(co["v"]["13"].startswith("The grace of the Lord Jesus Christ"))
         self.assertEqual(self.manifest["books"]["2Co"]["verses"]["13"], 13)
-        self.assertEqual(notes["3Jn.1.15"], {"bsb": "1:14", "kjv": "1:14", "web": "1:14", "jpnm": "1:14"})
+        self.assertEqual(notes["3Jn.1.15"], {"bsb": "1:14", "kjv": "1:14", "web": "1:14", "jpnm": "1:14", "spa": "1:14"})
         # the WEB prints the doxology of Romans after 14:23; every text points at where the other has it
         self.assertEqual(notes["Rom.16.25"], {"web": "14:24", "jpnm": "14:24"})  # the Freedom Bible is numbered like the WEB
         self.assertEqual(notes["Rom.14.24"]["kjv"], "16:25")

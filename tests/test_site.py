@@ -588,7 +588,8 @@ class SiteTests(unittest.TestCase):
                 self.assertIn(ROWS[row['id']], s, row['id'])
         for lib in os.listdir(os.path.join(ROOT, 'frontends', 'vendor')) + os.listdir(os.path.join(ROOT, 'frontends', 'workspace', 'vendor')):
             if os.path.isdir(os.path.join(ROOT, 'frontends', 'vendor', lib)) or os.path.isdir(os.path.join(ROOT, 'frontends', 'workspace', 'vendor', lib)):
-                self.assertIn(lib.lower(), s.lower(), 'a vendored library with no row on the sources page: ' + lib)
+                name = {'bcv-parser': 'bible-passage-reference-parser'}.get(lib, lib.lower())
+                self.assertIn(name, s.lower(), 'a vendored library with no row on the sources page: ' + lib)
         self.assertIn('hebrew-transliteration', s)
         # a copy of a library on the site keeps its licence notice beside it
         for f in ('learn/wanakana.LICENSE.txt', 'learn/fsrs.LICENSE.txt', 'gospel-japanese/wanakana.LICENSE.txt'):

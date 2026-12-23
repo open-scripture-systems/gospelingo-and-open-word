@@ -170,7 +170,8 @@ class GuideStudies(unittest.TestCase):
         page.fill("#rtitle", "12月の通読")
         page.fill("#rlines", "2026-12-01 ヨハネ 1\n2026-12-02 ヨハネ 2-3\nあいうえお 9")
         page.click('.rplan button[data-r="save"]')
-        self.assertIn("あいうえお", page.inner_text("#rsay"))          # a line it cannot read is named, nothing saved
+        page.wait_for_function("document.querySelector('#rsay').textContent.includes('あいうえお')")   # a line it cannot read is named, nothing saved
+        self.assertEqual(page.locator(".rlist").count(), 0)
         page.fill("#rlines", "2026-12-01 ヨハネ 1\n2026-12-02 ヨハネ 2-3\nロマ 8")
         page.click('.rplan button[data-r="save"]')
         page.wait_for_selector(".rlist")
