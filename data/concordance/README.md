@@ -147,7 +147,7 @@ Every Bible is linked to the same original words, so two Bibles are linked to ea
 pair of languages gets a word-for-word breakdown, and how Old Testament verses get words, which the eflomal concordance
 above does not cover.
 
-How it is read (`scripts/anaf_links.py`, written from the dataset card; no code of anaf, which is GPL-3.0, is used):
+How it is read (`scripts/anaf_links.py`, written from the dataset card; no code of anaf, MIT since 2026-12-16, is used):
 - a source word's target words are the links of the part that carries its lexeme (the card's `stem` fold rule);
 - positions count the verse's words as bcv_tokenize.py v3 cuts them (CC0, downloaded with the data);
 - Strong's numbers are anaf's lexemes written as the app writes them (`0430` and `1254a` become H430 and H1254).
