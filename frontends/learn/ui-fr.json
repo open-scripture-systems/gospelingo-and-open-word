@@ -44,6 +44,7 @@
   "index:open": ["Open", "Ouvrir", "home"],
   "index:home": ["Home", "Accueil", "home"],
   "index:unit1": ["Unit 1", "Unité 1", "home"],
+  "index:moreVerses": ["More verses", "Autres versets", "home"],
   "index:unitRead": ["The Gospel in four verses", "L'Évangile en quatre versets", "home"],
   "index:unitSpeak": ["A first gospel conversation", "Une première conversation sur l'Évangile", "home"],
   "index:unit2": ["Unit 2", "Unité 2", "home"],

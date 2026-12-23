@@ -1,0 +1,24 @@
+{
+ "about": "Pinyin of the Chinese unit verses, one syllable for each character, made with pypinyin 0.55.0 (MIT) and the readings set by hand in scripts/learn_pinyin.py. A machine draft: no Chinese reader has checked it.",
+ "verses": {
+  "Gen.1.1": "tài chū shàng dì chuàng zào le tiān dì",
+  "Rom.6.23": "yīn wèi zuì de dài jià jiù shì sǐ wáng ér shàng dì jiè zhe wǒ men de zhǔ jī dū yē sū cì xià de lǐ wù zé shì yǒng shēng",
+  "Mat.6.9": "nǐ men yīng dāng zhè yàng dǎo gào wǒ men tiān shàng de fù yuàn nǐ de shèng míng bèi zūn chóng",
+  "Mat.6.10": "yuàn nǐ de guó dù jiàng lín yuàn nǐ de zhǐ yì zài dì shàng chéng jiù jiù xiàng zài tiān shàng chéng jiù yí yàng",
+  "Mat.6.11": "qiú nǐ jīn tiān cì gěi wǒ men rì yòng de yǐn shí",
+  "Mat.6.12": "ráo shù wǒ men de zuì jiù xiàng wǒ men ráo shù le dé zuì wǒ men de rén",
+  "Mat.6.13": "bú yào ràng wǒ men xiàn rù yòu huò jiù wǒ men tuō lí nà è zhě yīn wèi guó dù quán bǐng róng yào dōu shì nǐ de zhí dào yǒng yuǎn ā men",
+  "Jhn.1.1": "tài chū dào yǐ jīng cún zài dào yǔ shàng dì tóng zài dào jiù shì shàng dì",
+  "Jhn.1.2": "tā tài chū jiù yǔ shàng dì tóng zài",
+  "Jhn.1.3": "wàn wù dōu shì jiè zhe tā zào de shòu zào zhī wù méi yǒu yí yàng bú shì jiè zhe tā zào de",
+  "Jhn.1.4": "tā lǐ miàn yǒu shēng mìng zhè shēng mìng shì rén lèi de guāng",
+  "Jhn.1.5": "guāng zhào jìn hēi àn lǐ hēi àn bù néng tūn miè guāng",
+  "Psa.23.1": "yē hé huá shì wǒ de mù zhě wǒ bì yì wú suǒ quē",
+  "Psa.23.2": "tā ràng wǒ tǎng wò zài qīng cǎo dì shàng lǐng wǒ dào yōu jìng de xī shuǐ páng",
+  "Psa.23.3": "tā shǐ wǒ de xīn líng sū xǐng wèi le zì jǐ de míng yǐn dǎo wǒ zǒu zhèng lù",
+  "Psa.23.4": "wǒ zòng shǐ zǒu guò sǐ wáng de yōu gǔ yě bú pà zāo hài yīn wèi nǐ yǔ wǒ tóng zài nǐ de zhàng hé gān dài gěi wǒ ān wèi",
+  "Mat.28.18": "yē sū shàng qián duì mén tú shuō tiān shàng dì xià suǒ yǒu de quán bǐng dōu jiāo gěi wǒ le",
+  "Mat.28.19": "suǒ yǐ nǐ men yào qù shǐ wàn mín zuò wǒ de mén tú fèng fù zǐ shèng líng de míng gěi tā men shī xǐ",
+  "Mat.28.20": "jiào dǎo tā men zūn shǒu wǒ fēn fù nǐ men de yí qiè jì zhù wǒ bì cháng yǔ nǐ men tóng zài yì zhí dào shì jiè de mò liǎo"
+ }
+}
