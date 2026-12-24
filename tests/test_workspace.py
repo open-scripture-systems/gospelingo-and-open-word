@@ -151,7 +151,7 @@ class DataLayer(unittest.TestCase):
         urd = self.manifest["texts"]["urd"]
         self.assertEqual((urd["lang"], urd.get("dir")), ("ur", "rtl"))
         self.assertIn("CC BY-SA 4.0", urd["note"]["en"])
-        self.assertIn("No one who reads Urdu has checked", urd["note"]["en"])
+        self.assertNotIn("has checked", urd["note"]["en"])
         src = [s for s in self.manifest["sources"] if s["id"] == "urdoucv"][0]
         self.assertIn("Copyright © 1999, 2005, 2022, 2024 by Biblica, Inc.", src["credit"])
         self.assertIn("same licence", src["license"])
