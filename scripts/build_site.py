@@ -315,13 +315,14 @@ LANG_JS = (LANG_JS.replace('__LANGS__', site_parts.js({c: [name, short] for c, n
            .replace('__FORMAT_EN__', site_parts.js(site_parts.FORMAT_EN)))
 # The /<code>/ paths are the links to share in a language (/ja/reader/, /es/reader/): link previews (LINE, X, Facebook,
 # WhatsApp) do not run scripts, so the page's own ?lang=<code> title swap never reaches them. Each redirect carries the
-# title, description and card image of its language itself.
+# title, description and card image of its language itself. What the address says after its path goes along (?set=ui-zh,
+# ?course=zh, #hash); the language of the path stands before one in ?lang=.
 LANG_REDIRECT = ('<!doctype html>\n<html lang="{lang}">\n<head>\n<meta charset="utf-8">\n<title>{title}</title>\n'
                  '<meta name="robots" content="noindex">\n<meta name="description" content="{desc}">\n<link rel="canonical" href="{url}?lang={code}">\n'
                  '<meta property="og:site_name" content="{site}">\n<meta property="og:locale" content="{locale}">\n<meta property="og:type" content="website">\n'
                  '<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n<meta property="og:url" content="{self_url}">\n'
                  '{image}<meta name="twitter:card" content="summary_large_image">\n'
-                 '<script>location.replace("{to}?lang={code}" + location.hash)</script>\n</head>\n'
+                 '<script>location.replace("{to}?lang={code}" + location.search.replace(/[?&]lang=[^&]*/g, "").replace(/^[?]/, "&") + location.hash)</script>\n</head>\n'
                  '<body><p><a href="{to}?lang={code}">{open}</a></p></body>\n</html>\n')
 
 

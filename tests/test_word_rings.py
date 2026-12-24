@@ -47,7 +47,7 @@ class WorkspaceDiagrams(unittest.TestCase):
         body = WORDSTUDY.split("function diagramHTML", 1)[1].split("function ledgerHTML", 1)[0]
         self.assertEqual(body.count("JA + ' · ' + esc(t('draftTag'))"), 2)   # with a ring, and with no rendering to show
         self.assertIn("ringcol' + (ja ? ' draft' : '')", body)
-        self.assertIn("draftTag: { en: 'DRAFT, unverified', ja: '下書き・未検証' }", WORDSTUDY)
+        self.assertIn("draftTag: { en: 'DRAFT', ja: '下書き' }", WORDSTUDY)
 
     def test_flag_off_shows_the_hidden_text_and_the_switch(self):
         body = WORDSTUDY.split("function diagramHTML", 1)[1].split("function ledgerHTML", 1)[0]

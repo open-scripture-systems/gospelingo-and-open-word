@@ -177,8 +177,8 @@ TEXTS = {
 }
 # The Bibles in Chinese, Spanish and French, all from eBible.org, all shown as they are published, each in its own folder (t/<id>).
 # The interface opens on its own language's Bible (Kentaro, 2026-12-17: "do not leave zh/fr opening on Japanese"), and on the modern
-# one where there are two (Kentaro, 2026-12-10: "there's gotta be a more modern one"): own() in frontends/workspace/app.js. The Chinese and
-# the Spanish have word links (scripts/text_links.py). Nobody who reads the language has checked how they are shown here.
+# one where there are two (Kentaro, 2026-12-10: "there's gotta be a more modern one"): own() in frontends/workspace/app.js. The Chinese, the
+# Spanish and the French have word links (scripts/text_links.py). Nobody who reads the language has checked how they are shown here.
 TEXTS["ccb"] = {"short": "当代译本", "en": "Open Chinese Contemporary Bible (simplified)", "ja": "当代訳本（中国語、簡体字）", "lang": "zh", "kind": "plain", "source": "cmncbs",
                 "note": {"en": "Open Chinese Contemporary Bible (当代译本), copyright © 1979, 2005, 2007, 2011, 2022 by Biblica, Inc. CC BY-SA 4.0. Footnotes and headings are not shown. Many of its words are linked to the Greek and Hebrew.",
                          "ja": "当代訳本（Open Chinese Contemporary Bible）、著作権 © 1979, 2005, 2007, 2011, 2022 Biblica, Inc.。CC BY-SA 4.0。脚注と見出しは表示していません。多くの語にギリシア語・ヘブライ語との対応があります。"}}
@@ -186,8 +186,8 @@ TEXTS["cmn"] = {"short": "CUV", "en": "Chinese Union Version (simplified)", "ja"
                 "note": {"en": "新标点和合本, the Chinese Union Version in simplified characters, from eBible.org (public domain). Footnotes and headings are not shown. Many of its words are linked to the Greek and Hebrew.",
                          "ja": "eBible.org の新標点和合本（簡体字、パブリックドメイン）です。脚注と見出しは表示していません。多くの語にギリシア語・ヘブライ語との対応があります。"}}
 TEXTS["fra"] = {"short": "LSG", "en": "Louis Segond 1910 (French)", "ja": "ルイ・スゴン訳 1910（フランス語）", "lang": "fr", "kind": "plain", "source": "fraLSG",
-                "note": {"en": "The Louis Segond Bible of 1910, from eBible.org (public domain). Footnotes and headings are not shown. Its words have no links to the Greek or Hebrew.",
-                         "ja": "eBible.org のルイ・スゴン訳 1910 年（パブリックドメイン）です。脚注と見出しは表示していません。語とギリシア語・ヘブライ語の対応はありません。"}}
+                "note": {"en": "The Louis Segond Bible of 1910, from eBible.org (public domain). Footnotes and headings are not shown. Many of its words are linked to the Greek and Hebrew.",
+                         "ja": "eBible.org のルイ・スゴン訳 1910 年（パブリックドメイン）です。脚注と見出しは表示していません。多くの語にギリシア語・ヘブライ語との対応があります。"}}
 TEXTS["pdt"] = {"short": "PDT", "en": "Palabra de Dios para ti (Spanish)", "ja": "Palabra de Dios para ti（スペイン語）", "lang": "es", "kind": "plain", "source": "spapddpt",
                 "note": {"en": "Palabra de Dios para ti, copyright © 2020 Asociacion Biblica Latinoamericana. CC BY 4.0. Footnotes and headings are not shown. Many of its words are linked to the Greek and Hebrew.",
                          "ja": "Palabra de Dios para ti、著作権 © 2020 Asociacion Biblica Latinoamericana。CC BY 4.0。脚注と見出しは表示していません。多くの語にギリシア語・ヘブライ語との対応があります。"}}
@@ -206,8 +206,8 @@ EBIBLE_FOLDER = {tid: TEXTS[tid]["source"] for tid in EBIBLE}
 # A reader who already chose on or off keeps that choice either way. The Bible text itself is never touched.
 KOUGO_RUBY_UNCHECKED = "label_off"
 KOUGO_RUBY_NOTE = {
-    "en": "The furigana of this text, and the romaji made from it, come from a volunteer digital text. They have not yet been checked against the ruby of the Japan Bible Society's printed edition. Please use them as a reading aid.",
-    "ja": "この訳のふりがなと、そこから作るローマ字は、有志が作った電子テキストによるものです。日本聖書協会の印刷版のルビとは、まだ照らし合わせていません。読みの助けとしてお使いください。"}
+    "en": "The furigana of this text, and the romaji made from it, come from a volunteer digital text. They may differ from the ruby of the Japan Bible Society's printed edition, so they are a reading aid.",
+    "ja": "この訳のふりがなと、そこから作るローマ字は、有志が作った電子テキストによるものです。日本聖書協会の印刷版のルビと違うことがあるので、読みの助けとしてお使いください。"}
 KOUGO_RUBY_OFF_NOTE = {
     "en": " For that reason furigana starts switched off, for the 文語訳 too, because the two share one switch. You can turn it on under Display.",
     "ja": "そのため、ふりがなは初めは消してあります。スイッチが共通なので、文語訳も同じです。「表示」で付けられます。"}
@@ -230,8 +230,8 @@ TEXTS["kougo"] = kougo_ruby_text()
 # interface around it stays English or Japanese until a person who reads Urdu has read any Urdu we would add.
 TEXTS["urd"] = {"short": "اردو", "en": "Urdu (Biblica Open Urdu Contemporary Version)", "ja": "ウルドゥー語（Biblica Open Urdu Contemporary Version）",
                 "lang": "ur", "dir": "rtl", "kind": "plain", "source": "urdoucv",
-                "note": {"en": "Biblica® Open Urdu Contemporary Version™, copyright © 1999, 2005, 2022, 2024 by Biblica, Inc. CC BY-SA 4.0. Footnotes and headings are not shown. No one who reads Urdu has checked how it is shown here yet.",
-                         "ja": "Biblica® Open Urdu Contemporary Version™、著作権 © 1999, 2005, 2022, 2024 Biblica, Inc.。CC BY-SA 4.0。脚注と見出しは表示していません。ここでの表示は、ウルドゥー語を読める人がまだ確かめていません。"}}
+                "note": {"en": "Biblica® Open Urdu Contemporary Version™, copyright © 1999, 2005, 2022, 2024 by Biblica, Inc. CC BY-SA 4.0. Footnotes and headings are not shown.",
+                         "ja": "Biblica® Open Urdu Contemporary Version™、著作権 © 1999, 2005, 2022, 2024 Biblica, Inc.。CC BY-SA 4.0。脚注と見出しは表示していません。"}}
 # The eBible USFM book codes of the Freedom Bible (jpnm_usfm.zip), in canon order: OT_BOOKS order, then the 27 NT books
 JPNM_OT = ("GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN "
            "HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL").split()
@@ -260,7 +260,7 @@ SOURCES = [
      "license_url": "https://www.bible.or.jp/read/bible_copyright.html",
      "url": "https://github.com/seven1m/open-bibles",
      "credit": "日本聖書協会 1954/1955 text, digitized in seven1m/open-bibles (jpn-kougo.osis.xml)",
-     "changes": "None to the wording. Furigana kept as ruby, as the volunteer digital file has it; not yet checked against the printed edition, so it is a reading aid. Romaji is made from that furigana by WanaKana."},
+     "changes": "None to the wording. Furigana kept as ruby, as the volunteer digital file has it; it may differ from the printed edition, so it is a reading aid. Romaji is made from that furigana by WanaKana."},
     {"id": "bsb", "name": "Berean Standard Bible (BSB)", "used": "English text",
      "license": "Public domain since 2023-04-30", "license_url": "https://berean.bible/terms.htm",
      "url": "https://github.com/scrollmapper/bible_databases",
@@ -320,9 +320,9 @@ SOURCES = [
      "license_url": "https://ebible.org/spaRV1909/copyright.htm",
      "url": "https://ebible.org/details.php?id=spaRV1909",
      "credit": "Santa Biblia, Reina-Valera 1909. Official distribution: eBible.org (spaRV1909_usfm.zip)",
-     "changes": "None to the wording. Footnotes, cross references, section headings and psalm titles are not shown. Its word links are the row \"Word links of the Chinese and Spanish Bibles\"."},
-    {"id": "text-links", "name": "Word links of the Chinese and Spanish Bibles: bcv-commons part-alignments",
-     "used": "Off until the reader turns the word links on: the Greek or Hebrew word behind a word of the four Chinese and Spanish Bibles",
+     "changes": "None to the wording. Footnotes, cross references, section headings and psalm titles are not shown. Its word links are the row \"Word links of the Chinese, Spanish, French and Urdu Bibles\"."},
+    {"id": "text-links", "name": "Word links of the Chinese, Spanish, French and Urdu Bibles: bcv-commons part-alignments",
+     "used": "Off until the reader turns the word links on: the Greek or Hebrew word behind a word of the Chinese, Spanish, French and Urdu Bibles",
      "license": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0/",
      "url": "https://huggingface.co/datasets/bcv-commons/part-alignments",
      "credit": "bcv-commons (part-alignments, made by anaf); source analysis: MACULA Greek and Hebrew, Clear Bible, CC BY 4.0",

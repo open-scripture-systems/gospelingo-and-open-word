@@ -36,7 +36,7 @@ const code = src.slice(a, src.indexOf('\n  }\n', b) + 5);
       view: 'A', routeSet: 'A', use: (s, f) => f(), fail: e => out.push('fail ' + e.message),
       lex: {}, lexAlign: null, dock: null, ITEM: {}, say: m => { if (m) out.push('say ' + m); }, t: k => k,
       go: (b, c, v) => { out.push('go ' + b + ' ' + c + ':' + v); }, selectWord() {}, setPanelSet() {}, J: () => 'kougo',
-      api: { search: q => { out.push('search ' + q); } } };
+      own: () => ({ en: 'bsb', es: 'pdt', zh: 'ccb' })[lang] || '', api: { search: (q, text) => { out.push('search ' + q + (input.texts ? ' in ' + text : '')); } } };
     const command = new Function(...Object.keys(env), code + '; return command;')(...Object.values(env));
     await Promise.all([].concat(typed).map(q => command(q)));
     all.push(out);
@@ -101,6 +101,12 @@ class CommandBox(unittest.TestCase):
                  (('en', 'Jude 5'), ['go Jud 1:5'])]
         got = node(COMMAND, {'names': names(), 'typed': [c[0] for c in cases]})
         self.assertEqual(got, [c[1] for c in cases])
+
+    def test_words_are_searched_in_the_bible_of_the_page(self):
+        cases = [(('en', 'living water'), 'bsb'), (('es', 'agua viva'), 'pdt'), (('ja', 'living water'), 'bsb'), (('ja', '永遠の命'), 'kougo'),
+                 (('zh', '永生'), 'ccb'), (('zh', 'living water'), 'bsb'), (('es', '永遠'), 'kougo'), (('en', 'いのち'), 'kougo')]
+        got = node(COMMAND, {'names': names(), 'texts': True, 'typed': [c[0] for c in cases]})
+        self.assertEqual(got, [['search %s in %s' % (c[0][1], c[1])] for c in cases])
 
     def test_the_last_thing_typed_wins(self):
         self.assertEqual(node(COMMAND, {'names': names(), 'typed': [['en', ['John 3:16', 'Jude 5']]]}), [['go Jud 1:5']])

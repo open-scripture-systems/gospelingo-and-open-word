@@ -30,10 +30,10 @@ def study(con, strongs, versions=('BSB', 'ULT', 'UST', 'TAGNT'), same_limit=8):
         shown = bsb['slices'][0]['label']
         top = sense_key(shown)
         cand = Counter()
-        for r in con.execute("SELECT w.skey, r.norm FROM rendering r JOIN word w ON w.id = r.word_id "
-                             "WHERE r.version = 'BSB' AND w.skey != ? AND r.norm LIKE ?", (sk, '%' + top.split()[-1] + '%')):
-            if sense_key(r['norm']) == top:
-                cand[r['skey']] += 1
+        said = [r[0] for r in con.execute("SELECT DISTINCT norm FROM rendering WHERE version = 'BSB'") if sense_key(r[0]) == top]
+        for r in con.execute("SELECT w.skey FROM rendering r JOIN word w ON w.id = r.word_id WHERE r.version = 'BSB' "
+                             "AND w.skey != ? AND r.norm IN (%s)" % ','.join('?' * len(said)), [sk] + said):
+            cand[r['skey']] += 1
         for other, n in [(o, c) for o, c in cand.most_common() if c >= 2][:same_limit]:
             li = lemma_info(con, other)
             same.append({'strongs': other, 'lemma': li['lemma'], 'gloss': li['gloss'], 'count': li['count'],
