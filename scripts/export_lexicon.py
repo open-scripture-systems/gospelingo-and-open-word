@@ -23,9 +23,11 @@ for r in con.execute('SELECT id, skey, bookno, ch, vs, greek, morph, lemma, lex_
     spell.setdefault((r['skey'], r['morph']), Counter())[r['greek'].replace('¶', '').strip(' .,;·').lower()] += 1
     info.setdefault(r['skey'], Counter())[(r['lemma'], r['lex_gloss'])] += 1
 sense = {v: {} for v in V}
+said = defaultdict(list)  # word id -> its normalized renderings, for the labels
 for r in con.execute('SELECT word_id, version, norm FROM rendering'):
     if r['version'] in sense:
         sense[r['version']][r['word_id']] = api.sense_key(r['norm'])
+        said[r['word_id']].append(r['norm'])
 bsb_by_label = defaultdict(Counter)
 for sk, items in occ.items():
     for wid, _ in items:
@@ -38,6 +40,7 @@ for sk, items in occ.items():
     by = [0] * len(BOOKS)
     for _, ref in items:
         by[ref // 1000000] += 1
+    names = api.sense_labels(norm for wid, _ in items for norm in said[wid])
     rings = {}
     for v in V:
         labs = [sense[v].get(wid) for wid, _ in items]
@@ -46,6 +49,8 @@ for sk, items in occ.items():
         rings[v] = [top, [idx.get(l, len(top)) if l else -1 for l in labs]]  # len(top) means "other"
     main = rings['BSB'][0][0] if rings['BSB'][0] else None
     same = [[o, n] for o, n in bsb_by_label[main].most_common(12) if o != sk and n >= 2][:6] if main else []
+    for v in V:
+        rings[v][0] = [names[l] for l in rings[v][0]]  # the page shows these; grouping above is by key
     out['lemmas'][sk] = [lem, gloss, [ref for _, ref in items], by,
                          [[c, spell[(sk, c)].most_common(1)[0][0], n] for c, n in forms[sk].most_common(10)],
                          rings, same]

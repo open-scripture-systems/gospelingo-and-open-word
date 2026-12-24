@@ -27,7 +27,8 @@ def study(con, strongs, versions=('BSB', 'ULT', 'UST', 'TAGNT'), same_limit=8):
     bsb = next((r for r in w['rings'] if r['version'] == 'BSB'), None)
     same = []
     if bsb and bsb['slices']:
-        top = bsb['slices'][0]['label']
+        shown = bsb['slices'][0]['label']
+        top = sense_key(shown)
         cand = Counter()
         for r in con.execute("SELECT w.skey, r.norm FROM rendering r JOIN word w ON w.id = r.word_id "
                              "WHERE r.version = 'BSB' AND w.skey != ? AND r.norm LIKE ?", (sk, '%' + top.split()[-1] + '%')):
@@ -36,7 +37,7 @@ def study(con, strongs, versions=('BSB', 'ULT', 'UST', 'TAGNT'), same_limit=8):
         for other, n in [(o, c) for o, c in cand.most_common() if c >= 2][:same_limit]:
             li = lemma_info(con, other)
             same.append({'strongs': other, 'lemma': li['lemma'], 'gloss': li['gloss'], 'count': li['count'],
-                         'rendered_same': n, 'as': top})
+                         'rendered_same': n, 'as': shown})
     return {'lemma': info, 'by_book': [{'book': b, 'count': n} for b, n in by_book.items() if n],
             'forms': form_list, 'wheel': w, 'same_rendering': same,
             'first': ['%s %d:%d' % (r['book'], r['ch'], r['vs']) for r in rows[:1]]}

@@ -61,8 +61,10 @@ for r in con.execute('SELECT id, key, bookno, ch, vs, hebrew, gloss, morph, lemm
     forms[r['key']][(english_order(r['gloss'], r['morph']), plain_form(r['hebrew']))] += 1
     info.setdefault(r['key'], Counter())[(r['lemma'], r['lex_gloss'])] += 1
 sense = {v: {} for v in V}
+said = defaultdict(list)  # word id -> its normalized renderings, for the labels
 for r in con.execute('SELECT word_id, version, norm FROM hrendering'):
     sense[r['version']][r['word_id']] = api.sense_key(r['norm'])
+    said[r['word_id']].append(r['norm'])
 bsb_by_label = defaultdict(Counter)
 for k, items in occ.items():
     for wid, _ in items:
@@ -106,6 +108,7 @@ for k, items in occ.items():
     by = [0] * len(OT)
     for _, ref in items:
         by[ref // 1000000] += 1
+    names = api.sense_labels(norm for wid, _ in items for norm in said[wid])
     rings = {}
     for v in V:
         labs = [sense[v].get(wid) for wid, _ in items]
@@ -114,6 +117,8 @@ for k, items in occ.items():
         rings[v] = [top, [idx.get(l, len(top)) if l else -1 for l in labs]]
     main = rings['BSB'][0][0] if rings['BSB'][0] else None
     same = [[o, n] for o, n in bsb_by_label[main].most_common(12) if o != k and n >= 2][:6] if main else []
+    for v in V:
+        rings[v][0] = [names[l] for l in rings[v][0]]  # the page shows these; grouping above is by key
     refs = [ref for _, ref in items]
     enc = [refs[0]] + [b - a for a, b in zip(refs, refs[1:])]
     refs_s = '.'.join(base36(x) for x in enc)
