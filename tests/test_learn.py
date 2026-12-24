@@ -940,6 +940,13 @@ class TestCheckerSafety(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr[-1500:])
         return json.loads(r.stdout)
 
+    @staticmethod
+    def with_form(en, ja=''):
+        """This page also has a form for recordings, so its note names the form too; the site's other pages have only the
+        Feedback button since 2026-12-23."""
+        return (en.replace('do not use the feedback button', 'do not use the form or the feedback button'),
+                ja.replace('「ご意見」のボタンを使わないで', 'フォームも「ご意見」のボタンも使わないで'))
+
     def note(self):
         """The two halves of the note, English and Japanese, as the languages page writes them."""
         page = read('frontends', 'home', 'languages.html')
@@ -948,6 +955,7 @@ class TestCheckerSafety(unittest.TestCase):
 
     def test_the_note_is_the_languages_page_wording(self):
         en1, en2, ja1, ja2 = self.note()
+        en1, ja1 = self.with_form(en1, ja1)
         self.assertIn("danger: ['%s', '%s']" % (en1, ja1), CHECK)
         self.assertIn("dangerMore: ['%s', '%s']" % (en2, ja2), CHECK)
         self.assertIn('We do not publish where helpers live', en2)
@@ -955,6 +963,7 @@ class TestCheckerSafety(unittest.TestCase):
 
     def test_urdu_items_show_the_note_above_the_ways_to_send_and_no_sign_in_comes_first(self):
         en1, en2 = self.note()[:2]
+        en1 = self.with_form(en1)[0]
         for voice in ({'form': '', 'entry': '', 'lang': ''}, TEST_FORM):
             body = self.run_page(voice=voice, item=FAKE_UR_ITEM['id'])['item']
             self.assertIsNotNone(body)

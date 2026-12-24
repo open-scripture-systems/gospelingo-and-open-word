@@ -52,12 +52,13 @@ class SiteTests(unittest.TestCase):
         # the three drawings left the page, so the assertions about them left this test.
         self.assertIn('<h1 class="ows-statement-h">A digital software and language ministry group, building open source tools '
                       'to equip the body of Christ to connect across language barriers.</h1>', body)
-        self.assertIn('<a class="ows-btn ows-btn-main" href="./join/">Join us</a><a class="ows-go" href="#glance">See what we are building</a>', body)
+        # 2026-12-23: no applications for now, so the main button leads to the products and the link beside it to feedback
+        self.assertIn('<a class="ows-btn ows-btn-main" href="#glance">See what we are building</a><a class="ows-go" href="./join/#form">Send feedback</a>', body)
         self.assertLess(body.index('href="#glance"'), body.index('id="glance"'))  # the choice comes first
         self.assertEqual(body.count('<li class="ows-product">'), 2)  # two beta products only
-        self.assertEqual(body.count('class="ows-btn ows-btn-main"'), 2)  # one main action: Join us at the top, How to join on the signal band
+        self.assertEqual(body.count('class="ows-btn ows-btn-main"'), 2)  # one main action at the top, How to send feedback on the signal band
         self.assertIn('id="projects"', body)
-        for href in ('./learn/', './workspace/', './join/#form', './join/#propose', './join/#roles', './sources/'):
+        for href in ('./learn/', './workspace/', './join/#form', './join/#propose', './sources/'):
             self.assertIn('href="%s"' % href, body, href)
         self.assertGreater(body.rindex('href="./read/"'), body.index('id="find"'))  # at its end it offers Read
         # each product is shown by a real picture of its own screen, taken from the built site, in the page's language
@@ -89,10 +90,10 @@ class SiteTests(unittest.TestCase):
         # college students and, in between work, people": the goal in many languages and the internships, one line each
         for name in ('mark-g.svg', 'mark-g-dark.svg', 'mark-o.svg', 'mark-o-dark.svg'):
             self.assertTrue(os.path.exists(os.path.join(SITE, 'brand', name)), name)
-        # someone who arrives on Join us (the printed QR codes lead there) is offered the same two paths first
+        # someone who arrives on Join us (the printed QR codes lead there) is offered the same two paths
         join = no_example(page('join')).split('<div class="wrap"', 1)[1]
-        self.assertLess(join.index('href="../#glance"'), join.index('id="short"'))
-        self.assertLess(join.index('href="../read/"'), join.index('id="short"'))
+        self.assertLess(join.index('href="../#glance"'), join.index('id="decides"'))
+        self.assertLess(join.index('href="../read/"'), join.index('id="decides"'))
         for word in ('consult', 'Kentaro', 'Vadney', 'Acts 2', 'Acts2', 'Gracepoint', '@gmail', 'mailto:', '\u2014', '\u2013'):
             self.assertNotIn(word, body, word)
 
@@ -162,7 +163,7 @@ class SiteTests(unittest.TestCase):
             s = page('')
             self.assertIn(':root { --ring-day: url(./rings/ring-en.svg); }', s)
             self.assertIn('html:lang(ja), html.owsja { --ring-day: url(./rings/ring-ja.svg); }', s)
-            for folder in ('tools', 'projects', 'join', 'join/apply', 'reader', 'lab/translation-system', 'sources', 'learn', 'gospel-japanese', 'workspace'):
+            for folder in ('tools', 'projects', 'join', 'reader', 'lab/translation-system', 'sources', 'learn', 'gospel-japanese', 'workspace'):
                 self.assertNotIn('--ring-day: url(', page(folder), folder)
         # the ring is drawn by the landing page's body only, and only its statement's band is clear over it
         self.assertIn('.ows-home::before { content: ""; position: fixed; z-index: -1;', comp)
@@ -238,17 +239,32 @@ class SiteTests(unittest.TestCase):
             self.assertIn('review committee is being formed', s)
             for word in ('Kentaro', 'Vadney', 'Acts 2', 'Acts2', 'Gracepoint', '@gmail', 'mailto:'):
                 self.assertNotIn(word, s, word)
-        for part in ('id="roles"', 'id="decides"', 'id="faith"', 'id="form"', 'the final authority for faith and life',
+        for part in ('id="propose"', 'id="decides"', 'id="faith"', 'id="form"', 'the final authority for faith and life',
                      "Apostles' Creed and the Nicene Creed"):
             self.assertIn(part, join)
-        # 2026-12-16 (the group's owner: "Can we get rid of the Google form since we're just using the website form
-        # now? Can you get rid of the links?"): How to join is the application page's door; no Google Form page is linked
-        panel = join[join.index('<h2 id="form">How to join</h2>'):]
-        self.assertIn('<p class="ows-row"><a class="ows-btn ows-btn-main" href="./apply/">Start the application</a></p>', panel)
-        self.assertIn('<p>The application asks for:</p>', panel)
+        # 2026-12-23: a small group does the work for now, so the page takes no applications and asks for feedback
+        self.assertIn('<p>The work is done by a small group right now.</p>', join)
+        self.assertIn('<p>Use the Feedback button in the corner of any page.</p>', join[join.index('<h2 id="form">Send feedback</h2>'):])
         for gone in ('__FORM__', 'Open the form', 'フォームを開く', 'form-en', 'form-ja'):
             self.assertNotIn(gone, page('join'), gone)
         self.assertFalse(os.path.exists(os.path.join(ROOT, 'frontends', 'join.json')))
+
+    def test_no_page_offers_an_internship_or_takes_an_application(self):
+        # 2026-12-23: closed for now. The address of the application is permanent, so it leads to the Join page
+        for code in ('', 'ja/', 'es/', 'zh/', 'fr/'):
+            with open(os.path.join(SITE, *(code + 'join/apply/index.html').split('/')), encoding='utf8') as f:
+                s = f.read()
+            self.assertIn('join/' + ('?lang=' + code[:-1] if code else ''), s)
+            self.assertNotIn('<form', s)
+        for folder in ('', 'join', 'read', 'why', 'languages', 'lessons', 'projects', 'revival'):
+            body = page(folder).split('<div class="wrap"', 1)[1].split('<footer', 1)[0]
+            for word in ('internship', 'join/apply', './apply/', 'Apply ', 'application', '応募'):
+                self.assertNotIn(word, body, (folder, word))
+        for code in ('ja', 'es', 'zh', 'fr'):
+            with open(os.path.join(ROOT, 'frontends', 'i18n', code + '.json'), encoding='utf8') as f:
+                words = f.read()
+            for word in ('internship', 'インターン', 'pasantía', '实习', 'stage bénévole'):
+                self.assertNotIn(word, words, (code, word))
 
     def test_no_page_links_a_google_form_page(self):
         """The answers of the application and of the Feedback button go to Google Forms used only as stores (formResponse,
@@ -297,7 +313,7 @@ class SiteTests(unittest.TestCase):
         self.assertIn('<span class="ows-label ows-label-beta">Being built</span>', body)
         self.assertNotIn('unverified', body)
         # one line for other teams, and a button to a contact path that already exists (no address, no promise)
-        self.assertIn('<a class="ows-btn" href="../join/#form">Collaborate with us</a>', body)
+        self.assertIn('<a class="ows-btn" href="../join/#form">Send feedback</a>', body)
         self.assertIn('id="form"', page('join'))
         for word in ('partner', 'Advised by', 'advisor', 'Michael'):
             self.assertNotIn(word, body, word)
@@ -351,11 +367,11 @@ class SiteTests(unittest.TestCase):
         self.assertEqual([stages[:5].index(x) for x in now[:half]], [stages[5:].index(x) for x in now[half:]])
         self.assertEqual(half, len(re.findall('data-language=', body)))
         # the warning for people at risk comes before the form, in both languages, and the form is only a Google Form
-        for warn, form in (('could put you or anyone else in danger', 'Your answers go to a Google Form'), ('危険があるかもしれない場合', '回答は Google フォームに送られる')):
+        for warn, form in (('could put you or anyone else in danger', 'Your note goes to a Google Form'), ('危険があるかもしれない場合', 'ご意見は Google フォームに送られる')):
             self.assertLess(body.index(warn), body.index(form))
         join = page('join')
-        self.assertLess(join.index('could put you or anyone else in danger'), join.index('id="form"'))
-        self.assertEqual(body.count('href="../join/apply/?path=other&amp;role=other"'), 2)  # the proposal goes in the application
+        self.assertIn('could put you or anyone else in danger', join)
+        self.assertIn('Use the Feedback button in the corner of any page.', body)  # the proposal goes in as feedback
         self.assertEqual(body.count('class="ows-en"'), body.count('class="ows-ja" lang="ja"'))
         self.assertIn('href="../languages/"', join)
         for word in ('Kentaro', 'Vadney', '賢太郎', 'Michael', 'Serena', 'Pakistan', 'パキスタン', 'partner', 'coming soon', 'mailto:', '\u2014', '\u2013'):
@@ -397,8 +413,8 @@ class SiteTests(unittest.TestCase):
         self.assertIn('いまあるレッスンは', body)
         self.assertEqual(body.count('class="ows-en"'), body.count('class="ows-ja" lang="ja"'))
         # the warning for people at risk comes before the way to propose, in the words of the Join us page
-        self.assertEqual(body.count('href="../join/apply/?path=other&amp;role=other"'), 2)  # the proposal goes in the application
-        self.assertLess(body.index('危険があるかもしれない場合'), body.index('href="../join/apply/'))
+        self.assertIn('Use the Feedback button in the corner of any page.', body)  # the proposal goes in as feedback
+        self.assertLess(body.index('危険があるかもしれない場合'), body.index('どのページにもある、画面のすみの「ご意見」ボタン'))
         plain = lambda t: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', t))
         warn = re.search(r'id="propose".*?<div class="ows-note"><p>(.*?)</p></div>', page('join'), re.S).group(1)
         self.assertIn(plain(warn), plain(body))
@@ -727,7 +743,7 @@ class SiteTests(unittest.TestCase):
     def test_japanese_strings_match_the_pages(self):
         import html
         ja = json.load(open(os.path.join(SITE, 'i18n', 'ja.json'), encoding='utf8'))
-        raw = ' '.join(page(f) for f in GROUP + LAB + TOOLS + ['sources', 'updates', 'design', 'revival', 'why', 'languages', 'read', 'jpnm-review', 'tools', 'projects', 'screen-guide', 'join/apply'])
+        raw = ' '.join(page(f) for f in GROUP + LAB + TOOLS + ['sources', 'updates', 'design', 'revival', 'why', 'languages', 'read', 'jpnm-review', 'tools', 'projects', 'screen-guide'])
         flat = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', raw)))
         raw = html.unescape(raw)
         for key in ja['blocks']:

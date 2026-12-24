@@ -97,6 +97,18 @@ class TestLanguageFiles(unittest.TestCase):
                 self.assertTrue(d['data'][en].strip(), (code, en))
             self.assertEqual(review_sets.ui_problems(code), [], code)
 
+    def test_the_script_choices_of_a_course_have_every_language(self):
+        """A pair of languages lets the learner choose the script of the Bible text (simplified or traditional Chinese):
+        the name and the note of each choice are screen text, so no English is left on that screen."""
+        with open(os.path.join(ROOT, 'frontends', 'learn', 'chinese-unit1.json'), encoding='utf-8') as f:
+            scripts = json.load(f)['scripts']
+        want = [s[k]['en'] for s in scripts if s['id'] != 'roman' for k in ('name', 'note')]
+        self.assertIn('Traditional characters', want)
+        for code in review_sets.LANGS:
+            data = review_sets.load_ui(code)['data']
+            for en in want:
+                self.assertNotEqual(data.get(en, en), en, (code, en))
+
     def test_the_one_status_label_and_no_other_word_for_it(self):
         for code in review_sets.LANGS:
             d = review_sets.load_ui(code)
