@@ -99,7 +99,7 @@ def reconcile(rows, sheet_rows):
     per = defaultdict(dict)
     for (name, sheet), (mode, date, ans) in reviews.items():
         for no, (v, fix, note) in ans.items():
-            if sheet in rs.PARTS and part.get(no) != sheet:
+            if rs.is_part(sheet) and part.get(no) != sheet:
                 continue     # a part page answers only its own links
             per[no][name] = (name, mode, v, fix, note)   # one voice per person per link, from any page
     per = {no: list(by.values()) for no, by in per.items()}
@@ -112,14 +112,18 @@ def reconcile(rows, sheet_rows):
     for row in sheet_rows:
         no = int(row["no"])
         st, final = status(per.get(no, []), settled.get(no))
-        state[no] = {"status": st, "final": final, "ref": row["ref"], "strongs": row["strongs"], "ja": row["japanese_linked"],
+        state[no] = {"status": st, "final": final, "ref": row["ref"], "g": row.get("g", ""), "strongs": row["strongs"], "ja": row["japanese_linked"],
                      "reviews": [{"name": a[0], "mode": a[1], "verdict": a[2], "fix": a[3], "note": a[4]} for a in per.get(no, [])],
                      "settled_by": settled[no][0] if no in settled else None,
-                     "in200": bool(row.get("in200")), "kind": row.get("kind", "")}
+                     "in200": bool(row.get("in200")), "doubt": no >= rs.FIRST_DOUBT, "kind": row.get("kind", "")}
     return state
 
 
 def numbers(state):
+    """Counts and rates. The batches of doubtful links are counted on their own: they were picked for being doubtful, so
+    their share of wrong links says nothing about the rest."""
+    doubt = [s for s in state.values() if s.get("doubt")]
+    state = {no: s for no, s in state.items() if not s.get("doubt")}
     two = [s for s in state.values() if sum(1 for r in s["reviews"] if r["mode"] == "greek" and r["verdict"] in ("ok", "wrong")) >= 2]
     same = sum(1 for s in two if len({r["verdict"] for r in s["reviews"] if r["mode"] == "greek" and r["verdict"] in ("ok", "wrong")}) == 1)
     final = [s for s in state.values() if s["final"]]
@@ -128,6 +132,9 @@ def numbers(state):
            "decided": len(final), "wrong": wrong, "error_rate": (wrong / len(final)) if final else None,
            "by_status": {k: sum(1 for s in state.values() if s["status"] == k) for k in
                          ("agreed", "agreed-wrong", "settled", "disagree", "needs-greek", "needs-more")}}
+    if doubt:
+        out["doubt_batches"] = {"links": len(doubt), "decided": sum(1 for s in doubt if s["final"]),
+                                "wrong": sum(1 for s in doubt if s["final"] == "wrong")}
     # The rate to publish: the 200-link random sample only (the queue rows of the 50 sheet are not random). It is
     # given with its 95% interval and the count still undecided; the rate per kind is a rough breakdown, not published.
     s200 = [s for s in state.values() if s.get("in200")]
@@ -143,7 +150,7 @@ def numbers(state):
 
 
 def write_csv(state, path):
-    cols = ["no", "ref", "strongs", "japanese_linked", "verdict (ok / wrong / unsure)", "correct_japanese_if_wrong",
+    cols = ["no", "ref", "g", "strongs", "japanese_linked", "verdict (ok / wrong / unsure)", "correct_japanese_if_wrong",
             "reviewer_note", "reviewer_name", "date", "mode"]
     with open(path, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols)
@@ -152,7 +159,7 @@ def write_csv(state, path):
             if not s["final"]:
                 continue
             who = s["settled_by"] or " + ".join(r["name"] for r in s["reviews"] if r["verdict"] == s["final"])
-            w.writerow({"no": no, "ref": s["ref"], "strongs": s["strongs"], "japanese_linked": s["ja"],
+            w.writerow({"no": no, "ref": s["ref"], "g": s.get("g", ""), "strongs": s["strongs"], "japanese_linked": s["ja"],
                         "verdict (ok / wrong / unsure)": s["final"], "correct_japanese_if_wrong": "",
                         "reviewer_note": s["status"], "reviewer_name": "reconciled: " + who, "date": "", "mode": "greek"})
 

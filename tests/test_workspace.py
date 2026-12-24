@@ -522,6 +522,105 @@ class Page(unittest.TestCase):
         self.assertEqual(self.errors, [])
         page.close()
 
+    @needs_draft
+    def test_two_people_go_from_a_japanese_word_to_the_greek_and_back(self):
+        """The path of two people reading one passage, from a first visit, in Japanese and English, at desktop, tablet and
+        phone width: open the passage, switch the word links on, tap a Japanese word, see its Greek word, come back."""
+        for width in (1440, 820, 390):
+            for code in ("ja", "en"):
+                with self.subTest(width=width, lang=code):
+                    page = self.open(width, wait=".vs", layout=None)
+                    if code != "ja":
+                        pick_lang(page, code)
+                    page.fill("#cmdBox", "ヨハネ 3:16" if code == "ja" else "John 3:16")
+                    page.press("#cmdBox", "Enter")
+                    page.wait_for_function("document.querySelector('#chLabel').textContent.includes('3:16')")
+                    if page.is_hidden("#alignFlag"):
+                        page.click("#railToggle")
+                    page.check("#alignFlag")
+                    # the text that has links comes to the front, and where the menu lies over the text it gives way to it
+                    word = '.t-ja[data-verse="16"] .jl[data-s="G0025"] >> nth=0'
+                    page.wait_for_selector(word, state="visible")
+                    self.assertEqual(page.is_visible("#rail"), width == 1440)
+                    page.locator(word).scroll_into_view_if_needed()
+                    top = page.evaluate("s => document.querySelector(s).closest('.pane').scrollTop", word.split(" >>")[0])
+                    page.click(word)
+                    greek = nfc("ἠγάπησεν")
+                    if width == 390:
+                        page.wait_for_selector(".wmenu.wm-sheet")
+                        self.assertIn(greek, nfc(page.inner_text(".wmenu")))
+                        self.assertIn("愛して下さった", page.inner_text(".wmenu"))
+                        self.assertTrue(page.is_visible(word))                 # the Japanese stays in view above the sheet
+                        page.click(".wmenu [data-m=x]")                        # back: the same place in the text
+                        self.assertEqual(page.locator(".wmenu").count(), 0)
+                        self.assertEqual(page.evaluate("s => document.querySelector(s).closest('.pane').scrollTop", word.split(" >>")[0]), top)
+                        page.click(word)
+                        page.click(".wmenu [data-m=study]")                    # further in, and back by the tab
+                        self.lemma(page, "ἀγαπάω")
+                        page.click('.dv-tab[data-tab-panel-id="kougo"]')
+                        page.wait_for_selector(word, state="visible")
+                    elif width == 820:
+                        self.lemma(page, "ἀγαπάω")                             # Word Study is under the text and shows the word
+                        self.assertTrue(page.is_visible(word))
+                        self.assertEqual(page.evaluate("s => document.querySelector(s).closest('.pane').scrollTop", word.split(" >>")[0]), top)
+                    else:
+                        page.wait_for_selector('.iw.hit[data-g="16:3"]', state="visible")
+                        self.assertIn(greek, nfc(page.inner_text('.iw.hit[data-g="16:3"]')))
+                        self.assertEqual(page.locator(".wmenu").count(), 0)    # the Greek and Word Study are beside it already
+                        self.lemma(page, "ἀγαπάω")
+                        page.click('.iw[data-g="16:7"]')                       # and back from the Greek: κόσμον marks 世
+                        page.wait_for_selector('.t-ja[data-verse="16"] .jl.hit[data-s="G2889"]')
+                    self.assertEqual(self.errors, [])
+                    page.close()
+
+    @needs_draft
+    def test_picking_a_word_near_the_edge_does_not_move_the_text(self):
+        """A verse cut by the bottom of its tile stays where it is when one of its words is picked. The mark of the English
+        word arrives a moment later and used to pull the verse to the middle (Philippians 2:5, seen on staging)."""
+        page = self.open(1440, wait=".vs", layout=None)
+        page.evaluate("WS.go('Php', 2, 5)")
+        page.check("#alignFlag")
+        word = '.t-ja[data-verse="5"] .jl[data-s="G5547"]'
+        page.wait_for_selector(word, state="visible")
+        page.wait_for_timeout(500)
+        # put the last line of the verse just under the edge of the tile, the picked word still in view
+        at = """s => { const w = document.querySelector(s), p = w.closest('.pane'), v = w.closest('[data-verse]');
+                       p.scrollTop += v.getBoundingClientRect().bottom - p.getBoundingClientRect().bottom - 12; return p.scrollTop; }"""
+        page.evaluate("s => { document.querySelector(s).closest('.pane').style.maxHeight = '300px'; }", word)
+        top = page.evaluate(at, word)
+        page.click(word)
+        page.wait_for_selector(word + ".hit")
+        page.evaluate("WS.emit('en')")                             # the test build has no Word Study data to send it
+        self.assertEqual(page.evaluate("s => document.querySelector(s).closest('.pane').scrollTop", word), top)
+        self.assertEqual(self.errors, [])
+        page.close()
+
+    @needs_draft
+    def test_a_link_with_several_greek_words_opens_on_the_one_that_carries_the_meaning(self):
+        """滅びないで is μὴ ἀπόληται in John 3:16: it opens on ἀπόλλυμι, not on μή, and the card names both words."""
+        page = self.open(390, wait=".vs", layout=None)
+        page.evaluate("WS.go('Jhn', 3, 16)")
+        page.click("#railToggle")
+        page.check("#alignFlag")
+        page.click('.t-ja[data-verse="16"] .jl[data-g="16:21 16:22"] >> nth=0')
+        page.wait_for_selector(".wmenu.wm-sheet")
+        self.assertEqual(page.evaluate("WS.state.strong"), "G0622")
+        self.assertIn(nfc("μὴ ἀπόληται"), nfc(page.inner_text(".wmenu .wm-h")))
+        self.assertEqual(self.errors, [])
+        page.close()
+
+    @needs_draft
+    def test_the_links_switch_moves_nothing_where_there_are_no_links(self):
+        """The links are New Testament only: in the Old Testament the switch leaves the reader's text in front."""
+        page = self.open(1440, wait=".vs", layout=None)
+        page.evaluate("WS.go('Psa', 23, 1)")
+        page.wait_for_function("document.querySelector('#chLabel').textContent.includes('23')")
+        before = page.eval_on_selector_all(".dv-tab", "ns => ns.map(n => n.dataset.tabPanelId)")
+        page.check("#alignFlag")
+        self.assertEqual(page.eval_on_selector_all(".dv-tab", "ns => ns.map(n => n.dataset.tabPanelId)"), before)
+        self.assertEqual(self.errors, [])
+        page.close()
+
     def test_larger_text_grows_the_reading_text_and_is_remembered(self):
         """The same switch as the other pages (class owsbig, key ows-text): text in the panes grows by a quarter,
         nothing scrolls sideways at desktop or phone width, and the choice is there after a reload."""
