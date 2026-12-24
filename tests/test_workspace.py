@@ -764,6 +764,45 @@ class Page(unittest.TestCase):
         self.assertLess(page.evaluate("document.querySelector('.top').getBoundingClientRect().height"), 160)
         self.assertEqual(self.errors, [])
 
+    def test_the_browsers_back_button_returns_to_the_passage(self):
+        """Each chapter opened is one step of the browser's own history: Back (or a swipe on a phone) returns to it."""
+        page = self.open(layout=None)
+        at = "([b, c, v]) => { const s = WS.state; return s.book === b && s.ch === c && s.v === v; }"
+        page.evaluate("WS.go('Jhn', 3, 1)")
+        page.evaluate("WS.selectVerse(16)")                                     # a verse picked is no step of its own, but it is remembered
+        page.evaluate("WS.go('Rom', 5, 8)")
+        page.click("#nextCh")
+        page.wait_for_function(at, arg=["Rom", 6, 1])
+        page.go_back()
+        page.wait_for_function(at, arg=["Rom", 5, 8])
+        page.go_back()
+        page.wait_for_function(at, arg=["Jhn", 3, 16])
+        page.wait_for_selector('.vs.cur[data-verse="16"]')
+        self.assertIn("ヨハネ", page.title())                                      # the browser's list of pages names the passage
+        page.go_forward()
+        page.wait_for_function(at, arg=["Rom", 5, 8])
+        page.go_back()
+        page.wait_for_function(at, arg=["Jhn", 3, 16])
+        page.evaluate("WS.go('Mrk', 1, 1)")                                     # a new passage after going back starts a new way on
+        page.go_back()
+        page.wait_for_function(at, arg=["Jhn", 3, 16])
+        self.assertEqual(self.errors, [])
+
+    def test_back_from_a_linked_passage_and_the_way_out(self):
+        page = self.open(layout=None)
+        first = page.evaluate("history.length")
+        page.goto(self.url + "?ref=Jhn.3.16&lang=en")
+        page.wait_for_selector('.vs.cur[data-verse="16"]')
+        self.assertEqual(page.evaluate("history.length"), first + 1)            # opening the page adds no step of its own
+        page.evaluate("WS.go('Rom', 8, 28)")
+        self.assertNotIn("ref=", page.url)
+        page.go_back()
+        page.wait_for_function("WS.state.book === 'Jhn' && WS.state.ch === 3 && WS.state.v === 16")
+        self.assertIn("ref=Jhn.3.16", page.url)
+        page.go_back()                                                          # one more leaves the page, as everywhere on the web
+        page.wait_for_function("!location.search")
+        self.assertEqual(self.errors, [])
+
     def test_version_picker_swaps_the_text_of_a_tile(self):
         """One picker a text tile, grouped by language, instead of one tab a translation."""
         page = self.open(wait=".vs", layout=None)
@@ -789,12 +828,56 @@ class Page(unittest.TestCase):
         self.assertEqual(page.input_value(mine), "kjv")
         self.assertEqual(self.errors, [])
 
+    def test_copy_verses_with_the_reference(self):
+        """A run of verses, exactly as the text has them, with the reference, the Bible's name and the credit its licence asks for."""
+        page = self.open(layout=None)
+        page.evaluate("WS.go('Jhn', 3, 16)")
+        rail_open(page, "copyverses")
+        page.wait_for_selector("#cvOut")
+        self.assertEqual((page.input_value("#cvFrom"), page.input_value("#cvTo")), ("16", "16"))   # the verse in view
+        page.select_option("#cvText", "kougo")
+        page.wait_for_function("document.querySelector('#cvOut').value.includes('口語訳')")
+        out = page.input_value("#cvOut")
+        verse = "".join(base for base, _ in load("t/kougo/Jhn/3.json")["v"]["16"])
+        lines = out.split("\n")                                                                  # the order the Reader's copy has
+        self.assertEqual(lines[:2], ["ヨハネによる福音書 3:16、口語訳（1954）", "16 " + verse])      # no furigana, no other change
+        self.assertTrue(lines[2].endswith("?ref=Jhn.3.16&lang=ja"), lines[2])
+        page.select_option("#cvText", "bsb")
+        page.select_option("#cvTo", "18")
+        page.uncheck("#cvNums")
+        page.wait_for_function("document.querySelector('#cvOut').value.includes('3:16-18')")
+        bsb = load("t/bsb/Jhn/3.json")["v"]
+        self.assertEqual(page.input_value("#cvOut").split("\n")[1], " ".join(bsb[str(v)].strip() for v in (16, 17, 18)))
+        page.select_option("#cvText", "ccb")                                                      # CC BY-SA: credit and licence go with it
+        page.wait_for_function("document.querySelector('#cvOut').value.includes('Biblica')")
+        self.assertIn("creativecommons.org/licenses/by-sa/4.0", page.input_value("#cvOut"))
+        page.evaluate("Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { window.__copied = t; return Promise.resolve(); } } })")
+        page.focus("#cvGo")
+        page.keyboard.press("Enter")
+        page.wait_for_function("document.querySelector('#cvSay').textContent !== ''")
+        self.assertEqual(page.evaluate("window.__copied"), page.input_value("#cvOut"))
+        page.evaluate("WS.selectVerse(20)")                                                       # a verse picked in a text becomes the range
+        page.wait_for_function("document.querySelector('#cvFrom').value === '20' && document.querySelector('#cvTo').value === '20'")
+        self.assertEqual(self.errors, [])
+
+    def test_copy_verses_says_what_a_text_joins_or_lacks(self):
+        page = self.open(layout=None)
+        page.evaluate("WS.go('2Co', 1, 13)")
+        rail_open(page, "copyverses")
+        page.wait_for_selector("#cvText")
+        page.select_option("#cvText", "ccb")                                                      # this text joins verses 13 and 14
+        page.wait_for_function("document.querySelector('#cvOut').value.includes('1:13-14')")
+        page.evaluate("WS.go('Gen', 1, 1)")
+        page.select_option("#cvText", "grc")                                                      # the Greek New Testament has no Genesis
+        page.wait_for_function("!document.querySelector('#cvOut')")
+        self.assertEqual(self.errors, [])
+
     def test_rail_has_four_menus_and_a_chapter_picker(self):
         page = self.open()
         self.assertEqual(page.eval_on_selector_all("#rail details[data-menu]", "ns => ns.map(n => n.dataset.menu + ':' + n.open)"),
                          ["study:true", "texts:false", "original:false", "more:false"])
         shown = page.eval_on_selector_all("#rail [data-open]", "ns => ns.filter(n => n.checkVisibility()).map(n => n.dataset.open)")
-        self.assertEqual(shown, ["word", "lexicon", "xrefs", "parallel", "search", "notes", "guide", "vcard"])
+        self.assertEqual(shown, ["word", "lexicon", "xrefs", "parallel", "search", "notes", "copyverses", "guide", "vcard"])
         every = page.eval_on_selector_all("#rail [data-open]", "ns => ns.map(n => n.dataset.open)")
         for panel in ("kougo", "bsb", "sblgnt", "greek", "hebrew", "grammar", "readplan", "sources", "commentary", "gsearch", "struct"):
             self.assertIn(panel, every)                                    # nothing a reader could open is gone
