@@ -34,6 +34,7 @@ def launch(pw, args=()):
 def quiet(target):
     """Add the silence script to a page or a context, and return it."""
     target.add_init_script(INIT)
+    target.route('**://*.cloudflareinsights.com/**', lambda r: r.fulfill(status=200, headers={'access-control-allow-origin': '*'}, content_type='text/javascript', body=''))  # a walk is not a visit
     return target
 
 

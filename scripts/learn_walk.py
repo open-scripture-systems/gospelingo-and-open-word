@@ -47,7 +47,7 @@ def past_q0(page):
 def first_visit(b, lang, width, tag):
     """A first visit with nothing saved: one question, which language to learn; one tap opens its first lesson with the
     defaults saved, one "Change my choices" link in the lesson bar; at the end of that lesson minutes a day is asked once, and the answer is kept."""
-    ctx = quiet(b.new_context(viewport={'width': width, 'height': 800})); page = ctx.new_page()
+    ctx = quiet(b.new_context(viewport={'width': width, 'height': 800}, has_touch=width < 700)); page = ctx.new_page()
     page.on('pageerror', lambda e: note(tag, 'first visit, page error: %s' % e))
     q = '?lang=' + lang
     page.goto(BASE + '/learn/' + q); page.wait_for_selector('#lr-app .ows-choice'); page.wait_for_timeout(600)
@@ -93,9 +93,9 @@ def note(tag, msg):
 def checks(page, tag, where):
     w = page.evaluate('() => [document.documentElement.scrollWidth, innerWidth]')
     if w[0] > w[1] + 1: note(tag, 'sideways scroll at %s: %s > %s' % (where, w[0], w[1]))
-    # 40 px is how high a control is drawn (--ctl); its touch area is 44 (design/components.css, Touch area)
-    small = page.evaluate('''() => [...document.querySelectorAll('#lr-app button, #lr-app a.ows-btn, #lr-app select, #lr-app a.ows-step, #lc-app button, #lc-app select, #lc-app summary')].filter(e => { const r = e.getBoundingClientRect(); if (!r.width) return false; const a = getComputedStyle(e, '::after'); const h = Math.max(r.height, parseFloat(a.height) || 0), wd = Math.max(r.width, parseFloat(a.width) || 0); return h < 43.5 || wd < 43.5; }).map(e => (e.id || e.className) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)).slice(0, 4)''')
-    if small: note(tag, 'target under 40 at %s: %s' % (where, small))
+    # 44 px under a finger, 40 under a mouse (design/chrome.css: --tap follows the pointer); the phone width is walked with touch on
+    small = page.evaluate('''() => [...document.querySelectorAll('#lr-app button, #lr-app a.ows-btn, #lr-app select, #lr-app a.ows-step, #lc-app button, #lc-app select, #lc-app summary')].filter(e => { const r = e.getBoundingClientRect(); if (!r.width) return false; const a = getComputedStyle(e, '::after'); const h = Math.max(r.height, parseFloat(a.height) || 0), wd = Math.max(r.width, parseFloat(a.width) || 0); const min = matchMedia('(pointer: coarse)').matches ? 43.5 : 39.5; return h < min || wd < min; }).map(e => (e.id || e.className) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)).slice(0, 4)''')
+    if small: note(tag, 'target under 44 (40 under a mouse) at %s: %s' % (where, small))
     # on a phone nothing fixed in place may lie over a heading, a button or a link of the app
     over = page.evaluate('''() => { if (innerWidth > 600) return [];
       const fixed = [...document.querySelectorAll('body *')].filter(e => { const s = getComputedStyle(e); return s.position === 'fixed' && s.display !== 'none' && s.visibility !== 'hidden' && e.getBoundingClientRect().width > 0; });
@@ -225,7 +225,7 @@ def run(lang, width):
     tag = '%s-%s' % (lang, width)
     with sync_playwright() as p:
         b = launch(p, ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
-        ctx = quiet(b.new_context(viewport={'width': width, 'height': 800}, permissions=['microphone']))
+        ctx = quiet(b.new_context(viewport={'width': width, 'height': 800}, has_touch=width < 700, permissions=['microphone']))
         page = ctx.new_page()
         page.on('pageerror', lambda e: note(tag, 'page error: %s' % e))
         page.on('console', lambda m: note(tag, 'console %s: %s' % (m.type, m.text)) if m.type == 'error' else None)
@@ -408,7 +408,7 @@ def run_urdu(width):
     shot = lambda page, name, **kw: page.screenshot(path=OUT + 'urdu-%s-%s.png' % (name, width), **kw)
     with sync_playwright() as p:
         b = launch(p, ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
-        ctx = quiet(b.new_context(viewport={'width': width, 'height': 800}, permissions=['microphone']))
+        ctx = quiet(b.new_context(viewport={'width': width, 'height': 800}, has_touch=width < 700, permissions=['microphone']))
         page = ctx.new_page()
         page.on('pageerror', lambda e: note(tag, 'page error: %s' % e))
         page.on('console', lambda m: note(tag, 'console %s: %s' % (m.type, m.text)) if m.type == 'error' else None)
@@ -595,7 +595,7 @@ def run_course(code, lang, width):
     tag = '%s-%s-%s' % (code, lang, width)
     with sync_playwright() as p:
         b = launch(p, ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
-        page = quiet(b.new_context(viewport={'width': width, 'height': 800}, permissions=['microphone'])).new_page()
+        page = quiet(b.new_context(viewport={'width': width, 'height': 800}, has_touch=width < 700, permissions=['microphone'])).new_page()
         page.on('pageerror', lambda e: note(tag, 'page error: %s' % e))
         q = '?lang=' + lang
         page.goto(BASE + '/learn/' + q + '#start'); page.wait_for_selector('#lr-app .ows-choice'); past_q0(page); page.wait_for_timeout(1200)

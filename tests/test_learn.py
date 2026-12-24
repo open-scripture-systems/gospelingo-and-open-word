@@ -881,7 +881,7 @@ class TestUrdu(unittest.TestCase):
         tokens = read('design', 'tokens.css')
         self.assertIn('--urdu-naskh: "Noto Naskh Arabic"', tokens)
         self.assertNotIn('Nastaliq', tokens.split('--urdu-naskh:')[1].split(';')[0])
-        for needle in ("' lang=\"' + CODE + '\" dir=\"' + (RTL ? 'rtl' : 'ltr') + '\"'", "T('naskh')", "(rtl() ? ' dir=\"rtl\"' : '')", "notMade('speaking', 'speak')", "notMade('translating', 'trans')", "T('notMeasuredYet')"):
+        for needle in ("' lang=\"' + CODE + '\" translate=\"no\" dir=\"' + (RTL ? 'rtl' : 'ltr') + '\"'", "T('naskh')", "(rtl() ? ' dir=\"rtl\"' : '')", "notMade('speaking', 'speak')", "notMade('translating', 'trans')", "T('notMeasuredYet')"):
             self.assertIn(needle, APP, needle)
         self.assertNotIn("classList.add('lr-ur')", APP)  # the class of Urdu text is never put on the page itself: it would turn the whole page right to left
         self.assertIn('media="print"', site_parts.urdu_fonts('../'))  # loaded as the workspace loads its Urdu face, and only in a build with Urdu
