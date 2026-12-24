@@ -185,7 +185,7 @@ window.owsLearn.ready('./', function () {
     if (!f || !t || f === t || !pairLang(f) || !pairLang(t)) return;
     try {
       var s = JSON.parse(localStorage.getItem('ows-learn') || 'null') || { v: 1, setup: null, done: {}, items: {}, days: {}, time: { d: '', ms: 0 }, notes: {} };
-      var su = s.setup || { minutes: 10 }, lane = laneOf(f, t);
+      var su = s.setup || { minutes: 5, auto: true }, lane = laneOf(f, t);
       if (su.from === f && su.to === t && su.lang === lane) return;
       su.from = f; su.to = t; su.lang = lane; delete su.script; delete su.bible; su.minutes = su.minutes || 10; s.setup = su;
       localStorage.setItem('ows-learn', JSON.stringify(s));

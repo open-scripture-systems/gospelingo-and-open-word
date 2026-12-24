@@ -61,6 +61,7 @@ def first_visit(b, lang, width, tag):
     if '#lesson/read-Gen.1.1' not in page.url: note(tag, 'a first visit did not open the first lesson: ' + page.url)
     st = page.evaluate("() => JSON.parse(localStorage.getItem('ows-learn')).setup")
     want = {'from': 'en', 'lang': 'ja', 'script': 'romaji', 'bible': 'jpnm', 'minutes': 5, 'auto': True}
+    if lang == 'ja': del want['script']  # opened by its address: the course's first script, not written down until it is chosen
     if any(st.get(k) != v for k, v in want.items()): note(tag, 'first visit defaults are %s' % st)
     if page.locator('.lr-bar a[href="#start"]').count() != 1: note(tag, 'no single "Change my choices" link in the lesson bar')
     checks(page, tag, 'first visit, first step')
@@ -243,7 +244,7 @@ def run(lang, width):
             if n_urdu >= 0 and urdu.get_attribute('aria-pressed') != 'true': note(tag, 'Urdu could not be picked in a build with it')
             if lang == 'ja':  # Japanese is not offered to a reader of Japanese: the course for English speakers, by its address
                 page.goto('about:blank'); page.goto(BASE + '/learn/' + q + '&from=en&to=ja#start'); page.wait_for_selector('#lr-app .ows-choice'); past_q0(page)
-            else: page.locator('#lr-app .ows-choice[data-to="ja"]').click()
+            else: page.locator('#lr-app .ows-choice[data-v="ja"]').click()
         elif n_urdu >= 0: note(tag, 'Urdu is in the build and not in the list of languages to learn')
         both = page.evaluate("() => { const D = JSON.parse(document.getElementById('lr-data').textContent); return !!D.jpnm; }")  # learn_pack.SHOW_KOUGO on: the Kougo-yaku can be picked too
         for k in range(3):
