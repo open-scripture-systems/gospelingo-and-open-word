@@ -26,7 +26,9 @@ def normalize_strongs(s):
 
 
 def sense_key(norm):
-    """Group key for the wheel: content words, lightly stemmed ("will dwell", "dwelling" -> "dwell")."""
+    """Group key for the wheel: content words, lightly stemmed ("will dwell", "dwelling" -> "dwell").
+
+    A key only groups. The stem is often no English word ("belov", "receiv"), so show sense_labels(...)[key], not the key."""
     words = [w for w in norm.split() if w not in STOP]
     if not words:
         return norm or '(not rendered)'
@@ -44,6 +46,24 @@ def sense_key(norm):
     elif last.endswith('s') and len(last) > 4 and not last.endswith(('ss', 'us', 'is')):
         out[-1] = last[:-1]
     return ' '.join(out)
+
+
+def sense_labels(norms):
+    """{sense key: the words to show for it}, from the normalized renderings of one Greek or Hebrew word.
+
+    The key itself when each of its words is really used in the group ("dwell" for "will dwell" and "dwelling"), else the
+    group's commonest rendering without its small words ("beloved" for the key "belov"). Two groups never get the same
+    label, because every label has its own group's key."""
+    groups = {}
+    for norm in norms:
+        key = sense_key(norm)
+        said = ' '.join(w for w in norm.split() if w not in STOP) or key
+        groups.setdefault(key, Counter())[said] += 1
+    out = {}
+    for key, said in groups.items():
+        used = set(w for s in said for w in s.split())
+        out[key] = key if used.issuperset(key.split()) else min(said, key=lambda s: (-said[s], s))
+    return out
 
 
 def lemma(con, strongs):
@@ -85,16 +105,17 @@ def wheel(con, strongs, book=None, versions=('BSB', 'ULT', 'UST', 'TAGNT')):
     where, args = _scope(book)
     total = con.execute('SELECT count(*) FROM word w WHERE w.skey=?' + where, (sk,) + args).fetchone()[0]
     rings = []
-    for v in versions:
-        rows = con.execute('SELECT w.book, w.ch, w.vs, r.english, r.norm FROM word w JOIN rendering r '
-                           'ON r.word_id = w.id AND r.version = ? WHERE w.skey = ?' + where + ' ORDER BY w.id',
-                           (v, sk) + args).fetchall()
+    found = {v: con.execute('SELECT w.book, w.ch, w.vs, r.english, r.norm FROM word w JOIN rendering r '
+                            'ON r.word_id = w.id AND r.version = ? WHERE w.skey = ?' + where + ' ORDER BY w.id',
+                            (v, sk) + args).fetchall() for v in versions}
+    names = sense_labels(r['norm'] for rows in found.values() for r in rows)  # one label for a group in every ring
+    for v, rows in found.items():
         groups = OrderedDict()
         for r in rows:
             g = groups.setdefault(sense_key(r['norm']), {'refs': [], 'forms': Counter()})
             g['refs'].append('%s %d:%d' % (r['book'], r['ch'], r['vs']))
             g['forms'][r['english']] += 1
-        slices = sorted(({'label': k, 'count': len(g['refs']), 'refs': g['refs'],
+        slices = sorted(({'label': names[k], 'count': len(g['refs']), 'refs': g['refs'],
                           'forms': [f for f, _ in g['forms'].most_common()]} for k, g in groups.items()),
                         key=lambda s: (-s['count'], s['label']))
         rings.append({'version': v, 'aligned': len(rows), 'unaligned': total - len(rows), 'slices': slices})

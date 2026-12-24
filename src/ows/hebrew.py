@@ -8,7 +8,7 @@ import glob, os, re, unicodedata
 from collections import Counter, OrderedDict
 
 from .build import RAW
-from .api import sense_key
+from .api import sense_key, sense_labels
 from .build import norm_render
 
 REF = re.compile(r'^([1-3]?[A-Z][a-z]+)\.(\d+)\.(\d+)(?:\([^)]*\))?#(\d+)=(\S+)')
@@ -169,6 +169,9 @@ def study(con, key, versions=('BSB', 'TAHOT')):
     by_book = OrderedDict((b, 0) for b in OT)
     for r in rows:
         by_book[r['book']] += 1
+    names = sense_labels(x['norm'] for x in con.execute(
+        'SELECT r.norm FROM hrendering r JOIN hword w ON w.id = r.word_id WHERE w.key = ? AND r.version IN (%s)'
+        % ','.join('?' * len(versions)), (key,) + tuple(versions)))
     rings = []
     for v in versions:
         labs = Counter()
@@ -185,7 +188,7 @@ def study(con, key, versions=('BSB', 'TAHOT')):
             refs.setdefault(lab, []).append('%s %d:%d' % (r['book'], r['ch'], r['vs']))
             forms.setdefault(lab, Counter())[x['english']] += 1
         rings.append({'version': v, 'aligned': aligned, 'unaligned': len(rows) - aligned,
-                      'slices': [{'label': l, 'count': n, 'refs': refs[l],
+                      'slices': [{'label': names[l], 'count': n, 'refs': refs[l],
                                   'forms': [f for f, _ in forms[l].most_common()]} for l, n in labs.most_common()]})
     return {'key': key, 'lemma': lemma[0], 'gloss': lemma[1], 'count': len(rows),
             'by_book': [{'book': b, 'count': n} for b, n in by_book.items() if n], 'rings': rings}
