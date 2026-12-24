@@ -181,7 +181,8 @@ class BuiltLanguageTests(unittest.TestCase):
                 s = read(p)
                 to = '../' * (folder.count('/') + 2) + folder + '/' if folder else '../'
                 self.assertIn('<html lang="%s">' % lang, s, (code, folder))
-                self.assertIn('location.replace("%s?lang=%s" + location.hash)' % (to, code), s, (code, folder))
+                self.assertIn('location.replace("%s?lang=%s" + location.search.replace(' % (to, code), s, (code, folder))
+                self.assertIn('+ location.hash)</script>', s, (code, folder))
                 self.assertIn('<link rel="canonical" href="%s%s?lang=%s">' % (site_parts.SITE_URL, folder + '/' if folder else '', code), s)
                 self.assertIn('<meta property="og:locale" content="%s">' % site_parts.OG_LOCALE[code], s)
                 self.assertIn('<meta property="og:url" content="%s%s/%s">' % (site_parts.SITE_URL, code, folder + '/' if folder else ''), s)
