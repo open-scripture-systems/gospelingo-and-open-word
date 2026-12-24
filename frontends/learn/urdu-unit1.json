@@ -106,7 +106,8 @@
    "title": {"en": "God and the world", "ja": "神と世"},
    "why": {"en": "The first two words of the verse, and the first five letters.", "ja": "この節の最初の二つのことばと、最初の五つの文字。"},
    "words": ["khudaa", "dunyaa"],
-   "do": ["script", "meet", "meaning", "say", "listen"],
+   "do": ["pieces", "script", "meet", "meaning", "say", "listen"],
+   "pieces": [1, 2, 3, 4, 5, 6, 7],
    "script": {
     "points": [
      {"en": "Urdu is written and read from right to left.", "ja": "ウルドゥー語は右から左へ書き、右から左へ読みます。"},
@@ -130,7 +131,8 @@
    "title": {"en": "The Son", "ja": "御子"},
    "why": {"en": "One word in two forms, and a family of letters that share one shape.", "ja": "二つの形を持つ一つのことばと、同じ形を分け合う文字の仲間。"},
    "words": ["betaa", "bete", "apnaa"],
-   "do": ["script", "meet", "meaning", "say", "listen"],
+   "do": ["pieces", "script", "meet", "meaning", "say", "listen"],
+   "pieces": [1, 2, 3, 4, 5, 6, 7],
    "script": {
     "points": [
      {"en": "These three letters share one shape. Only what sits above or below it changes.", "ja": "この三つの文字は同じ形です。違うのは、上か下に付くものだけです。"},
@@ -152,7 +154,8 @@
    "title": {"en": "The little words that hold it together", "ja": "文をつなぐ小さなことば"},
    "why": {"en": "Seven small words. In Urdu they come after the word they belong to.", "ja": "七つの小さなことば。ウルドゥー語では、かかることばの後ろに置きます。"},
    "words": ["ne", "se", "ke", "jo", "na", "ho", "par"],
-   "do": ["script", "meet", "gapwords", "listen"],
+   "do": ["pieces", "script", "meet", "gapwords", "listen"],
+   "pieces": [1, 2, 3, 4, 5, 6, 7],
    "script": {
     "points": [
      {"en": "One idea of grammar: many of these small words come after the word they belong to. English says \"on the Son\"; Urdu says \"the Son on\".", "ja": "文法のポイントを一つ：こうした小さなことばの多くは、かかることばの後ろに置きます。英語は on the Son、ウルドゥー語は「御子・on」の順です。"},
