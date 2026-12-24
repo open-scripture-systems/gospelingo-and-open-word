@@ -483,7 +483,7 @@ window.WS = (function () {
           if (n === undefined) h = piece;
           else {
             var l = ls[n], mw = mainWord(v, l), ov = l.ov || v;   /* the verse of the original it opens */
-            h = '<span class="jl st-' + (l.st || 'm') + '" title="' + esc(stateText({ st: l.st || 'm', by: l.by })) + '" data-v="' + ov + (l.ov ? '" data-at="' + v : '') + '" data-i="' + l.g[mw] + '" data-s="' + esc(l.s[mw]) + '"' + (plain ? ' data-to="' + original() + '" data-in="' + id + '"' : '') + ' data-g="' +
+            h = '<span class="jl st-' + (l.st || 'm') + '" title="' + esc(stateText({ st: l.st || 'm', by: l.by })) + '" data-v="' + ov + '" data-i="' + l.g[mw] + (l.ov ? '" data-at="' + v : '') + '" data-s="' + esc(l.s[mw]) + '"' + (plain ? ' data-to="' + original() + '" data-in="' + id + '"' : '') + ' data-g="' +
               l.g.map(function (i) { return ov + ':' + i; }).join(' ') + '">' + piece + '</span>';
           }
           inner += seg[1] || plain ? h : rmBox(rmText(raw), h);
