@@ -164,7 +164,7 @@ def update(site):
         print(tag, 'after the release, first load online shows the new page: %s; caches: %s' % (seen_online, json.dumps(after, ensure_ascii=False)), flush=True)
         if not seen_online: note(tag, 'the first load after a release showed the old page')
         if len(after) != 1 or list(after) == list(before): note(tag, 'the old cache was not replaced')
-        want = {'/learn/', '/learn/check/', '/learn/wanakana.min.js', '/learn/fsrs.js', '/learn/manifest.webmanifest', '/i18n/ja.json'} | {'/learn/' + a for a in learn_pack.ASSETS}
+        want = {'/learn/', '/learn/check/', '/learn/wanakana.min.js', '/learn/fsrs.js', '/learn/choices.js', '/learn/manifest.webmanifest', '/i18n/ja.json'} | {'/learn/' + a for a in learn_pack.ASSETS}
         have = set(sum(after.values(), []))
         if not want <= have: note(tag, 'the new cache lacks %s' % sorted(want - have))
         ctx.set_offline(True)

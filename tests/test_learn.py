@@ -297,7 +297,7 @@ class TestPages(unittest.TestCase):
         self.assertIn("/\\/i18n\\/[a-z-]+\\.json$/", sw)  # the strings of another language are kept when that language is shown
         for code in learn_pack.review_sets.LANGS:
             self.assertIn('ui-%s.json' % code, learn_pack.ASSETS)  # the app's own screen text in that language, kept from the start
-        for name in ('./', './check/', './wanakana.min.js', './fsrs.js', './manifest.webmanifest') + tuple('./' + a for a in learn_pack.ASSETS):
+        for name in ('./', './check/', './wanakana.min.js', './fsrs.js', './choices.js', './manifest.webmanifest') + tuple('./' + a for a in learn_pack.ASSETS):
             self.assertIn(name, files, name)  # every file the app needs offline is kept from the start
         self.assertIn('url.origin !== self.location.origin', sw)  # nothing from another site is kept
         self.assertIn("url.pathname.indexOf(SCOPE) !== 0 && !strings", sw)  # nothing of the rest of this site but the strings
@@ -381,7 +381,7 @@ class TestPages(unittest.TestCase):
         self.assertNotIn('/site.webmanifest', s)
         self.assertIn('<link rel="apple-touch-icon" href="./apple-touch-icon.png">', s)
         self.assertRegex(read('site', 'learn', 'sw.js'), r"var CACHE = 'ows-learn-[0-9a-f]{12}';")  # the built worker carries its version
-        for name in ('manifest.webmanifest', 'sw.js', 'wanakana.min.js', 'fsrs.js') + learn_pack.ASSETS:
+        for name in ('manifest.webmanifest', 'sw.js', 'wanakana.min.js', 'fsrs.js', 'choices.js') + learn_pack.ASSETS:
             self.assertTrue(os.path.exists(os.path.join(ROOT, 'site', 'learn', name)), name)
         self.assertTrue(os.path.exists(os.path.join(ROOT, 'site', 'ja', 'learn', 'check', 'index.html')))
         links = json.loads(read('links.json'))
@@ -622,8 +622,19 @@ class TestOpenCourses(unittest.TestCase):
     def test_a_gap_is_not_solved_by_looking(self):
         """A wrong option never stands in the verse on the screen (486 of 1,430 gaps had all three there, 2026-12-24)."""
         self.assertIn('!(verse && times(verse, x.x.text))', APP)
-        self.assertEqual(APP.count("others(it, 3, 'gap', v)"), 3)
+        self.assertEqual(APP.count("wrongFor(it, 'gap', "), 3)
         self.assertEqual(APP.count('gapWords(v, '), 3)  # the function and its two uses
+
+    def test_the_choices_come_from_the_library_and_grow_with_memory(self):
+        """quiz-difficulty, unchanged: two choices for a new word, three, then four; a word not met only when nothing else is left."""
+        self.assertIn('QD.buildOptions(', APP)
+        for t in ("{ name: 'new', wrongOptions: 1,", "{ name: 'learning', wrongOptions: 2,", "{ name: 'settled', wrongOptions: 3,"):
+            self.assertIn(t, APP)
+        ring = APP[APP.index('    var wide = ['):]
+        ring = ring[:ring.index('];')]
+        self.assertLess(ring.rindex('met(x)'), ring.index('ring(met)'))
+        self.assertTrue(ring.endswith('ring(function () { return true; })'))
+        self.assertIn('MIT License', read('frontends', 'vendor', 'quiz-difficulty', 'LICENSE'))
 
     def test_a_wrong_reply_in_a_conversation_is_written_by_hand(self):
         """"I am still learning too" was marked wrong as a reply to "Who is God?"."""

@@ -186,6 +186,14 @@ def lesson(page, tag, shots, lang, width, maxsteps=120, urdu=False, course=''):
             if not page.query_selector('.ows-result.is-right'): note(tag, 'order judged wrong: %s' % q)
             else: seen['right'] += 1
             btn.click(); continue
+        if page.query_selector('#lr-type'):  # type the answer: the reading of the word whose meaning is on the card, or the word that was said
+            seen['kinds'].add('type')
+            said = page.evaluate('''() => { const D = JSON.parse(document.getElementById('lr-data').textContent), m = document.querySelector('#lr-body .lr-en'), b = document.querySelector('#lr-body [data-say]');
+              const w = D.verses.flatMap(v => v.words).find(x => m ? x.meaning === m.textContent.trim() : b && x.text === b.dataset.say); return w ? (w.reading || w.text) : ''; }''')
+            page.fill('#lr-type', said or 'x'); btn.click(); page.wait_for_timeout(250)
+            if not page.query_selector('.ows-result.is-right'): note(tag, 'a typed right answer was refused: %s' % said)
+            else: seen['right'] += 1
+            btn.click(); continue
         if page.query_selector('#lr-body .ows-choice'):
             conv = ('friend says' in q) or ('友だちが言います' in q)
             seen['kinds'].add('conversation' if conv else q[:24])
