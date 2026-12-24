@@ -2,7 +2,7 @@
 the app (Kentaro, 2026-12-10: "make the origin language and the target language mix and match").
 
 The fixed courses stay as they are: Japanese for English speakers, English for Japanese speakers, and Spanish, Mandarin
-Chinese and Urdu for English speakers each keep their own units, phrases and conversations. Every other pair gets the verse
+Chinese, Urdu and Portuguese for English speakers each keep their own units, phrases and conversations. Every other pair gets the verse
 units: the verses of the five units of the English course (learn_pack.EN_UNITS), read in the language being learned with the
 learner's own Bible beside each verse as the help text, built back from its pieces, and kept on the review ladder as a whole
 verse. The Bibles are verse-parallel, so this works for any pair. Where both languages of a pair have words in the partial
@@ -37,11 +37,16 @@ WS_T = os.path.join(ROOT, 'frontends', 'workspace', 'data', 't')
 LANGS = ('en', 'ja', 'es', 'zh', 'ur')
 OWN = {'en': 'English', 'ja': '日本語', 'es': 'Español', 'zh': '中文', 'ur': 'اردو'}  # each language's name in itself, where its course has none  # every language with a Bible in the app, in the order the picker lists them
 CONC_LANGS = LANGS
+# A language with a course of its own and no verse units yet: offered only to the speakers its course is for, not in any other
+# pair and not under "I speak" (offered() in frontends/learn/index.html). To give it the verse units: its verses in
+# pair-verses.json, its code in LANGS and out of here.
+COURSE_ONLY = ('pt',)
 # The eBible.org USFM files of the two Bibles whose verses are kept beside the app (as text-spa-pdt.json and
 # text-cmn-ccb.json keep John 3:16-17): the book's file in each zip.
 USFM = {'spapddpt': ('spapddpt-usfm/spapddpt_usfm.zip', {'Gen': '02-GEN', 'Psa': '20-PSA', 'Mat': '70-MAT', 'Jhn': '73-JHN', 'Rom': '75-ROM'}),
         'cmncbs': ('cmncbs-usfm/cmncbs_usfm.zip', {'Gen': '02-GEN', 'Psa': '20-PSA', 'Mat': '46-MAT', 'Jhn': '49-JHN', 'Rom': '51-ROM'}),
-        'cmncbt': ('cmncbt-usfm/cmncbt_usfm.zip', {'Gen': '02-GEN', 'Psa': '20-PSA', 'Mat': '46-MAT', 'Jhn': '49-JHN', 'Rom': '51-ROM'})}
+        'cmncbt': ('cmncbt-usfm/cmncbt_usfm.zip', {'Gen': '02-GEN', 'Psa': '20-PSA', 'Mat': '46-MAT', 'Jhn': '49-JHN', 'Rom': '51-ROM'}),
+        'poronbv': ('poronbv-usfm/poronbv_usfm.zip', {'Jhn': '49-JHN'})}  # John 3:16-17 of text-por-onbv.json; no unit verses yet
 BOOK_EN = {'Gen': 'Genesis', 'Psa': 'Psalm', 'Mat': 'Matthew', 'Jhn': 'John', 'Rom': 'Romans'}
 # Strong's numbers of words that carry grammar more than meaning (articles, conjunctions, prepositions, pronouns, particles):
 # not taught as words, though their rows stay in the concordance.
@@ -533,6 +538,11 @@ def pairs(cs, jp, base_language):
                 v['say'] = [next(syl) if '\u3400' <= c <= '\u9fff' else '' for c in text]
                 assert next(syl, None) is None, r
             verses[code][r] = v
+    for code in COURSE_ONLY:
+        if code in cs:
+            c = cs[code]
+            langs[code] = dict(entry(c['language'], c['bible'], c['scripts'], ' '), only=True)
+            verses[code] = {}
     import learn_pack
     why = {r: w for r, w, _ in learn_pack.READING + learn_pack.READING2 + learn_pack.READING3 + learn_pack.READING4 + learn_pack.READING5}
     why['Jhn.3.17'] = learn_pack.EN_JHN317[0]  # the one line under each lesson name: about the verse, in no one language
@@ -541,7 +551,7 @@ def pairs(cs, jp, base_language):
     for code, c in cs.items():
         fixed[c['for']['code'] + '>' + code] = code
     return {
-        'langs': [langs[k] for k in LANGS if k in langs], 'verses': verses, 'refs': refs, 'reference': reference,
+        'langs': [langs[k] for k in LANGS + COURSE_ONLY if k in langs], 'verses': verses, 'refs': refs, 'reference': reference,
         'units': [[u, t, rs] for u, t, rs in learn_pack.EN_UNITS], 'fixed': fixed, 'why': why,
         'extend': [k for k in EXTEND if k in cs and k in langs and fixed.get('en>' + k) == k],
         'strongs': load_concordance(set(langs)),

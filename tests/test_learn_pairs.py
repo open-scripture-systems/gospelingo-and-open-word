@@ -127,6 +127,21 @@ class TestPairsData(unittest.TestCase):
         for l in self.P['langs']:
             self.assertTrue(l['language']['name']['own'], l['language']['code'])
 
+    def test_a_course_only_language_is_offered_to_its_own_speakers_alone(self):
+        """Portuguese has a course for English speakers and no verse units yet: no other pair may offer it, and it is not under
+        "I speak". Without this the picker would open an empty pair."""
+        self.assertEqual(learn_pairs.COURSE_ONLY, ('pt',))
+        self.assertFalse(set(learn_pairs.COURSE_ONLY) & (set(learn_pairs.LANGS) | set(PV)))
+        only = {l['language']['code'] for l in self.P['langs'] if l.get('only')}
+        self.assertEqual(only, {'pt'})
+        self.assertEqual(self.P['verses']['pt'], {})
+        self.assertEqual([k for k in self.P['fixed'] if 'pt' in k.split('>')], ['en>pt'])
+        self.assertIn("return !!F && !!L && f !== t && !F.only && (!L.only || !!PAIRS.fixed[f + '>' + t]);", APP)
+        self.assertIn('if (!f || !t || !offered(f, t)) return;', APP)  # the address
+        self.assertIn('PAIRS.langs.filter(function (l) { return !l.only; }).map(', APP)  # "I speak"
+        self.assertIn('if (!offered(pick.from, pick.to)) pick.to =', APP)  # a change of "I speak"
+        self.assertIn('PAIRS.langs.filter(function (l) { return offered(pick.from, l.language.code); })', APP)  # "I want to learn"
+
     def test_every_bible_carries_its_credit(self):
         if not self.P:
             self.skipTest('a build without the Bible texts')

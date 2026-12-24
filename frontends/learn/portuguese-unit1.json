@@ -1,0 +1,830 @@
+{
+ "_readme": [
+  "MACHINE DRAFT. NO PORTUGUESE SPEAKER HAS CHECKED ANY OF THIS FILE.",
+  "Portuguese Reading unit 1 of the learning app (frontends/learn), John 3:16-17. It mirrors the shape of spanish-unit1.json: the same verses, the same eight lessons, the same steps.",
+  "What is NOT in this file: the Bible text. The two verses are in text-por-onbv.json, taken from the Open Nova Bíblia Viva 2007 of Biblica, Inc. (eBible.org poronbv, Brazilian Portuguese, CC BY-SA 4.0) as its USFM file gives them, with the markup taken off and no word changed. This file points at the words of a verse by number only. A word (token) is a run of characters between spaces, so punctuation stays attached to its word. Numbers in \"at\" count from 1, and both ends are included. The notes quote a few words of the verses; tests/test_learn.py checks that each quoted run stands in them.",
+  "What IS in this file, all of it made by a computer and unchecked: where each verse is cut into pieces (a count of words for each piece) and the English meaning of each piece; the pronunciation line (one respelled word for each word of the verse, in order); the word list with English meanings; the lessons; the short notes on Portuguese spelling and sound; every line in Japanese.",
+  "The pronunciation line in each verse's 'roman' key is NOT a standard spelling. It is a rough say-it-like-English aid for Brazilian pronunciation, lower case ASCII letters and hyphens only. English spelling cannot show the vowels said through the nose (mundo, tanto, tenha) and only hints at não (nowng). It is a draft for a verifier to change.",
+  "Not in the unit, because no checked open data is in the app for it yet: word links to the Greek, and the verse units for other pairs of languages (scripts/learn_pairs.py, COURSE_ONLY).",
+  "Every item made from this file gets the state in 'state' below (draft).",
+  "Safety (binding): no name, initial, town or church of any helper or checker goes into this file, its history or any page made from it."
+ ],
+ "state": "draft",
+ "text": "por-onbv",
+ "source": "poronbv",
+ "tokens": "words",
+ "language": {
+  "code": "pt",
+  "name": {
+   "en": "Portuguese",
+   "ja": "ポルトガル語",
+   "own": "Português"
+  },
+  "listener": {
+   "en": "a Portuguese speaker",
+   "ja": "ポルトガル語を話す人"
+  },
+  "direction": "ltr",
+  "speech": "pt-BR"
+ },
+ "draft_note": {
+  "en": "This course is a machine draft. No native Portuguese speaker has checked it yet, and corrections are welcome.",
+  "ja": "このコースは機械による下書きです。ポルトガル語を母語とする人の確認はまだ受けていません。訂正を歓迎します。",
+  "own": "Este curso é um rascunho feito por computador. Nenhum falante nativo de português o revisou ainda. Correções são bem-vindas."
+ },
+ "bible": {
+  "id": "onbv",
+  "version": "Open Nova Bíblia Viva",
+  "year": "2007",
+  "note": {
+   "en": "A modern Bible in Brazilian Portuguese, in the language people speak today, under an open licence (CC BY-SA 4.0).",
+   "ja": "今日話されていることばで書かれた、現代のブラジル・ポルトガル語の聖書です。オープンなライセンス（CC BY-SA 4.0）で公開されています。"
+  },
+  "others": {
+   "en": "Other Portuguese Bibles are not offered here.",
+   "ja": "ほかのポルトガル語聖書は、ここでは選べません。"
+  },
+  "changes": {
+   "en": "Changes made here, which are ours and not Biblica's: the verse is cut into pieces, a word is left blank in some exercises, and a say-it line is shown beside the text. The wording itself is not changed. Biblica does not necessarily endorse these changes. The original Work by its copyright holders is available for free at www.biblica.com and open.bible. What we publish from it is shared under the same licence, CC BY-SA 4.0.",
+   "ja": "ここで加えた変更（Biblica ではなく私たちによるもの）：節を区切りに分け、一部の練習でことばを空欄にし、発音の行を本文のそばに表示しています。本文のことば自体は変えていません。Biblica がこれらの変更を承認しているわけではありません。The original Work by its copyright holders is available for free at www.biblica.com and open.bible. ここで公開するものは同じライセンス CC BY-SA 4.0 で共有します。"
+  }
+ },
+ "roman": null,
+ "pron_note": {
+  "en": "The pronunciation line is a rough aid: read it as if it were English and you will be close to Brazilian Portuguese. In Portugal many vowels are said more lightly. It is not a standard spelling.",
+  "ja": "発音の行は、おおまかな手引きです。英語のつもりで読むと、ブラジルのポルトガル語に近い音になります。ポルトガルでは、多くの母音がもっと弱く発音されます。正式なつづりではありません。"
+ },
+ "scripts": [
+  {
+   "id": "latin",
+   "name": {
+    "en": "Portuguese",
+    "ja": "ポルトガル語"
+   },
+   "note": {
+    "en": "Latin letters you know, read left to right, with a say-it-like-English line one tap away.",
+    "ja": "知っているラテン文字を左から右へ読みます。英語風の発音の手引きはボタン一つで表示できます。"
+   }
+  }
+ ],
+ "unit": {
+  "en": "God so loved the world: John 3:16 to 17",
+  "ja": "神は世を愛された：ヨハネ3:16から17"
+ },
+ "verses": [
+  {
+   "ref": "Jhn.3.16",
+   "reference": {
+    "en": "John 3:16",
+    "ja": "ヨハネによる福音書 3:16"
+   },
+   "roman": "por-kee deh-oos ah-moh tahn-too oo moon-doo kee deh-oo oo seh-oo feel-yoo oo-nee-koo pah-rah kee toh-doo ah-keh-lee kee krehr neh-lee nowng peh-reh-sah mahs tehn-yah ah vee-dah eh-tehr-nah",
+   "pieces": [
+    [
+     4,
+     "For God loved so much"
+    ],
+    [
+     2,
+     "the world"
+    ],
+    [
+     2,
+     "that he gave"
+    ],
+    [
+     4,
+     "his one and only Son"
+    ],
+    [
+     7,
+     "so that everyone who believes in him"
+    ],
+    [
+     2,
+     "would not perish,"
+    ],
+    [
+     5,
+     "but have eternal life."
+    ]
+   ]
+  },
+  {
+   "ref": "Jhn.3.17",
+   "reference": {
+    "en": "John 3:17",
+    "ja": "ヨハネによる福音書 3:17"
+   },
+   "roman": "deh-oos nowng ehn-vee-oh oo seh-oo feel-yoo ow moon-doo pah-rah kohn-deh-nahr oo moon-doo mahs pah-rah kee oo moon-doo foh-see sahw-voo por may-oo deh-lee",
+   "pieces": [
+    [
+     3,
+     "God did not send"
+    ],
+    [
+     3,
+     "his Son"
+    ],
+    [
+     2,
+     "into the world"
+    ],
+    [
+     4,
+     "to condemn the world,"
+    ],
+    [
+     3,
+     "but so that"
+    ],
+    [
+     4,
+     "the world might be saved"
+    ],
+    [
+     3,
+     "through him."
+    ]
+   ]
+  }
+ ],
+ "words": [
+  {
+   "id": "deus",
+   "at": [
+    "Jhn.3.16",
+    2,
+    2
+   ],
+   "meaning": "God"
+  },
+  {
+   "id": "mundo",
+   "at": [
+    "Jhn.3.16",
+    6,
+    6
+   ],
+   "meaning": "world"
+  },
+  {
+   "id": "filho",
+   "at": [
+    "Jhn.3.16",
+    11,
+    11
+   ],
+   "meaning": "son"
+  },
+  {
+   "id": "unico",
+   "at": [
+    "Jhn.3.16",
+    12,
+    12
+   ],
+   "meaning": "one and only"
+  },
+  {
+   "id": "que",
+   "at": [
+    "Jhn.3.16",
+    7,
+    7
+   ],
+   "meaning": "that",
+   "avoid": [
+    "para-que"
+   ]
+  },
+  {
+   "id": "para-que",
+   "at": [
+    "Jhn.3.16",
+    13,
+    14
+   ],
+   "meaning": "so that, in order that",
+   "avoid": [
+    "que"
+   ]
+  },
+  {
+   "id": "nele",
+   "at": [
+    "Jhn.3.16",
+    19,
+    19
+   ],
+   "meaning": "in him"
+  },
+  {
+   "id": "nao",
+   "at": [
+    "Jhn.3.16",
+    20,
+    20
+   ],
+   "meaning": "not"
+  },
+  {
+   "id": "mas",
+   "at": [
+    "Jhn.3.16",
+    22,
+    22
+   ],
+   "meaning": "but"
+  },
+  {
+   "id": "crer",
+   "at": [
+    "Jhn.3.16",
+    18,
+    18
+   ],
+   "meaning": "believes (in the form used for what may happen)"
+  },
+  {
+   "id": "vida",
+   "at": [
+    "Jhn.3.16",
+    25,
+    25
+   ],
+   "meaning": "life"
+  },
+  {
+   "id": "eterna",
+   "at": [
+    "Jhn.3.16",
+    26,
+    26
+   ],
+   "meaning": "eternal"
+  },
+  {
+   "id": "amou",
+   "at": [
+    "Jhn.3.16",
+    3,
+    3
+   ],
+   "meaning": "loved"
+  },
+  {
+   "id": "tanto",
+   "at": [
+    "Jhn.3.16",
+    4,
+    4
+   ],
+   "meaning": "so much"
+  },
+  {
+   "id": "deu",
+   "at": [
+    "Jhn.3.16",
+    8,
+    8
+   ],
+   "meaning": "gave"
+  },
+  {
+   "id": "pereca",
+   "at": [
+    "Jhn.3.16",
+    21,
+    21
+   ],
+   "meaning": "perish (in the form used after para que)"
+  },
+  {
+   "id": "enviou",
+   "at": [
+    "Jhn.3.17",
+    3,
+    3
+   ],
+   "meaning": "sent"
+  },
+  {
+   "id": "condenar",
+   "at": [
+    "Jhn.3.17",
+    10,
+    10
+   ],
+   "meaning": "to condemn"
+  },
+  {
+   "id": "fosse-salvo",
+   "at": [
+    "Jhn.3.17",
+    18,
+    19
+   ],
+   "meaning": "might be saved"
+  }
+ ],
+ "lessons": [
+  {
+   "id": "pt-r1",
+   "verse": "Jhn.3.16",
+   "title": {
+    "en": "God and the world",
+    "ja": "神と世"
+   },
+   "why": {
+    "en": "Two words at the center of the verse, and the five vowels.",
+    "ja": "この節の中心にある二つのことばと、五つの母音。"
+   },
+   "words": [
+    "deus",
+    "mundo"
+   ],
+   "do": [
+    "script",
+    "meet",
+    "meaning",
+    "say",
+    "listen"
+   ],
+   "script": {
+    "points": [
+     {
+      "en": "Portuguese uses the Latin letters you already know, and it is read from left to right.",
+      "ja": "ポルトガル語は、すでに知っているラテン文字を使い、左から右へ読みます。"
+     },
+     {
+      "en": "In Brazil, an o at the end of a word is said oo, and an e at the end is said ee, when the stress is not on them: mundo is MOON-doo.",
+      "ja": "ブラジルでは、ことばの終わりにあって強く読まない o は「ウ」、e は「イ」と発音します。mundo は MOON-doo のように読みます。"
+     },
+     {
+      "en": "Two vowels side by side often glide together into one beat: Deus is one beat, deh-oos said quickly.",
+      "ja": "母音が二つ並ぶと、続けて一拍になることがよくあります。Deus は一拍で、deh-oos を速く言うように発音します。"
+     }
+    ],
+    "letters": [
+     {
+      "letter": "a",
+      "name": "a",
+      "sound": {
+       "en": "ah, as in father",
+       "ja": "ア"
+      }
+     },
+     {
+      "letter": "e",
+      "name": "e",
+      "sound": {
+       "en": "eh, as in met, or close to ay; at the end of a word, ee",
+       "ja": "エ。ことばの終わりでは「イ」"
+      }
+     },
+     {
+      "letter": "i",
+      "name": "i",
+      "sound": {
+       "en": "ee, as in see",
+       "ja": "イ"
+      }
+     },
+     {
+      "letter": "o",
+      "name": "o",
+      "sound": {
+       "en": "oh, as in more; at the end of a word, oo",
+       "ja": "オ。ことばの終わりでは「ウ」"
+      }
+     },
+     {
+      "letter": "u",
+      "name": "u",
+      "sound": {
+       "en": "oo, as in moon",
+       "ja": "ウ（唇を丸める）"
+      }
+     }
+    ],
+    "marks": []
+   }
+  },
+  {
+   "id": "pt-r2",
+   "verse": "Jhn.3.16",
+   "title": {
+    "en": "The Son",
+    "ja": "御子"
+   },
+   "why": {
+    "en": "Two words about the Son, two letters that make one sound, and where the stress falls.",
+    "ja": "御子についての二つのことば、二文字で一つの音、そして強く読む場所。"
+   },
+   "words": [
+    "filho",
+    "unico"
+   ],
+   "do": [
+    "script",
+    "meet",
+    "meaning",
+    "say",
+    "listen"
+   ],
+   "script": {
+    "points": [
+     {
+      "en": "A word that ends in a, e or o (also with s or m after it) is stressed on the beat before the last: FI-lho, MUN-do. A word that ends in r, l, z, i or u is usually stressed on the last beat: con-de-NAR.",
+      "ja": "a、e、o で終わることば（その後に s や m が付くときも）は、最後から二番目の拍を強く読みます（FI-lho、MUN-do）。r、l、z、i、u で終わることばは、ふつう最後の拍を強く読みます（con-de-NAR）。"
+     },
+     {
+      "en": "A written accent shows a stress that breaks this rule: único is stressed on ú.",
+      "ja": "この決まりに合わないときは、アクセント記号で強く読む場所を示します。único は ú を強く読みます。"
+     },
+     {
+      "en": "This Bible writes Filho with a capital letter because it speaks of the Son of God. The sound is the same.",
+      "ja": "この聖書は、神の御子を指すので Filho を大文字で書いています。音は同じです。"
+     }
+    ],
+    "letters": [
+     {
+      "letter": "lh",
+      "name": "ele agá",
+      "sound": {
+       "en": "ly, as in million: Filho is FEEL-yoo",
+       "ja": "リャ行に近い音（million の lli）。Filho は「フィーリュ」"
+      }
+     },
+     {
+      "letter": "c",
+      "name": "cê",
+      "sound": {
+       "en": "k before a, o, u or a consonant; s before e or i",
+       "ja": "a、o、u や子音の前では k、e と i の前では s"
+      }
+     },
+     {
+      "letter": "s",
+      "name": "esse",
+      "sound": {
+       "en": "s as in sun at the start of a word; z between two vowels",
+       "ja": "ことばの始まりでは s（sun の s）。母音の間では z"
+      }
+     }
+    ],
+    "marks": [
+     {
+      "mark": "´",
+      "name": "acento agudo",
+      "sound": {
+       "en": "the vowel under it carries the stress",
+       "ja": "この記号の付いた母音を強く読む"
+      },
+      "example": [
+       "Jhn.3.16",
+       12,
+       12
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "pt-r3",
+   "verse": "Jhn.3.16",
+   "title": {
+    "en": "The little words that hold it together",
+    "ja": "文をつなぐ小さなことば"
+   },
+   "why": {
+    "en": "Five small words. In Portuguese they come before the word they belong to, as in English.",
+    "ja": "五つの小さなことば。ポルトガル語では英語と同じく、かかることばの前に置きます。"
+   },
+   "words": [
+    "que",
+    "para-que",
+    "nele",
+    "nao",
+    "mas"
+   ],
+   "do": [
+    "script",
+    "meet",
+    "gapwords",
+    "listen"
+   ],
+   "script": {
+    "points": [
+     {
+      "en": "One idea of grammar: Portuguese joins small words into one. nele is em (in) and ele (him) said together: in him. In the next verse, ao is a (to) and o (the): ao mundo, to the world.",
+      "ja": "文法のポイントを一つ：ポルトガル語は小さなことばを一つにまとめます。nele は em（〜の中に）と ele（彼）を合わせた形で「彼を、彼のうちに」。次の節の ao は a（〜へ）と o（定冠詞）を合わせた形です。ao mundo は「世へ」。"
+     },
+     {
+      "en": "não comes before the verb: não pereça, not perish.",
+      "ja": "não は動詞の前に置きます。não pereça は「滅びない」。"
+     }
+    ],
+    "letters": [
+     {
+      "letter": "q",
+      "name": "quê",
+      "sound": {
+       "en": "always written qu; before e or i it is said k (que is kee)",
+       "ja": "いつも qu と書く。e と i の前では k と発音する（que は「キ」）"
+      }
+     },
+     {
+      "letter": "r",
+      "name": "erre",
+      "sound": {
+       "en": "between vowels, one quick tap of the tongue; at the start of a word, and at the end in much of Brazil, like h",
+       "ja": "母音の間では舌先で一度はじく音（日本語のラ行に近い）。ことばの始まりと、ブラジルの多くの地域では終わりでも、h に近い音"
+      }
+     },
+     {
+      "letter": "p",
+      "name": "pê",
+      "sound": {
+       "en": "p, with no puff of breath after it",
+       "ja": "p（息を強く出さない）"
+      }
+     }
+    ],
+    "marks": [
+     {
+      "mark": "~",
+      "name": "til",
+      "sound": {
+       "en": "the vowel under it is said through the nose",
+       "ja": "この記号の付いた母音を鼻に抜いて発音する"
+      },
+      "example": [
+       "Jhn.3.16",
+       20,
+       20
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "pt-r4",
+   "verse": "Jhn.3.16",
+   "title": {
+    "en": "Faith and life",
+    "ja": "信仰といのち"
+   },
+   "why": {
+    "en": "Three words of the promise, then two pieces of the verse.",
+    "ja": "約束の三つのことば、それから節の二つの区切り。"
+   },
+   "words": [
+    "crer",
+    "vida",
+    "eterna"
+   ],
+   "do": [
+    "script",
+    "meet",
+    "meaning",
+    "pieces"
+   ],
+   "pieces": [
+    5,
+    7
+   ],
+   "script": {
+    "points": [
+     {
+      "en": "crer is \"to believe\". The same form is used for what may happen: todo aquele que crer nele, everyone who believes in him.",
+      "ja": "crer は「信じる」という動詞です。これから起こりうることを言うときにも同じ形を使います。todo aquele que crer nele は「彼を信じる人はみな」。"
+     },
+     {
+      "en": "Words that describe usually come after the word they describe: vida eterna is life eternal, Filho único is Son only.",
+      "ja": "説明することばは、ふつう説明されることばの後ろに置きます。vida eterna は「いのち・永遠の」、Filho único は「子・ひとりの」の順です。"
+     }
+    ],
+    "letters": [
+     {
+      "letter": "v",
+      "name": "vê",
+      "sound": {
+       "en": "v, as in vine",
+       "ja": "v（下唇に歯を当てる。vine の v）"
+      }
+     },
+     {
+      "letter": "nh",
+      "name": "ene agá",
+      "sound": {
+       "en": "ny, as in canyon: tenha",
+       "ja": "ニャ行の音（canyon の ny）。tenha に出てくる"
+      }
+     },
+     {
+      "letter": "t",
+      "name": "tê",
+      "sound": {
+       "en": "t, with the tongue on the teeth; before the sound ee, in most of Brazil, ch as in cheese",
+       "ja": "t（舌を歯に付ける）。「イ」の音の前では、ブラジルの多くの地域でチの音"
+      }
+     }
+    ],
+    "marks": []
+   }
+  },
+  {
+   "id": "pt-r5",
+   "verse": "Jhn.3.16",
+   "title": {
+    "en": "Loved, gave, perish",
+    "ja": "愛した・与えた・滅びる"
+   },
+   "why": {
+    "en": "The words of the first half of the verse, then its first four pieces.",
+    "ja": "節の前半のことば、それから最初の四つの区切り。"
+   },
+   "words": [
+    "amou",
+    "tanto",
+    "deu",
+    "pereca"
+   ],
+   "do": [
+    "script",
+    "meet",
+    "pieces",
+    "meaning"
+   ],
+   "pieces": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "script": {
+    "points": [
+     {
+      "en": "amou is \"he loved\" and deu is \"he gave\": the ending ou or eu says that he did it, in the past. enviou, he sent, in the next verse is the same.",
+      "ja": "amou は「彼は愛した」、deu は「彼は与えた」です。終わりの ou や eu は、彼がそれをした（過去）ことを示します。次の節の enviou（彼は遣わした）も同じです。"
+     },
+     {
+      "en": "tanto and que belong together: amou tanto o mundo que deu, loved the world so much that he gave.",
+      "ja": "tanto と que は組になっています。amou tanto o mundo que deu は「世をとても愛したので、与えた」。"
+     },
+     {
+      "en": "pereça is a form of perecer, to perish, used after para que.",
+      "ja": "pereça は perecer（滅びる）の形の一つで、para que の後で使います。"
+     }
+    ],
+    "letters": [
+     {
+      "letter": "ç",
+      "name": "cê-cedilha",
+      "sound": {
+       "en": "always s: pereça",
+       "ja": "いつも s の音。pereça に出てくる"
+      }
+     },
+     {
+      "letter": "d",
+      "name": "dê",
+      "sound": {
+       "en": "d, with the tongue on the teeth; before the sound ee, in most of Brazil, j as in jeep",
+       "ja": "d（舌を歯に付ける）。「イ」の音の前では、ブラジルの多くの地域でヂの音"
+      }
+     },
+     {
+      "letter": "n",
+      "name": "ene",
+      "sound": {
+       "en": "n; before another consonant, the vowel in front of it is said through the nose: tanto, mundo",
+       "ja": "n。後ろに子音があると、前の母音を鼻に抜いて発音する（tanto、mundo）"
+      }
+     }
+    ],
+    "marks": []
+   }
+  },
+  {
+   "id": "pt-r6",
+   "verse": "Jhn.3.16",
+   "title": {
+    "en": "Build John 3:16",
+    "ja": "ヨハネ3:16を組み立てる"
+   },
+   "why": {
+    "en": "Put the seven pieces in order.",
+    "ja": "七つの区切りを正しい順に並べます。"
+   },
+   "words": [],
+   "do": [
+    "build",
+    "gap",
+    "listenpiece"
+   ]
+  },
+  {
+   "id": "pt-r7",
+   "verse": "Jhn.3.17",
+   "title": {
+    "en": "Why the Son came: John 3:17",
+    "ja": "御子が来られた理由：ヨハネ3:17"
+   },
+   "why": {
+    "en": "The next verse, mostly in words you know, and three new ones.",
+    "ja": "次の節。ほとんどが知っていることばで、新しいことばは三つです。"
+   },
+   "words": [
+    "enviou",
+    "condenar",
+    "fosse-salvo"
+   ],
+   "do": [
+    "script",
+    "meet",
+    "pieces",
+    "say"
+   ],
+   "pieces": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "script": {
+    "points": [
+     {
+      "en": "ss between vowels is s: fosse. An l at the end of a beat is said w in Brazil: salvo is SAHW-voo.",
+      "ja": "母音の間の ss は s と発音します（fosse）。拍の終わりの l は、ブラジルでは w のように発音します。salvo は SAHW-voo。"
+     },
+     {
+      "en": "dele is de (of) and ele (him) said together: por meio dele, through him.",
+      "ja": "dele は de（〜の）と ele（彼）を合わせた形です。por meio dele は「彼を通して」。"
+     },
+     {
+      "en": "ch, j and õ are not in these two verses, but you will meet them on almost any page of a Portuguese Bible.",
+      "ja": "ch、j、õ はこの二つの節には出てきませんが、ポルトガル語の聖書のほとんどどのページにも出てきます。"
+     }
+    ],
+    "letters": [
+     {
+      "letter": "ch",
+      "name": "cê agá",
+      "sound": {
+       "en": "sh, as in ship",
+       "ja": "シャ行の音（ship の sh）"
+      }
+     },
+     {
+      "letter": "j",
+      "name": "jota",
+      "sound": {
+       "en": "the soft sound in the middle of measure",
+       "ja": "measure の s のやわらかい音（ジャ行に近い）"
+      }
+     },
+     {
+      "letter": "õ",
+      "name": "o com til",
+      "sound": {
+       "en": "oh, said through the nose",
+       "ja": "鼻に抜いた「オ」"
+      }
+     }
+    ],
+    "marks": [],
+    "example": [
+     "Jhn.3.17",
+     3,
+     3
+    ]
+   }
+  },
+  {
+   "id": "pt-r8",
+   "verse": "Jhn.3.16",
+   "title": {
+    "en": "Read it aloud",
+    "ja": "声に出して読む"
+   },
+   "why": {
+    "en": "All of John 3:16, aloud, and your own voice played back.",
+    "ja": "ヨハネ3:16の全体を声に出して読み、自分の声を聞き直します。"
+   },
+   "words": [],
+   "do": [
+    "aloud"
+   ],
+   "pray": {
+    "en": "Thank God, in your own words, that he gave his only Son. Then pray for one Portuguese-speaking friend by name.",
+    "ja": "ひとり子をお与えになった神に、自分のことばで感謝しましょう。それから、ポルトガル語を話す友だち一人の名前を挙げて祈りましょう。"
+   }
+  }
+ ]
+}

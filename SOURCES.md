@@ -119,6 +119,10 @@ so a search for a Bible text finds every place it is used.
   traditional), CC BY-SA 4.0 (https://ebible.org/cmncbs/copr.htm and https://ebible.org/cmncbt/copr.htm, read 2026-12-10).
   John 3:16-17 only, in frontends/learn/text-cmn-ccb.json, with the credit line "The original work by Biblica, Inc. is
   available for free at www.biblica.com and open.bible."
+- Portuguese lessons: Open Nova Bíblia Viva of Biblica (Brazilian Portuguese, eBible.org poronbv), copyright © 2007, 2010 by
+  Biblica, Inc., CC BY-SA 4.0 (https://ebible.org/poronbv/copr.htm, read 2026-12-23). John 3:16-17 only, in
+  frontends/learn/text-por-onbv.json, with the credit line "The original Work by its copyright holders is available for free
+  at www.biblica.com and open.bible."
 - Fallbacks, kept with their own units and not shown: the Reina-Valera 1909 (public domain, frontends/learn/text-spa.json)
   and the Chinese Union Version of 1919 (public domain, frontends/learn/text-cmn.json). OPEN_FALLBACK in
   scripts/learn_pack.py switches the app back to them.
