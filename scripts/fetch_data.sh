@@ -61,8 +61,11 @@ curl -sSL -o data/raw/jpnm/jpnm_usfm.zip https://ebible.org/Scriptures/jpnm_usfm
 curl -sSL -o data/raw/urdoucv/urdoucv_usfm.zip https://ebible.org/Scriptures/urdoucv_usfm.zip && unzip -o -q data/raw/urdoucv/urdoucv_usfm.zip -d data/raw/urdoucv/usfm
 # Biblica Open Nova Bíblia Viva (Portuguese, CC BY-SA 4.0): John 3:16-17 of the learning app (frontends/learn/text-por-onbv.json)
 mkdir -p data/raw/poronbv-usfm && curl -sSL -o data/raw/poronbv-usfm/poronbv_usfm.zip https://ebible.org/Scriptures/poronbv_usfm.zip
-# The public domain Chinese Union Version and Louis Segond 1910 (the Study Workspace opens on them in Chinese and in French).
-mkdir -p data/raw/cmn-cu89s data/raw/fraLSG
+# The public domain Chinese Union Version, Louis Segond 1910 and Reina-Valera 1909 (the Study Workspace opens on the French one).
+mkdir -p data/raw/cmn-cu89s data/raw/fraLSG data/raw/spaRV1909 data/raw/cmncbs data/raw/spapddpt
+# and the modern texts it opens on in Chinese and Spanish: Open Chinese Contemporary Bible (CC BY-SA 4.0), Palabra de Dios para ti (CC BY 4.0)
+for t in cmncbs spapddpt; do curl -sSL -o data/raw/$t/${t}_usfm.zip https://ebible.org/Scriptures/${t}_usfm.zip && unzip -o -q data/raw/$t/${t}_usfm.zip -d data/raw/$t/usfm; done
+curl -sSL -o data/raw/spaRV1909/spaRV1909_usfm.zip https://ebible.org/Scriptures/spaRV1909_usfm.zip && unzip -o -q data/raw/spaRV1909/spaRV1909_usfm.zip -d data/raw/spaRV1909/usfm
 curl -sSL -o data/raw/cmn-cu89s/cmn-cu89s_usfm.zip https://ebible.org/Scriptures/cmn-cu89s_usfm.zip && unzip -o -q data/raw/cmn-cu89s/cmn-cu89s_usfm.zip -d data/raw/cmn-cu89s/usfm
 curl -sSL -o data/raw/fraLSG/fraLSG_usfm.zip https://ebible.org/Scriptures/fraLSG_usfm.zip && unzip -o -q data/raw/fraLSG/fraLSG_usfm.zip -d data/raw/fraLSG/usfm
 for b in MAT MAR LUK JOH ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAM 1PE 2PE 1JO 2JO 3JO JUD REV; do curl -sSL -o data/raw/byz-rp/$b.csv https://raw.githubusercontent.com/byztxt/byzantine-majority-text/master/editions/rp2018-2023/csv/strongs/with-parsing/$b.csv; done

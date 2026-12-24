@@ -11,7 +11,7 @@ import learn_pack  # the working name of the learning app, in one place (learn_p
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 F = os.path.join(ROOT, 'frontends')
 WS = os.path.join(F, 'workspace')
-WS_CODE = ['app.css', 'app.js', 'panels.js', 'kana.js', 'wordstudy.js', 'resources.js', 'search.js', 'guide.js', 'wordmenu.js', 'wordtable.js', 'xrefs.js', 'gsearch.js', 'usage.js', 'hover.js', 'struct.js', 'hebrew.js', 'hword.js', 'hsearch.js', 'grammar.js', 'readplan.js']
+WS_CODE = ['app.css', 'bibleref.js', 'app.js', 'panels.js', 'kana.js', 'wordstudy.js', 'resources.js', 'search.js', 'guide.js', 'wordmenu.js', 'wordtable.js', 'xrefs.js', 'gsearch.js', 'usage.js', 'hover.js', 'struct.js', 'hebrew.js', 'hword.js', 'hsearch.js', 'grammar.js', 'readplan.js']
 # folder, English name, Japanese name (the Japanese names are the ones in frontends/i18n/ja.json)
 TOOLS = [
     ['reader', 'Interlinear Reader', '逐語対訳リーダー'], ['compare', 'Compare Translations', '翻訳の比較'],
@@ -321,8 +321,8 @@ def site_bar(home, folder=''):
             '<div class="a2links">%s</div>%s</nav>\n' % (home, brand_mark(home, 30), links, CONTROLS))
 
 
-# The optional Sign in with YouVersion (frontends/yv/sync.js): one small script on every page. It does nothing until a
-# reader opts in with ?signin=1, and on the auth/ page it finishes the sign-in.
+# The optional Sign in with YouVersion (frontends/yv/sync.js): one small script on every page. It adds the
+# Sign in item to the nav line, and on the auth/ page it finishes the sign-in.
 SIGNIN_JS = '<script src="{home}yv/sync.js"></script>\n'
 
 
@@ -740,6 +740,7 @@ def build_workspace(site, draft, preview=False, ja='kougo'):
         shutil.copy(os.path.join(WS, f), os.path.join(out, f))
     shutil.copytree(os.path.join(WS, 'vendor', 'dockview'), os.path.join(out, 'vendor', 'dockview'))
     shutil.copytree(os.path.join(WS, 'vendor', 'wanakana'), os.path.join(out, 'vendor', 'wanakana'))  # romaji over the reading (MIT)
+    shutil.copytree(os.path.join(WS, 'vendor', 'bcv-parser'), os.path.join(out, 'vendor', 'bcv-parser'))  # Bible references in the command box (MIT)
     # The Kougo-yaku's Old Testament (1955) ships like its New Testament, with the same risk note (card k20-1118-bible-29,
     # decided 2026-11-19 on the same terms Kentaro set for the New Testament). --with kougo-ot-hold leaves it out again,
     # by folder (t/kougo/<OT book>), with the manifest listing only the books shipped: the takedown takes one release.
@@ -776,6 +777,7 @@ def build_workspace(site, draft, preview=False, ja='kougo'):
             src['license'] = KOUGO_RISK_EN + ' ' + KOUGO_RISK_JA
     if not draft:
         m['rings']['draft'] = ''
+        m['texts'].get('kougo', {}).pop('links', None)  # its files are left out above; the other texts' word links (links/) stay
     for t in skip_text:
         left.add(m['texts'].pop(t)['source'])
     m['sources'] = [s for s in m['sources'] if s['id'] not in left]
@@ -911,8 +913,8 @@ DESCRIBE_JA = {
     'sources': 'みんなのみことばが使っているすべてのデータと、そのライセンス、加えた変更の一覧です。',
     'jpnm-review': '日本語のフリーダム・バイブル（jpnm）マルコ1章への訂正案を、ビザンチン本文のギリシア語と単語ごとに照らし合わせたページです。日本語を母語とする人が確かめた行だけを載せています。eBible.org の編集者に向けた英語のページです。',
 }
-NO_DATA = 'No accounts, no ads, no cookies. We count page visits with Cloudflare Web Analytics, which does not track you across sites; pages that show licensed Bibles are not counted.'
-NO_DATA_JA = 'アカウントも広告もクッキーもありません。ページの閲覧数は Cloudflare Web Analytics で数えています。サイトをまたいで利用者を追跡することはありません。許諾を受けた聖書を表示するページは数えていません。'
+NO_DATA = 'No account needed, no ads, no cookies. We count page visits with Cloudflare Web Analytics, which does not track you across sites; pages that show licensed Bibles are not counted.'
+NO_DATA_JA = 'アカウントは不要で、広告もクッキーもありません。ページの閲覧数は Cloudflare Web Analytics で数えています。サイトをまたいで利用者を追跡することはありません。許諾を受けた聖書を表示するページは数えていません。'
 NO_DATA_P = '<p class="a2foot ows-nodata">' + NO_DATA + '</p>\n'
 # Who the site is built on, text links only, no logos and no partner wording (private outreach note, 2026-12-10)
 CREDIT = ('<p class="a2foot a2credit">Built with open data from <a href="https://www.stepbible.org/">STEP Bible</a>, <a href="https://www.openbible.info/">OpenBible.info</a>, <a href="https://ebible.org/">eBible.org</a>, the <a href="https://github.com/openscriptures/HebrewLexicon">Open Scriptures Hebrew Bible Project</a>, <a href="https://github.com/ubsicap/ubs-open-license">United Bible Societies</a> and the <a href="https://berean.bible/">Berean Bible</a>. Built using openly licensed Scripture resources from <a href="https://www.biblica.com/">Biblica, Inc.</a> None of them made or endorse this site. <a href="{home}sources/">Every source and its licence</a>.</p>')

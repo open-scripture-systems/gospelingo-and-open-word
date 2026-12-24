@@ -8,6 +8,7 @@
 import difflib, glob, json, os, re, sys, unicodedata
 
 import lesson_pack
+import workspace_books
 
 ROOT = lesson_pack.ROOT
 TEMPLATE = os.path.join(ROOT, 'lessons', 'template', 'pack.json')
@@ -22,6 +23,9 @@ CODE = re.compile(r'^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?(-([a-z0-
 SPEECH = re.compile(r'^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$')
 SLUG = re.compile(r'^[a-z0-9]+(-[a-z0-9]+)*$')
 REF = re.compile(r'^[1-3]?[A-Za-z]{2,3}\.[0-9]+\.[0-9]+(-[0-9]+)?$')
+BOOKS = [row[0] for row in workspace_books.OT_BOOKS + workspace_books.BOOKS]  # Gen to Rev, the codes of a "ref"
+NT_NAMES = workspace_books.table()[1]
+BOOK_NAMES = dict(workspace_books.ot_table(NT_NAMES)[1], **NT_NAMES)  # what else people write for a book: joh, matt, ps
 WHO = re.compile(r'^(speaker|reviewer|reader|leader) [0-9]+$')
 NOT_OPEN = re.compile(r'all rights reserved|fair use|unknown|not sure|no idea|to be asked|pending|^\?+$', re.I)
 EMAIL = re.compile(r'[^\s@]+@[^\s@]+\.[^\s@]+')
@@ -202,6 +206,17 @@ def check(pack, template=False, ours=False):
             fix.append('%s: "ref" must be book, chapter and verse with dots, such as "Jhn.3.16".' % where)
         else:
             where += ' (%s)' % ref
+            book, chapter, verse = ref.split('.')
+            numbers = [int(n) for n in verse.split('-')]
+            if book not in BOOKS:
+                known = BOOK_NAMES.get(workspace_books.key(book))
+                near = [known] if known else difflib.get_close_matches(book.title(), BOOKS, 1, 0.6)
+                fix.append('%s: "%s" is not a book code we use.%s' % (where, book, ' Did you mean "%s"?' % near[0] if near else
+                                                                     ' Use the three-letter code, such as "Jhn" for John or "1Co" for 1 Corinthians.'))
+            elif not int(chapter) or not numbers[0]:
+                fix.append('%s: there is no chapter 0 and no verse 0. Look the reference up in your Bible.' % where)
+            elif numbers[-1] < numbers[0]:
+                fix.append('%s: the last verse comes before the first. Write the smaller number first, such as "Jhn.3.16-18".' % where)
             if ref in refs:
                 fix.append('%s: this verse is in the list twice. Keep one.' % where)
             refs.append(ref)

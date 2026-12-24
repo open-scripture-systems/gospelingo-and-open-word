@@ -49,9 +49,9 @@ and borrows the rest:
 | Flesch-Kincaid grade and reading ease (published formulas, 1948/1975) | formulas | English readability |
 | Apostles' and Nicene Creeds, Schaff, *The Creeds of Christendom* (1877) | public domain | creed checkpoints |
 
-Built new, and why: the scorers are short stdlib Python because this repo uses no third-party packages (so no
-textstat, SudachiPy or sacrebleu). sacrebleu's BLEU/chrF need a reference translation and score closeness to it,
-which does not rate a finished Bible on its own terms; SudachiPy would allow Japanese word-level rarity and is the
+Built new, and why: the scorers are short stdlib Python, so that anyone can run the benchmark without installing anything (the
+table "Libraries tried" below says what was measured). sacrebleu's BLEU/chrF need a reference translation and score closeness to it,
+which does not rate a finished Bible on its own terms, so chrF is used only to compare texts with each other; SudachiPy would allow Japanese word-level rarity and is the
 first candidate if the stdlib rule is relaxed. jReadability (Lee and Hasebe) is the established Japanese readability
 formula, but its terms are research and education only, so it is not built in. Next reuse to add, instead of writing
 new code: Clear Bible MACULA and Clear Alignments (CC BY 4.0) and SIL's aligners (sil-machine: IBM 1-4, HMM,
@@ -102,6 +102,18 @@ repo's importer (hub private folder or another branch), so the 0.2 measures are 
 | Faithfulness tools | SIL AQuA (private beta, account by request; word alignment between draft and source, not published as a library), Greek Room, Clear Bible MACULA and Clear Alignments, SIL sil-machine aligners (MIT), unfoldingWord and BSB alignment tables | Reused the BSB, ULT and UST alignments already in `data/ows.sqlite` (licences in the table above). sil-machine and MACULA would give an omission signal for WEB, KJV and the Japanese texts but need a heavier step (3rd party package, training on the 8 GB Air is not realistic): next step, not done. |
 | Length-ratio check against the Greek | A standard sanity check in translation quality estimation (length ratio outliers) | Built as `length_ratio_pointers`: robust z-score on log(length per Greek word); pointers only, never an error count. |
 | Review flow | Scripture Forge community checking questions (Paratext notes) | Not built in 0.2 (needs the optional step noted above); the CSV sheet now has an import path so answers are recorded the same way whatever the tool. |
+
+### Libraries tried in place of our own code (2026-12-23)
+
+Each was run beside our code on the same texts. Rule: a library replaces ours where the numbers stay the same or the difference is explained and
+worth having.
+
+| Library | Measured | Decision |
+|---|---|---|
+| [sacrebleu](https://github.com/mjpost/sacrebleu) 2.6.0 (Apache-2.0), chrF | 190 passage scores (ten passages, every pair of BSB, WEB, KJV, ULT, UST and of Kougo-yaku, Bungo-yaku, Freedom Bible) and 5,999 single verses: every number the same | **Replaces ours** (`engine/similarity.py`). Needed only for `bench.text.compare` and `bench.text.wide`; the 236 stored scores that could be recomputed here are the same; 84 need texts that are kept elsewhere |
+| [textstat](https://github.com/textstat/textstat) 0.7.13 (MIT), Flesch-Kincaid | New Testament sample, ours and textstat: UST 5.84 and 6.08, BSB 6.03 and 6.17, WEB 6.48 and 6.69, ULT 7.54 and 7.75, KJV 8.74 and 8.87. Same sentences, same order of texts | **Ours stays.** Nearly the whole difference is syllables: textstat looks words up in a dictionary (created 3, hour 2), ours counts vowel groups (2, 1), so our grades are 0.13 to 0.24 too low. Taking it would change every stored result and no order, and it fetches its dictionary from the network at the first run. It has no rare-word share, no archaic forms and no passages. Take it when all results are rerun for another reason |
+| [jreadability](https://github.com/joshdavham/jreadability) 1.1.5 (MIT; the formula of Lee and Hasebe), Japanese | New Testament sample: Freedom Bible 4.18, Kougo-yaku 3.84, Bungo-yaku 3.50 (higher is easier) | **Ours stays.** It answers another question: one level for learners of Japanese, fitted on modern textbooks. The Bungo-yaku of 1917 comes out 0.34 under the Kougo-yaku, which hides that it is in the old language; our counts (kanji ratio, non-常用 share, classical forms: 54.5 in 100 sentences against 0) show it. For modern texts it is a better single index than `tateisi_rs_relative`, whose coefficients we could not check: it should take that place at the next full rerun. It needs a tokenizer and a dictionary |
+| [CheckList](https://github.com/marcotcr/checklist) 0.0.11 (MIT, 2021), planted errors | Read, not run | **Ours stays** (`mts/planted_errors.py`). CheckList breaks English sentences with spaCy's English grammar and needs spaCy, transformers and Jupyter; its changes of names, numbers and negation do not work on Japanese. Ours is a list of 23 breaks chosen by hand in one Nagoya draft, and a loop |
 
 ## How anyone re-runs and verifies it
 

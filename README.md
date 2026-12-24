@@ -33,6 +33,7 @@ not a replacement for paid tools such as Logos, and it does not try to copy them
 ## How it works: diagrams, code, a sample, research
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): three diagrams, the whole system, the translation system (MTS) and the benchmark (BB)
+- [docs/REUSE.md](docs/REUSE.md): take only the part you need, and what to use instead of ours
 - [docs/CODE-TOUR.md](docs/CODE-TOUR.md): which module does what, and where to start reading
 - [docs/SAMPLE-MACHINE-TRANSLATION.md](docs/SAMPLE-MACHINE-TRANSLATION.md): one machine draft, John 3:14-21 in Nagoya speech, labelled as a draft
 - [docs/RESEARCH.md](docs/RESEARCH.md): what was researched for MTS and BB, with links, and what is still open

@@ -171,6 +171,45 @@ class TestPairsData(unittest.TestCase):
             self.assertFalse(any(r['id'].startswith('read-mx-') for r in c['reading']))
 
 
+class TestMoreVerses(unittest.TestCase):
+    """Spanish and Chinese for English speakers go on after their hand-cut lessons with the other unit verses (2026-12-23)."""
+    @classmethod
+    def setUpClass(cls):
+        cls.D = learn_pack.build()
+        cls.P = cls.D.get('pairs')
+
+    def test_the_two_courses_and_no_other(self):
+        if not self.P:
+            self.skipTest('a build without the Bible texts')
+        self.assertEqual(self.P['extend'], ['es', 'zh'])
+
+    def test_one_syllable_for_each_character(self):
+        pin = json.loads(read('frontends', 'learn', 'pinyin-ccb.json'))['verses']
+        self.assertEqual(sorted(pin), sorted(set(REFS) - {'Jhn.3.16', 'Jhn.3.17'}))  # those two have the course's own line
+        for r, line in pin.items():
+            self.assertEqual(len(line.split(' ')), len(re.findall('[\u3400-\u9fff]', PV['zh']['verses'][r])), r)
+        self.assertIn('ráo shù le dé zuì', pin['Mat.6.12'])
+        self.assertIn('fèng fù zǐ shèng líng', pin['Mat.28.19'])
+        self.assertIn('bú pà', pin['Psa.23.4'])
+        self.assertIn('bù néng', pin['Jhn.1.5'])
+        if self.P:
+            for r, v in self.P['verses']['zh'].items():
+                if r in pin:
+                    self.assertEqual(len(v['say']), len(v['text']), r)
+                    self.assertEqual(' '.join(x for x in v['say'] if x), pin[r])
+
+    def test_saved_progress_stands(self):
+        """The hand-cut lessons keep their ids and come first; the verses behind them have ids of their own."""
+        for code in ('es', 'zh'):
+            c = self.D['courses'][code]
+            self.assertEqual([r['id'] for r in c['reading']], ['%s-r%d' % (code, n) for n in range(1, 9)])
+            self.assertFalse(any('mx-' in w['id'] for w in c['words']))
+        self.assertIn('CUR.verses = own0.verses.concat(MORE.verses); CUR.reading = own0.reading.concat(MORE.reading);', APP)
+        self.assertIn("var FIRST = DATA.reading.length ? DATA.reading[0].id", APP)
+        self.assertIn('if (!tv || !fv || have[ref]) return;', APP)  # John 3:16-17 are not taught twice
+        self.assertIn("T('moreVerses') + '</h3>'", APP)  # no mark of its own: a draft course has one Draft tag, in the course picker (2026-12-10)
+
+
 class TestPairsApp(unittest.TestCase):
     def test_the_pair_is_in_the_address_and_the_saved_choices(self):
         self.assertIn("sp.get('from'), t = sp && sp.get('to')", APP)

@@ -243,5 +243,41 @@ class BuiltLanguageTests(unittest.TestCase):
         self.assertIn('lessons', {e['page'] for e in extra})
 
 
+class Retry(unittest.TestCase):
+    """A strings file that fails once is asked for once more; the page is left in English only when it fails twice."""
+
+    def setUp(self):
+        try:
+            from playwright.sync_api import sync_playwright
+            self.pw = sync_playwright().start()
+        except Exception as e:
+            self.skipTest('no Playwright: %s' % e)
+        self.addCleanup(self.pw.stop)
+        try:
+            self.browser = self.pw.chromium.launch(args=['--mute-audio'])
+        except Exception:   # this Playwright's own browser is not here: the newest one that is (as in test_kit.py)
+            import pathlib
+            shells = sorted((pathlib.Path.home() / 'Library/Caches/ms-playwright').glob('chromium_headless_shell-*/*/chrome-headless-shell'))
+            if not shells:
+                self.skipTest('no browser')
+            self.browser = self.pw.chromium.launch(executable_path=str(shells[-1]), args=['--mute-audio'])
+        self.addCleanup(self.browser.close)
+
+    def visit(self, failures):
+        page, asked = self.browser.new_page(), []
+        page.route('http://ows.test/i18n/**', lambda r: (asked.append(r.request.url), r.abort() if len(asked) <= failures else
+                   r.fulfill(content_type='application/json', body=json.dumps(site_parts.strings('es')))))
+        page.route('http://ows.test/?lang=es', lambda r: r.fulfill(content_type='text/html; charset=utf-8', body='<!doctype html><html lang="en"><head>' + build_site.LANG_EARLY +
+                   '</head><body>' + site_parts.CONTROLS + '<main><p id="w">Join us</p></main>' + build_site.LANG_JS.replace('__HOME__', './') + '</body></html>'))
+        page.goto('http://ows.test/?lang=es'); page.wait_for_timeout(1800)
+        out = page.inner_text('#w'), len(asked); page.close()
+        return out
+
+    def test_one_failure_is_tried_again(self):
+        self.assertEqual(self.visit(0), ('Únete', 1))
+        self.assertEqual(self.visit(1), ('Únete', 2))
+        self.assertEqual(self.visit(9), ('Join us', 2))   # still readable, and it does not keep asking
+
+
 if __name__ == '__main__':
     unittest.main()

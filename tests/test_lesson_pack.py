@@ -53,6 +53,15 @@ class TestChecker(unittest.TestCase):
         with open(os.path.join(ROOT, 'Makefile'), encoding='utf8') as f:
             self.assertIn('check_lessons.py', f.read())
 
+    def test_a_reference_that_cannot_exist_is_reported(self):
+        for ref, say in (('Zzz.3.16', 'three-letter code'), ('Joh.3.16', 'Did you mean "Jhn"'), ('jhn.3.16', 'Did you mean "Jhn"'),
+                         ('Jhn.0.16', 'no chapter 0'), ('Jhn.3.0', 'no verse 0'), ('Jhn.3.18-16', 'smaller number first')):
+            with self.subTest(ref):
+                def change(p):
+                    p['verses'][0]['ref'] = ref
+                    p['lessons'][0]['verses'] = [ref]
+                self.one(change, ref, say)
+
     def test_required(self):
         for k in ('id', 'title', 'description', 'language', 'licence', 'review', 'lessons'):
             self.assertTrue(self.fixes(lambda p: p.pop(k)), k)

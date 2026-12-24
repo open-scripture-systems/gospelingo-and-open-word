@@ -17,7 +17,7 @@ Shared by both:
   format.
 - `RUBRIC.md`: every dimension, how it is measured, what is automatic and what is human-rated, how to re-run.
 
-BB-Text layout: `text/engine/` (importers, scorers, review sheets; Python, stdlib only), `text/targets/` (metadata),
+BB-Text layout: `text/engine/` (importers, scorers, review sheets; Python, stdlib only but for chrF, which is sacrebleu), `text/targets/` (metadata),
 `text/results/` (scores and verse references only; `summary.md` is the table), `text/data/` (reference lists),
 `text/reviews/` (human answers, when people give them).
 
@@ -28,6 +28,7 @@ Run BB-Text:
     python3 -m bench.run --all                                # bench/text/results/
     python3 -m bench.text.engine.review kjv web bsb --set creeds   # review sheet for people to answer
     python3 -m bench.text.engine.review --import filled.csv --dry-run   # check a filled sheet, then without --dry-run to record it
+    pip install -r bench/requirements.txt                     # sacrebleu, only for the two comparisons below
     python3 -m bench.text.compare bsb web kjv --passage Jhn.3.16-21 --texts DIR [--texts DIR2]   # chrF of each text against each other, scores only
     python3 -m bench.text.wide --texts DIR [--texts DIR2]   # the same, plus readability and length per Greek word, on the ten passages of groundtruth/passages-wide.json
 
