@@ -549,7 +549,8 @@ html.owsbig.romaji .rm { font-size: 12px; }
 .rplan .gfield { display: block; font-size: var(--fs-sm); margin: 6px 0; }
 .rplan .gfield input, .rplan .gfield textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 4px 6px; }
 .rplan progress { width: 100%; }
-.rplan .rlist { padding-left: 1.6em; }
+.rplan .rlist { list-style: none; padding-left: 0; }
+.rplan h3 { font-size: 15px; margin: 12px 0 4px; }
 .rplan .rlist li { margin: 3px 0; }
 .rplan .rlist li.rdone .rgo { color: var(--mute); text-decoration: line-through; }
 .rplan .rgo { border: 0; background: transparent; color: var(--accent); cursor: pointer; font: inherit; padding: 2px 4px; }
