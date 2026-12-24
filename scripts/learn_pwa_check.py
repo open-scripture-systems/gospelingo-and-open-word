@@ -18,7 +18,7 @@ import json, os, re, sys
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from quiet_browser import launch, quiet
+from quiet_browser import launch, quiet, verse_alone
 
 BASE = sys.argv[1].rstrip('/')
 UPDATE = sys.argv[sys.argv.index('--update') + 1] if '--update' in sys.argv else None
@@ -43,6 +43,7 @@ def lesson(page, tag):
         page.wait_for_timeout(100)
         if not page.query_selector('#lr-go'):
             return n
+        if verse_alone(page): continue
         btn = page.query_selector('#lr-go')
         if page.query_selector('#lr-pool'):
             for t in page.evaluate(ORDER_JS) or []:

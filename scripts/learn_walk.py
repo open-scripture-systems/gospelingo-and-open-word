@@ -21,7 +21,7 @@ import os, sys
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from quiet_browser import launch, quiet
+from quiet_browser import launch, quiet, verse_alone
 
 BASE = sys.argv[1].rstrip('/')
 OUT = os.path.join(sys.argv[2], '')
@@ -154,6 +154,7 @@ def lesson(page, tag, shots, lang, width, maxsteps=120, urdu=False, course=''):
         if urdu:
             urdu_checks(page, tag, 'step "%s"' % q[:40])
             flag(page, tag, 'step "%s"' % q[:40], top=True)
+        if verse_alone(page): seen['kinds'].add('alone'); continue
         btn = page.query_selector('#lr-go')
         if page.evaluate("() => [...document.querySelectorAll('.lr-chrome')].some(e => e.offsetParent)"): note(tag, 'the page lede or About shows inside a lesson')
         if page.query_selector('#lr-body .lr-gap'):
@@ -435,7 +436,10 @@ def run_urdu(width):
         page.wait_for_function("() => location.hash === '#lesson/ur-r1' && !!document.getElementById('lr-go') && document.documentElement.classList.contains('lr-urdu-on')", timeout=10000)
         page.wait_for_timeout(1500)  # the Nastaliq face
         if page.evaluate("() => [...document.querySelectorAll('.lr-jaonly')].some(e => e.offsetParent)"): note(tag, 'page text about Japanese shows in the Urdu course')
-        # R1: the card on the script, then a word in both scripts and in the clearer face
+        # R1 opens with the whole verse in pieces (2026-12-24), then the card on the script
+        if 'Read the pieces' not in page.inner_text('#lr-body') or page.locator('#lr-body .lr-piece').count() != 7: note(tag, 'R1 does not open with the whole verse in its seven pieces')
+        page.click('#lr-go'); page.wait_for_timeout(300)
+        # the card on the script, then a word in both scripts and in the clearer face
         if 'Meet the script' not in page.inner_text('#lr-body'): note(tag, 'R1 does not open with the card on the script')
         if page.locator('#lr-body .lr-letters tbody tr').count() != 6: note(tag, 'the R1 script card does not list five letters and one mark')
         shot(page, 'r1-script-card', full_page=True); checks(page, tag, 'script card'); urdu_checks(page, tag, 'script card')

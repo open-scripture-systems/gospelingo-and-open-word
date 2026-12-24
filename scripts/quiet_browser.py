@@ -35,3 +35,15 @@ def quiet(target):
     """Add the silence script to a page or a context, and return it."""
     target.add_init_script(INIT)
     return target
+
+
+def verse_alone(page):
+    """The last step of a verse lesson in the learning app: show the meaning, say "I knew it", go on. True when the page was on that step."""
+    if not page.query_selector('#lr-show'):
+        return False
+    assert not page.query_selector('#lr-body .lr-en'), 'the meaning stands beside the verse before it is asked for'
+    page.click('#lr-show')
+    page.click('#lr-shown .ows-choice[data-k="yes"]')
+    page.click('#lr-go')
+    page.wait_for_timeout(100)
+    return True

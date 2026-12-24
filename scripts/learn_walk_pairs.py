@@ -7,7 +7,7 @@ Then the picker ("I speak", "I want to learn") and an old saved choice with no p
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playwright.sync_api import sync_playwright
-from quiet_browser import launch, quiet
+from quiet_browser import launch, quiet, verse_alone
 _a = sys.argv; sys.argv = [_a[0], _a[1], _a[2] + '/lw', 'none']
 import learn_walk
 sys.argv = _a
@@ -75,6 +75,8 @@ with sync_playwright() as pw:
                     check(n >= 2, '%s: %d pieces show the words of the learner\'s Bible' % (tag, n))
                     check(p.evaluate('document.documentElement.scrollWidth <= innerWidth'), '%s: no sideways scroll on the pieces' % tag)
                     p.screenshot(path=os.path.join(OUT, '%s-pieces.png' % tag), full_page=True)
+                if verse_alone(p):
+                    kinds.add('alone'); continue
                 if p.query_selector('#lr-body .lr-gap'):
                     kinds.add('gap')
                 if p.query_selector('#lr-pool'):

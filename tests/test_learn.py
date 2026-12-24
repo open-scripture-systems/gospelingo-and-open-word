@@ -517,7 +517,7 @@ class TestSiteAudit(unittest.TestCase):
         self.assertIn("lp: [' (', '（'], rp: [')', '）']", APP)
 
     def test_the_whole_verse_in_english_is_english(self):
-        self.assertEqual(APP.count("wholeEn(v)"), 7)  # the gap card and the end screen, and the function itself; four in the verse units of a pair (mixLesson)
+        self.assertEqual(APP.count("wholeEn(v)"), 8)  # the gap card and the end screen, and the function itself; four in the verse units of a pair (mixLesson)
         if os.path.exists(os.path.join(ROOT, 'frontends', 'workspace', 'data', 't', 'bsb', 'Gen', '1.json')) and DATA['verses'] and DATA['verses'][0]['id'].startswith('verse:jpnm:'):
             gen = [v for v in DATA['verses'] if v['ref'] == 'Gen.1.1'][0]
             self.assertEqual(gen['english'], 'In the beginning God created the heavens and the earth.')  # the Berean Standard Bible, not the pieces in Japanese order
@@ -625,10 +625,26 @@ class TestOpenCourses(unittest.TestCase):
         self.assertEqual(APP.count("wrongFor(it, 'gap', "), 3)
         self.assertEqual(APP.count('gapWords(v, '), 3)  # the function and its two uses
 
+    def test_the_verse_stands_alone_at_the_end(self):
+        """The last step hides the learner's own Bible until they ask for it, tells nobody they are wrong, and sets the review day."""
+        self.assertEqual(APP.count("aloudStep(v, ck), aloneStep(v, ck)"), 2)
+        self.assertIn("aloudStep(v, null), aloneStep(v, null)", APP)
+        step = APP[APP.index('  function aloneStep('):APP.index('  /* The whole verse in English.')]
+        self.assertLess(step.index("show.addEventListener('click'"), step.index('wholeEn(v)'))
+        self.assertIn('if (st.self) { mark(st.item, ok); save(); return next(); }', APP)
+
+    def test_a_lesson_opens_with_words_that_are_due(self):
+        self.assertIn('if (o.id) o.steps = dueFirst(o).concat(o.steps);', APP)
+        self.assertIn('return P.items[a].due - P.items[b].due; }).slice(0, 3)', APP)
+
+    def test_japanese_opens_with_the_whole_verse(self):
+        lesson = APP[APP.index('  function readingLesson(r)'):]
+        self.assertLess(lesson.index('piecesStep(v, v.pieces, ck)'), lesson.index('steps.push(meetStep(it))'))
+
     def test_the_choices_come_from_the_library_and_grow_with_memory(self):
-        """quiz-difficulty, unchanged: two choices for a new word, three, then four; a word not met only when nothing else is left."""
+        """quiz-difficulty, unchanged: two choices for a new word, then three, then three close ones; a word not met only when nothing else is left."""
         self.assertIn('QD.buildOptions(', APP)
-        for t in ("{ name: 'new', wrongOptions: 1,", "{ name: 'learning', wrongOptions: 2,", "{ name: 'settled', wrongOptions: 3,"):
+        for t in ("{ name: 'new', wrongOptions: 1,", "{ name: 'learning', wrongOptions: 2,", "{ name: 'settled', wrongOptions: 2, rings: near.concat(wide) }"):
             self.assertIn(t, APP)
         self.assertIn("sets.distractors[again ? 'new' : levelOf(it)]", APP)  # a missed question comes back with two choices
         self.assertIn("question(it, kind === 'type' ? 'say' : 'listen')", APP)  # and typing comes back as choosing
