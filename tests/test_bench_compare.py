@@ -1,5 +1,6 @@
-"""BB-Text compare (chrF) tests: parity with sacrebleu 2.4.3 and no verse text in the output."""
+"""BB-Text compare (chrF, from sacrebleu) tests: the numbers stay what they were, and no verse text in the output."""
 import glob
+import importlib.util
 import json
 import os
 import shutil
@@ -9,9 +10,12 @@ import unittest
 from bench.text import compare
 from bench.text.engine import similarity, textio
 
+needs_sacrebleu = unittest.skipUnless(importlib.util.find_spec('sacrebleu'), 'pip install -r bench/requirements.txt')
 
-class ChrfParity(unittest.TestCase):
-    # Numbers from sacrebleu 2.4.3 CHRF() defaults (corpus_score and sentence_score), 2026-12-05.
+
+@needs_sacrebleu
+class Chrf(unittest.TestCase):
+    # Numbers from sacrebleu 2.4.3, 2026-12-05; the same with our own copy of the formula until 2026-12-23 and with 2.6.0.
     HYPS = ['The cat sat on the mat.', 'For God so loved the world that he gave', 'A quick brown fox']
     REFS = ['The cat is on the mat.', 'For God loved the world so much that he gave', 'The quick brown dog jumps']
 
@@ -26,6 +30,7 @@ class ChrfParity(unittest.TestCase):
         self.assertEqual(similarity.chrf([]), 0.0)
 
 
+@needs_sacrebleu
 class CompareNoText(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()

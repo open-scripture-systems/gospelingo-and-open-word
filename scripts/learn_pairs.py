@@ -27,6 +27,9 @@ import csv, io, json, os, re, sys, zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LEARN = os.path.join(ROOT, 'frontends', 'learn')
 VERSES_FILE = os.path.join(LEARN, 'pair-verses.json')
+PINYIN_FILE = os.path.join(LEARN, 'pinyin-ccb.json')  # scripts/learn_pinyin.py
+# Courses of their own for English speakers that go on with the verse units after their hand-cut lessons (John 3:16-17).
+EXTEND = ('es', 'zh')
 CONC_DIR = os.path.join(ROOT, 'data', 'concordance')
 CONC_FILE = os.path.join(CONC_DIR, 'strongs.tsv')
 RAW = os.path.join(ROOT, 'data', 'raw')
@@ -264,10 +267,38 @@ def _anaf_ok(link):
     return link[2] == 1 and (link[5][:1].isupper() or link[6] >= 2)
 
 
-def word_for_word(verses, langs):
+# A form that says "not" holds two words, the word and its negation (恐れない for "I will fear", "shall not perish" for 灭亡): the
+# negation is a Greek or Hebrew word of its own, and beside a Bible that keeps the two apart the meaning is turned round.
+NEGATION = {'en': r'\b(not|no)\b', 'es': r'\b(no|ni)\b', 'ja': r'ない|なかった|ません|ず$', 'zh': r'[不没无]', 'ur': r'(^|\s)(نہیں|نہ)($|\s)'}
+# A piece of a verse that says "not" shows no words of the learner's Bible unless they say it too: "No temeré algún mal" beside
+# "I will fear evil" would turn the verse round. The page reads these (mixCourse in frontends/learn/index.html).
+PIECE_NEGATION = {'en': r'\b(not|no|nothing|never)\b', 'es': r'\b(no|ni|nada|nunca)\b', 'ja': r'ない|なかった|なく|ません|ず(?=[、。]|$)', 'zh': r'[不没无]',
+                  'ur': r'(^|\s)(نہیں|نہ)($|\s)'}
+# Words that only carry grammar: a content word linked to one of these alone is a wrong or cut link ("Give" to "de").
+GRAMMAR_FORMS = {'en': {'a', 'an', 'the', 'of', 'to', 'that', 'in', 'for', 'and'}, 'es': {'a', 'de', 'en', 'por', 'para', 'que', 'y', 'el', 'la', 'los', 'las'},
+                 'ur': {'کو', 'کا', 'کی', 'کے', 'سے', 'میں', 'پر', 'نے', 'پاس'}}
+LEFT_OUT_FILE = os.path.join(CONC_DIR, 'left-out.tsv')  # links read in the verses and left out, each with its reason
+
+
+def left_out():
+    """{(ref, strong, lang, form)}: the links of left-out.tsv, found wrong or cut short when the verses were read."""
+    if not os.path.exists(LEFT_OUT_FILE):
+        return set()
+    with open(LEFT_OUT_FILE, encoding='utf8') as f:
+        return {(r['ref'], r['strong'], r['lang'], r['form']) for r in csv.DictReader(f, delimiter='\t')}
+
+
+def form_ok(lang, form):
+    """False for a form that holds a negation, or is a grammar word alone."""
+    return not re.search(NEGATION[lang], form, flags=re.I) and form.lower() not in GRAMMAR_FORMS.get(lang, ())
+
+
+def word_for_word(verses, langs, out_list=None):
     """{ref: {lang: [[strong, form, piece, source], ...]}}: the content words of each unit verse in each Bible, in the order
     they stand, each with the piece of the verse it is in. source 't' = strongs.tsv, 'a' = bcv-commons (anaf). A word is
-    found in the verse before it is kept, so no word is made up; grammar words (STOP) are left out."""
+    found in the verse before it is kept, so no word is made up; grammar words (STOP) are left out, and so are
+    the links form_ok refuses and those of left-out.tsv (out_list replaces that list, for its test)."""
+    skip = left_out() if out_list is None else out_list
     if not os.path.exists(ANAF_FILE):
         return {}
     links = json.load(open(ANAF_FILE, encoding='utf8'))['verses']
@@ -288,7 +319,9 @@ def word_for_word(verses, langs):
                 assert i >= 0, (lang, ref, p['text'])
                 bounds.append((i, i + len(p['text'])))
                 at = i + len(p['text'])
-            piece = lambda c: next((n for n, (a, b) in enumerate(bounds) if a <= c < b), len(bounds) - 1)
+            def piece(c, form):  # the piece that holds most of the word's letters ("of His name" is in "His name.", not in "for the sake of")
+                end = c + len(form.split(' … ')[0])
+                return max(range(len(bounds)), key=lambda n: (min(end, bounds[n][1]) - max(c, bounds[n][0]), -n))
             spaced = lang not in ('ja', 'zh')
             def find(form):
                 if not spaced:
@@ -319,15 +352,24 @@ def word_for_word(verses, langs):
                 for src in (('t', 'a') if PREFER == 'own' else ('a', 't')):
                     if src == 't' and sn in mine:
                         for form in mine[sn]:
+                            if lang == 'en':  # "go and", "and said": the tables put the linking word in the cell; it is a word of its own
+                                form = re.sub(r'^and | and$', '', form)
                             i = find(form)
-                            if i is not None:
+                            if i is not None and form_ok(lang, form) and (ref, sn, lang, form) not in skip:
                                 got = (form, i, 't'); break
-                    elif src == 'a' and sn in anaf:
+                    elif src == 'a' and sn in anaf and form_ok(lang, anaf[sn][0]) and (ref, sn, lang, anaf[sn][0]) not in skip:
                         got = (anaf[sn][0], anaf[sn][1], 'a')
                     if got:
                         break
                 if got:
-                    words.append([sn, got[0], piece(got[1]), got[2], got[1]])
+                    words.append([sn, got[0], piece(got[1], got[0]), got[2], got[1]])
+            if not spaced:  # a word found inside a longer linked word (子 in 弟子) is looked for again after it
+                for w in words:
+                    for o in sorted(words, key=lambda o: o[4]):
+                        if len(o[1]) > len(w[1]) and w[1] in o[1] and o[4] <= w[4] < o[4] + len(o[1]):
+                            i = text.find(w[1], o[4] + len(o[1]))
+                            if i >= 0:
+                                w[4], w[2] = i, piece(i, w[1])
             words.sort(key=lambda w: w[4])
             out.setdefault(ref, {})[lang] = [w[:4] for w in words]
     return out
@@ -449,6 +491,8 @@ def pairs(cs, jp, base_language):
             if r in jv:
                 assert jv[r]['text'] == PV['ja']['verses'][r], r
                 verses['ja'][r] = {'text': jv[r]['text'], 'pieces': [{'text': p['text'], 'pronunciation': p['pronunciation']} for p in jv[r]['pieces']]}
+    with open(PINYIN_FILE, encoding='utf8') as f:
+        pinyin = json.load(f)['verses']
     for code in ('es', 'zh', 'ur'):
         if code not in cs or code not in PV:
             continue
@@ -480,6 +524,10 @@ def pairs(cs, jp, base_language):
                     p['alt'] = alt[at:at + len(p['text'])]
                     at += len(p['text'])
                 v['alt'] = alt
+            if code == 'zh' and r in pinyin:  # one syllable for each character, in the places of the characters (Mandarin for English speakers)
+                syl = iter(pinyin[r].split(' '))
+                v['say'] = [next(syl) if '\u3400' <= c <= '\u9fff' else '' for c in text]
+                assert next(syl, None) is None, r
             verses[code][r] = v
     import learn_pack
     why = {r: w for r, w, _ in learn_pack.READING + learn_pack.READING2 + learn_pack.READING3 + learn_pack.READING4 + learn_pack.READING5}
@@ -491,8 +539,10 @@ def pairs(cs, jp, base_language):
     return {
         'langs': [langs[k] for k in LANGS if k in langs], 'verses': verses, 'refs': refs, 'reference': reference,
         'units': [[u, t, rs] for u, t, rs in learn_pack.EN_UNITS], 'fixed': fixed, 'why': why,
+        'extend': [k for k in EXTEND if k in cs and k in langs and fixed.get('en>' + k) == k],
         'strongs': load_concordance(set(langs)),
         'wfw': word_for_word(verses, set(langs)),
+        'negation': {k: v for k, v in PIECE_NEGATION.items() if k in langs},
         'wfw_credit': {'en': 'Word links: bcv-commons part-alignments, made by anaf (CC BY 4.0), on MACULA Greek and Hebrew (Clear Bible, CC BY 4.0), with the Strong\'s concordance of this site.',
                        'ja': '単語の対応：bcv-commons の part-alignments（anaf 作成、CC BY 4.0）、MACULA ギリシャ語・ヘブライ語（Clear Bible、CC BY 4.0）と、このサイトのストロング番号対照表による。'},
     }

@@ -1,0 +1,2 @@
+# Only for python3 -m bench.text.compare and bench.text.wide (chrF); the rest of the benchmark needs nothing.
+sacrebleu>=2.4.3,<3

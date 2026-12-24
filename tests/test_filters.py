@@ -30,6 +30,15 @@ class Morph(unittest.TestCase):
         with self.assertRaises(ValueError):
             filters.parse_range('Matthew 5')
 
+    def test_a_range_from_a_whole_chapter_keeps_its_last_verse(self):
+        self.assertEqual(filters.parse_range('Mat.5-7.10'), ('Mat', (5, 1), (7, 10)))
+        self.assertEqual(filters.parse_range('Mat.5-7'), ('Mat', (5, 1), (7, 999)))
+
+    def test_a_range_that_runs_backwards_is_refused(self):
+        for spec in ('Jhn.3.16-14', 'Mat.7-5', 'Mat.7.1-5.1'):
+            with self.subTest(spec), self.assertRaises(ValueError):
+                filters.parse_range(spec)
+
 
 class Passage(unittest.TestCase):
     @classmethod
