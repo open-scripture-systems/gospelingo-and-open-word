@@ -328,27 +328,40 @@ def keep(tid, rows):
     return [r for r in good if r["word"] and all(held[(r["ref"], q)] == 1 for q in r["p"])]
 
 
+# What is left when the "not" is taken off must still be a word for the original. It is when the same Bible also uses it on its own for the same
+# word; the verbs that nearly always stand with a "not" cannot show that, so their pairs were read one by one: these still say it.
+# Not here, so left out: 住地 of 不住地, 尝 of 未尝, 用 of 不用, 穷 of 无穷, 贞 of 不贞.
+STILL = {("能", 3201), ("能", 2480), ("肯", 14), ("愿", 14), ("愿", 2309), ("知", 1492), ("知", 1847), ("可", 1832), ("益", 3276), ("益", 5623),
+         ("配", 514), ("配", 2425), ("远", 3112), ("许", 1439), ("容", 1439), ("够", 714), ("算", 3049), ("洁", 2889), ("力", 3581),
+         ("仅", 3440), ("断", 3973), ("永", 5331), ("懊悔", 3338), ("免受罚", 5352)}
+OTHER = {("找", 4672), ("找", 2147), ("追", 5381)}   # to seek is not to find, to chase is not to overtake
+READ_WRONG = {("cmn", "Deu.25.7", 14), ("ccb", "Heb.9.17", 2480)}   # the character belongs to another verb of the verse
+
+
 def positive(tid, kept, rows):
-    """Chinese: no link says the opposite of its word. jieba takes 不能 as one word, so the link of δύναται (is able) held the 不
-    of οὐ (not) too, and a tap on 不能 opened "is able" (Jhn 10:35). Only the links that hold such a character change:
-    - It stays where the word itself says no (ἀδικία 不义, מאן 不肯): most verses with the same pair have no "not" at all.
+    """Chinese: no link holds the "not" of another word. jieba takes 不能 as one word, so the link of δύναται (is able) held the 不
+    of οὐ (not) too, and a tap on 不能 opened "is able" (Jhn 10:35). Only the links with such a character (NOT_ZH) change:
+    - It stays where the word itself says no (ἀδικία 不义, Λευίτης 利未人): in the verses with no "not" at all, most links of that word
+      hold such a character too.
     - The dataset links the character to the verse's own "not": it leaves the link, which keeps the part that the dataset links
-      to this word (能 of 不能, 听 of 必不听), without a 可, 能 or 法 in front that belongs to the "not" (奸淫 of 不可奸淫).
-    - Nothing sure is left, or it is not certain whose the character is (it is between the two above, or the dataset links it to
-      no "not" though one stands close by): the link is left out.
+      to this word (能 of 不能, 听 of 必不听), without a 可, 能 or 法 in front that belongs to the "not" (奸淫 of 不可奸淫),
+      when that part is still a word for the original (STILL).
+    - Everything else is left out: a link that is missing is better than one that says the opposite.
     Returns (links, repaired, left out)."""
     t = TEXTS[tid]
     if t["words"] != "jieba":
         return kept, [], []
-    pair = lambda r: (r["lexeme"], r["src"], r["says"])
-    every, without = Counter(map(pair, rows)), Counter(pair(r) for r in rows if not r["has_no"])
+    word = lambda r: (r["lexeme"], r["src"])
+    # 没 at the end of a word is "to sink" (淹没), not "not"
+    signs = lambda r: {q for q in r["p"] if r["text"][r["off"][q][0]] in NOT_ZH and not (r["text"][r["off"][q][0]] == "没" and q == r["p"][-1] != r["p"][0])}
+    alone, with_sign = Counter(word(r) for r in kept if not r["has_no"]), Counter(word(r) for r in kept if not r["has_no"] and signs(r))
+    usual = Counter(word(r) + (r["says"],) for r in kept)
     out, repaired, dropped = [], [], []
     for r in kept:
         char = lambda q: r["text"][r["off"][q][0]:r["off"][q][1]]
-        no = {q for q in r["p"] if char(q) in NOT_ZH and q in r["says_no"]}
-        maybe = r["no_before"] and any(char(q) in "不无" for q in r["p"])   # a "not" close by, not linked to the character
-        alone = without[pair(r)] / every[pair(r)]
-        if r["is_no"] or (alone > .5 and without[pair(r)] > 1) or not (no or maybe):
+        holds = signs(r)
+        no = {q for q in holds if q in r["says_no"]}
+        if not holds or r["is_no"] or with_sign[word(r)] > alone[word(r)] / 2:
             out.append(r)
             continue
         raw, runs = set(r["raw"]) - no, []
@@ -360,7 +373,9 @@ def positive(tid, kept, rows):
         p = [q for run in runs if raw & set(run) for q in run]
         while len(p) > 1 and char(p[0]) in "可能法" and p[0] - 1 in no:
             p = p[1:]
-        if not no or alone > .1 or not p or all(char(q) in t["small"] | set("但法") for q in p):   # 但 of 不但 is "but", 法 of 无法 "way"
+        left, strong = "".join(map(char, p)), number(r["lexeme"])
+        sure = usual[(r["lexeme"], r["src"], left)] >= 2 or (left, strong) in STILL
+        if holds != no or not sure or (left, strong) in OTHER or (tid, r["ref"], strong) in READ_WRONG or set(p) & holds:
             dropped.append(r)
             continue
         repaired.append(dict(r, p=p, was=r["p"]))
@@ -396,7 +411,7 @@ def refresh(tid):
     print(f"{tid}: {same} of {chapters} chapters hold the same text; not linked: {' '.join(differ) or 'none'}")
     print(f"{tid}: {len(kept)} links kept of {len(rows)} content words linked, in {len(by)} verses")
     if repaired or dropped:
-        print(f"{tid}: \"not\" taken off {len(repaired)} links, {len(dropped)} left out because nothing sure was left")
+        print(f"{tid}: \"not\" taken off {len(repaired)} links, {len(dropped)} left out because it was not certain")
 
 
 def check():
