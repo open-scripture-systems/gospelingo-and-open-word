@@ -764,6 +764,45 @@ class Page(unittest.TestCase):
         self.assertLess(page.evaluate("document.querySelector('.top').getBoundingClientRect().height"), 160)
         self.assertEqual(self.errors, [])
 
+    def test_the_browsers_back_button_returns_to_the_passage(self):
+        """Each chapter opened is one step of the browser's own history: Back (or a swipe on a phone) returns to it."""
+        page = self.open(layout=None)
+        at = "([b, c, v]) => { const s = WS.state; return s.book === b && s.ch === c && s.v === v; }"
+        page.evaluate("WS.go('Jhn', 3, 1)")
+        page.evaluate("WS.selectVerse(16)")                                     # a verse picked is no step of its own, but it is remembered
+        page.evaluate("WS.go('Rom', 5, 8)")
+        page.click("#nextCh")
+        page.wait_for_function(at, arg=["Rom", 6, 1])
+        page.go_back()
+        page.wait_for_function(at, arg=["Rom", 5, 8])
+        page.go_back()
+        page.wait_for_function(at, arg=["Jhn", 3, 16])
+        page.wait_for_selector('.vs.cur[data-verse="16"]')
+        self.assertIn("ヨハネ", page.title())                                      # the browser's list of pages names the passage
+        page.go_forward()
+        page.wait_for_function(at, arg=["Rom", 5, 8])
+        page.go_back()
+        page.wait_for_function(at, arg=["Jhn", 3, 16])
+        page.evaluate("WS.go('Mrk', 1, 1)")                                     # a new passage after going back starts a new way on
+        page.go_back()
+        page.wait_for_function(at, arg=["Jhn", 3, 16])
+        self.assertEqual(self.errors, [])
+
+    def test_back_from_a_linked_passage_and_the_way_out(self):
+        page = self.open(layout=None)
+        first = page.evaluate("history.length")
+        page.goto(self.url + "?ref=Jhn.3.16&lang=en")
+        page.wait_for_selector('.vs.cur[data-verse="16"]')
+        self.assertEqual(page.evaluate("history.length"), first + 1)            # opening the page adds no step of its own
+        page.evaluate("WS.go('Rom', 8, 28)")
+        self.assertNotIn("ref=", page.url)
+        page.go_back()
+        page.wait_for_function("WS.state.book === 'Jhn' && WS.state.ch === 3 && WS.state.v === 16")
+        self.assertIn("ref=Jhn.3.16", page.url)
+        page.go_back()                                                          # one more leaves the page, as everywhere on the web
+        page.wait_for_function("!location.search")
+        self.assertEqual(self.errors, [])
+
     def test_version_picker_swaps_the_text_of_a_tile(self):
         """One picker a text tile, grouped by language, instead of one tab a translation."""
         page = self.open(wait=".vs", layout=None)
