@@ -392,11 +392,21 @@
     "shiren"
    ],
    "do": [
+    "pieces",
     "script",
     "meet",
     "meaning",
     "say",
     "listen"
+   ],
+   "pieces": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
    ],
    "script": {
     "points": [
@@ -498,11 +508,21 @@
     "ta"
    ],
    "do": [
+    "pieces",
     "script",
     "meet",
     "meaning",
     "say",
     "listen"
+   ],
+   "pieces": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
    ],
    "script": {
     "points": [
@@ -601,10 +621,20 @@
     "jiao"
    ],
    "do": [
+    "pieces",
     "script",
     "meet",
     "gapwords",
     "listen"
+   ],
+   "pieces": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
    ],
    "script": {
     "points": [
