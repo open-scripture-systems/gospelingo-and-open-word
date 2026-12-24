@@ -421,10 +421,7 @@ def run_urdu(width):
         page.wait_for_function("() => location.hash === '#lesson/ur-r1' && !!document.getElementById('lr-go') && document.documentElement.classList.contains('lr-urdu-on')", timeout=10000)
         page.wait_for_timeout(1500)  # the Nastaliq face
         if page.evaluate("() => [...document.querySelectorAll('.lr-jaonly')].some(e => e.offsetParent)"): note(tag, 'page text about Japanese shows in the Urdu course')
-        # R1 opens with the whole verse, seven pieces with their meanings; then the card on the script, then a word in both scripts and in the clearer face
-        if page.locator('#lr-body .lr-piece').count() != 7: note(tag, 'R1 does not open with the seven pieces of the verse')
-        shot(page, 'r1-whole-verse', full_page=True); checks(page, tag, 'whole verse first'); urdu_checks(page, tag, 'whole verse first')
-        page.click('#lr-go'); page.wait_for_timeout(300)
+        # R1: the card on the script, then a word in both scripts and in the clearer face
         if 'Meet the script' not in page.inner_text('#lr-body'): note(tag, 'R1 does not open with the card on the script')
         if page.locator('#lr-body .lr-letters tbody tr').count() != 6: note(tag, 'the R1 script card does not list five letters and one mark')
         shot(page, 'r1-script-card', full_page=True); checks(page, tag, 'script card'); urdu_checks(page, tag, 'script card')
