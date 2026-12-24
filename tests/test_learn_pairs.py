@@ -151,6 +151,16 @@ class TestPairsData(unittest.TestCase):
                 if v.get('alt'):
                     self.assertEqual(''.join(p['alt'] for p in v['pieces']), v['alt'], (code, r))
 
+    def test_one_name_is_one_piece(self):
+        """Matthew 28:19: the Father, the Son and the Holy Spirit stand under one "name", so the Chinese piece holds all three."""
+        for (code, r), pieces in learn_pairs.HAND_CUTS.items():
+            self.assertEqual(''.join(pieces), PV[code]['verses'][r], (code, r))
+        self.assertIn('奉父、子、圣灵的名', learn_pairs.HAND_CUTS['zh', 'Mat.28.19'])
+        if self.P:
+            v = self.P['verses']['zh']['Mat.28.19']
+            self.assertEqual([p['text'] for p in v['pieces']], learn_pairs.HAND_CUTS['zh', 'Mat.28.19'])
+            self.assertEqual(v['pieces'][2]['alt'], '奉父、子、聖靈的名')
+
     def test_the_fixed_courses_are_unchanged(self):
         for c in self.D['courses'].values():
             self.assertFalse(any(r['id'].startswith('read-mx-') for r in c['reading']))

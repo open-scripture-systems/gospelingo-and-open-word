@@ -418,6 +418,9 @@ def coverage():
 # ---------- the pieces of a verse where no card cuts it: after each mark that ends a phrase, five words at most ----------
 ENDS = ',.;:!?»”’)' + '\u060c\u06d4\u061b\u061f'
 ZH_ENDS = '，。；：！？、”’」'
+# Verses cut by hand, where the rule parts what is one phrase in the source. Matthew 28:19: one "name" (τὸ ὄνομα) holds the Father, the Son and
+# the Holy Spirit; the rule stopped at the mark 、 and put the Father in one piece and the Son and the Spirit in another.
+HAND_CUTS = {('zh', 'Mat.28.19'): ['所以，', '你们要去使万民做我的门徒，', '奉父、子、圣灵的名', '给他们施洗，']}
 
 
 def cut(text, lang):
@@ -515,7 +518,8 @@ def pairs(cs, jp, base_language):
             text = T['verses'].get(r)
             if not text:
                 continue
-            ps, join = cut(text, code)
+            ps, join = (HAND_CUTS[code, r], '') if (code, r) in HAND_CUTS else cut(text, code)
+            assert join.join(ps) == text, (code, r)  # a cut never changes the verse
             v = {'text': text, 'pieces': [{'text': p} for p in ps]}
             alt = (T.get('traditional') or {}).get('verses', {}).get(r)
             if alt and len(alt) == len(text):  # the traditional edition, character for character, cut at the same places
