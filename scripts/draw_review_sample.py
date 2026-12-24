@@ -40,17 +40,38 @@ def bsb_verses():
     return out
 
 
-def main():
-    if rs.SHEET200.exists():
-        sys.exit(f"{rs.SHEET200} exists (kept as it is; delete it to draw a new one)")
+def sheet_row(ref, link, no, sample, part, tagnt, align, bsb):
+    """One row of a review sheet, as {column: value}, with every answer column empty."""
+    rows = {r["i"]: r for r in tagnt.get(ref, [])}
+    words = [rows[i] for i in link["g"] if i in rows]
+    ja = align[link.get("in", ref)]["ja"]   # a link into a neighbouring verse has its spans in that verse
+    marked, pos = "", 0
+    for a, b in sorted(link["spans"]):
+        marked += ja[pos:a] + "【" + ja[a:b] + "】"
+        pos = b
+    marked += ja[pos:]
+    return dict(dict.fromkeys(COLUMNS, ""), **{
+        "no": no, "ref": ref, "sample": sample, "part": part, "kind": rs.kind(words),
+        "greek_words": " ".join(x["w"] for x in words), "lemma": " ".join(x["l"] for x in words),
+        "strongs": " ".join(link["s"]), "english_gloss": " / ".join(x["g"] for x in words),
+        "japanese_linked": " … ".join(link["ja"]), "kougo_verse_with_link_marked": marked,
+        "greek_verse": " ".join(r["w"].replace("¶", "") for r in tagnt.get(ref, [])), "bsb_verse": bsb.get(ref, "")})
+
+
+def sources():
+    """-> (alignment, queue, TAGNT words, BSB verses): what a review sheet is drawn from."""
     align_path = bw.find("kougo-align/kougo-nt-alignment.jsonl", "OWS_DATA", bw.HOME_DATA)
     data = bw.find("raw/tagnt-mat-jhn.txt", "OWS_DATA", bw.HOME_DATA).parent.parent
-    align = bw.load_alignment(align_path)
     flags = json.loads((align_path.parent / "flags.json").read_text(encoding="utf-8"))
     queue = {(x[0], x[1]) for rows in flags.values() if isinstance(rows, list) for x in rows
              if isinstance(x, list) and len(x) >= 2}
-    tagnt = bw.read_tagnt_full(data)
-    bsb = bsb_verses()
+    return bw.load_alignment(align_path), queue, bw.read_tagnt_full(data), bsb_verses()
+
+
+def main():
+    if rs.SHEET200.exists():
+        sys.exit(f"{rs.SHEET200} exists (kept as it is; delete it to draw a new one)")
+    align, queue, tagnt, bsb = sources()
     pool = rs.population(align, queue, bw.ARTICLE, bw.PARTICLE_ONLY)
     kept = {(r["ref"], r["strongs"], r["japanese_linked"]): int(r["no"]) for r in rs.read(rs.SHEET50) if r["sample"] == "random"}
     pick = rs.draw(pool, kept)
@@ -58,25 +79,13 @@ def main():
     kinds = Counter()
     rs.REVIEW.mkdir(parents=True, exist_ok=True)
     with open(rs.SHEET200, "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(COLUMNS)
+        w = csv.DictWriter(f, COLUMNS)
+        w.writeheader()
         for at, (ref, link, no) in enumerate(pick):
-            rows = {r["i"]: r for r in tagnt.get(ref, [])}
-            words = [rows[i] for i in link["g"] if i in rows]
-            ja = align[link.get("in", ref)]["ja"]   # a link into a neighbouring verse has its spans in that verse
-            marked, pos = "", 0
-            for a, b in sorted(link["spans"]):
-                marked += ja[pos:a] + "【" + ja[a:b] + "】"
-                pos = b
-            marked += ja[pos:]
-            k = rs.kind(words)
-            kinds[k] += 1
-            w.writerow([no, ref, "random-200" if no >= rs.FIRST_NEW else "random-200 (kept from the 50 sheet)",
-                        rs.part_of(at), k,
-                        " ".join(x["w"] for x in words), " ".join(x["l"] for x in words), " ".join(link["s"]),
-                        " / ".join(x["g"] for x in words), " … ".join(link["ja"]), marked,
-                        " ".join(r["w"].replace("¶", "") for r in tagnt.get(ref, [])), bsb.get(ref, ""),
-                        "", "", "", "", ""])
+            row = sheet_row(ref, link, no, "random-200" if no >= rs.FIRST_NEW else "random-200 (kept from the 50 sheet)",
+                            rs.part_of(at), tagnt, align, bsb)
+            kinds[row["kind"]] += 1
+            w.writerow(row)
     old = sum(1 for _, _, n in pick if n < rs.FIRST_NEW)
     print(f"{rs.SHEET200}: {len(pick)} links from {len(pool)} a reader is shown; {old} kept from the 50 sheet;"
           f" kinds {dict(kinds)}")
