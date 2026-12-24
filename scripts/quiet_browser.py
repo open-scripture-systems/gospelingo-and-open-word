@@ -38,6 +38,13 @@ def quiet(target):
     return target
 
 
+def card_seen(page):
+    """The learning app takes no press in the first 0.45 s of a card (a double tap would pass over it): wait as a reader would.
+    A question needs no wait, its button is off until it is answered."""
+    if not page.query_selector('#lr-body .ows-choice, #lr-pool, #lr-body input, #lr-show'):
+        page.wait_for_timeout(500)
+
+
 def verse_alone(page):
     """The last step of a verse lesson in the learning app: show the meaning, say "I knew it", go on. True when the page was on that step."""
     if not page.query_selector('#lr-show'):

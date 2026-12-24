@@ -21,7 +21,7 @@ import os, sys
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from quiet_browser import launch, quiet, verse_alone
+from quiet_browser import card_seen, launch, quiet, verse_alone
 
 BASE = sys.argv[1].rstrip('/')
 OUT = os.path.join(sys.argv[2], '')
@@ -217,7 +217,7 @@ def lesson(page, tag, shots, lang, width, maxsteps=120, urdu=False, course=''):
         # an info step
         seen['kinds'].add('info')
         if page.query_selector('.lr-foot .ows-state'): note(tag, 'a state badge on info step: ' + q)
-        btn.click()
+        card_seen(page); btn.click()
     else:
         note(tag, 'lesson did not end in %d steps' % maxsteps)
     return seen
@@ -290,7 +290,7 @@ def run(lang, width):
         page.goto(BASE + '/learn/' + q + '#speaking'); page.wait_for_selector('.ows-steps'); checks(page, tag, 'speaking track')
         page.locator('.ows-step').first.click(); page.wait_for_timeout(300)
         # change the script in the lesson bar: kanji with furigana, then hiragana, then back
-        page.click('#lr-go'); page.wait_for_timeout(150)
+        card_seen(page); page.click('#lr-go'); page.wait_for_timeout(150)
         page.select_option('#lr-script', 'kanji'); page.wait_for_timeout(150)
         mode = page.evaluate("() => JSON.parse(localStorage.getItem('ows-learn')).setup.script")
         if mode != 'kanji': note(tag, 'script choice not saved')
@@ -361,7 +361,7 @@ def run(lang, width):
             checks(page, tag, 'home, larger text'); page.screenshot(path=OUT + 'home-larger-text-%s-%s.png' % (lang, width), full_page=True)
             page.goto(BASE + '/learn/' + q + '&text=large#lesson/read-Rom.6.23'); page.wait_for_selector('#lr-go')
             for k in range(13):
-                page.click('#lr-go'); page.wait_for_timeout(120)
+                card_seen(page); page.click('#lr-go'); page.wait_for_timeout(120)
                 if page.query_selector('#lr-pool') or page.query_selector('#lr-body .ows-choice'):
                     checks(page, tag, 'lesson, larger text, step %d' % k)
                     if page.query_selector('#lr-body .ows-choice') and page.is_disabled('#lr-go'):  # not answered yet
@@ -398,7 +398,7 @@ def run(lang, width):
             for k in range(4): dp.click('#lr-next'); dp.wait_for_timeout(150)
             for k in range(12):  # the cards before the first question
                 if dp.is_disabled('#lr-go'): break
-                dp.click('#lr-go'); dp.wait_for_timeout(150)
+                card_seen(dp); dp.click('#lr-go'); dp.wait_for_timeout(150)
             dp.locator('#lr-body .ows-choice').first.click(); dp.click('#lr-go'); dp.wait_for_timeout(400)
             dp.screenshot(path=OUT + 'dark-reading-step-en-375.png')
             dp.goto(BASE + '/learn/?lang=en#home'); dp.wait_for_selector('.ows-tracks'); dp.wait_for_timeout(600)
@@ -445,12 +445,12 @@ def run_urdu(width):
         if page.evaluate("() => [...document.querySelectorAll('.lr-jaonly')].some(e => e.offsetParent)"): note(tag, 'page text about Japanese shows in the Urdu course')
         # R1 opens with the whole verse in pieces (2026-12-24), then the card on the script
         if 'Read the pieces' not in page.inner_text('#lr-body') or page.locator('#lr-body .lr-piece').count() != 7: note(tag, 'R1 does not open with the whole verse in its seven pieces')
-        page.click('#lr-go'); page.wait_for_timeout(300)
+        card_seen(page); page.click('#lr-go'); page.wait_for_timeout(300)
         # the card on the script, then a word in both scripts and in the clearer face
         if 'Meet the script' not in page.inner_text('#lr-body'): note(tag, 'R1 does not open with the card on the script')
         if page.locator('#lr-body .lr-letters tbody tr').count() != 6: note(tag, 'the R1 script card does not list five letters and one mark')
         shot(page, 'r1-script-card', full_page=True); checks(page, tag, 'script card'); urdu_checks(page, tag, 'script card')
-        page.click('#lr-go'); page.wait_for_timeout(300)
+        card_seen(page); page.click('#lr-go'); page.wait_for_timeout(300)
         if not page.query_selector('#lr-body .lr-big.lr-latin') or not page.query_selector('#lr-body .lr-ur.lr-ursmall'): note(tag, 'Roman first: the Roman line is not the large one')
         shot(page, 'r1-word-roman'); checks(page, tag, 'word card, Roman')
         page.select_option('#lr-script', 'urdu'); page.wait_for_timeout(600)
@@ -528,7 +528,7 @@ def run_urdu(width):
         page.goto(BASE + '/learn/?lang=en#lesson/ur-r3'); page.wait_for_selector('#lr-go')
         for k in range(12):  # the pieces, the script card and the word cards come first
             if page.is_disabled('#lr-go'): break
-            page.click('#lr-go'); page.wait_for_timeout(100)
+            card_seen(page); page.click('#lr-go'); page.wait_for_timeout(100)
         if page.locator('#lr-body .lr-gap').count() != 2: note(tag, 'R3: no blank for a small word')
         shot(page, 'r3-small-word', full_page=True); checks(page, tag, 'R3 gap'); urdu_checks(page, tag, 'R3 gap')
         # R8: read aloud in Urdu script, record and play back, the end of the unit
@@ -549,14 +549,14 @@ def run_urdu(width):
         if not page.evaluate('() => navigator.webdriver && /record|__spoken/.test(String(window.speechSynthesis.speak))'): note(tag, 'speech is not stubbed in this browser')
         page.select_option('#lr-script', 'roman'); page.wait_for_timeout(200)
         shot(page, 'read-aloud-roman', full_page=True); checks(page, tag, 'read aloud, Roman')
-        page.click('#lr-go'); page.wait_for_timeout(300)
+        card_seen(page); page.click('#lr-go'); page.wait_for_timeout(300)
         if not verse_alone(page): note(tag, 'R8 does not ask for the meaning of the verse before it ends')
         page.wait_for_timeout(300)
         end = page.inner_text('#lr-app')
         if 'Pray' not in end or 'www.biblica.com' not in end or 'Changes made here' not in end: note(tag, 'the end of the unit lacks the prayer line, the full credit or the changes')
         shot(page, 'unit-end', full_page=True); checks(page, tag, 'unit end'); urdu_checks(page, tag, 'unit end')
         if width == 375:  # larger text on a phone: a word card in Urdu script and build the verse
-            page.goto(BASE + '/learn/?lang=en&text=large#lesson/ur-r2'); page.wait_for_selector('#lr-go'); page.select_option('#lr-script', 'urdu'); page.click('#lr-go'); page.wait_for_timeout(500)
+            page.goto(BASE + '/learn/?lang=en&text=large#lesson/ur-r2'); page.wait_for_selector('#lr-go'); page.select_option('#lr-script', 'urdu'); card_seen(page); page.click('#lr-go'); page.wait_for_timeout(500)
             shot(page, 'larger-text-word'); checks(page, tag, 'word card, larger text')
             page.goto(BASE + '/learn/?lang=en&text=large#lesson/ur-r6'); page.wait_for_selector('#lr-pool'); page.wait_for_timeout(400)
             shot(page, 'larger-text-build', full_page=True); checks(page, tag, 'build the verse, larger text')

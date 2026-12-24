@@ -563,6 +563,7 @@ def pairs(cs, jp, base_language):
                 verses['ja'][r] = {'text': jv[r]['text'], 'pieces': [{'text': p['text'], 'pronunciation': p['pronunciation']} for p in jv[r]['pieces']]}
     with open(PINYIN_FILE, encoding='utf8') as f:
         pinyin = json.load(f)['verses']
+    pinyin.update({v['ref']: ' '.join(p['pronunciation'] for p in v['pieces']) for v in cs.get('zh', {}).get('verses', [])})  # John 3:16-17: the hand-cut unit has its own
     for code in ('es', 'zh', 'ur'):
         if code not in cs or code not in PV:
             continue
@@ -578,7 +579,11 @@ def pairs(cs, jp, base_language):
             if 'open.bible' not in full:
                 b['changes'] = {k: v + (' ' + orig if k == 'en' else ' 原著作物は www.biblica.com と open.bible で無料で公開されています。') for k, v in b['changes'].items()}
         scripts = [s for s in c['scripts'] if s['id'] != 'roman']
-        langs[code] = entry(c['language'], b, scripts, '' if code == 'zh' else ' ')
+        if code == 'zh':  # every pair shows the pinyin line, so the changes name it too
+            b['changes'] = {'en': b['changes']['en'].replace('the verse is cut into pieces.', 'the verse is cut into pieces, and a line of pinyin is shown beside the text.'),
+                            'ja': b['changes']['ja'].replace('節を区切りに分けています。', '節を区切りに分け、ピンインの行を本文のそばに表示しています。')}
+            assert 'pinyin' in b['changes']['en'] and 'ピンイン' in b['changes']['ja']
+        langs[code] = entry(c['language'], b, scripts, '' if code == 'zh' else ' ', c['roman'] if code == 'zh' else None)
         verses[code] = {}
         T = PV[code]
         for r in refs:
@@ -595,7 +600,7 @@ def pairs(cs, jp, base_language):
                     p['alt'] = alt[at:at + len(p['text'])]
                     at += len(p['text'])
                 v['alt'] = alt
-            if code == 'zh' and r in pinyin:  # one syllable for each character, in the places of the characters (Mandarin for English speakers)
+            if code == 'zh' and r in pinyin:  # one syllable for each character, in the places of the characters
                 syl = iter(pinyin[r].split(' '))
                 v['say'] = [next(syl) if '\u3400' <= c <= '\u9fff' else '' for c in text]
                 assert next(syl, None) is None, r

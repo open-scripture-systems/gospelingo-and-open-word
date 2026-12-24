@@ -7,7 +7,7 @@ Then the picker ("I speak", "I want to learn") and an old saved choice with no p
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playwright.sync_api import sync_playwright
-from quiet_browser import launch, quiet, verse_alone
+from quiet_browser import card_seen, launch, quiet, verse_alone
 _a = sys.argv; sys.argv = [_a[0], _a[1], _a[2] + '/lw', 'none']
 import learn_walk
 sys.argv = _a
@@ -103,7 +103,7 @@ with sync_playwright() as pw:
                 btn = p.query_selector('#lr-go')
                 if btn.is_disabled():
                     break
-                btn.click(); p.wait_for_timeout(100)
+                card_seen(p); btn.click(); p.wait_for_timeout(100)
                 if p.query_selector('#lr-result .ows-result'):
                     p.click('#lr-go')
             done = p.evaluate("id => JSON.parse(localStorage.getItem('ows-learn')).done[id] === true", first)

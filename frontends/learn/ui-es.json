@@ -226,6 +226,8 @@
   "index:q1x": ["I want to learn", "Quiero aprender", "the app"],
   "index:mixMore": ["More units are coming for this pair.", "Vienen más unidades para esta combinación.", "the app"],
   "index:mixRead": ["Read the verse", "Lee el versículo", "the app"],
+  "index:ownWord": ["In this verse your Bible says:", "En este versículo, tu Biblia dice:", "the app"],
+  "index:closing": ["One of these two Bibles has closing words here that the other does not have.", "Una de estas dos Biblias tiene aquí unas palabras finales que la otra no tiene.", "the app"],
   "index:mixReadD": ["The verse in the language you are learning, with your own Bible under it. Listen, then read it.", "El versículo en el idioma que estás aprendiendo, con tu propia Biblia debajo. Escucha y luego léelo.", "the app"],
   "index:mixPiecesD": ["The verse in pieces. Tap a piece to hear it.", "El versículo en partes. Toca una parte para escucharla.", "the app"],
   "index:helpVerse": ["Your own Bible:", "Tu propia Biblia:", "the app"],

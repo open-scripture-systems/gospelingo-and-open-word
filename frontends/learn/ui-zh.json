@@ -226,6 +226,8 @@
   "index:q1x": ["I want to learn", "我想学", "the app"],
   "index:mixMore": ["More units are coming for this pair.", "这个语言组合还会有更多单元。", "the app"],
   "index:mixRead": ["Read the verse", "读这节经文", "the app"],
+  "index:ownWord": ["In this verse your Bible says:", "在这节经文里，你的圣经写的是：", "the app"],
+  "index:closing": ["One of these two Bibles has closing words here that the other does not have.", "这两本圣经中，一本在这里有结尾的话，另一本没有。", "the app"],
   "index:mixReadD": ["The verse in the language you are learning, with your own Bible under it. Listen, then read it.", "用你正在学的语言显示的经文，下面是你自己的圣经。先听，再读。", "the app"],
   "index:mixPiecesD": ["The verse in pieces. Tap a piece to hear it.", "切分成小段的经文。点一个小段就能听。", "the app"],
   "index:helpVerse": ["Your own Bible:", "你自己的圣经：", "the app"],

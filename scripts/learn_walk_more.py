@@ -6,7 +6,7 @@ of those verses are taken to the end, at 390 and 1440 wide; Chinese in each of i
 import json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playwright.sync_api import sync_playwright
-from quiet_browser import launch, quiet, verse_alone
+from quiet_browser import card_seen, launch, quiet, verse_alone
 BASE = sys.argv[1].rstrip('/'); OUT = sys.argv[2]; os.makedirs(OUT, exist_ok=True); ok = True
 ORDER_JS = '''() => {
   const D = JSON.parse(document.getElementById('lr-data').textContent), key = a => a.slice().sort().join('|');
@@ -77,7 +77,7 @@ with sync_playwright() as pw:
                     btn = p.query_selector('#lr-go')
                     if btn.is_disabled():
                         break
-                    btn.click(); p.wait_for_timeout(80)
+                    card_seen(p); btn.click(); p.wait_for_timeout(80)
                     if p.query_selector('#lr-result .ows-result'):
                         p.click('#lr-go')
                 check({'pieces', 'build', 'choice'} | ({'gap'} if ref != 'Gen.1.1' else set()) <= kinds and not blank, '%s %s: every kind of step (%s)' % (tag, ref, sorted(kinds)))

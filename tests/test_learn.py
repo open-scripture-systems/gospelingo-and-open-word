@@ -395,6 +395,30 @@ ARABIC = re.compile('[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]')
 needs_urdu = unittest.skipUnless(URDU_BUILT, 'no built Urdu text (frontends/workspace/data is not in git): run scripts/build_workspace.py')
 
 
+class TestReaderFindings(unittest.TestCase):
+    """What an independent reader found in all 20 pairs, 2026-12-24."""
+    def test_a_double_tap_does_not_pass_over_a_card(self):
+        self.assertIn('performance.now() - shown > 450) next()', APP)
+
+    def test_the_note_in_brackets_does_not_mark_the_right_choice(self):
+        self.assertIn('plainMeaning(x.en)', APP)
+
+    def test_no_meaning_holds_the_word_it_asks_for(self):
+        for f in ('chinese-unit1.json', 'spanish-unit1.json', 'urdu-unit1.json'):
+            with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'frontends', 'learn', f), encoding='utf8') as fh:
+                d = json.load(fh)
+            for w in d['words']:
+                m = w['meaning'] if isinstance(w['meaning'], str) else w['meaning']['en']
+                self.assertIsNone(re.search('[\u0600-\u06ff\u3400-\u9fff]', m), (f, m))
+
+    def test_a_learner_of_chinese_has_the_pinyin_in_every_pair(self):
+        self.assertIn('var say = tv.say,', APP)
+        for v in learn_pack.build()['pairs']['verses']['zh'].values():  # John 3:16 too
+            self.assertTrue(any(v.get('say') or []), v['text'])
+        self.assertIn("own: there ? null", APP)  # the card shows the learner's own Bible's word where the meaning is another word
+        self.assertIn('endsAmen(v.text) !== endsAmen(v.line.text)', APP)
+
+
 class TestUrduOff(unittest.TestCase):
     """Without the switch nothing of Urdu is in the app, and the Japanese data is what it is with Urdu beside it."""
 
@@ -857,7 +881,7 @@ class TestUrdu(unittest.TestCase):
         self.assertIn("creditLine() + meterNone()", APP)             # on the list of lessons
         self.assertIn("(ur ? creditLine(UD) + C.sayButtons(VC[it.lang], it.text)", CHECK)  # on every Urdu item of the verifier page
         fn = APP[APP.index('  function creditLine() {'):APP.index('  function creditFull() {')]
-        for needle in ("B(DATA.bible.credit)", "licenceLink()", "T('changedShort')", 'href="#credit"'):
+        for needle in ("B(DATA.bible.credit)", "credited(", "T('changedShort')", 'href="#credit"'):
             self.assertIn(needle, fn)
         src = read('SOURCES.md')
         row = next(line for line in src.split('\n') if 'Open Urdu Contemporary Version' in line)

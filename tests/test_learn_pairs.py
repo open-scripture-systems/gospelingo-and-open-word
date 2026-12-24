@@ -270,7 +270,7 @@ class TestPairsApp(unittest.TestCase):
         m = re.search(r"if \(MX\) return '<p class=\"lr-credit[^\n]*\n[^\n]*", APP)
         self.assertTrue(m)
         self.assertIn('CUR.help.credit', m.group(0))
-        self.assertIn('licenceLink(CUR.help)', m.group(0))
+        self.assertIn('credited(B(CUR.help.credit), CUR.help', m.group(0))
         self.assertIn('one(CUR.help, false)', APP)  # the help Bible's full credit on the credit screen
 
     def test_no_draft_label_and_one_line_for_more(self):
