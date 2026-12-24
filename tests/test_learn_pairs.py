@@ -61,15 +61,6 @@ class TestWordCards(unittest.TestCase):
         self.assertIn('cards.slice().sort(function (a, b) { return a.k - b.k || a.n - b.n; }).slice(6)', APP)
 
 
-class TestSpeakingTurned(unittest.TestCase):
-    """English for Spanish speakers speaks with the Spanish pack turned round: nothing new is written (2026-12-24)."""
-    def test_every_line_of_the_pack_has_both_sides(self):
-        self.assertIn("speaking: base ? [] : turnedPack(f, t)", APP)
-        for lesson in learn_pack.build()['courses']['es']['speaking']:
-            for p in lesson['phrases']:
-                self.assertTrue(p['text'].strip() and re.sub(r'\s*\([^)]*\)', '', p['meaning']).strip(), p['id'])
-
-
 class TestPairVerses(unittest.TestCase):
     def test_every_unit_verse_in_every_bible(self):
         self.assertEqual(sorted(PV), ['es', 'ja', 'ur', 'zh'])
@@ -193,6 +184,13 @@ class TestPairsData(unittest.TestCase):
                 self.assertIn('does not necessarily endorse', b['changes']['en'])
                 self.assertIn('Biblica', b['credit']['en'])
 
+    def test_no_piece_is_a_mark_alone_and_no_verse_is_one_piece(self):
+        for code, V in (self.P or {'verses': {}})['verses'].items():
+            for r, v in V.items():
+                self.assertGreater(len(v['pieces']), 1, (code, r))
+                for p in v['pieces']:
+                    self.assertTrue(re.search(r'\w', p['text']), (code, r, p['text']))
+
     def test_pieces_are_the_verse(self):
         if not self.P:
             self.skipTest('a build without the Bible texts')
@@ -206,7 +204,7 @@ class TestPairsData(unittest.TestCase):
     def test_one_name_is_one_piece(self):
         """Matthew 28:19: the Father, the Son and the Holy Spirit stand under one "name", so the Chinese piece holds all three."""
         for (code, r), pieces in learn_pairs.HAND_CUTS.items():
-            self.assertEqual(''.join(pieces), PV[code]['verses'][r], (code, r))
+            self.assertEqual(('' if code == 'zh' else ' ').join(pieces), PV[code]['verses'][r], (code, r))
         self.assertIn('奉父、子、圣灵的名', learn_pairs.HAND_CUTS['zh', 'Mat.28.19'])
         if self.P:
             v = self.P['verses']['zh']['Mat.28.19']

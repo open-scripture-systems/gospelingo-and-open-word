@@ -208,18 +208,6 @@ window.owsLearn.ready('./', function () {
      as one item on the review ladder (its meaning: the learner's own Bible), and the words of the verse where both languages
      have them in the Strong's concordance (data/concordance/), each meaning the learner's own Bible's word for that number.
      The ids carry the pair, so nothing is mixed with a course of its own. */
-  /* The Speaking lessons of a pair: the lesson pack of the course that goes the other way, turned round. The pack teaches
-     Spanish to English speakers, so its English lines are what a Spanish speaker learns to say. No phrase is written for this.
-     A note in brackets is about the other language, and so is the lesson's own note: both are left out. */
-  function turnedPack(f, t) {
-    var back = COURSES[f];
-    if (!back || !back.speaking || (back['for'] ? back['for'].code : 'en') !== t || COURSES[t] && COURSES[t]['for'] && COURSES[t]['for'].code === f) return [];
-    return back.speaking.map(function (S) {
-      return { id: 'mx-' + f + '-' + t + '-' + S.id, title: S.title, goal: S.goal, note: null, verses: [], state: 'open', phrases: S.phrases.map(function (p) {
-        return { id: 'mx-' + t + ':' + p.id, text: p.meaning.replace(/\s*\([^)]*\)/g, ''), alt: null, reading: '', pronunciation: '', meaning: p.text, parts: null, ruby: null, state: 'open' };
-      }) };
-    });
-  }
   /* base: a course of its own that goes on with the verse units (PAIRS.extend: Spanish and Chinese for English speakers, whose
      hand-cut lessons are John 3:16-17). The verses it has are left out, and a word it teaches is not taught again. */
   function mixCourse(f, t, base) {
@@ -287,7 +275,7 @@ window.owsLearn.ready('./', function () {
     return { kind: 'cards', mix: true, help: F.bible, language: L.language, 'for': { code: f, name: F.language.name }, check_language: { code: t, name: L.language.name }, state: 'open',
              join: L.join, bible: L.bible, bibles: [{ id: key, name: { en: L.bible.version, ja: L.bible.version }, year: '', ready: true, note: L.bible.credit }], bible_note: L.bible.credit,
              roman: L.roman, scripts: L.scripts, unit_titles: titles, draft_note: null, safety: false, unit: PAIRS.units[0][1], verses: verses, words: [], reading: reading,
-             speaking: base ? [] : turnedPack(f, t), conversations: [], items: [] };
+             speaking: [], conversations: [], items: [] };
   }
   function courseOf(setup) { return setup ? (setup.lang === 'mx' ? mixCourse(setup.from, setup.to) : COURSES[setup.lang]) || null : null; }
   try { var s0 = JSON.parse(localStorage.getItem('ows-learn') || 'null'); CUR = courseOf(s0 && s0.setup); } catch (e) {}
@@ -723,9 +711,19 @@ window.owsLearn.ready('./', function () {
     var links = (MX || MORE) && PAIRS.wfw_credit ? '<p class="lr-small">' + esc(B(PAIRS.wfw_credit)) + ' <a href="../sources/">' + T('sources') + '</a></p>' : '';  /* the word links of a pair */
     return '<div class="lr-credit" data-credit>' + one(DATA.bible, true) + (MX ? one(CUR.help, false) : MORE ? one(MORE.help, false) : '') + links + '</div>';
   }
+  /* A note in English that quotes the language it is about: each quoted run is marked with its language, so a screen reader
+     says it right and the browser picks the right letters (WCAG 3.1.2; W3C, language of parts). Told by the writing, and for a
+     course in our own letters by its accents. */
+  function noteHtml(t) {
+    var here = (document.documentElement.lang || 'en').slice(0, 2), RUN = /[\u3040-\u30ff\u3400-\u9fff\u3005\u30fc]+|[\u0600-\u06ff][\u0600-\u06ff\s]*[\u0600-\u06ff]|[A-Za-z\u00c0-\u024f]*[\u00c0-\u024f][A-Za-z\u00c0-\u024f]*/g;
+    return esc(t).replace(RUN, function (w) {
+      var l = /[\u0600-\u06ff]/.test(w) ? 'ur' : /[\u3040-\u30ff]/.test(w) ? 'ja' : /[\u3400-\u9fff]/.test(w) ? (CODE === 'zh' ? 'zh' : 'ja') : CODE === 'zh' ? 'zh-Latn' : CODE === 'es' ? 'es' : '';
+      return !l || l.slice(0, 2) === here || here === 'zh' && l === 'ja' && !/[\u3040-\u30ff]/.test(w) || here === 'ja' && l === 'zh' || here === 'fr' && l === 'es' ? w : '<span lang="' + l + '">' + w + '</span>';
+    });
+  }
   function hearNote(v) {
-    if (v.note) return '<div class="lr-hear"><p><b>' + T('note') + '</b></p><p lang="' + C.said(v.note) + '">' + esc(B(v.note)) + '</p></div>';  /* a card course: a note on the language */
-    return v.hear ? '<div class="lr-hear"><p><b>' + T('hearTitle') + '</b></p><p' + (JA ? ' lang="ja"' : '') + '>' + esc(B(v.hear)) + '</p></div>' : '';
+    if (v.note) return '<div class="lr-hear"><p><b>' + T('note') + '</b></p><p lang="' + C.said(v.note) + '">' + noteHtml(B(v.note)) + '</p></div>';  /* a card course: a note on the language */
+    return v.hear ? '<div class="lr-hear"><p><b>' + T('hearTitle') + '</b></p><p' + (JA ? ' lang="ja"' : '') + '>' + noteHtml(B(v.hear)) + '</p></div>' : '';
   }
   function addRecorder(el) { var r = C.recorder(); if (r) el.appendChild(r); }
 
@@ -1011,7 +1009,7 @@ window.owsLearn.ready('./', function () {
     onScript = null;
     var ro = CUR.roman || { name: { en: '', ja: '' }, note: { en: '', ja: '' }, rules: [] };
     app.innerHTML = backHome() + '<h2>' + T('creditTitle') + '</h2>' + urFlag() + creditFull() + draftBox('draft') +
-      (CUR.roman ? '<h3>' + (CODE === 'ur' ? T('romanTitle') : esc(B(ro.name))) + '</h3><p>' + esc(B(ro.note)) + '</p><ul class="lr-points">' + ro.rules.map(function (x) { return '<li>' + esc(B(x)) + '</li>'; }).join('') + '</ul>' : '') +
+      (CUR.roman ? '<h3>' + (CODE === 'ur' ? T('romanTitle') : esc(B(ro.name))) + '</h3><p>' + noteHtml(B(ro.note)) + '</p><ul class="lr-points">' + ro.rules.map(function (x) { return '<li>' + noteHtml(B(x)) + '</li>'; }).join('') + '</ul>' : '') +
       '<p><a class="lr-link" href="../sources/">' + T('sources') + '</a></p>';
     focusTop();
   }
@@ -1448,7 +1446,7 @@ window.owsLearn.ready('./', function () {
   function scriptCard(sc) {
     var cell = function (h, mark) { return '<td><span class="' + UC + ' lr-letter' + (mark ? ' lr-mark' : '') + '"' + UA + '>' + h + '</span></td>'; };
     return '<h2 class="lr-q">' + T('meetScript') + '</h2>' + (script() === 'roman' ? '<p class="lr-muted">' + T('scriptOpt') + '</p>' : '') +
-      '<div class="lr-card"><ul class="lr-points">' + sc.points.map(function (p) { return '<li>' + esc(B(p)) + '</li>'; }).join('') + '</ul>' +
+      '<div class="lr-card"><ul class="lr-points">' + sc.points.map(function (p) { return '<li>' + noteHtml(B(p)) + '</li>'; }).join('') + '</ul>' +
       '<table class="lr-letters"><thead><tr><th scope="col">' + T('letter') + '</th><th scope="col">' + T('lname') + '</th><th scope="col">' + T('sound') + '</th></tr></thead><tbody>' +
       sc.letters.map(function (c) { return '<tr>' + cell(esc(script() === 'hant' && c.alt ? c.alt : c.letter)) + '<td>' + esc(c.name) + '</td><td>' + esc(B(c.sound)) + '</td></tr>'; }).join('') +
       sc.marks.map(function (c) { return '<tr>' + cell((RTL ? '\u0640' : '') + esc(c.mark), true) + '<td>' + esc(c.name) + '</td><td>' + esc(B(c.sound)) + '<span class="lr-small">' + T('asIn') + ' ' + urInline(c.example) + '</span></td></tr>'; }).join('') +
@@ -1522,7 +1520,7 @@ window.owsLearn.ready('./', function () {
     var steps = [], n = DATA.speaking.indexOf(L) + 1;
     steps.push(info({ check: { id: 'phrase:' + L.phrases[0].id, state: L.state }, html: function () {
       return '<h2 class="lr-q">' + T('lesson') + ' ' + n + ': ' + esc(B(L.title)) + '</h2><p><b>' + T('goal') + '.</b> ' + esc(B(L.goal)) + '</p>' +
-        (L.note ? '<div class="lr-hear"><p><b>' + T('note') + '</b></p><p' + (JA ? ' lang="ja"' : '') + '>' + esc(B(L.note)) + '</p></div>' : '') +
+        '<div class="lr-hear"><p><b>' + T('note') + '</b></p><p' + (JA ? ' lang="ja"' : '') + '>' + noteHtml(B(L.note)) + '</p></div>' +
         (L.verses.length ? '<p>' + T('verseIn') + ' ' + L.verses.map(function (ref) { return '<a class="lr-link" href="#lesson/read-' + ref + '">' + esc(B(VERSES[ref].reference)) + '</a>'; }).join(', ') + '</p>' : '');
     } }));
     L.phrases.forEach(function (p) {

@@ -450,9 +450,47 @@ ZH_ENDS = '，。；：！？、”’」'
 # Verses cut by hand, where the rule parts what is one phrase in the source. Matthew 28:19: one "name" (τὸ ὄνομα) holds the Father, the Son and
 # the Holy Spirit; the rule stopped at the mark 、 and put the Father in one piece and the Son and the Spirit in another.
 HAND_CUTS = {('zh', 'Mat.28.19'): ['所以，', '你们要去使万民做我的门徒，', '奉父、子、圣灵的名', '给他们施洗，']}
+# A cut every five words broke phrases ("para que todo el que / cree en Él", "Jesús" away from "Cristo", a quotation mark alone):
+# these verses are cut where a phrase ends (2026-12-24). Only the places are ours; the words are the edition's, tested to the letter.
+for _r, _t in {
+    'Gen.1.1': '太初，/上帝/创造了天地。', 'Rom.6.23': '因为罪的代价/就是死亡，/而上帝借着/我们的主基督耶稣/赐下的礼物/则是永生。',
+    'Mat.6.11': '求你今天/赐给我们/日用的饮食。', 'Mat.6.12': '饶恕我们的罪，/就像我们饶恕了/得罪我们的人。', 'Jhn.1.2': '祂太初/就与上帝同在。',
+    'Mat.28.18': '耶稣上前/对门徒说：/“天上地下/所有的权柄/都交给我了。', 'Mat.28.20': '教导他们/遵守我吩咐你们的一切。/记住，/我必常与你们同在，/一直到世界的末了。”',
+}.items():
+    HAND_CUTS['zh', _r] = _t.split('/')
+for _r, _t in {
+    'Gen.1.1': 'En un principio/ʼElohim creó/los cielos/y la tierra.',
+    'Rom.6.23': 'Porque la consecuencia del pecado/es muerte,/pero el regalo de Dios/es vida eterna/en Cristo Jesús nuestro Señor.',
+    'Jhn.3.16': 'Dios amó tanto al mundo/que dio/a su Hijo Unigénito,/para que todo el que cree en Él/no perezca,/sino tenga vida eterna.',
+    'Jhn.3.17': 'Porque Dios no envió/a su Hijo al mundo/para juzgar al mundo,/sino para que el mundo/sea salvo/por medio de Él.',
+    'Mat.6.9': 'Por tanto/hablen con Dios así:/Padre nuestro celestial,/santificado sea/tu Nombre.',
+    'Mat.6.11': 'El pan nuestro/de cada día,/dánoslo hoy.', 'Mat.6.12': 'Perdónanos/nuestras deudas,/como también nosotros/ya perdonamos/a nuestros deudores.',
+    'Jhn.1.1': 'En un principio/era el Verbo,/y el Verbo/estaba ante Dios,/y el Verbo/era Dios.', 'Jhn.1.2': 'Él estaba/en el principio/con Dios.',
+    'Jhn.1.3': 'Todas las cosas/fueron hechas/por el Verbo,/y sin Él/nada de lo hecho/fue hecho.', 'Jhn.1.4': 'En Él había Vida,/y la Vida/era la Luz/de los hombres.',
+    'Jhn.1.5': 'La Luz/resplandece/en la oscuridad,/y la oscuridad/no la apagó.',
+    'Psa.23.3': 'Restaura mi alma./Me guía/por sendas de justicia/por amor a su Nombre.',
+    'Mat.28.18': 'Entonces Jesús les habló:/Toda potestad/me fue dada/en el cielo/y sobre la tierra.',
+    'Mat.28.19': 'Vayan, pues,/discipulen/a todas las gentes/y bautícenlas/en el Nombre del Padre,/del Hijo/y del Espíritu Santo.',
+    'Mat.28.20': 'Enséñenles/a guardar todas las cosas/que les he mandado./Y ciertamente/Yo estoy con ustedes/todos los días/hasta el fin de la era.',
+}.items():
+    HAND_CUTS['es', _r] = _t.split('/')
+WORD_CUTS = {'ur': {  # how many words each piece holds: the Urdu itself is not typed a second time here
+    'Gen.1.1': '2 2 4 2', 'Rom.6.23': '4 2 4 5 3', 'Jhn.3.16': '5 4 6 7 3 4', 'Jhn.3.17': '5 6 7 3 7 2', 'Mat.6.9': '1 4 3 4 5 3 3',
+    'Mat.6.10': '4 4 5 6', 'Mat.6.11': '4 4', 'Mat.6.12': '5 3 3 4 3 2', 'Mat.6.13': '4 3 5 2 3 5 1', 'Jhn.1.1': '4 6 5', 'Jhn.1.2': '4 4',
+    'Jhn.1.3': '2 5 3 6 4 4', 'Jhn.1.4': '4 3 5', 'Jhn.1.5': '5 3 5', 'Psa.23.2': '2 5 2 2 5 3', 'Psa.23.3': '4 3 5 4 4',
+    'Psa.23.4': '2 6 2 6 4 5 7 4', 'Mat.28.18': '3 4 3 4 2 4', 'Mat.28.19': '4 4 2 2 8 3', 'Mat.28.20': '2 4 5 5 3 2 3 4 4'}}
 
 
-def cut(text, lang):
+def cut(text, lang, ref=''):
+    sep = '' if lang == 'zh' else ' '
+    if (lang, ref) in HAND_CUTS:
+        return HAND_CUTS[lang, ref], sep
+    if ref in WORD_CUTS.get(lang, {}):
+        w, sizes, out = text.split(' '), [int(n) for n in WORD_CUTS[lang][ref].split()], []
+        assert sum(sizes) == len(w), (lang, ref, len(w))
+        for n in sizes:
+            out.append(' '.join(w[:n])); w = w[n:]
+        return out, sep
     if lang == 'zh':
         out, cur = [], ''
         for c in text:
@@ -547,7 +585,7 @@ def pairs(cs, jp, base_language):
             text = T['verses'].get(r)
             if not text:
                 continue
-            ps, join = (HAND_CUTS[code, r], '') if (code, r) in HAND_CUTS else cut(text, code)
+            ps, join = cut(text, code, r)
             assert join.join(ps) == text, (code, r)  # a cut never changes the verse
             v = {'text': text, 'pieces': [{'text': p} for p in ps]}
             alt = (T.get('traditional') or {}).get('verses', {}).get(r)
