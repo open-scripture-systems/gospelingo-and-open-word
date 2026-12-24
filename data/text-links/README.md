@@ -1,8 +1,8 @@
-# Word links of the Chinese and Spanish Bibles
+# Word links of the Chinese, Spanish, French and Urdu Bibles
 
-A reader of the Study Workspace taps a word of a Chinese or Spanish Bible and sees the Greek or Hebrew word behind it. **These are
+A reader of the Study Workspace taps a word of one of these Bibles and sees the Greek or Hebrew word behind it. **These are
 machine links. No person has checked them.** The readings below were made by an AI model, not by a person who reads Greek, Hebrew,
-Chinese and Spanish.
+Chinese and Spanish. French and Urdu have a section of their own below; **no sample of them has been read yet**.
 
 | File | `ccb.tsv` | `pdt.tsv` | `cmn.tsv` | `spa.tsv` |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@ Chinese and Spanish.
 
 The links are [bcv-commons part-alignments](https://huggingface.co/datasets/bcv-commons/part-alignments) (CC BY 4.0, made by
 [anaf](https://github.com/bcv-commons/anaf); source analysis MACULA Greek and Hebrew, Clear Bible, CC BY 4.0) at revision
-`ecf8b10a`. The four link files hold numbers only, no Bible text, and are shared under CC BY 4.0 too. No code of anaf is used (its code is MIT since 2026-12-16, GPL-3.0 before).
+`ecf8b10a`. The link files hold numbers only, no Bible text, and are shared under CC BY 4.0 too. No code of anaf is used (its code is MIT since 2026-12-16, GPL-3.0 before).
 
 ## How they are read
 
@@ -76,6 +76,41 @@ links that have no word in common with the hand-made link:
 Some of these differences are slips on the hand-made side, so they are a ceiling and not the error rate. The filter was explored
 with these numbers in view, so they are not a held-out result; the reading above is.
 
+## French and Urdu (since 2026-12-24)
+
+| File | `fra.tsv` | `urd.tsv` |
+|---|---|---|
+| Text | Louis Segond 1910 (eBible.org fraLSG), public domain | Open Urdu Contemporary Version, Biblica (eBible.org urdoucv), CC BY-SA 4.0 |
+| Same edition in the dataset | `fra_lsg` | `urd_oucv` |
+| Chapters with the same text, linked | 1,156 of 1,189 | 1,164 of 1,189 |
+| Links | 193,659 in 29,626 verses | 143,795 in 29,786 verses |
+| Kept, of the dataset's links of content words | 70% | 51% |
+
+Steps 1, 2, 3 and 5 above hold here too. What is different:
+
+- **One capital letter.** Seven French chapters differ from the dataset's text only in the case of one first letter (John 3:19, Et and et). They are
+  linked: with that letter changed, the fingerprint of the whole chapter is the dataset's. The fingerprint has five hex digits, so the chance
+  that one of all these tries fits by accident is about 3%.
+- **Verse numbers.** Louis Segond counts the title of a Psalm as a verse. The dataset's verse tables (made from STEPBible's TVTMS) say which Hebrew
+  verse belongs to which French one; the file then holds both numbers (`Psa.51.3>1`), and the page opens Hebrew verse 1 while the
+  reader stays on 51:3. 1,317 verses have another number. A verse with no certain partner has no links: a Psalm's title, a verse that holds two
+  Hebrew verses, a verse whose partner is in another chapter.
+- **Small words** come from published lists (`small-fra.txt`, CC0; `small-urd.txt`, MIT). The dataset has no pair counts for these two texts, so they are
+  counted here, as for Chinese.
+- **Vowel marks.** The dataset writes Urdu without them. A link takes the marks of its letters with it.
+
+**What the Chinese links taught** (`tidy()` and `misleads()`; every case is a test, written before the code):
+
+| Fault | Example | Now |
+|---|---|---|
+| The original says no itself, the translation with a separate "not": the other half alone is the opposite | ἀπιστέω, ne le *crurent* point (Mrk 16:11) | no link |
+| "sans" or "non" belongs to the word | נֶצַח, sans *cesse*, for ever (Psa 103:9) | no link |
+| The "not" of the original is inside the word | אבה "be willing", انکار "refusal" (Lev 26:21) | no link |
+| Half of a word | *Puissant* of Tout-Puissant; فائدہ (use) of بے فائدہ (in vain) | the whole word, or no link when another word of the original holds the other half |
+
+To set these rules, every pair of link and original word was listed that stands beside a "not", has a negative word in it, or never stands without the
+same neighbour. They were read as pairs, by an AI model, not each in its verse.
+
 ## The Chinese compound rule, for reuse
 
 Code: `whole_words()` in `scripts/text_links.py` (MIT, like the rest of this repository's code). Input: a verse, the character positions
@@ -95,10 +130,12 @@ rule, ...` hold only links the rule changed; the second form shows what step 3 d
 
 ## What is weak
 
-- More than half of the links of the Contemporary Bible, and a third or more of the others, are left out, so many words open nothing.
+- More than half of the links of the Contemporary Bible, and between 30% and 50% of the others, are left out, so many words open nothing.
 - Some Chinese words are marked with a neighbour (丰年 for "years", 有大 for "great"), and a few names are cut (拦 of 以拦 in Jer 49:38).
 - Where a word stands twice in a verse, a link can sit on the other one (接待 in Mrk 9:37).
 - Articles, prepositions, pronouns and particles have no links at all.
+- French: where the French verse number differs, the page still sets French verse 12 beside Hebrew verse 12, and the cross references of verse 12 are those of
+  the English number. This is older than the links; only a tap on a linked word goes to the right verse.
 - Next step: a reader of each language goes through a sample on the review page, as for the Japanese links.
 
 `sample.tsv` quotes single words of the four texts; those of the Open Chinese Contemporary Bible are under CC BY-SA 4.0 (© Biblica, Inc.).

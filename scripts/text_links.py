@@ -1,8 +1,8 @@
 """Word links from a Bible of the Study Workspace to its Greek and Hebrew words, for every text but the Kougo-yaku.
 
 One reader and one file format for every language: a text is one row in TEXTS below, not a copy of this code. Today the
-Open Chinese Contemporary Bible (ccb), the Chinese Union Version (cmn), the Palabra de Dios para ti (pdt) and the
-Reina-Valera 1909 (spa). The links are bcv-commons part-alignments
+Open Chinese Contemporary Bible (ccb), the Chinese Union Version (cmn), Louis Segond 1910 (fra), the Palabra de Dios para ti
+(pdt), the Reina-Valera 1909 (spa) and the Open Urdu Contemporary Version (urd). The links are bcv-commons part-alignments
 (https://huggingface.co/datasets/bcv-commons/part-alignments, CC BY 4.0, made by anaf on MACULA), read at a pinned
 revision. A program made them and no person has checked them. Only the published data is used: no code of anaf is
 copied; the file format and the "stem" fold rule are written from the dataset card.
