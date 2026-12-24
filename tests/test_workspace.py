@@ -789,12 +789,54 @@ class Page(unittest.TestCase):
         self.assertEqual(page.input_value(mine), "kjv")
         self.assertEqual(self.errors, [])
 
+    def test_copy_verses_with_the_reference(self):
+        """A run of verses, exactly as the text has them, with the reference, the Bible's name and the credit its licence asks for."""
+        page = self.open(layout=None)
+        page.evaluate("WS.go('Jhn', 3, 16)")
+        rail_open(page, "copyverses")
+        page.wait_for_selector("#cvOut")
+        self.assertEqual((page.input_value("#cvFrom"), page.input_value("#cvTo")), ("16", "16"))   # the verse in view
+        page.select_option("#cvText", "kougo")
+        page.wait_for_function("document.querySelector('#cvOut').value.includes('口語訳')")
+        out = page.input_value("#cvOut")
+        verse = "".join(base for base, _ in load("t/kougo/Jhn/3.json")["v"]["16"])
+        self.assertEqual(out, "16 %s\nヨハネによる福音書 3:16、口語訳（1954）" % verse)          # no furigana, no other change
+        page.select_option("#cvText", "bsb")
+        page.select_option("#cvTo", "18")
+        page.uncheck("#cvNums")
+        page.wait_for_function("document.querySelector('#cvOut').value.includes('3:16-18')")
+        bsb = load("t/bsb/Jhn/3.json")["v"]
+        self.assertTrue(page.input_value("#cvOut").startswith(" ".join(bsb[str(v)].strip() for v in (16, 17, 18)) + "\n"))
+        page.select_option("#cvText", "ccb")                                                      # CC BY-SA: credit and licence go with it
+        page.wait_for_function("document.querySelector('#cvOut').value.includes('Biblica')")
+        self.assertIn("creativecommons.org/licenses/by-sa/4.0", page.input_value("#cvOut"))
+        page.evaluate("Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { window.__copied = t; return Promise.resolve(); } } })")
+        page.focus("#cvGo")
+        page.keyboard.press("Enter")
+        page.wait_for_function("document.querySelector('#cvSay').textContent !== ''")
+        self.assertEqual(page.evaluate("window.__copied"), page.input_value("#cvOut"))
+        page.evaluate("WS.selectVerse(20)")                                                       # a verse picked in a text becomes the range
+        page.wait_for_function("document.querySelector('#cvFrom').value === '20' && document.querySelector('#cvTo').value === '20'")
+        self.assertEqual(self.errors, [])
+
+    def test_copy_verses_says_what_a_text_joins_or_lacks(self):
+        page = self.open(layout=None)
+        page.evaluate("WS.go('2Co', 1, 13)")
+        rail_open(page, "copyverses")
+        page.wait_for_selector("#cvText")
+        page.select_option("#cvText", "ccb")                                                      # this text joins verses 13 and 14
+        page.wait_for_function("document.querySelector('#cvOut').value.includes('1:13-14')")
+        page.evaluate("WS.go('Gen', 1, 1)")
+        page.select_option("#cvText", "grc")                                                      # the Greek New Testament has no Genesis
+        page.wait_for_function("!document.querySelector('#cvOut')")
+        self.assertEqual(self.errors, [])
+
     def test_rail_has_four_menus_and_a_chapter_picker(self):
         page = self.open()
         self.assertEqual(page.eval_on_selector_all("#rail details[data-menu]", "ns => ns.map(n => n.dataset.menu + ':' + n.open)"),
                          ["study:true", "texts:false", "original:false", "more:false"])
         shown = page.eval_on_selector_all("#rail [data-open]", "ns => ns.filter(n => n.checkVisibility()).map(n => n.dataset.open)")
-        self.assertEqual(shown, ["word", "lexicon", "xrefs", "parallel", "search", "notes", "guide", "vcard"])
+        self.assertEqual(shown, ["word", "lexicon", "xrefs", "parallel", "search", "notes", "copyverses", "guide", "vcard"])
         every = page.eval_on_selector_all("#rail [data-open]", "ns => ns.map(n => n.dataset.open)")
         for panel in ("kougo", "bsb", "sblgnt", "greek", "hebrew", "grammar", "readplan", "sources", "commentary", "gsearch", "struct"):
             self.assertIn(panel, every)                                    # nothing a reader could open is gone

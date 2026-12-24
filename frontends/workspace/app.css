@@ -553,6 +553,11 @@ html.owsbig.romaji .rm { font-size: 12px; }
 .rplan .rlist li { margin: 3px 0; }
 .rplan .rlist li.rdone .rgo { color: var(--mute); text-decoration: line-through; }
 .rplan .rgo { border: 0; background: transparent; color: var(--accent); cursor: pointer; font: inherit; padding: 2px 4px; }
+/* copy verses */
+.copyv .cv-range { display: flex; flex-wrap: wrap; gap: 0 var(--sp-3); }
+.copyv .cv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); margin-bottom: var(--sp-2); }
+.copyv .cv-nums { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--ctl); }
+.copyv textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; line-height: 1.6; padding: var(--sp-2); margin-bottom: var(--sp-2); border: 1px solid var(--field-line); border-radius: var(--r-sm); background: var(--bg); color: inherit; }
 /* reading aid and the three word-study mistakes */
 .ws .wsay { margin: 2px 0 4px; }
 .ws .wfall { border: 1px solid var(--line); border-left: 4px solid var(--draft-line); border-radius: var(--r-sm); padding: 4px 10px; margin: 10px 0; font-size: var(--fs-sm); }
