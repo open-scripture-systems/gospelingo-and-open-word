@@ -112,6 +112,7 @@ FIXED = re.compile(r'<(\w+)\b[^>]*\bdata-ui="([^"]+)"[^>]*>(.*?)</\1>', re.S)  #
 MARKS = re.compile(r'\{\w+\}|%s|__[A-Z_]+__|</?\w+[^>]*>')  # what a translation must keep as it is: {N}, %s, __NAME__, a tag
 DICT = re.compile(r"""\{\s*'en':\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")\s*,\s*'ja':\s*['"]""")  # {'en': '...', 'ja': '...'} in a script
 DATA_SCRIPTS = ('learn_pack.py', 'learn_pairs.py')
+TURNED = os.path.join(ROOT, 'lessons', 'gospel-spanish', 'pack.json')
 BOOK_NAMES = ('Genesis', 'Psalm', 'Matthew', 'John', 'Romans')  # a reference is shown by the name of its book (common.js, line)
 
 
@@ -144,6 +145,10 @@ def data_lines(folder=LEARN):
         lang = pack['language']
         out += [lang['name']['en'], lang['listener']['en']] + ([lang['pronunciation']['en']] if isinstance(lang.get('pronunciation'), dict) else [])
         out += [s[k]['en'] for s in pack.get('scripts', []) if s['id'] != 'roman' for k in ('name', 'note')]  # a pair of languages offers these (learn_pairs.py)
+    with open(os.path.join(folder, 'index.html'), encoding='utf8') as f:  # a unit title the page itself gives a pair of languages
+        out += re.findall(r"titles\[\d+\] = \{ en: '([^']+)', ja: '", f.read())
+    for x in _load(TURNED)['lessons']:  # the speaking pack that is turned round for Spanish speakers: its title and goal are shown in their language
+        out += [x['title']['en'], x['goal']['en']]
     out += list(BOOK_NAMES)
     out += ['Screen text, ' + p for p in dict.fromkeys(part for _, _, part in english(folder))]
     return list(dict.fromkeys(x for x in out if x.strip()))
