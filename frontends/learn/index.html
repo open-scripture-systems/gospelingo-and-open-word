@@ -208,6 +208,18 @@ window.owsLearn.ready('./', function () {
      as one item on the review ladder (its meaning: the learner's own Bible), and the words of the verse where both languages
      have them in the Strong's concordance (data/concordance/), each meaning the learner's own Bible's word for that number.
      The ids carry the pair, so nothing is mixed with a course of its own. */
+  /* The Speaking lessons of a pair: the lesson pack of the course that goes the other way, turned round. The pack teaches
+     Spanish to English speakers, so its English lines are what a Spanish speaker learns to say. No phrase is written for this.
+     A note in brackets is about the other language, and so is the lesson's own note: both are left out. */
+  function turnedPack(f, t) {
+    var back = COURSES[f];
+    if (!back || !back.speaking || (back['for'] ? back['for'].code : 'en') !== t || COURSES[t] && COURSES[t]['for'] && COURSES[t]['for'].code === f) return [];
+    return back.speaking.map(function (S) {
+      return { id: 'mx-' + f + '-' + t + '-' + S.id, title: S.title, goal: S.goal, note: null, verses: [], state: 'open', phrases: S.phrases.map(function (p) {
+        return { id: 'mx-' + t + ':' + p.id, text: p.meaning.replace(/\s*\([^)]*\)/g, ''), alt: null, reading: '', pronunciation: '', meaning: p.text, parts: null, ruby: null, state: 'open' };
+      }) };
+    });
+  }
   /* base: a course of its own that goes on with the verse units (PAIRS.extend: Spanish and Chinese for English speakers, whose
      hand-cut lessons are John 3:16-17). The verses it has are left out, and a word it teaches is not taught again. */
   function mixCourse(f, t, base) {
@@ -275,7 +287,7 @@ window.owsLearn.ready('./', function () {
     return { kind: 'cards', mix: true, help: F.bible, language: L.language, 'for': { code: f, name: F.language.name }, check_language: { code: t, name: L.language.name }, state: 'open',
              join: L.join, bible: L.bible, bibles: [{ id: key, name: { en: L.bible.version, ja: L.bible.version }, year: '', ready: true, note: L.bible.credit }], bible_note: L.bible.credit,
              roman: L.roman, scripts: L.scripts, unit_titles: titles, draft_note: null, safety: false, unit: PAIRS.units[0][1], verses: verses, words: [], reading: reading,
-             speaking: [], conversations: [], items: [] };
+             speaking: base ? [] : turnedPack(f, t), conversations: [], items: [] };
   }
   function courseOf(setup) { return setup ? (setup.lang === 'mx' ? mixCourse(setup.from, setup.to) : COURSES[setup.lang]) || null : null; }
   try { var s0 = JSON.parse(localStorage.getItem('ows-learn') || 'null'); CUR = courseOf(s0 && s0.setup); } catch (e) {}
@@ -497,7 +509,7 @@ window.owsLearn.ready('./', function () {
     if (!v.mix) ITEMS['alone:' + v.id] = { id: 'alone:' + v.id, x: v.whole, en: '', group: 'alone', alone: v, check: { id: v.id, state: v.state } };  /* the whole verse, for the last step of its lesson and for review */
     if (v.mix) v.words.forEach(function (w) {  /* a pair's whole verse: asked against the other verses, and built from its pieces; no verifier item */
       var it = ITEMS[w.id]; it.check = null;
-      if (w.verse) { it.word = false; it.parts = w.parts; it.group = 'verse'; }
+      if (w.verse) { it.word = false; it.whole = v; it.parts = w.parts; it.group = 'verse'; }
     });
   });
   DATA.speaking.forEach(function (L) {
@@ -1234,7 +1246,7 @@ window.owsLearn.ready('./', function () {
      learner goes on and not only when they open Review (Kim and Webb 2022: spaced practice). The days are ts-fsrs's. */
   function dueFirst(o) {
     var own = {}; o.steps.forEach(function (st) { if (st.item) own[st.item] = 1; });
-    return dueIds().filter(function (id) { return !own[id] && !ITEMS[id].alone; }).sort(function (a, b) { return P.items[a].due - P.items[b].due; }).slice(0, 3)
+    return dueIds().filter(function (id) { return !own[id] && !ITEMS[id].alone && !ITEMS[id].whole; }).sort(function (a, b) { return P.items[a].due - P.items[b].due; }).slice(0, 3)
       .map(function (id) { var st = askAgain(id); st.key = 'due/' + st.key; st.due = true; return st; });
   }
   function run(o) {  /* o: id, title, back, steps, end(el, stats) */
@@ -1510,7 +1522,7 @@ window.owsLearn.ready('./', function () {
     var steps = [], n = DATA.speaking.indexOf(L) + 1;
     steps.push(info({ check: { id: 'phrase:' + L.phrases[0].id, state: L.state }, html: function () {
       return '<h2 class="lr-q">' + T('lesson') + ' ' + n + ': ' + esc(B(L.title)) + '</h2><p><b>' + T('goal') + '.</b> ' + esc(B(L.goal)) + '</p>' +
-        '<div class="lr-hear"><p><b>' + T('note') + '</b></p><p' + (JA ? ' lang="ja"' : '') + '>' + esc(B(L.note)) + '</p></div>' +
+        (L.note ? '<div class="lr-hear"><p><b>' + T('note') + '</b></p><p' + (JA ? ' lang="ja"' : '') + '>' + esc(B(L.note)) + '</p></div>' : '') +
         (L.verses.length ? '<p>' + T('verseIn') + ' ' + L.verses.map(function (ref) { return '<a class="lr-link" href="#lesson/read-' + ref + '">' + esc(B(VERSES[ref].reference)) + '</a>'; }).join(', ') + '</p>' : '');
     } }));
     L.phrases.forEach(function (p) {
@@ -1539,10 +1551,10 @@ window.owsLearn.ready('./', function () {
     if (d >= 3 && has('listen')) return 'listen';
     return 'meaning';
   }
-  function askAgain(id) { var it = ITEMS[id]; return it.alone ? aloneStep(it.alone, it.check) : question(it, reviewKind(it)); }
+  function askAgain(id) { var it = ITEMS[id], v = it.alone || it.whole; return v ? aloneStep(v, it.check) : question(it, reviewKind(it)); }
   function reviewRun(ids, title, back) {
     run({ id: null, title: title, back: back, steps: ids.map(askAgain), end: function (el, st) {
-      el.innerHTML = '<h2>' + title + '</h2><p>' + st.first + ' / ' + st.asked + ' ' + T('firstTime') + '</p>' + endButtons(back);
+      el.innerHTML = '<h2>' + title + '</h2>' + (st.asked ? '<p>' + st.first + ' / ' + st.asked + ' ' + T('firstTime') + '</p>' : '') + endButtons(back);
     } });
   }
   function reviewLesson() {

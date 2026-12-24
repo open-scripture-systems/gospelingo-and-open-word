@@ -61,6 +61,15 @@ class TestWordCards(unittest.TestCase):
         self.assertIn('cards.slice().sort(function (a, b) { return a.k - b.k || a.n - b.n; }).slice(6)', APP)
 
 
+class TestSpeakingTurned(unittest.TestCase):
+    """English for Spanish speakers speaks with the Spanish pack turned round: nothing new is written (2026-12-24)."""
+    def test_every_line_of_the_pack_has_both_sides(self):
+        self.assertIn("speaking: base ? [] : turnedPack(f, t)", APP)
+        for lesson in learn_pack.build()['courses']['es']['speaking']:
+            for p in lesson['phrases']:
+                self.assertTrue(p['text'].strip() and re.sub(r'\s*\([^)]*\)', '', p['meaning']).strip(), p['id'])
+
+
 class TestPairVerses(unittest.TestCase):
     def test_every_unit_verse_in_every_bible(self):
         self.assertEqual(sorted(PV), ['es', 'ja', 'ur', 'zh'])
