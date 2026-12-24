@@ -1,7 +1,8 @@
 /* Study workspace, the reference panels. Both are built from public-domain works (see Sources and licences):
  *   Lexicon     follows the word in view: the Abbott-Smith (1922) entry, or the brief STEPBible entry where
  *               Abbott-Smith has none under that Strong's number.
- *   Commentary  follows the verse in view: Jamieson-Fausset-Brown (1871) or Adam Clarke (1810 to 1826).
+ *   Commentary  follows the verse in view: the Aquifer Open Study Notes (whole Bible, CC BY-SA 4.0, scripts/export_study_notes.py),
+ *               Jamieson-Fausset-Brown (1871) or Adam Clarke (1810 to 1826). The public site has none of them until a build names one.
  * The works are in English; the panel says so in Japanese. Entry HTML is made at build time from escaped text.
  */
 (function () {
@@ -67,7 +68,9 @@
     var data = null;
     el.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-work]');
-      if (b) { WS.store.set('ws.com.work', b.dataset.work); WS.emit('lang', null); }
+      if (b) { WS.store.set('ws.com.work', b.dataset.work); WS.emit('lang', null); return; }
+      var ref = ev.target.closest('.lx-ref');   /* a verse named in a note is followed; the press does not also pick the note's own verse */
+      if (ref) { ev.stopImmediatePropagation(); var p = ref.dataset.ref.split('.'); WS.go(p[0], +p[1], +p[2]); }
     });
     return {
       ready: function () {
@@ -83,16 +86,23 @@
         var html = head + '<div class="chips" role="group" aria-label="' + esc(t('comWork')) + '">' + works().map(function (w) {
           return '<button data-work="' + w + '" aria-pressed="' + (w === work()) + '" title="' + esc(WS.manifest.commentaries[w].en) + '">' + esc(WS.manifest.commentaries[w].short) + '</button>';
         }).join('') + '</div><p class="small">' + esc(name(info)) + '</p>';
-        if (!d.v.length && !d.intro.length) html += '<p>' + esc(t('comNone')) + '</p>';
+        var notes = d.notes || [];   /* [first verse, html made safe at build time, "3:14-15", last verse] */
+        if (!d.v.length && !d.intro.length && !notes.length) html += '<p>' + esc(t('comNone')) + '</p>';
         if (d.intro.length) html += '<details class="cintro"><summary>' + esc(t('comIntro')) + '</summary><div lang="en">' + d.intro.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div></details>';
         html += d.v.map(function (x) {
           return '<section class="cm" data-verse="' + x[0] + '" lang="en"><h3>' + esc(WS.bookName(null, true) + ' ' + state.ch + ':' + x[0]) + '</h3>' +
             x[1].map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</section>';
         }).join('');
-        el.innerHTML = html + sourceLine(info.source);
+        html += notes.map(function (x) {
+          return '<section class="cm" data-verse="' + x[0] + '" data-to="' + x[3] + '" lang="en"><h3>' + esc(WS.bookName(null, true) + ' ' + x[2]) + '</h3>' + x[1] + '</section>';
+        }).join('');
+        var src = WS.manifest.sources.filter(function (x) { return x.id === info.source; })[0];
+        el.innerHTML = html + sourceLine(info.source) + (notes.length ? '<p class="srcline" lang="en">' + esc(src.credit) + '</p>' : '');
       },
       /* a note often covers the verses after it: with no note on the verse in view, mark the last one before it */
       paint: function () {
+        var ranged = el.querySelectorAll('.cm[data-to]');   /* a study note says which verses it is on: mark every one on the verse in view */
+        if (ranged.length) { ranged.forEach(function (n) { n.classList.toggle('cur', +n.dataset.verse <= state.v && state.v <= +n.dataset.to); }); return; }
         if (el.querySelector('.cm.cur')) return;
         var best = null;
         el.querySelectorAll('.cm').forEach(function (n) { if (+n.dataset.verse <= state.v) best = n; });

@@ -537,6 +537,7 @@ def copy_fonts(site):
         shutil.rmtree(out)
     shutil.copytree(os.path.join(F, 'fonts'), out)
 HELD_VCARD = ['vcard.js', 'cards.json']  # the verse card for learners: not on the public site until approved (--with vcard)
+HELD_NOTES = 'study-notes'  # the verse notes (scripts/export_study_notes.py): not on the public site until Kentaro has judged their teaching (--with study-notes)
 HELD_TEXTS = []  # 電網聖書 approved by Kentaro on 2026-11-18 (card k20-1118-bible-23: 入れる). To hold the Freedom Bible back: ['jpnm']
 WITH = [a for i, a in enumerate(__import__('sys').argv) if i and __import__('sys').argv[i - 1] == '--with']
 WS_DESCRIBE = ''  # set by variant(): what the workspace holds depends on the build
@@ -610,8 +611,11 @@ def build_workspace(site, draft, preview=False, ja='kougo'):
     shutil.copytree(data, os.path.join(out, 'data'), ignore=ignore)
     if hold_ot and 'kougo' in m['texts']:
         m['texts']['kougo']['books'] = [c for c in m['order'] if c not in ot]
-    left = {v['source'] for v in m['commentaries'].values()} | (set() if draft else {'kougo-align'})
-    m['commentaries'] = {}
+    notes = {k: v for k, v in m['commentaries'].items() if k == HELD_NOTES and HELD_NOTES in WITH}
+    if notes:
+        shutil.copytree(os.path.join(data, 'c', HELD_NOTES), os.path.join(out, 'data', 'c', HELD_NOTES))
+    left = {v['source'] for k, v in m['commentaries'].items() if k not in notes} | (set() if draft else {'kougo-align'})
+    m['commentaries'] = notes
     m['sources'] = [s for s in m['sources'] if s['id'] not in left]
     # present, but off until the reader turns it on (site audit 2026-12-09; Kentaro: "make it clear those are drafts")
     m['alignment'] = {'status': 'unverified', 'present': draft, 'default': 'off'}
@@ -675,11 +679,11 @@ def build_workspace(site, draft, preview=False, ja='kougo'):
     blob = page + ''.join(open(os.path.join(out, f), encoding='utf8').read() for f in WS_CODE)
     assert 'claude.ai' not in blob
     for root_, _, files in os.walk(os.path.join(out, 'data')):
-        assert os.sep + 'c' + os.sep not in root_ + os.sep, root_
+        assert os.sep + 'c' + os.sep not in root_ + os.sep or (notes and (root_.endswith(os.sep + 'c') or os.path.join('c', HELD_NOTES) in root_)), root_
     n = sum(len(fs) for _, _, fs in os.walk(out))
     size = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(out) for f in fs)
-    print('workspace    %8d files, %.1f MB, Japanese text %s%s, draft alignment %s, commentaries left out' %
-          (n, size / 1e6, ja, '' if ja == 'kougo' else ' (Kougo-yaku left out)', 'IN (labelled)' if draft else 'out'))
+    print('workspace    %8d files, %.1f MB, Japanese text %s%s, draft alignment %s, commentaries %s' %
+          (n, size / 1e6, ja, '' if ja == 'kougo' else ' (Kougo-yaku left out)', 'IN (labelled)' if draft else 'out', 'left out' if not notes else 'left out but the study notes'))
 
 
 def check_permanent(site):
