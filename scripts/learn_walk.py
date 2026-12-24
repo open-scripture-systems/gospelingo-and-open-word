@@ -364,8 +364,9 @@ def run(lang, width):
                 page.click('#lr-go'); page.wait_for_timeout(120)
                 if page.query_selector('#lr-pool') or page.query_selector('#lr-body .ows-choice'):
                     checks(page, tag, 'lesson, larger text, step %d' % k)
-                    if page.query_selector('#lr-body .ows-choice'):
+                    if page.query_selector('#lr-body .ows-choice') and page.is_disabled('#lr-go'):  # not answered yet
                         page.locator('#lr-body .ows-choice').first.click()
+                if page.is_disabled('#lr-go'): break  # tiles or a box to type in: the lesson walk above answers those
             page.screenshot(path=OUT + 'lesson-larger-text-%s-%s.png' % (lang, width))
         if tag == 'en-375':  # a learner whose saved Bible was the Kougo-yaku: moved to the Freedom Bible, the lesson done and a word's ladder kept
             mig = quiet(b.new_context(viewport={'width': 375, 'height': 800}))
@@ -395,7 +396,9 @@ def run(lang, width):
             dp = dark.new_page()
             dp.goto(BASE + '/learn/?lang=en#start'); dp.wait_for_selector('#lr-app .ows-choice'); past_q0(dp)
             for k in range(4): dp.click('#lr-next'); dp.wait_for_timeout(150)
-            for k in range(5): dp.click('#lr-go'); dp.wait_for_timeout(150)
+            for k in range(12):  # the cards before the first question
+                if dp.is_disabled('#lr-go'): break
+                dp.click('#lr-go'); dp.wait_for_timeout(150)
             dp.locator('#lr-body .ows-choice').first.click(); dp.click('#lr-go'); dp.wait_for_timeout(400)
             dp.screenshot(path=OUT + 'dark-reading-step-en-375.png')
             dp.goto(BASE + '/learn/?lang=en#home'); dp.wait_for_selector('.ows-tracks'); dp.wait_for_timeout(600)
@@ -417,7 +420,7 @@ def run_urdu(width):
         U = page.evaluate("() => JSON.parse(document.getElementById('lr-data').textContent).urdu || null")
         if not U: note(tag, 'this build does not carry Urdu: build without OWS_URDU=0'); b.close(); return
         # onboarding: Urdu can be picked and says what it is
-        urdu = page.locator('#lr-app .ows-choice').nth(1)
+        urdu = page.locator('#lr-app .ows-choice[data-v="ur"]')
         if urdu.get_attribute('aria-disabled') == 'true': note(tag, 'Urdu cannot be picked')
         if 'Draft' not in urdu.locator('.ows-state').inner_text(): note(tag, 'the Urdu choice has no Draft label')
         urdu.click()
@@ -428,7 +431,7 @@ def run_urdu(width):
         names = page.locator('#lr-app .ows-choice b').all_inner_texts()
         if names != ['Roman Urdu first', 'Urdu script (Nastaliq)']: note(tag, 'script choices are %r' % names)
         txt = page.inner_text('#lr-app')
-        if 'no fixed spelling' not in txt or 'draft' not in txt: note(tag, 'the script screen does not say that Roman spelling varies and is a draft')
+        if 'no fixed spelling' not in txt or 'one simple scheme' not in txt: note(tag, 'the script screen does not say that Roman spelling varies and that this is one scheme')
         shot(page, 'onboarding-script'); checks(page, tag, 'onboarding 2'); flag(page, tag, 'onboarding 2')
         page.click('#lr-next'); page.wait_for_timeout(200)
         txt = page.inner_text('#lr-app')
@@ -464,8 +467,12 @@ def run_urdu(width):
         checks(page, tag, 'word card, Urdu script, larger text pressed'); urdu_checks(page, tag, 'word card, larger text pressed'); shot(page, 'r1-word-larger-text')
         big.click(); page.wait_for_timeout(300)
         if big.get_attribute('aria-pressed') != 'false': note(tag, 'larger text was not turned off')
+        # the Roman line helps from the start; one tap puts it away, the next brings it back
+        if not page.locator('#lr-body .lr-tap').first.is_visible(): note(tag, 'the Roman line does not stand under the Urdu from the start')
         page.click('#lr-romaji'); page.wait_for_timeout(100)
-        if not page.locator('#lr-body .lr-tap').first.is_visible(): note(tag, 'Roman letters did not show on tap')
+        if page.locator('#lr-body .lr-tap').first.is_visible(): note(tag, 'Roman letters did not go away on tap')
+        page.click('#lr-romaji'); page.wait_for_timeout(100)
+        if not page.locator('#lr-body .lr-tap').first.is_visible(): note(tag, 'Roman letters did not come back on tap')
         page.click('#lr-naskh'); page.wait_for_timeout(600)
         face = page.evaluate("() => getComputedStyle(document.querySelector('#lr-body .lr-ur.lr-big')).fontFamily")
         if 'Nastaliq' in face or 'Naskh' not in face: note(tag, 'clearer letters: the face is still %r' % face)
@@ -519,7 +526,9 @@ def run_urdu(width):
         shot(page, 'build-verse-roman', full_page=True); checks(page, tag, 'build the verse, Roman')
         # R3: the small words, a blank in the piece
         page.goto(BASE + '/learn/?lang=en#lesson/ur-r3'); page.wait_for_selector('#lr-go')
-        for k in range(8): page.click('#lr-go'); page.wait_for_timeout(100)
+        for k in range(12):  # the pieces, the script card and the word cards come first
+            if page.is_disabled('#lr-go'): break
+            page.click('#lr-go'); page.wait_for_timeout(100)
         if page.locator('#lr-body .lr-gap').count() != 2: note(tag, 'R3: no blank for a small word')
         shot(page, 'r3-small-word', full_page=True); checks(page, tag, 'R3 gap'); urdu_checks(page, tag, 'R3 gap')
         # R8: read aloud in Urdu script, record and play back, the end of the unit
@@ -541,6 +550,8 @@ def run_urdu(width):
         page.select_option('#lr-script', 'roman'); page.wait_for_timeout(200)
         shot(page, 'read-aloud-roman', full_page=True); checks(page, tag, 'read aloud, Roman')
         page.click('#lr-go'); page.wait_for_timeout(300)
+        if not verse_alone(page): note(tag, 'R8 does not ask for the meaning of the verse before it ends')
+        page.wait_for_timeout(300)
         end = page.inner_text('#lr-app')
         if 'Pray' not in end or 'www.biblica.com' not in end or 'Changes made here' not in end: note(tag, 'the end of the unit lacks the prayer line, the full credit or the changes')
         shot(page, 'unit-end', full_page=True); checks(page, tag, 'unit end'); urdu_checks(page, tag, 'unit end')
