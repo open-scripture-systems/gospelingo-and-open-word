@@ -338,6 +338,12 @@ def question_options(run_dir):
     return _load(p)['questions'] if os.path.exists(p) else {}
 
 
+# What a reader needs, the line the dialect pages show (scripts/dialect_pages.py). The run's own label, which says how the
+# draft was made, stays in the run's file (Kentaro, 2026-12-10: no made-by-AI or not-checked notes on a page).
+DIALECT_LABEL = {'native': '最初の下書きです。聖書本文ではありません。おかしいところを教えてください。',
+                 'en': 'A first draft. It is not Scripture. Please tell us what is wrong.'}
+
+
 def dialect_items(name, runs=os.path.join(HERE, 'pilot', 'runs')):
     """The verifier page's items of one dialect set: each verse of the hand-over beside the Freedom Bible, then its questions."""
     run, lang = RUNS[name]
@@ -364,7 +370,7 @@ def dialect_items(name, runs=os.path.join(HERE, 'pilot', 'runs')):
                       'text': q['question'], 'reading': '', 'pronunciation': '', 'meaning': '',
                       # the answers the question names, as a list to pick from on the page; none if the question changed
                       'options': o['options'] if o and o['sha'] == q_sha(q['question']) else []})
-    return items, {'run': run, 'name': lang, 'label': d['label'], 'model': d.get('model', ''), 'date': d.get('date', '')}
+    return items, {'run': run, 'name': lang, 'label': DIALECT_LABEL, 'model': d.get('model', ''), 'date': d.get('date', '')}
 
 
 def withheld(name, runs=os.path.join(HERE, 'pilot', 'runs')):

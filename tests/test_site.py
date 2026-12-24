@@ -332,7 +332,7 @@ class SiteTests(unittest.TestCase):
         body = s.split('<div class="wrap"', 1)[1].split('<footer', 1)[0]
         self.assertIn('href="../revival/"', page('read'))
         for part in ('It was not the only cause.', 'We found no study showing that Bible study alone caused this growth',
-                     'These are our aims, not results.', 'No historian has reviewed it.'):
+                     'These are our aims, not results.'):
             self.assertIn(part, body)
         history = body[body.index('<h2>What happened</h2>'):body.index('<h2>What we take from it</h2>')]
         unsourced = [li for li in re.findall(r'<li>(.*?)</li>', history, re.S) if 'href="https://' not in li]

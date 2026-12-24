@@ -6,7 +6,7 @@ status label left is Draft, on a dialect draft or a course in another language t
 PAGES lists every page the sweeps of 2026-12-10 covered.
 Status notes about other projects' data (Open Scriptures' own transcription status of the BDB lexicon) are not about how
 our text was made and are left out of the check."""
-import html, json, os, re, sys, unittest
+import glob, html, json, os, re, sys, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
@@ -65,6 +65,65 @@ class NoAiLabelsTests(unittest.TestCase):
         cards = cards[:cards.index('</ul>')]
         self.assertNotIn('ows-label-draft', cards)
         self.assertNotIn('>Draft<', cards)
+
+
+# Whole phrases, not the letters "AI": Ai is a town in Joshua 7 and 8, and part of many Hebrew words.
+LINES = re.compile('|'.join((
+    r"machine[- ]draft", r"machine[- ]made", r"machine alignment", r"made (?:by|with|on) (?:a |the )?(?:machine|computer|AI)\b",
+    r"computer[- ]written", r"written (?:by|with) AI\b", r"AI (?:drafts|drafted|checked|wrote) (?:each|every)", r"using AI\b", r"from the AI\b",
+    r"DRAFT, unverified", r"[Nn]o ?(?:person|one|body|reader|speaker|historian|teacher)\b[^.<\"]{0,40} (?:has|have) (?:yet )?(?:checked|reviewed|read) (?:it|them|this|these|the|how)",
+    r"(?:has|have) not (?:yet )?been checked", r"not yet (?:been )?checked",
+    "機械の下書き", "機械による", "人はまだ確かめて", "人が確認していない", "人の確認を受けていない", "未検証", "AI を使って", "AIが", "AI が各行", "まだ確かめていません",
+    "escrito con IA", "usan la IA", "[Ll]a IA (?:redacta|comparó)", "[Nn]ingun[ao] (?:persona|lector|historiador)[^.<\"]{0,30}ha revisado", "[Nn]adie que lea",
+    "réalisées avec l'IA", "utilisent l'IA", "[Ll]'IA (?:rédige|a comparé)", "[Aa]ucun[e]? (?:personne|lecteur|historien)[^.<\"]{0,40}(?:relu|vérifié)", "[Pp]ersonne n'a relu",
+    "借助 AI", "AI 起草每", "没有(?:经过)?人审阅", "还没有懂[^。]{0,8}的人核对")))
+COMMENT = re.compile(r'/\*.*?\*/|<!--.*?-->|^\s*//[^\n]*', re.S | re.M)
+
+
+
+
+def lines(text):
+    text = COMMENT.sub(' ', text)
+    return [re.sub(r'\s+', ' ', text[max(0, m.start() - 60):m.end() + 60]) for m in LINES.finditer(text)]
+
+
+class NoAiLabelsInScriptsTests(unittest.TestCase):
+    """What a page's script writes on the screen counts too: the review page kept "A machine draft. No person has checked it yet."
+    in its data, where visible() does not look (2026-12-24)."""
+
+    def test_the_lines_that_were_there_are_caught(self):
+        for was in ("A machine draft. No person has checked it yet.", "これは機械の下書きです。人はまだ確かめていません。", "Researched and written with AI.",
+                    "No one who reads Urdu has checked how it is shown here yet.", "a machine alignment that no person has checked", "DRAFT, unverified",
+                    "Ninguna persona ha revisado los borradores", "Personne n'a relu les brouillons", "草稿没有经过人审阅，所以没有发布。",
+                    "They have not yet been checked against the ruby", "No person has reviewed the drafts, so they are not published."):
+            self.assertTrue(lines(was), was)
+
+    def test_other_words_are_left_alone(self):
+        for ok in ("the men of Ai struck down about thirty-six of them", "In a 2026 study of AI translations of an ancient Greek doctor", "Draft",
+                   "a person checks each row, and the editor of the translation decides", "An automatic measure, for the whole translation.",
+                   "no one can readily see", "speakers of this language have not yet reviewed it", "/* made by a computer */"):
+            self.assertFalse(lines(ok), ok)
+
+    @unittest.skipUnless(os.path.exists(os.path.join(SITE, 'index.html')), 'site/ not built')
+    def test_no_page_says_ai_machine_made_or_not_checked(self):
+        found = []
+        for f in glob.glob(os.path.join(SITE, '**', '*'), recursive=True):
+            name = os.path.relpath(f, SITE)
+            if not f.endswith(('.html', '.js', '.json', '.txt')) or '/ubs/' in f or '/vendor/' in f:
+                continue
+            if re.search(r'/data/', f) and not f.endswith('manifest.json'):
+                continue  # Bible text, word lists and links: no sentence of ours
+            with open(f, encoding='utf8') as g:
+                found += [(name, t) for t in lines(g.read())]
+        self.assertFalse(found[:5], '%d lines' % len(found))
+
+    def test_the_notes_of_the_workspace_texts_too(self):
+        f = os.path.join(SITE, 'workspace', 'data', 'manifest.json')
+        if not os.path.exists(f):
+            self.skipTest('no workspace in this build')
+        for tid, t in json.load(open(f, encoding='utf8'))['texts'].items():
+            for lang, note in (t.get('note') or {}).items():
+                self.assertFalse(lines(note), (tid, lang))
 
 
 class NoAiLabelsStringsTests(unittest.TestCase):
