@@ -24,6 +24,12 @@ ORDER_JS = '''() => {
 BASE = sys.argv[1].rstrip('/'); OUT = sys.argv[2]; os.makedirs(OUT, exist_ok=True); ok = True
 
 
+# a tile or a piece shows the words it stands for (2026-12-24: "In the beginning" stood on the page as 初めに)
+SHOWN = """() => [...document.querySelectorAll('#lr-body [data-t], #lr-body .lr-piece[data-say]')].filter(b => {
+  const w = b.querySelector('.lr-co, .lr-ur'), t = b.dataset.t || b.dataset.say;
+  return w && /^[\\x20-\\x7e‘’“”]+$/.test(t) && w.textContent.trim() !== t.trim(); }).map(b => b.dataset.t || b.dataset.say)"""
+
+
 def check(c, m):
     global ok
     print(('ok   ' if c else 'FAIL ') + m, flush=True)
@@ -63,6 +69,8 @@ with sync_playwright() as pw:
             steps, kinds, missing = 0, set(), []
             for i in range(80):
                 p.wait_for_timeout(120)
+                off = p.evaluate(SHOWN)
+                check(not off, '%s: a piece shows other words than it stands for: %s' % (tag, off)) if off else None
                 if not p.query_selector('#lr-go'):
                     break
                 steps += 1
@@ -134,7 +142,8 @@ with sync_playwright() as pw:
         p.close()
         # an old saved choice (before pairs: no from or to) still opens its course
         p = quiet(b.new_context(viewport={'width': w, 'height': 900})).new_page(); p.set_default_timeout(10000)
-        p.goto(BASE + '/learn/'); p.evaluate("() => localStorage.setItem('ows-learn', JSON.stringify({v: 1, setup: {lang: 'es', minutes: 10, script: 'latin', bible: 'pdt'}, done: {}, items: {}, days: {}, time: {d: '', ms: 0}, notes: {}}))")
+        p.goto(BASE + '/learn/sw.js')  # a page of the same site without the app, which would save its own choice over this one
+        p.evaluate("() => localStorage.setItem('ows-learn', JSON.stringify({v: 1, setup: {lang: 'es', minutes: 10, script: 'latin', bible: 'pdt'}, done: {}, items: {}, days: {}, time: {d: '', ms: 0}, notes: {}}))")
         p.goto(BASE + '/learn/#reading'); p.reload(); p.wait_for_selector('.ows-steps')
         steps = p.eval_on_selector_all('.ows-step', 'els => els.map(e => e.getAttribute("href"))')
         check(steps and steps[0] == '#lesson/es-r1' and all('mx-' not in s or 'mx-en-es-' in s for s in steps) and 'from=en&to=es' in p.url, '%d: an old saved Spanish choice opens the Spanish course: %s %s' % (w, steps[:1], p.url.split('/learn/')[-1]))

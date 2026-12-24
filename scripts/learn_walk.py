@@ -93,8 +93,9 @@ def note(tag, msg):
 def checks(page, tag, where):
     w = page.evaluate('() => [document.documentElement.scrollWidth, innerWidth]')
     if w[0] > w[1] + 1: note(tag, 'sideways scroll at %s: %s > %s' % (where, w[0], w[1]))
+    # 40 px is how high a control is drawn (--ctl); its touch area is 44 (design/components.css, Touch area)
     small = page.evaluate('''() => [...document.querySelectorAll('#lr-app button, #lr-app a.ows-btn, #lr-app select, #lr-app a.ows-step, #lc-app button, #lc-app select, #lc-app summary')].filter(e => { const r = e.getBoundingClientRect(); if (!r.width) return false; const a = getComputedStyle(e, '::after'); const h = Math.max(r.height, parseFloat(a.height) || 0), wd = Math.max(r.width, parseFloat(a.width) || 0); return h < 43.5 || wd < 43.5; }).map(e => (e.id || e.className) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)).slice(0, 4)''')
-    if small: note(tag, 'target under 44 at %s: %s' % (where, small))
+    if small: note(tag, 'target under 40 at %s: %s' % (where, small))
     # on a phone nothing fixed in place may lie over a heading, a button or a link of the app
     over = page.evaluate('''() => { if (innerWidth > 600) return [];
       const fixed = [...document.querySelectorAll('body *')].filter(e => { const s = getComputedStyle(e); return s.position === 'fixed' && s.display !== 'none' && s.visibility !== 'hidden' && e.getBoundingClientRect().width > 0; });
@@ -240,7 +241,9 @@ def run(lang, width):
             if n_urdu < 0 and urdu.get_attribute('aria-pressed') == 'true': note(tag, 'Urdu could be picked in a build without it')
             if n_urdu < 0 and 'Being prepared' not in urdu.inner_text() and '準備中' not in urdu.inner_text(): note(tag, 'Urdu does not say "Being prepared"')
             if n_urdu >= 0 and urdu.get_attribute('aria-pressed') != 'true': note(tag, 'Urdu could not be picked in a build with it')
-            page.locator('#lr-app .ows-choice[data-to="ja"]').click()
+            if lang == 'ja':  # Japanese is not offered to a reader of Japanese: the course for English speakers, by its address
+                page.goto('about:blank'); page.goto(BASE + '/learn/' + q + '&from=en&to=ja#start'); page.wait_for_selector('#lr-app .ows-choice'); past_q0(page)
+            else: page.locator('#lr-app .ows-choice[data-to="ja"]').click()
         elif n_urdu >= 0: note(tag, 'Urdu is in the build and not in the list of languages to learn')
         both = page.evaluate("() => { const D = JSON.parse(document.getElementById('lr-data').textContent); return !!D.jpnm; }")  # learn_pack.SHOW_KOUGO on: the Kougo-yaku can be picked too
         for k in range(3):
