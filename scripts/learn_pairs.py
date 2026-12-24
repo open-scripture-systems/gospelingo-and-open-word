@@ -293,6 +293,50 @@ def form_ok(lang, form):
     return not re.search(NEGATION[lang], form, flags=re.I) and form.lower() not in GRAMMAR_FORMS.get(lang, ())
 
 
+# What a word card says, written by hand, where the other Bible's word beside it would teach something wrong: a verb form for a
+# noun (شاگرد, 弟子 = "discipulen"), an ending or a pronoun that is not in the word (走 = "ande", 怕 = "I will fear"), or a
+# looser word than the one on the card (temptation = "prueba"). Dictionary meanings only: nothing about what a verse means.
+# {language to learn: {form in its verse: {language of the learner: meaning}}}. Not yet read by a native speaker.
+HAND_MEANINGS = {
+    'ja': {'弟子': {'en': 'disciple', 'es': 'discípulo', 'zh': '门徒'}, 'バプテスマ': {'en': 'baptism', 'es': 'bautismo', 'zh': '洗礼'},
+           '聖霊': {'en': 'the Holy Spirit', 'es': 'Espíritu Santo', 'zh': '圣灵'}, '神': {'en': 'God', 'es': 'Dios'},
+           '愛し': {'en': 'to love (愛する)', 'es': 'amar (愛する)', 'zh': '爱（愛する）'}, '祈りなさい': {'es': 'oren'}},
+    'zh': {'上帝': {'es': 'Dios'}, '门徒': {'en': 'disciple', 'es': 'discípulo', 'ja': '弟子'}, '圣灵': {'en': 'Holy Spirit', 'es': 'Espíritu Santo', 'ja': '聖霊'},
+           '施洗': {'en': 'to baptize', 'es': 'bautizar', 'ja': 'バプテスマを授ける'}, '去': {'en': 'to go', 'es': 'ir', 'ja': '行く'},
+           '万物': {'en': 'all things', 'es': 'todas las cosas', 'ja': 'すべてのもの'}, '爱': {'en': 'to love', 'es': 'amar', 'ja': '愛する'},
+           '祷告': {'en': 'to pray', 'es': 'orar', 'ja': '祈る'}, '怕': {'en': 'to be afraid', 'es': 'temer', 'ja': '恐れる'},
+           '走': {'en': 'to walk', 'es': 'caminar', 'ja': '歩く'}, '缺': {'en': 'to lack', 'es': 'faltar', 'ja': '欠ける'},
+           '安慰': {'en': 'to comfort', 'es': 'consolar', 'ja': '慰める'}, '差': {'en': 'to send', 'es': 'enviar', 'ja': '遣わす'},
+           '拯救': {'en': 'to save', 'es': 'salvar', 'ja': '救う'}, '领': {'en': 'to lead', 'es': 'guiar', 'ja': '導く'},
+           '引导': {'en': 'to guide', 'es': 'guiar, conducir', 'ja': '案内する'}, '交给': {'en': 'to hand over to', 'es': 'entregar a', 'ja': '渡す'},
+           '遵守': {'en': 'to keep, to obey', 'es': 'guardar, obedecer', 'ja': '守る'}, '教导': {'en': 'to teach', 'es': 'enseñar', 'ja': '教える'},
+           '吩咐': {'en': 'to command', 'es': 'mandar', 'ja': '命じる'}, '杖': {'en': 'a staff, a stick', 'es': 'bastón, vara'}},
+    'en': {'God': {'es': 'Dios'}, 'send': {'es': 'enviar'}, 'condemn': {'es': 'condenar'}, 'save': {'es': 'salvar'}, 'lead': {'es': 'llevar, guiar'},
+           'temptation': {'es': 'tentación'}, 'want': {'es': 'faltar, carecer (sentido antiguo)', 'zh': '缺乏（古义）'}, 'quiet': {'es': 'tranquilo'},
+           'said': {'es': 'dijo'}, 'to obey': {'es': 'obedecer'}, 'teaching': {'es': 'enseñando', 'zh': '教导'}, 'baptizing': {'es': 'bautizando'},
+           'make disciples': {'es': 'hacer discípulos', 'zh': '使人作门徒'}, 'all things': {'es': 'todas las cosas'}, 'deliver': {'es': 'librar'},
+           'world': {'zh': '世界，世人'}, 'everyone': {'zh': '每个人'}, 'are with me': {'es': 'estás conmigo'}},
+    'es': {'metas': {'en': 'put into (from meter)'}, 'prueba': {'en': 'test, trial'}, 'faltará': {'en': 'will be lacking'}, 'reposo': {'en': 'rest'},
+           'bautícenlas': {'en': 'baptize them', 'ja': '彼らにバプテスマを授けなさい', 'zh': '给他们施洗'}, 'Enséñenles': {'en': 'teach them'},
+           'perezca': {'en': 'perish (after para que)'}, 'conmigo': {'en': 'with me'}, 'habló': {'en': 'spoke'}, 'Todas': {'en': 'all (feminine plural)'}, 'hoy': {'en': 'today'},
+           'discipulen': {'ja': '弟子にしなさい', 'zh': '使人作门徒'}, 'amó': {'ja': '愛した'}, 'Venga': {'ja': '来ますように'},
+           'se haga': {'ja': '行われますように'}, 'Espíritu': {'ja': '霊', 'zh': '灵'}, 'ʼElohim': {'en': 'God (the Hebrew word)', 'ja': '神（ヘブライ語のことば）', 'zh': '上帝（希伯来语）'}},
+    'ur': {'دعا': {'en': 'prayer', 'es': 'oración', 'ja': '祈り', 'zh': '祷告'}, 'مَحَبّت': {'en': 'love', 'es': 'amor', 'ja': '愛', 'zh': '爱'},
+           'تعلیم': {'en': 'teaching', 'es': 'enseñanza', 'ja': '教え', 'zh': '教导'}, 'شاگرد': {'en': 'disciple', 'es': 'discípulo', 'ja': '弟子', 'zh': '门徒'},
+           'نَجات': {'en': 'salvation', 'es': 'salvación', 'ja': '救い', 'zh': '救恩'}, 'خوف': {'en': 'fear', 'es': 'temor', 'ja': '恐れ', 'zh': '惧怕'},
+           'سزا': {'en': 'punishment', 'es': 'castigo', 'ja': '罰', 'zh': '惩罚'}, 'ایمان': {'en': 'faith', 'es': 'fe', 'ja': '信仰', 'zh': '信心'},
+           'خُدا': {'es': 'Dios'}},
+}
+# One Chinese word for two Greek words: 永生 is "eternal life". A pair with Chinese gets one card for both, or it would have none.
+JOINED = {'G166+G2222': {'en': 'eternal life', 'es': 'vida eterna', 'ja': '永遠の命', 'zh': '永生', 'ur': 'اَبدی زندگی'}}
+# A lesson has six word cards at most. When a verse has more, these come first: the words the Gospel is told with.
+KEY_WORDS = ['G166+G2222', 'G4100', 'G622', 'G166', 'G2222', 'G25', 'G5207', 'G266', 'G2288', 'G5486', 'G2316', 'G5547', 'G2424', 'G2889', 'G1325']
+
+
+# A word link the concordance does not have, added by hand: perezca is the word for G622 (apollymi) in John 3:16, "perish".
+EXTRA_LINKS = {('Jhn.3.16', 'es', 'G622'): 'perezca'}
+
+
 def word_for_word(verses, langs, out_list=None):
     """{ref: {lang: [[strong, form, piece, source], ...]}}: the content words of each unit verse in each Bible, in the order
     they stand, each with the piece of the verse it is in. source 't' = strongs.tsv, 'a' = bcv-commons (anaf). A word is
@@ -310,6 +354,8 @@ def word_for_word(verses, langs, out_list=None):
                     forms = [x.strip() for x in row[k].split('|') if x.strip()]
                     if forms:
                         own.setdefault((row['ref'], k), {}).setdefault(row['strong'], forms)
+    for (ref, lang, sn), form in EXTRA_LINKS.items():
+        own.setdefault((ref, lang), {}).setdefault(sn, [form])
     out = {}
     for lang in langs:
         for ref, v in verses.get(lang, {}).items():
@@ -546,6 +592,8 @@ def pairs(cs, jp, base_language):
         'extend': [k for k in EXTEND if k in cs and k in langs and fixed.get('en>' + k) == k],
         'strongs': load_concordance(set(langs)),
         'wfw': word_for_word(verses, set(langs)),
+        'hand': {k: v for k, v in HAND_MEANINGS.items() if k in langs},
+        'joined': {k: {c: x for c, x in v.items() if c in langs} for k, v in JOINED.items()}, 'key': KEY_WORDS,
         'negation': {k: v for k, v in PIECE_NEGATION.items() if k in langs},
         'wfw_credit': {'en': 'Word links: bcv-commons part-alignments, made by anaf (CC BY 4.0), on MACULA Greek and Hebrew (Clear Bible, CC BY 4.0), with the Strong\'s concordance of this site.',
                        'ja': '単語の対応：bcv-commons の part-alignments（anaf 作成、CC BY 4.0）、MACULA ギリシャ語・ヘブライ語（Clear Bible、CC BY 4.0）と、このサイトのストロング番号対照表による。'},

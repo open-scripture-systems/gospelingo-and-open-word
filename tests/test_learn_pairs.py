@@ -18,6 +18,33 @@ PV = json.loads(read('frontends', 'learn', 'pair-verses.json'))['texts']
 REFS = [r for _, _, rs in learn_pack.EN_UNITS for r in rs]
 
 
+class TestWordCards(unittest.TestCase):
+    """The meanings written by hand for a word card, and the one card for 永生 (2026-12-24)."""
+    def texts(self, code):
+        pairs = learn_pack.build()['pairs']
+        return [v['text'] for v in pairs['verses'][code].values()] + [w[1] for by in pairs['wfw'].values() for w in by.get(code, [])]
+
+    def test_a_hand_meaning_is_for_a_word_of_the_verses(self):
+        for code, forms in learn_pairs.HAND_MEANINGS.items():
+            if code not in learn_pack.build()['pairs']['verses']:
+                continue  # Urdu is off in this build
+            T = self.texts(code)
+            for form, by in forms.items():
+                self.assertTrue(any(form in x for x in T), (code, form))
+                self.assertNotIn(code, by, (code, form))
+                self.assertTrue(by and all(x.strip() for x in by.values()), (code, form))
+
+    def test_eternal_life_stands_in_john_3_16_in_every_bible(self):
+        V = learn_pack.build()['pairs']['verses']
+        for code, form in learn_pairs.JOINED['G166+G2222'].items():
+            if code in V:
+                self.assertIn(form, V[code]['Jhn.3.16']['text'], code)
+
+    def test_the_gospel_words_come_first_when_a_verse_has_too_many(self):
+        self.assertEqual(learn_pairs.KEY_WORDS[:3], ['G166+G2222', 'G4100', 'G622'])
+        self.assertIn('cards.slice().sort(function (a, b) { return a.k - b.k || a.n - b.n; }).slice(6)', APP)
+
+
 class TestPairVerses(unittest.TestCase):
     def test_every_unit_verse_in_every_bible(self):
         self.assertEqual(sorted(PV), ['es', 'ja', 'ur', 'zh'])
