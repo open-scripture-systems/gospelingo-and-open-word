@@ -14,11 +14,12 @@ copied; the file format and the "stem" fold rule are written from the dataset ca
 
 A build reads only data/text-links/<text>.tsv, so it needs neither the download nor jieba. Each line is
 
-    <verse> TAB <pin> TAB <word>:<start>-<end>[,<start>-<end>...] ...
+    <verse>[>n] TAB <pin> TAB <word>:<start>-<end>[,<start>-<end>...] ...
 
 <word> is the number the workspace gives the Greek or Hebrew word in that verse, start and end are character offsets in the
 verse as the workspace shows it, and <pin> is a hash of that verse and of its Greek or Hebrew words: when either changes, the
-verse loses its links instead of showing them on the wrong words.
+verse loses its links instead of showing them on the wrong words. >n stands where the workspace files the Hebrew of a verse under
+another number of the same chapter: Louis Segond counts the title of a Psalm as a verse, so its Psa.51.3 is Hebrew verse 1.
 
 What is left out, and why (measured in data/text-links/README.md):
 - a chapter whose text is not the one the links were made on (compared by the dataset's chapter fingerprints), 2 Corinthians 13
@@ -59,12 +60,46 @@ ES = {"words": "spaces", "strong": "EGx", "trim": "",
             "small": set("el la los las lo un una unos unas de del a á al en con por para y é e ó o u que se su sus mas pues porque como no ni si "
                          "le les me te nos os mi tu él ella ellos ellas ello yo tú vosotros nosotros mí ti sí este esta esto estos estas ese esa "
                          "eso aquel aquella aquellos aquellas es son era fué ha han he había sobre hasta desde entre sin cuando también ya más fue".split())}
+
+
+def bare(word):
+    """A word without vowel marks, in small letters. The dataset writes Urdu without them, and with ئ as ی and a mark."""
+    s = unicodedata.normalize("NFD", word.lower()).replace("\u064a", "\u06cc")
+    return "".join(c for c in s if unicodedata.category(c) != "Mn")
+
+
+def small_words(name):
+    """The small words of one language, one a line; the first line names the source and the licence."""
+    return {bare(l.strip()) for l in (OUT / name).read_text(encoding="utf-8").splitlines() if l.strip() and l[0] != "#"}
+
+
+# counted: the dataset gives this edition no pair counts, so they are counted here (as for Chinese)
+# no: the words that say "not" or "without"; none: the words that say "never, nothing, nobody" only together with a "not"
+FR = {"words": "spaces", "strong": "EGx", "trim": "", "counted": True, "small": small_words("small-fra.txt"),
+      "no": set("ne n pas point non ni sans jamais".split()), "none": set("jamais rien personne aucun aucune nul nulle".split()),
+      "own": tuple("in im ir ill dés mé".split()), "first": {}, "before": {"sans", "non"}, "refuse": {("irrevocable", 8133), ("defendirent", 3853)},
+      # the words a hyphen joins to a verb or a noun without making one word of the two (lève-toi, ce jour-là)
+      "clitic": {bare(w) for w in "je tu il elle on nous vous ils elles le la les lui leur moi toi soi en y t là ci ce même mêmes à".split()}}
+UR = {"words": "spaces", "strong": "EGx", "trim": "", "counted": True, "small": small_words("small-urd.txt") | {"بے"},
+      "no": {bare(w) for w in "نہ نہیں مت بے بغیر بلا نا غیر".split()}, "none": {bare("ہرگز")}, "own": ("بے", "نا", "غیر", "لا"), "clitic": set(), "before": set(), "refuse": {(bare("انکار"), 14), (bare("ناراست"), 8505)},
+      # first halves written apart from their word: بے (without) before any word, ہم (together) before بستری
+      "first": {"بے": None, "ہم": {"بستری"}}}
 TEXTS = {
     "ccb": dict(ZH, folder="c/cmn/cmn_cbs", verses="_versification_eng"),
     "cmn": dict(ZH, folder="c/cmn/cmn_cu1", verses="_versification_eng+JHN7-52"),
+    "fra": dict(FR, folder="f/fra/fra_lsg", verses="_versification_orgw+ECC-lsg+HOS-eng+2CO13-13+ACT19-40"),
     "pdt": dict(ES, folder="s/spa/spa_pdt", verses="_versification_eng+2CO13-13"),
     "spa": dict(ES, folder="s/spa/spa_r09", verses="_versification_eng+3JN1-14+REV12-17"),
+    "urd": dict(UR, folder="u/urd/urd_oucv", verses="_versification_eng+REV12-17"),
 }
+# The words that say "not" in the originals (Strong's numbers: no, not, no one, nor, never, without; Hebrew and Aramaic no, there is no, without)
+NOT = {"grc": {427, 3361, 3364, 3365, 3366, 3367, 3368, 3369, 3371, 3380, 3381, 3383, 3387, 3756, 3760, 3761, 3762, 3763, 3764, 3765, 3766, 3768,
+               3777, 3780, 5565},
+       "hbo": {369, 408, 409, 1077, 1097, 1115, 2108, 3808, 3809}}
+# Words that say "not" themselves, where a translation can say it with a separate "not" (ἀπιστέω: ne crurent point; ἄσβεστος: qui ne
+# s'éteint point). Set by reading every pair of word and link that stands beside a "not" in the French and the Urdu text (2026-12-24).
+PRIVATIVE = {"grc": {50, 121, 175, 177, 278, 379, 544, 545, 569, 571, 762, 765, 815, 818, 866, 886}, "hbo": {6189, 7908}}
+HEBREW = "_versification_eng"   # the verse numbers the workspace files the Hebrew under (TAHOT's English ones)
 NT = "MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split()
 OT = ("GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN "
       "HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL").split()
@@ -94,9 +129,16 @@ def read(tid):
         if line.startswith("#"):
             continue
         ref, p, links = line.split("\t")
-        out[ref] = (p, [(int(i), [[int(x) for x in s.split("-")] for s in spans.split(",")])
+        out[ref.partition(">")[0]] = (p, [(int(i), [[int(x) for x in s.split("-")] for s in spans.split(",")])
                         for i, _, spans in (e.partition(":") for e in links.split())])
     return out
+
+
+def elsewhere(tid):
+    """{verse: number of the verse that holds its original words}, only where the two numbers differ."""
+    path = OUT / f"{tid}.tsv"
+    refs = [l.split("\t", 1)[0].partition(">") for l in path.read_text(encoding="utf-8").splitlines() if l[0] != "#"] if path.exists() else []
+    return {ref: int(n) for ref, _, n in refs if n}
 
 
 def chapter(tid, book, ch, built=BUILT):
@@ -113,7 +155,7 @@ def chapter(tid, book, ch, built=BUILT):
 def write_chapters(tid, built, write):
     """links/<text>/<Book>/<n>.json for every chapter of the text, in the shape of the Kougo-yaku's align/ files. Returns
     (links written, verses whose text or original words changed since the links were made)."""
-    data, n, stale = read(tid), 0, 0
+    data, other, n, stale = read(tid), elsewhere(tid), 0, 0
     for path in sorted((built / "t" / tid).glob("*/*.json")):
         book, ch = path.parent.name, int(path.stem)
         _, text, words = chapter(tid, book, ch, built)
@@ -122,12 +164,13 @@ def write_chapters(tid, built, write):
             got = data.get(f"{book}.{ch}.{v}")
             if not got:
                 continue
-            ws = words.get(v, [])
+            at = other.get(f"{book}.{ch}.{v}")   # the original's own verse number, where it is another one
+            ws = words.get(at or v, [])
             if got[0] != pin(t, [w["t"] for w in ws]):
                 stale += 1
                 continue
             strong = {w["n"]: w["s"] for w in ws}
-            verses[str(v)] = [{"g": [i], "s": [strong[i]], "sp": sp} for i, sp in got[1]]
+            verses[str(v)] = [dict({"g": [i], "s": [strong[i]], "sp": sp}, **({"ov": at} if at else {})) for i, sp in got[1]]
             count += len(got[1])
         write(built / "links" / tid / book / f"{ch}.json",
               {"status": "unverified", "note": "Machine links. No person has checked them.", "verses": verses, "count": {"m": count}})
@@ -199,12 +242,21 @@ def originals(entry, units, words, greek):
 
 
 def offsets(text, toks):
-    """(start, end) of each token in the verse, read in order."""
-    out, at = [], 0
+    """(start, end) of each token in the verse, read in order. The tokens carry no vowel marks and the Urdu text does: they are
+    looked up in the text without its marks, and the marks stay with the letter they stand on (as in anaf_links.py)."""
+    keep_, plain, marks = [], [], {c for t in toks for c in t if unicodedata.category(c) == "Mn"}
+    for i, c in enumerate(text):
+        if unicodedata.category(c) != "Mn" or c in marks:
+            keep_.append(i)
+            plain.append(c)
+    plain, out, at = "".join(plain), [], 0
     for t in toks:
-        i = text.find(t, at)
+        i = plain.find(t, at)
         assert i >= 0, (t, text)
-        out.append((i, i + len(t)))
+        end = keep_[i + len(t) - 1] + 1
+        while end < len(text) and unicodedata.category(text[end]) == "Mn":
+            end += 1
+        out.append((keep_[i], end))
         at = i + len(t)
     return out
 
@@ -251,6 +303,98 @@ def whole_words(text, off, linked, trim, small):
     return grow
 
 
+def one_letter(T, ch, verses, want):
+    """The same text but for one capital letter? {verse: text} with one word's first letter changed between capital and small
+    when that gives the dataset's fingerprint `want` of the chapter, else None. The fingerprint covers every verse, so a hit
+    says that all the others are the same, and the words of the changed one keep their places (Jhn 3:19 fra: Et, et)."""
+    lines = {v: T.verse_line(v, t) for v, t in verses.items()}
+    order = [v for v in sorted(verses) if lines[v]]
+    for v in order:
+        toks = T.tokenize(verses[v])
+        for k, w in enumerate(toks):
+            other = (w[0].lower() if w[0] != w[0].lower() else w[0].upper()) + w[1:]
+            if other != w and len(other) == len(w):
+                line = f"{v}:{' '.join(toks[:k] + [other] + toks[k + 1:])}"
+                if hashlib.sha256("\n".join(line if x == v else lines[x] for x in order).encode("utf-8")).hexdigest()[:5] == want:
+                    return v
+    return None
+
+
+def hebrew_verses(lab, heb, texts):
+    """{(chapter, verse) of the text: verse of the Hebrew} from the dataset's two verse tables (made from STEPBible's TVTMS,
+    CC BY 4.0), which stand line by line beside each other. A verse is left out when it has no number on one side (a Psalm's
+    title), when the two are not in the same chapter, or when it would hold two verses of the Hebrew; and so is every verse
+    of a chapter with other numbers whose verses are not exactly those of the table."""
+    num = lambda x: tuple(int(n) for n in x.split(":")) if re.fullmatch(r"\d+:\d+", x) else None
+    to, named = defaultdict(set), defaultdict(set)
+    for a, b in zip(map(num, lab), map(num, heb)):
+        if a:
+            to[a].add(b)
+            named[a[0]].add(a[1])
+    moved = {c for (c, v), bs in to.items() if bs != {(c, v)}}
+    sure = {c for c in named if c not in moved or named[c] == set(texts.get(c, {}))}
+    return {(c, v): next(iter(bs))[1] for (c, v), bs in to.items()
+            if c in sure and len(bs) == 1 and None not in bs and next(iter(bs))[0] == c}
+
+
+def tidy(t, toks, text, off, p, held):
+    """The words of one link without a small word at either edge (سے محبت: محبت), but never without a "not" or a "without"
+    (sans défaut); and with the other half of a word that a hyphen joins or whose first half is written apart, when no other word of the
+    original holds that half (Abed-Nego, Tout-Puissant, بے فائدہ; Jésus-Christ is two words, each with its own)."""
+    edge = lambda q: bare(toks[q]) in t["small"] and toks[q].lower() not in t["no"] and bare(toks[q]) not in t["no"]
+    own = p = sorted(p)
+    if not all(edge(q) for q in p):
+        while edge(p[0]):
+            p = p[1:]
+        while edge(p[-1]):
+            p = p[:-1]
+    free = lambda q: held[q] == (q in own)   # no other word of the original holds it
+    joined = lambda a, b: text[off[a][1]:off[b][0]] == "-" and (
+        toks[a][0].isupper() and toks[b][0].isupper() or not {bare(toks[a]), bare(toks[b])} & t["clitic"])
+    while p and p[0] and free(p[0] - 1) and (joined(p[0] - 1, p[0]) or half(t, toks, p[0])):
+        p = [p[0] - 1] + p
+    while p and p[-1] + 1 < len(toks) and joined(p[-1], p[-1] + 1) and free(p[-1] + 1):
+        p = p + [p[-1] + 1]
+    return p
+
+
+def half(t, toks, q):
+    """Is word q the second half of a word whose first half is written apart (بے فائدہ, in vain; فائدہ alone is "use")?"""
+    follows = t["first"].get(bare(toks[q - 1]), set()) if q else set()
+    return follows is None or bare(toks[q]) in follows
+
+
+def misleads(t, r):
+    """Would a tap on this link say the opposite of its word, or half of it? The lessons of the Chinese links for a text with spaces.
+    - jamais, rien, personne on a word that is no "not" (jamais for "for ever" in "ne ... jamais"); "à jamais" is "for ever".
+    - a "without" or "not" stands just before the link and the verse of the original has no such word, so it belongs to this
+      one: ἄσπιλος is "sans tache", and "tache" alone would be the opposite.
+    - the word says no itself (PRIVATIVE) and the link does not, but a "not" stands beside it in the same clause.
+    - the first half of the word stands outside the link, because another word of the original holds it."""
+    toks, off, first, last = r["toks"], r["off"], r["p"][0], r["p"][-1]
+    say = lambda q: bare(toks[q]) if toks[q].lower() not in t["no"] | t["none"] else toks[q].lower()
+    no = lambda q: say(q) in t["no"] | t["none"]
+    if r["is_no"]:
+        return False
+    if half(t, toks, first) or first and bare(toks[first - 1]) == "a" and r["text"][off[first][0] - 1] == "-":   # dire of c'est-à-dire
+        return True
+    if first and toks[first - 1].lower() in t["before"] and first - 1 not in r["says_no"]:
+        return True   # sans cesse, for ever: the "sans" is part of this word, no "not" of the original holds it
+    if r["has_no"] and any((bare(toks[q]), number(r["lexeme"])) in t["refuse"] for q in r["p"]):
+        return True   # the "not" of the original is inside this word: לֹא אָבָה, not willing, is انکار, refusal
+    if number(r["lexeme"]) in PRIVATIVE[r["src"]]:
+        clause = lambda a, b: not re.search(r"[,.;:!?،۔؛؟«»“”()]", r["text"][off[a][1]:off[b][0]])
+        if all(map(no, r["p"])):
+            return True   # the "not" alone (غیر of غیر مسیحی)
+        if not any(no(q) or bare(toks[q]).startswith(tuple(map(bare, t["own"]))) for q in r["p"]) and (
+                any(no(q) and clause(q, first) for q in range(max(0, first - 3), first))
+                or any(no(q) and clause(last, q) for q in range(last + 1, min(len(toks), last + 3)))):
+            return True
+    if any(say(q) in t["none"] for q in r["p"]) and (r["has_no"] or "jamais" in map(say, r["p"])):
+        return not (say(first) == "jamais" and first and toks[first - 1].lower() == "à")
+    return bool(first) and say(first - 1) in t["no"] and not r["has_no"]
+
+
 def candidates(tid):
     """Every link of a content word in the chapters that hold the same text, with the signals the filter reads."""
     t = TEXTS[tid]
@@ -266,6 +410,10 @@ def candidates(tid):
         got = {int(p.stem): chapter(tid, book, int(p.stem)) for p in (BUILT / "t" / tid / book).glob("*.json")}
         _, fp = T.fingerprints({(c, v): x for c, g in got.items() for v, x in g[1].items()})
         ok = {c for c, f in enumerate(row[2:], 1) if fp.get(c, "")[:5] == f}
+        ok |= {c for c, f in enumerate(row[2:], 1) if t.get("counted") and c in got and c not in ok and one_letter(T, c, got[c][1], f)}
+        texts = {c: g[1] for c, g in got.items()}
+        # the Greek is found by its letters under the text's own number, as before
+        there = hebrew_verses(lab, load("_index", "verses", HEBREW, f"{u}.json"), texts) if src == "hbo" and t.get("counted") else None
         chapters, same = chapters + len(row[2:]), same + len(ok)
         differ += [f"{book}.{c}" for c in range(1, len(row[2:]) + 1) if c not in ok]
         for n, (key, entry) in enumerate(index.items()):
@@ -274,11 +422,12 @@ def candidates(tid):
                 continue
             c, v = int(c), int(v)
             text = got[c][1].get(v)
-            if text is None:
+            if text is None or (there is not None and (c, v) not in there):
                 continue
+            hv = there[c, v] if there else v
             toks = T.tokenize(text)
             off = offsets(text, toks)
-            word = originals(entry, units.get(key), got[c][2].get(v, []), src == "grc")
+            word = originals(entry, units.get(key), got[c][2].get(hv, []), src == "grc")
             links = [e.split(":", 1) for e in main[n].split()]
             at = {int(a): k for k, (a, _) in enumerate(links)}
             pos = [positions(s) for _, s in links]
@@ -287,17 +436,19 @@ def candidates(tid):
                 mine = {at[e[3]] for e in entry["tokens"] if e[2] and e[3] in at}
                 whole = whole_words(text, off, [pos[j] for j in mine if meta["method"][n][j] in t["strong"]], t["trim"], t["small"])
             held = Counter(p for e in entry["tokens"] if e[3] in at for p in pos[at[e[3]]])
+            says_no = {p for e in entry["tokens"] if number(e[1].split("+")[0]) in NOT[src] and e[3] in at for p in pos[at[e[3]]]}
+            has_no = any(number(x["s"]) in NOT[src] for x in got[c][2].get(hv, []))
             some = lambda ch: [int(x) for x in meta[ch][n].split()] if meta.get(ch) else None
             pairs, lexn, dom = some("pairs"), some("lexn"), some("dom")
             for k, (_, lexeme, content, carrier) in enumerate(entry["tokens"]):
                 if not content or carrier not in at:   # the "stem" fold: a word's links are those of the part that carries its lexeme
                     continue
                 j = at[carrier]
-                p = whole(pos[j]) if whole else sorted(pos[j])
-                rows.append({"ref": f"{book}.{c}.{v}", "src": src, "lexeme": lexeme, "word": word.get(k), "p": p, "off": off, "text": text,
-                             "says": "".join(toks[q] for q in p) if t["words"] == "jieba" else "", "method": meta["method"][n][j],
+                p = whole(pos[j]) if whole else tidy(t, toks, text, off, pos[j], held) if t.get("counted") else sorted(pos[j])
+                rows.append({"toks": toks, "has_no": has_no, "says_no": says_no, "is_no": number(lexeme) in NOT[src], "ref": f"{book}.{c}.{v}", "src": src, "lexeme": lexeme, "word": word.get(k), "p": p, "off": off, "text": text,
+                             "hv": hv, "says": ("" if t["words"] == "jieba" else " ").join(toks[q].lower() for q in p), "method": meta["method"][n][j],
                              "agree": int(meta["conf"][n][j]), "shared": any(held[q] > 1 for q in pos[j]),
-                             "small": all(toks[q].lower() in t["small"] for q in p),
+                             "small": all((bare(toks[q]) if t.get("counted") else toks[q].lower()) in t["small"] for q in p),
                              "pairs": pairs and pairs[j], "of": lexn and lexn[j], "main": bool(dom and dom[j])})
     return rows, same, chapters, differ
 
@@ -305,14 +456,17 @@ def candidates(tid):
 def keep(tid, rows):
     """The filter, set on half of a drawn sample and measured on the other half (data/text-links/README.md)."""
     t = TEXTS[tid]
-    if t["words"] == "jieba":   # the dataset gives these editions no pair counts, and the words grew: counted here
+    if t["words"] == "jieba" or t.get("counted"):   # the dataset gives these editions no pair counts: counted here
         pair = Counter((r["lexeme"], r["src"], r["says"]) for r in rows)
         of = Counter((r["lexeme"], r["src"]) for r in rows)
         for r in rows:
             r["pairs"], r["of"] = pair[(r["lexeme"], r["src"], r["says"])], of[(r["lexeme"], r["src"])]
-            r["main"], r["shared"] = r["pairs"] / r["of"] >= .1, False
+            r["main"] = r["pairs"] / r["of"] >= .1
+            r["shared"] = r["shared"] and t["words"] != "jieba"   # the Chinese words grew: who claims a word twice is asked below
     good = [r for r in rows if r["p"] and r["method"] in t["strong"] and not r["small"] and not r["shared"]
             and r["pairs"] >= 2 and (r["agree"] >= 2 or r["main"])]
+    if t.get("counted"):
+        good = [r for r in good if not misleads(t, r)]
     held = Counter((r["ref"], q) for r in good for q in r["p"])
     return [r for r in good if r["word"] and all(held[(r["ref"], q)] == 1 for q in r["p"])]
 
@@ -328,6 +482,7 @@ def refresh(tid):
             else:
                 runs.append([q, q])
         by[r["ref"]].append((r["off"][r["p"][0]][0], r["word"], ",".join(f"{r['off'][a][0]}-{r['off'][b][1]}" for a, b in runs)))
+    away = {r["ref"]: r["hv"] for r in kept if r["hv"] != int(r["ref"].split(".")[2])}
     order = {b: n for n, (b, _) in enumerate(books().values())}
     key = lambda ref: (order[ref.split(".")[0]], int(ref.split(".")[1]), int(ref.split(".")[2]))
     OUT.mkdir(parents=True, exist_ok=True)
@@ -340,7 +495,8 @@ def refresh(tid):
             book, c, v = ref.split(".")
             if last != (book, c):
                 pins, last = chapter(tid, book, int(c)), (book, c)
-            f.write(f"{ref}\t{pin(pins[1][int(v)], [w['t'] for w in pins[2][int(v)]])}\t" + " ".join(f"{i}:{s}" for _, i, s in sorted(by[ref])) + "\n")
+            at = away.get(ref)
+            f.write(f"{ref}{f'>{at}' if at else ''}\t{pin(pins[1][int(v)], [w['t'] for w in pins[2][at or int(v)]])}\t" + " ".join(f"{i}:{s}" for _, i, s in sorted(by[ref])) + "\n")
     print(f"{tid}: {same} of {chapters} chapters hold the same text; not linked: {' '.join(differ) or 'none'}")
     print(f"{tid}: {len(kept)} links kept of {len(rows)} content words linked, in {len(by)} verses")
 
