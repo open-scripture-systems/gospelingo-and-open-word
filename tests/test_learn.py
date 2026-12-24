@@ -644,7 +644,7 @@ class TestOpenCourses(unittest.TestCase):
     def test_the_choices_come_from_the_library_and_grow_with_memory(self):
         """quiz-difficulty, unchanged: two choices for a new word, then three, then three close ones; a word not met only when nothing else is left."""
         self.assertIn('QD.buildOptions(', APP)
-        for t in ("{ name: 'new', wrongOptions: 1,", "{ name: 'learning', wrongOptions: 2,", "{ name: 'settled', wrongOptions: 2, rings: near.concat(wide) }"):
+        for t in ("{ name: 'again', wrongOptions: 1,", "{ name: 'new', wrongOptions: known,", "{ name: 'learning', wrongOptions: 2,", "{ name: 'settled', wrongOptions: 2, rings: near.concat(wide) }"):
             self.assertIn(t, APP)
         self.assertIn("sets.distractors[again ? 'new' : levelOf(it)]", APP)  # a missed question comes back with two choices
         self.assertIn("question(it, kind === 'type' ? 'say' : 'listen')", APP)  # and typing comes back as choosing

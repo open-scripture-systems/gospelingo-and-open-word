@@ -719,7 +719,7 @@ window.owsLearn.ready('./', function () {
     var here = (lang || document.documentElement.lang || 'en').slice(0, 2), RUN = /[\u3040-\u30ff\u3400-\u9fff\u3005\u30fc]+|[\u0600-\u06ff][\u0600-\u06ff\s]*[\u0600-\u06ff]|[A-Za-z\u00c0-\u024f]*[\u00c0-\u024f][A-Za-z\u00c0-\u024f]*/g;
     return esc(t).replace(RUN, function (w) {
       var l = /[\u0600-\u06ff]/.test(w) ? 'ur' : /[\u3040-\u30ff]/.test(w) ? 'ja' : /[\u3400-\u9fff]/.test(w) ? (CODE === 'zh' ? 'zh' : 'ja') : CODE === 'zh' ? 'zh-Latn' : CODE === 'es' ? 'es' : '';
-      return !l || l.slice(0, 2) === here || here === 'zh' && l === 'ja' && !/[\u3040-\u30ff]/.test(w) || here === 'ja' && l === 'zh' || here === 'fr' && l === 'es' ? w : '<span lang="' + l + '">' + w + '</span>';
+      return !l || l.slice(0, 2) === here || (here === 'es' || here === 'fr') && (l === 'es' || l === 'zh-Latn') || here === 'zh' && l === 'ja' && !/[\u3040-\u30ff]/.test(w) || here === 'ja' && l === 'zh' || here === 'fr' && l === 'es' ? w : '<span lang="' + l + '">' + w + '</span>';
     });
   }
   function hearNote(v) {
@@ -1061,7 +1061,7 @@ window.owsLearn.ready('./', function () {
   var QD = window.QuizDifficulty, SEEN = {}, UNITOF = {};  /* SEEN: words shown on a card since the page was opened */
   DATA.reading.forEach(function (r) { UNITOF[r.mix || !r.words ? r.ref : r.id] = r.unit || 1; });
   function met(x) { return !!(P.items[x.id] || SEEN[x.id]); }
-  function levelOf(it) { var d = memoryDays(it.id); return d >= 7 ? 'settled' : d >= 1 || P.items[it.id] ? 'learning' : 'new'; }  /* two choices only the very first time a word is asked; three after that (three good ones are enough) */
+  function levelOf(it) { var d = memoryDays(it.id); return d >= 7 ? 'settled' : d >= 1 ? 'learning' : 'new'; }
   function times(v, t) { return v.text.toLowerCase().split(String(t).toLowerCase()).length - 1; }
   /* The words to leave out of a verse: one that stands in it a second time is not asked, the answer would be on the screen. */
   function gapWords(v, words) {
@@ -1079,10 +1079,12 @@ window.owsLearn.ready('./', function () {
     if (only) wide.unshift(ring(function (x) { return only.indexOf(x) >= 0; }));
     if (!QD) return shuffle(pool).slice(0, 3);  /* an old cached page without ./choices.js */
     var said = P.items[it.id] && P.items[it.id].f ? P.items[it.id].f.r : 0;  /* the same question has the same choices until it is answered; the next time it has others */
+    /* three choices (three good ones are enough); two when a missed question returns, and for a new word while hardly another word has been met */
+    var known = pool.filter(met).length > 1 ? 2 : 1;
     var sets = QD.buildOptions({ answer: it.id, seed: it.id + '/' + kind + '/' + said,
       distinctBy: function (id) { var x = ITEMS[id]; return ['m:' + x.en.toLowerCase(), 't:' + x.x.text.toLowerCase(), 'k:' + kanaOf(x.x)]; },
-      tiers: [{ name: 'new', wrongOptions: 1, rings: wide }, { name: 'learning', wrongOptions: 2, rings: wide }, { name: 'settled', wrongOptions: 2, rings: near.concat(wide) }] });
-    return sets.distractors[again ? 'new' : levelOf(it)].map(function (id) { return ITEMS[id]; });
+      tiers: [{ name: 'again', wrongOptions: 1, rings: wide }, { name: 'new', wrongOptions: known, rings: wide }, { name: 'learning', wrongOptions: 2, rings: wide }, { name: 'settled', wrongOptions: 2, rings: near.concat(wide) }] });
+    return sets.distractors[again ? 'again' : levelOf(it)].map(function (id) { return ITEMS[id]; });
   }
   function info(o) { return { info: true, html: o.html, after: o.after, check: o.check, btn: o.btn }; }
   function choice(o) {  /* o: prompt, card, verse, options [{k, h}], right, item, answer, speak, auto, check */
