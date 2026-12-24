@@ -507,7 +507,7 @@ class TestSiteAudit(unittest.TestCase):
 
     def test_the_step_count_does_not_grow(self):
         self.assertIn("var TOTAL = o.steps.length, k = 0;", APP)
-        self.assertIn("if (!ok) { missed[st.key] = 1; st.again = true; queue.push(st); }", APP)  # a missed question comes back as "Again", not as a new step
+        self.assertIn("back.key = st.key; back.again = true; queue.push(back); }", APP)  # a missed question comes back as "Again", not as a new step
         self.assertNotIn("n + queue.length", APP)
 
     def test_one_day_and_japanese_brackets(self):
@@ -630,6 +630,8 @@ class TestOpenCourses(unittest.TestCase):
         self.assertIn('QD.buildOptions(', APP)
         for t in ("{ name: 'new', wrongOptions: 1,", "{ name: 'learning', wrongOptions: 2,", "{ name: 'settled', wrongOptions: 3,"):
             self.assertIn(t, APP)
+        self.assertIn("sets.distractors[again ? 'new' : levelOf(it)]", APP)  # a missed question comes back with two choices
+        self.assertIn("question(it, kind === 'type' ? 'say' : 'listen')", APP)  # and typing comes back as choosing
         ring = APP[APP.index('    var wide = ['):]
         ring = ring[:ring.index('];')]
         self.assertLess(ring.rindex('met(x)'), ring.index('ring(met)'))

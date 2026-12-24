@@ -1055,7 +1055,7 @@ window.owsLearn.ready('./', function () {
   }
   /* The wrong choices for one question. verse: the text on the screen, whose words are never a choice (they would be crossed
      out by looking). only: take these first (the small words of a lesson). */
-  function wrongFor(it, kind, verse, only) {
+  function wrongFor(it, kind, verse, only, again) {
     var pool = Object.keys(ITEMS).map(function (id) { return ITEMS[id]; }).filter(function (x) { return x.id !== it.id && !!x.word === !!it.word && (it.x.avoid || []).indexOf(x.id) < 0 && !(verse && times(verse, x.x.text)) &&
       !(MORE && it.word && enWords(x.en).some(function (w) { return enWords(it.en).indexOf(w) >= 0; })); });  /* hand-cut words and verse units together: "all" and "All" would both be right */
     var mode = script(), unit = UNITOF[it.group], ring = function (f) { return function () { return pool.filter(f).map(function (x) { return x.id; }); }; };
@@ -1067,14 +1067,14 @@ window.owsLearn.ready('./', function () {
     var sets = QD.buildOptions({ answer: it.id, seed: it.id + '/' + kind + '/' + said,
       distinctBy: function (id) { var x = ITEMS[id]; return ['m:' + x.en.toLowerCase(), 't:' + x.x.text.toLowerCase(), 'k:' + kanaOf(x.x)]; },
       tiers: [{ name: 'new', wrongOptions: 1, rings: wide }, { name: 'learning', wrongOptions: 2, rings: wide }, { name: 'settled', wrongOptions: 3, rings: close ? [close].concat(wide) : wide }] });
-    return sets.distractors[levelOf(it)].map(function (id) { return ITEMS[id]; });
+    return sets.distractors[again ? 'new' : levelOf(it)].map(function (id) { return ITEMS[id]; });
   }
   function info(o) { return { info: true, html: o.html, after: o.after, check: o.check, btn: o.btn }; }
   function choice(o) {  /* o: prompt, card, verse, options [{k, h}], right, item, answer, speak, auto, check */
     return { key: o.key, item: o.item, answer: o.answer, speak: o.speak, check: o.check, render: function (el, ctl) {
       var picked = null;
       el.innerHTML = '<h2 class="lr-q">' + o.prompt + '</h2>' + (o.card ? '<div class="lr-card' + (o.verse ? ' lr-verse' : '') + '">' + (typeof o.card === 'function' ? o.card() : o.card) + '</div>' : '') + (o.prompt2 ? '<p class="lr-step">' + o.prompt2 + '</p>' : '') +
-        '<div class="ows-choices" role="group" aria-label="' + T('answers') + '">' + shuffle(typeof o.options === 'function' ? o.options() : o.options).map(function (x) {
+        '<div class="ows-choices" role="group" aria-label="' + T('answers') + '">' + shuffle(typeof o.options === 'function' ? o.options(ctl.again) : o.options).map(function (x) {
           return '<button type="button" class="ows-choice" aria-pressed="false" data-k="' + esc(x.k) + '">' + (typeof x.h === 'function' ? x.h() : x.h) + '<span class="ows-choice-word"></span></button>';
         }).join('') + '</div>';
       var all = [].slice.call(el.querySelectorAll('.ows-choice'));
@@ -1193,14 +1193,16 @@ window.owsLearn.ready('./', function () {
       base.x = it.x;
       if (kind === 'type') { base.prompt = T('typeQ'); base.card = '<p class="lr-en" lang="' + ML + '">' + esc(it.en) + '</p>'; }
       else { base.prompt = T('hearType'); base.card = C.sayButtons(vc, it.x.text); base.auto = it.x.text; }
-      return typed(base);
+      var t = typed(base);
+      t.easier = function () { return question(it, kind === 'type' ? 'say' : 'listen'); };
+      return t;
     }
     if (kind === 'order') {
       base.prompt = T('order'); base.hint = it.en;
       base.tiles = it.parts.map(function (p) { return { t: p[0], h: jp({ text: p[0], pronunciation: p[1] }, 'md') }; });
       return order(base);
     }
-    var opts = function (f) { return function () { return [it].concat(wrongFor(it, kind)).map(f); }; };  /* chosen when the question is shown: by then the lesson's words are met */
+    var opts = function (f) { return function (again) { return [it].concat(wrongFor(it, kind, null, null, again)).map(f); }; };  /* chosen when the question is shown: by then the lesson's words are met */
     base.right = it.id;
     if (kind === 'say') {
       base.prompt = T(it.word ? 'whichWord' : 'say'); base.card = '<p class="lr-en" lang="' + ML + '">' + esc(it.en) + '</p>';
@@ -1222,6 +1224,8 @@ window.owsLearn.ready('./', function () {
   }
   function canType(it) { return !UR && !!it.word && !!(it.x.reading || it.x.text); }
 
+  /* A missed question comes back easier, so the learner gets it right once today: typing becomes choosing, and a choice has
+     two options (the easiest level of ./choices.js). ts-fsrs brings the word again on another day. */
   function run(o) {  /* o: id, title, back, steps, end(el, stats) */
     var queue = o.steps.slice(), n = 0, asked = {}, first = 0, missed = {}, cur = null, prevPct = 0;
     readLine();
@@ -1250,13 +1254,13 @@ window.owsLearn.ready('./', function () {
         btn.addEventListener('click', function () { next(); });
       } else {
         btn.textContent = T('check'); btn.disabled = true;
-        checker = st.render(body, { done: function () { return done; }, ready: function (r) { if (!done) btn.disabled = !r; } });
+        checker = st.render(body, { done: function () { return done; }, ready: function (r) { if (!done) btn.disabled = !r; }, again: !!st.again });
         btn.addEventListener('click', function () {
           if (done) return next();
           var ok = !!checker();
           done = true;
           if (!asked[st.key]) { asked[st.key] = 1; if (st.item) mark(st.item, ok); if (ok) first++; }
-          if (!ok) { missed[st.key] = 1; st.again = true; queue.push(st); }
+          if (!ok) { missed[st.key] = 1; var back = st.easier ? st.easier() : st; back.key = st.key; back.again = true; queue.push(back); }
           save();
           var fb = document.getElementById('lr-result');
           fb.innerHTML = '<div class="ows-result ' + (ok ? 'is-right' : 'is-wrong') + '" role="status"><p>' + T(ok ? 'right' : 'wrong') + '</p>' + (typeof st.answer === 'function' ? st.answer() : st.answer || '') + '</div>';
@@ -1350,7 +1354,7 @@ window.owsLearn.ready('./', function () {
     if (wrongFor(vi, 'meaning').length) steps.push(question(vi, 'meaning'));
     gapWords(v, words.filter(function (it) { return v.pieces.some(function (p) { return p.text.indexOf(it.x.text) >= 0; }); })).forEach(function (it) {
       steps.push(choice({ key: it.id + '/gap', verse: true, prompt: T('gap'), card: function () { return label + gapLine(v, it) + wholeEn(v); },
-        options: function () { return [it].concat(wrongFor(it, 'gap', v)).map(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; }); }, right: it.id, answer: function () { return answerOf(it); }, speak: v.text }));
+        options: function (again) { return [it].concat(wrongFor(it, 'gap', v, null, again)).map(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; }); }, right: it.id, answer: function () { return answerOf(it); }, speak: v.text }));
     });
     steps.push(aloudStep(v, null));
     run({ id: r.id, title: B(v.reference), back: '#reading', verse: true, steps: steps, end: function (el, st) {
@@ -1378,7 +1382,7 @@ window.owsLearn.ready('./', function () {
     gapWords(v, words).forEach(function (it) {
       steps.push(choice({ key: it.id + '/gap', check: ck, verse: true, prompt: T('gap'),
         card: label + gapLine(v, it) + wholeEn(v),
-        options: function () { return [it].concat(wrongFor(it, 'gap', v)).map(function (x) { return { k: x.id, h: jp(x.x, 'md') }; }); }, right: it.id, answer: answerOf(it), speak: v.text }));
+        options: function (again) { return [it].concat(wrongFor(it, 'gap', v, null, again)).map(function (x) { return { k: x.id, h: jp(x.x, 'md') }; }); }, right: it.id, answer: answerOf(it), speak: v.text }));
     });
     /* 7 read it aloud */
     steps.push(aloudStep(v, ck));
@@ -1414,7 +1418,7 @@ window.owsLearn.ready('./', function () {
       }
       return verseLabel(v) + urLines(u.join(CUR.join), ro.join(' '), 'lg') + '<p class="lr-en" lang="' + ML + '">' + esc(pool ? p.meaning : v.pieces.map(function (x) { return x.meaning; }).join(' ')) + '</p>';
     };
-    return choice({ key: it.id + '/gap', check: ck, verse: true, prompt: T(pool ? 'gapSmall' : 'gap'), card: card, options: function () { return [it].concat(wrongFor(it, 'gap', pool ? p : v, pool)).map(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; }); },
+    return choice({ key: it.id + '/gap', check: ck, verse: true, prompt: T(pool ? 'gapSmall' : 'gap'), card: card, options: function (again) { return [it].concat(wrongFor(it, 'gap', pool ? p : v, pool, again)).map(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; }); },
       right: it.id, answer: function () { return answerOf(it); }, speak: pool ? p.text : v.text });
   }
   function urduLesson(r) {
