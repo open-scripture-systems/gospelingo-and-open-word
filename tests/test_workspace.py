@@ -764,31 +764,6 @@ class Page(unittest.TestCase):
         self.assertLess(page.evaluate("document.querySelector('.top').getBoundingClientRect().height"), 160)
         self.assertEqual(self.errors, [])
 
-    def test_version_picker_swaps_the_text_of_a_tile(self):
-        """One picker a text tile, grouped by language, instead of one tab a translation."""
-        page = self.open(wait=".vs", layout=None)
-        first = page.input_value(".pane [data-version]")
-        self.assertEqual(page.eval_on_selector_all(".pane [data-version] optgroup", "ns => ns.map(n => n.label)")[:2], ["日本語", "英語"])
-        self.assertEqual(page.get_attribute(".pane [data-version]", "aria-label"), "聖書の訳")
-        self.assertGreaterEqual(page.evaluate("document.querySelector('.pane [data-version]').getBoundingClientRect().height"), 44)
-        page.select_option(".pane [data-version]", "bsb")
-        page.wait_for_selector('.vs[data-text="bsb"]')
-        self.assertEqual(page.locator('.dv-tab[data-tab-panel-id="%s"]' % first).count(), 0)   # the tile's text changed; no tab was added
-        self.assertEqual(page.locator(".dv-tab").count(), 3)
-        self.assertEqual(page.eval_on_selector_all(".dv-tab", "ns => ns[0].dataset.tabPanelId"), "bsb")
-        self.assertEqual(page.input_value(".pane [data-version]"), "bsb")
-        self.assertTrue(page.evaluate("document.activeElement.matches('[data-version]')"))     # the keyboard stays on the picker
-        rail_open(page, "kjv")                                             # a second text, from the rail
-        page.wait_for_selector('.vs[data-text="kjv"]')
-        mine = '.pane:has(.vs[data-text="kjv"]) [data-version]'
-        page.select_option(mine, "bsb")                                    # already open: brought to the front, picker goes back
-        self.assertIn("BSB", page.inner_text("#status"))
-        self.assertEqual(page.locator(".dv-tab").count(), 4)
-        self.assertTrue(page.is_visible('.vs[data-text="bsb"]'))
-        page.click('.dv-tab[data-tab-panel-id="kjv"]')
-        self.assertEqual(page.input_value(mine), "kjv")
-        self.assertEqual(self.errors, [])
-
     def test_the_browsers_back_button_returns_to_the_passage(self):
         """Each chapter opened is one step of the browser's own history: Back (or a swipe on a phone) returns to it."""
         page = self.open(layout=None)
@@ -826,6 +801,31 @@ class Page(unittest.TestCase):
         self.assertIn("ref=Jhn.3.16", page.url)
         page.go_back()                                                          # one more leaves the page, as everywhere on the web
         page.wait_for_function("!location.search")
+        self.assertEqual(self.errors, [])
+
+    def test_version_picker_swaps_the_text_of_a_tile(self):
+        """One picker a text tile, grouped by language, instead of one tab a translation."""
+        page = self.open(wait=".vs", layout=None)
+        first = page.input_value(".pane [data-version]")
+        self.assertEqual(page.eval_on_selector_all(".pane [data-version] optgroup", "ns => ns.map(n => n.label)")[:2], ["日本語", "英語"])
+        self.assertEqual(page.get_attribute(".pane [data-version]", "aria-label"), "聖書の訳")
+        self.assertGreaterEqual(page.evaluate("document.querySelector('.pane [data-version]').getBoundingClientRect().height"), 44)
+        page.select_option(".pane [data-version]", "bsb")
+        page.wait_for_selector('.vs[data-text="bsb"]')
+        self.assertEqual(page.locator('.dv-tab[data-tab-panel-id="%s"]' % first).count(), 0)   # the tile's text changed; no tab was added
+        self.assertEqual(page.locator(".dv-tab").count(), 3)
+        self.assertEqual(page.eval_on_selector_all(".dv-tab", "ns => ns[0].dataset.tabPanelId"), "bsb")
+        self.assertEqual(page.input_value(".pane [data-version]"), "bsb")
+        self.assertTrue(page.evaluate("document.activeElement.matches('[data-version]')"))     # the keyboard stays on the picker
+        rail_open(page, "kjv")                                             # a second text, from the rail
+        page.wait_for_selector('.vs[data-text="kjv"]')
+        mine = '.pane:has(.vs[data-text="kjv"]) [data-version]'
+        page.select_option(mine, "bsb")                                    # already open: brought to the front, picker goes back
+        self.assertIn("BSB", page.inner_text("#status"))
+        self.assertEqual(page.locator(".dv-tab").count(), 4)
+        self.assertTrue(page.is_visible('.vs[data-text="bsb"]'))
+        page.click('.dv-tab[data-tab-panel-id="kjv"]')
+        self.assertEqual(page.input_value(mine), "kjv")
         self.assertEqual(self.errors, [])
 
     def test_rail_has_four_menus_and_a_chapter_picker(self):
