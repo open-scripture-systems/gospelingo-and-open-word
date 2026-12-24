@@ -19,7 +19,7 @@ REFS = [r for _, _, rs in learn_pack.EN_UNITS for r in rs]
 
 
 class TestWordCards(unittest.TestCase):
-    """The meanings written by hand for a word card, and the one card for 永生 (2026-12-24)."""
+    """The sourced meanings for a word card, and the one card for 永生 (2026-12-24)."""
     def texts(self, code):
         pairs = learn_pack.build()['pairs']
         return [v['text'] for v in pairs['verses'][code].values()] + [w[1] for by in pairs['wfw'].values() for w in by.get(code, [])]
@@ -33,6 +33,22 @@ class TestWordCards(unittest.TestCase):
                 self.assertTrue(any(form in x for x in T), (code, form))
                 self.assertNotIn(code, by, (code, form))
                 self.assertTrue(by and all(x.strip() for x in by.values()), (code, form))
+
+    def test_every_meaning_names_its_source(self):
+        """Wiktionary with a link to the page as it was read, a word link, or the words of the other Bible in that verse."""
+        rows = [x.split('\t') for x in read('data', 'meanings', 'meanings.tsv').strip().split('\n')[1:]]
+        self.assertGreater(len(rows), 100)
+        V = learn_pack.build()['pairs']['verses']
+        for lang, word, to, meaning, source, link in rows:
+            if source.startswith('Wiktionary'):
+                self.assertRegex(link, r'^https://en\.wiktionary\.org/w/index\.php\?oldid=[1-9]\d+$', (word, to))
+            elif source.startswith('the words of the verse, '):
+                ref = source.rsplit(' ', 1)[1]
+                squash = lambda t: ''.join(t.split()).lower()
+                if to in V:  # the ending may be the dictionary form (授ける for 授けなさい)
+                    self.assertIn(squash(meaning)[:3], squash(V[to][ref]['text']), (word, to))
+            else:
+                self.assertRegex(source, r'^word links \(data/concordance\), [GH]\d+ in \w+\.\d+\.\d+$', (word, to))
 
     def test_eternal_life_stands_in_john_3_16_in_every_bible(self):
         V = learn_pack.build()['pairs']['verses']

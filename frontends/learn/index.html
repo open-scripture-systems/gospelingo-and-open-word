@@ -1050,8 +1050,8 @@ window.owsLearn.ready('./', function () {
   function times(v, t) { return v.text.toLowerCase().split(String(t).toLowerCase()).length - 1; }
   /* The words to leave out of a verse: one that stands in it a second time is not asked, the answer would be on the screen. */
   function gapWords(v, words) {
-    var inV = words.filter(function (it) { return times(v, it.x.text) > 0; }), once = inV.filter(function (it) { return times(v, it.x.text) === 1; });
-    return shuffle(once.length ? once : inV).slice(0, 2);
+    var once = words.filter(function (it) { return times(v, it.x.text) === 1; });
+    return shuffle(once).slice(0, 2);
   }
   /* The wrong choices for one question. verse: the text on the screen, whose words are never a choice (they would be crossed
      out by looking). only: take these first (the small words of a lesson). */
