@@ -51,6 +51,15 @@ class Overlays(unittest.TestCase):
         self.assertNotIn("logos", got)  # an example inside a comment is not a string of the page
         self.assertNotIn("", got)
 
+    def test_every_script_of_the_page_is_in_the_builds(self):
+        """The public site and the preview copy the workspace's files by name: a script the page loads must be on both lists."""
+        import pack_preview
+        import site_parts
+        page = (WS / "index.html").read_text(encoding="utf-8")
+        for f in re.findall(r'<script src="([^"/]+)"', page):
+            self.assertIn(f, site_parts.WS_CODE + site_parts.HELD_VCARD, f)
+            self.assertIn(f, pack_preview.CODE, f)
+
     def test_each_overlay_covers_every_string(self):
         for code in CODES:
             missing, empty, stale, broken = workspace_strings.check(code)
@@ -183,10 +192,11 @@ class Page(unittest.TestCase):
         cls.pw.stop()
         cls.httpd.shutdown()
 
-    def open(self, query="", width=1280):
+    def open(self, query="", width=1280, first_visit=False):
         page = self.browser.new_page(viewport={"width": width, "height": 900})
         # the "Japanese and English" layout: it has the Greek interlinear and Word Study open (a new reader's layout has neither)
-        page.add_init_script("try { if (!localStorage.getItem('ws.layoutName')) localStorage.setItem('ws.layoutName', '\"nichiei\"'); } catch (e) {}")
+        if not first_visit:
+            page.add_init_script("try { if (!localStorage.getItem('ws.layoutName')) localStorage.setItem('ws.layoutName', '\"nichiei\"'); } catch (e) {}")
         self.errors = []
         page.on("pageerror", lambda e: self.errors.append(str(e)))
         page.goto(self.url + query)
@@ -335,6 +345,140 @@ class Page(unittest.TestCase):
             page.wait_for_selector(".dv-tab")
             self.assertEqual(page.evaluate("document.getElementById('brandSub').textContent"), want)
             self.assertEqual(errors, [], code)
+            page.close()
+
+    BIBLES = """() => WS.dock.panels.filter(p => WS.manifest.texts[p.id]).map(p => p.id)"""
+    FRONT = """() => WS.dock.panels.filter(p => WS.manifest.texts[p.id] && p.api.isVisible).map(p => p.id)"""
+    FIRST = {"ja": "jpnm", "both": "jpnm", "en": "bsb", "es": "pdt", "zh": "ccb", "fr": "fra"}
+
+    def globe(self, page, code):
+        page.click("#langBtn")
+        page.click('#langSeg [data-lang="%s"]' % code)
+        page.wait_for_function("c => WS.state.lang === c", arg=code)
+        page.wait_for_timeout(300)
+
+    def test_every_language_starts_on_its_own_bible_in_every_layout(self):
+        """The first screen of each page language, each layout, on a desk and on a phone (Kentaro, 2026-12-17, Chinese and French: do not
+        open on Japanese; English since 2026-12-24)."""
+        for width in (1280, 375):
+            for code in ("ja", "en", "es", "zh", "fr"):
+                page = self.open("?lang=" + code, width, first_visit=True)
+                want = self.FIRST[code]
+                self.assertEqual(page.evaluate(self.FRONT), [want], (width, code))
+                page.wait_for_selector('.vs[data-text="%s"]' % want)
+                self.assertTrue(page.inner_text("#selbar .sb-sum").startswith(page.evaluate("id => WS.textShort(id)", want)), (width, code))
+                for layout in ("passage", "word", "guided", "nichiei"):
+                    page.select_option("#layoutPick", layout)
+                    page.wait_for_function("n => WS.dock.panels.length > 2 && document.querySelector('#layoutPick').value === n", arg=layout)
+                    got = page.evaluate(self.BIBLES)
+                    self.assertEqual(len(got), len(set(got)), (width, code, layout))
+                    self.assertIn(want, got, (width, code, layout))
+                    if layout == "nichiei":                       # "Japanese and English" keeps both, on an English page too
+                        self.assertIn("bsb", got)
+                        if code in ("ja", "en"):
+                            self.assertIn("jpnm", got)
+                    elif code != "ja":                             # no Japanese comes along uninvited
+                        self.assertFalse({"jpnm", "kougo"} & set(got), (width, code, layout, got))
+                self.assertEqual(self.errors, [], (width, code))
+                page.close()
+
+    def test_the_first_bible_follows_the_language_until_the_reader_picks_one(self):
+        for width in (1280, 375):
+            page = self.open("", width, first_visit=True)
+            self.assertEqual(page.evaluate(self.FRONT), ["jpnm"])
+            for code in ("en", "es", "zh", "fr", "both", "en"):
+                self.globe(page, code)
+                self.assertEqual(page.evaluate(self.FRONT), [self.FIRST[code]], (width, code))
+                self.assertEqual(page.evaluate("WS.dock.panels.length"), 3)
+            page.wait_for_timeout(800)
+            page.reload()
+            page.wait_for_selector('.vs[data-text="bsb"]')
+            self.assertEqual(page.evaluate(self.FRONT), ["bsb"])
+            page.select_option(".pane [data-version]", "kjv")          # the reader's own choice stays, whatever the language
+            page.wait_for_selector('.vs[data-text="kjv"]')
+            self.globe(page, "es")
+            self.assertEqual(page.evaluate(self.FRONT), ["kjv"])
+            page.wait_for_timeout(800)
+            page.goto(self.url + "?lang=fr")
+            page.wait_for_selector('.vs[data-text="kjv"]')
+            self.assertEqual(page.evaluate(self.FRONT), ["kjv"])
+            page.evaluate("document.querySelector('#rail').hidden && document.querySelector('#railToggle').click()")
+            page.click("#rail [data-reset]")                           # a reset layout starts again on the page's language
+            page.wait_for_selector('.vs[data-text="fra"]')
+            self.assertEqual(page.evaluate(self.FRONT), ["fra"])
+            self.assertEqual(self.errors, [])
+            page.close()
+
+    def test_a_language_switch_keeps_what_the_reader_was_doing(self):
+        page = self.open("?lang=ja&ref=Jhn.3.16", 375, first_visit=True)                 # a phone shows one tile at a time
+        page.evaluate("WS.dock.getPanel('word').api.setActive()")
+        self.globe(page, "en")
+        self.assertEqual(page.evaluate("WS.dock.activePanel.id"), "word")      # Word Study stays in front
+        self.assertEqual(page.evaluate(self.BIBLES), ["bsb"])
+        self.assertEqual(page.evaluate("[WS.state.book, WS.state.ch, WS.state.v]"), ["Jhn", 3, 16])
+        page.evaluate("WS.dock.getPanel('bsb').api.close()")           # a closed Bible does not come back by itself
+        self.globe(page, "es")
+        self.assertEqual(page.evaluate(self.BIBLES), [])
+        self.assertEqual(self.errors, [])
+        page.close()
+
+    def test_the_japanese_word_links_on_an_english_page(self):
+        """An English reader who asks for them gets the Japanese text with links in the Bible's tile, by the switch or by a link."""
+        for query, width in (("?lang=en&ref=Jhn.3.16&links=1", 820), ("?lang=en&ref=Jhn.3.16&links=1", 1280), ("?lang=en&ref=Jhn.3.16&links=1", 375)):
+            page = self.open(query, width, first_visit=True)
+            page.wait_for_selector('[data-text="kougo"][data-verse="16"] .jl', state="visible")
+            self.assertEqual(page.evaluate("WS.dock.getPanel('kougo').group.id === WS.dock.getPanel('bsb').group.id"), True, width)
+            self.assertEqual(self.errors, [])
+            page.close()
+
+    def test_damaged_storage_does_not_stop_the_page(self):
+        for key, value in (("ws.auto", "null"), ("ws.auto", '"x"'), ("ws.auto", "{bad"), ("ws.plans", "null"), ("ws.plans", '{"a":{"title":"t"}}'),
+                           ("ws.copy.text", '"gone"'), ("ws.copy.text", '{"a":1}')):
+            page = self.open("?lang=ja", first_visit=True)
+            page.wait_for_timeout(400)
+            page.evaluate("([k, v]) => localStorage.setItem(k, v)", [key, value])
+            page.goto(self.url + "?lang=es")
+            page.wait_for_selector(".dv-tab")
+            for panel, shown in (("readplan", "#rready"), ("copyverses", "#cvOut")):
+                page.evaluate("p => WS.ensurePanel(p).api.setActive()", panel)
+                page.wait_for_selector(shown, state="attached")
+            self.globe(page, "fr")
+            self.assertEqual(self.errors, [], (key, value))
+            page.close()
+
+    def test_nothing_lies_over_the_language_menu(self):
+        """Every language can be pressed along its whole width: a divider between two tiles used to lie over the open menu."""
+        for width in (1280, 1000, 768, 375, 320):
+            page = self.open("?lang=ja", width, first_visit=True)
+            page.click("#langBtn")
+            over = page.evaluate("""() => [...document.querySelectorAll('#langMenu button')].flatMap(b => { const r = b.getBoundingClientRect(), out = [];
+              for (let x = r.left + 2; x < r.right - 1; x += 2) { const e = document.elementFromPoint(x, r.top + r.height / 2); if (e !== b && !b.contains(e)) out.push(b.dataset.lang + ' ' + (e && e.className)); }
+              return out; })""")
+            self.assertEqual(over, [], width)
+            page.close()
+
+    def test_a_layout_saved_before_this_change_is_kept(self):
+        page = self.open("?lang=ja", first_visit=True)
+        page.wait_for_timeout(800)
+        page.evaluate("localStorage.removeItem('ws.auto')")            # as an older version of the page left it
+        page.goto(self.url + "?lang=en")
+        page.wait_for_selector('.vs[data-text="jpnm"]')
+        self.assertEqual(page.evaluate(self.FRONT), ["jpnm"])
+        self.assertEqual(self.errors, [])
+        page.close()
+
+    def test_words_are_looked_for_in_the_bible_of_the_page(self):
+        for code, word, verse in (("en", "eternal life", "bsb"), ("es", "vida eterna", "pdt"), ("fr", "vie éternelle", "fra"), ("zh", "永生", "ccb")):
+            page = self.open("?lang=%s&ref=Jhn.3.16" % code, first_visit=True)
+            page.fill("#cmdBox", word)
+            page.press("#cmdBox", "Enter")
+            page.wait_for_selector(".srch .sres mark")
+            self.assertEqual(page.input_value('.srch select[data-k="text"]'), verse, code)
+            page.close()
+            page = self.open("?lang=" + code, first_visit=True)
+            page.evaluate("WS.ensurePanel('search')")
+            page.wait_for_selector('.srch select[data-k="text"]')
+            self.assertEqual(page.input_value('.srch select[data-k="text"]'), verse, code)
             page.close()
 
     def test_japanese_and_english_are_as_before(self):
