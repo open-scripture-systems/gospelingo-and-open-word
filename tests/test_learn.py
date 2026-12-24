@@ -642,11 +642,11 @@ class TestOpenCourses(unittest.TestCase):
         self.assertLess(lesson.index('piecesStep(v, v.pieces, ck)'), lesson.index('steps.push(meetStep(it))'))
 
     def test_the_choices_come_from_the_library_and_grow_with_memory(self):
-        """quiz-difficulty, unchanged: two choices for a new word, then three, then three close ones; a word not met only when nothing else is left."""
+        """quiz-difficulty, unchanged: three choices, then three close ones, two when a missed question returns; a word not met only when nothing else is left."""
         self.assertIn('QD.buildOptions(', APP)
         for t in ("{ name: 'again', wrongOptions: 1,", "{ name: 'new', wrongOptions: known,", "{ name: 'learning', wrongOptions: 2,", "{ name: 'settled', wrongOptions: 2, rings: near.concat(wide) }"):
             self.assertIn(t, APP)
-        self.assertIn("sets.distractors[again ? 'new' : levelOf(it)]", APP)  # a missed question comes back with two choices
+        self.assertIn("sets.distractors[again ? 'again' : levelOf(it)]", APP)  # a missed question comes back with two choices
         self.assertIn("question(it, kind === 'type' ? 'say' : 'listen')", APP)  # and typing comes back as choosing
         ring = APP[APP.index('    var wide = ['):]
         ring = ring[:ring.index('];')]
