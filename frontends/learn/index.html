@@ -389,7 +389,7 @@ window.owsLearn.ready('./', function () {
     draftWord: ['draft', '下書き'],
     romanBtn: ['Show Roman letters', 'ローマ字を表示'], naskh: ['Clearer letters (Naskh)', '読みやすい字形（ナスフ体）'],
     notMade: ['Not made yet', '未作成'],
-    notMeasuredYet: ['not measured yet', 'まだ計測していません'], urMeasure: ['No measurement has been run for this Urdu text.', 'このウルドゥー語の本文については、まだ計測を行っていません。'],
+    notMeasuredYet: ['not measured yet', 'まだ計測していません'], urMeasure: ['No measurement has been run for this text.', 'この本文については、まだ計測を行っていません。'],
     urAbout: ['Free, with no account. Your choices and your progress are kept only in this browser on this device, unless you choose to sign in. A recording of your own voice stays in the page and is never uploaded.',
               '無料で、アカウントは不要です。選んだ設定と進み具合は、サインインを選ばないかぎり、この端末のこのブラウザにだけ保存されます。自分の声の録音はページの中だけにあり、どこにも送信されません。'],
     meetScript: ['Meet the script', '文字に出会う'], scriptOpt: ['Optional when you read in Roman letters: you can go straight on.', 'ローマ字で読む場合は任意です。そのまま先へ進めます。'],
@@ -1479,7 +1479,7 @@ window.owsLearn.ready('./', function () {
       col('natural', 'naturalD', M.natural) + col('preserves', 'preservesD', M.preserves) + '</div>' +
       '<p class="ows-meter-foot">' + T('mFoot') + (M.run_date ? ' (' + esc(M.run_date) + ')' : '') + ' <a href="../lab/translation-benchmark/">' + T('mHow') + '</a></p></div>';
   }
-  function meterNone() {  /* Urdu: the two measures side by side, with no numbers, because nothing has been measured */
+  function meterNone() {  /* Urdu, Spanish and Chinese: the two measures side by side, with no numbers, because nothing has been measured */
     var col = function (name, sub) { return '<div class="ows-meter-col"><h3>' + T(name) + '</h3><dl><div><dt>' + T(sub) + '</dt><dd class="is-none">' + T('notMeasuredYet') + '</dd></div></dl></div>'; };
     return '<h3>' + T('twoM') + '</h3><p class="lr-muted">' + T('twoMD') + '</p><div class="ows-meter"><div class="ows-meter-cols">' + col('natural', 'naturalD') + col('preserves', 'preservesD') + '</div>' +
       '<p class="ows-meter-foot">' + T('urMeasure') + '</p></div>';

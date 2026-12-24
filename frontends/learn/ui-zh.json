@@ -184,7 +184,7 @@
   "index:naskh": ["Clearer letters (Naskh)", "更清晰的字体（Naskh）", "translating"],
   "index:notMade": ["Not made yet", "还没有做", "translating"],
   "index:notMeasuredYet": ["not measured yet", "尚未测量", "translating"],
-  "index:urMeasure": ["No measurement has been run for this Urdu text.", "这份乌尔都语文本还没有做过测量。", "translating"],
+  "index:urMeasure": ["No measurement has been run for this text.", "这份文本还没有做过测量。", "translating"],
   "index:urAbout": ["Free, with no account. Your choices and your progress are kept only in this browser on this device, unless you choose to sign in. A recording of your own voice stays in the page and is never uploaded.", "免费，无需账号。你的选择和进度只保存在这台设备的这个浏览器里，除非你选择登录。你自己声音的录音留在页面里，绝不会上传。", "translating"],
   "index:meetScript": ["Meet the script", "认识这种文字", "translating"],
   "index:scriptOpt": ["Optional when you read in Roman letters: you can go straight on.", "如果你用拉丁字母来读，这一步可以跳过，直接继续。", "translating"],

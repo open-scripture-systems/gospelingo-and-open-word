@@ -184,7 +184,7 @@
   "index:naskh": ["Clearer letters (Naskh)", "Lettres plus claires (naskh)", "translating"],
   "index:notMade": ["Not made yet", "Pas encore prêt", "translating"],
   "index:notMeasuredYet": ["not measured yet", "pas encore mesuré", "translating"],
-  "index:urMeasure": ["No measurement has been run for this Urdu text.", "Aucune mesure n'a été faite pour ce texte en ourdou.", "translating"],
+  "index:urMeasure": ["No measurement has been run for this text.", "Aucune mesure n'a été faite pour ce texte.", "translating"],
   "index:urAbout": ["Free, with no account. Your choices and your progress are kept only in this browser on this device, unless you choose to sign in. A recording of your own voice stays in the page and is never uploaded.", "Gratuit, sans compte. Vos choix et votre progression sont conservés uniquement dans ce navigateur, sur cet appareil, sauf si vous choisissez de vous connecter. Un enregistrement de votre propre voix reste dans la page et n'est jamais envoyé.", "translating"],
   "index:meetScript": ["Meet the script", "Découvrez l'écriture", "translating"],
   "index:scriptOpt": ["Optional when you read in Roman letters: you can go straight on.", "Facultatif si vous lisez en lettres latines : vous pouvez continuer directement.", "translating"],
