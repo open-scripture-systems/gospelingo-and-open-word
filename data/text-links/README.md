@@ -38,7 +38,7 @@ The links are [bcv-commons part-alignments](https://huggingface.co/datasets/bcv-
    the browser itself moves a tap beside a link onto it, so a tap on 不 can open the card of 能; the card says 能.)
    The rest must still be a word for the original: the same Bible uses it on its own for that word at least twice, or it is in a short
    list that was read pair by pair (`STILL`). If not, there is no link (住地 of 不住地, 找 of 找不着). A word that says no itself keeps its
-   character: in verses with no "not" at all, most links of ἀδικία hold one too (不义). Everything not certain is left out. Code:
+   character: in verses with no "not" at all, most links of ἀδικία hold one too (不义). What the rule cannot settle is left out. Code:
    `positive()`. Union Version: 564 links shortened, 316 left out. Contemporary Bible: 391 shortened, 277 left out. No other link changed,
    none was added, and the two Spanish files are the same byte for byte. Among those left out are right ones (坦然无惧, 不多).
 6. **Pinned.** Each verse carries a hash of its text and of its Greek or Hebrew words. If either changes, that verse loses its links.
@@ -72,7 +72,9 @@ each from the Gospels, the letters and the Old Testament, are held out.
 | **Spanish, finished file** | 75 | 75 | 0 | 0 |
 
 All these readings were made before step 5 of the list above. A first form of step 5 was read on 60 shortened links by a machine reader that had not made them:
-53 right, 5 partly, 2 wrong. Its findings led to the form above, which has not been read again yet.
+53 right, 5 partly, 2 wrong. Its findings led to the form above. The form above was then read by the same machine
+reader, all 955 shortened links in their clause: 946 right, 9 partly, none wrong, and none says the opposite. The 9 stood in the same place
+before. Of 60 drawn from the 593 left out, 12 had been right. No person who knows these languages has read them yet.
 
 Two limits. The reader knew that the links of the fill-up and of the later sets were kept ones. And reading the held-out half is what showed
 that ids could not be taken over (step 2): that mistake was then corrected; the filter was not touched.
@@ -107,7 +109,8 @@ rule, ...` hold only links the rule changed; the second form shows what step 3 d
 ## What is weak
 
 - More than half of the links of the Contemporary Bible, and a third or more of the others, are left out, so many words open nothing.
-- Chinese has 不, 没 and 无 with no link of their own where the original's "not" is only a small word, so a tap on them opens nothing.
+- Chinese has 不, 没 and 无 with no link of their own where the original's "not" is only a small word, so they are no links. With a mouse a click on
+  them opens nothing; on a phone the tap can open the word beside them.
 - Some Chinese words are marked with a neighbour (丰年 for "years", 有大 for "great"), and a few names are cut (拦 of 以拦 in Jer 49:38).
 - Where a word stands twice in a verse, a link can sit on the other one (接待 in Mrk 9:37).
 - Articles, prepositions, pronouns and particles have no links at all.
