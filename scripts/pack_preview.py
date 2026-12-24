@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "frontends" / "workspace"
 DATA = SITE / "data"
 OUT = ROOT / "preview"
-CODE = ["app.js", "panels.js", "kana.js", "wordstudy.js", "resources.js", "search.js", "guide.js", "wordmenu.js", "wordtable.js", "xrefs.js", "gsearch.js", "usage.js", "hover.js", "struct.js", "hebrew.js", "hword.js", "hsearch.js", "grammar.js", "readplan.js", "vcard.js", "cards.json", "app.css"]
+CODE = ["bibleref.js", "app.js", "panels.js", "kana.js", "wordstudy.js", "resources.js", "search.js", "guide.js", "wordmenu.js", "wordtable.js", "xrefs.js", "gsearch.js", "usage.js", "hover.js", "struct.js", "hebrew.js", "hword.js", "hsearch.js", "grammar.js", "readplan.js", "vcard.js", "cards.json", "app.css"]
 
 
 def load(rel):
@@ -92,6 +92,7 @@ def main():
         shutil.copy(SITE / f, OUT / f)
     for f in (SITE / "vendor" / "dockview").iterdir():
         shutil.copy(f, OUT / "vendor" / "dockview" / f.name)
+    shutil.copytree(SITE / "vendor" / "bcv-parser", OUT / "vendor" / "bcv-parser")
     page = (SITE / "index.html").read_text(encoding="utf-8")
     body = page[page.index("<body>") + 6:page.index("</body>")]
     body = body.replace('<script src="app.js"></script>',

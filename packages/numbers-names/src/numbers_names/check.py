@@ -1,6 +1,4 @@
-"""Numbers and names: does a draft verse keep the numbers and the names of its Greek, and add none? A part of the script role.
-
-  python3 -I mts/numbers_names.py measure-names --raw data/raw --text data/bench-texts/jpnm.jsonl   # re-counts the sources in keyterms/ja-names.json
+"""Numbers and names: does a translated verse keep the numbers and the names of its Greek, and add none?
 
 The checks are Aquilla's (genesis-ai-dev/aquilla, MIT, Frontier R&D), ported to Python from commit 07762a6 and read on 2026-12-05:
 db/shared/bible-checks/greek-numbers.ts (which Greek words make a number: count words next to each other or joined by kai are one
@@ -11,19 +9,19 @@ name the Greek does not have is not, and a name the next or the last verse has m
 script written without spaces a name matches anywhere, and the longest form wins an overlap). Its data pack (CC BY, CC BY-SA) is not
 used; nothing is copied from it.
 
-Changed for MTS:
-- Keyed by Strong's number as STEPBible TAGNT tags our Byzantine text, not by the SBLGNT lemmas of Aquilla's pack. The values are the
+What differs from Aquilla:
+- Keyed by Strong's number as STEPBible TAGNT tags its words, not by the SBLGNT lemmas of Aquilla's pack. The values are the
   standard Koine numerals, the same as Aquilla's table; each Strong's number was checked against TAGNT's own lemma on 2026-12-05.
 - Japanese numbers: digits (any script, full width too), kanji numerals with 十 百 千 万 億, and kana counting words, instead of a word list
   from a language profile. Aquilla reads ordinals only where a text writes digits; Japanese writes 第三 and 三日目 with the same kanji, so
   ordinals are read too.
-- Extra numbers are reported as well (Aquilla reports only missing ones): a number the draft writes that the Greek verse does not have.
+- Extra numbers are reported as well (Aquilla reports only missing ones): a number the translation writes that the Greek verse does not have.
 - A name is a word that TAGNT marks as the name of a person (-P), a place (-L, -LI) or a people (-PG, -LG). Titles (-T: God, Lord,
-  Christ, Son, Satan) are left to the key-term check. Each Japanese form comes from mts/keyterms/<language>-names.json, where every
-  form names its source. Aquilla takes a project's agreed names instead; it also knows namesakes and implied subjects, which this does not.
+  Christ, Son, Satan) are not looked for. The forms to look for come from a names table (load_names), where every form can name its
+  source. Aquilla also knows namesakes and implied subjects, which this does not.
 Standard library only.
 """
-import argparse, glob, json, os, re, sys, unicodedata
+import json, os, re, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -50,7 +48,7 @@ JOINER = 'G2532'  # kai: forty and six years (John 2:20)
 # A lone "one" glossed like this is no count ("God alone", "the first day of the week").
 NOT_A_COUNT = re.compile(r'\b(?:alone|only|first|same|another|other|individual|single|unity|unison)\b', re.I)
 # Words that are no number but say one: a translation may write the number (both, 二人とも; twice, 二度). Not in Aquilla; a short list
-# written for MTS from TAGNT's glosses. A number they imply is never reported as added; they are not looked for.
+# made from TAGNT's glosses. A number they imply is never reported as added; they are not looked for.
 IMPLIES = {'G0297': 2, 'G1364': 2, 'G5151': 3, 'G2034': 7, 'G1441': 70, 'G1333': 2, 'G5148': 3, 'G1366': 2, 'G5063': 40, 'G1541': 100}
 NUMBER_STRONGS = set(CARDINALS) | set(MULTIPLIERS) | set(ORDINALS) | set(IMPLIES)
 
@@ -96,11 +94,11 @@ def greek_numbers(words):
         lone = len(g) == 1 and g[0][1]['strong'] == 'G1520'
         if lone and NOT_A_COUNT.search('%s %s' % (g[0][1].get('sense', ''), g[0][1].get('gloss_in_context', ''))):
             continue
-        out.append({'kind': 'cardinal', 'value': total * lead, 'parts': parts, 'greek': ' '.join(w['greek'] for _, w in g),
+        out.append({'kind': 'cardinal', 'value': total * lead, 'parts': parts, 'greek': ' '.join(w.get('greek', '') for _, w in g),
                     'approximate': about(g[0][0]), 'indefinite': lone})
     for i, w in enumerate(words):
         if w['strong'] in ORDINALS:
-            out.append({'kind': 'ordinal', 'value': ORDINALS[w['strong']], 'parts': [ORDINALS[w['strong']]], 'greek': w['greek'],
+            out.append({'kind': 'ordinal', 'value': ORDINALS[w['strong']], 'parts': [ORDINALS[w['strong']]], 'greek': w.get('greek', ''),
                         'approximate': about(i), 'indefinite': False})
     return out
 
@@ -115,7 +113,8 @@ def greek_names(words):
         kind = NAME_KINDS.get(w.get('morph', '').split('-')[-1]) if w.get('morph', '').count('-') >= 2 else None
         if kind and w['strong'] not in seen:
             seen.add(w['strong'])
-            out.append({'strong': w['strong'], 'lemma': w['lemma'], 'english': w.get('sense', ''), 'kind': kind, 'greek': w['greek']})
+            out.append({'strong': w['strong'], 'lemma': w.get('lemma', ''), 'english': w.get('sense', ''), 'kind': kind,
+                        'greek': w.get('greek', '')})
     return out
 
 
@@ -128,9 +127,9 @@ SEPARATORS = ',，'
 # Counting words in kana. Read for a number the Greek has; never reported as extra, since ひとり also means "alone".
 KANA_COUNTS = {'ひとつ': 1, 'ふたつ': 2, 'みっつ': 3, 'よっつ': 4, 'いつつ': 5, 'むっつ': 6, 'ななつ': 7, 'やっつ': 8, 'ここのつ': 9,
                'ひとり': 1, 'ふたり': 2}
-# Words whose numeral is no number. A short list written for MTS; a speaker should check it. "One" is never reported as extra anyway
+# Words whose numeral is no number. A short list; no speaker has checked it. "One" is never reported as extra anyway
 # (唯一, 一緒, 一度), so only other numerals are listed.
-NOT_A_NUMBER = ['百人隊長', '千人隊長', '十字架', '十字', '十分', '二度と', '万が一', '万物', '万民', '万国', '万事', '万人', '万有', '万一',
+NOT_A_NUMBER = ['百人隊長', '千人隊長', '百卒長', '千卒長', '十字架', '十字', '十分', '二度と', '万が一', '万物', '万民', '万国', '万事', '万人', '万有', '万一',
                 '千差万別', '八百万', '万軍', '百姓', '三位一体', '四方八方', '二心']
 
 
@@ -227,10 +226,11 @@ def extra_numbers(text, facts, implied=()):
 
 # ---------------------------------------------------------------- names
 
-def load_names(language):
-    """{Strong's: entry} from mts/keyterms/<language>-names.json, or {} when the language has none."""
-    path = os.path.join(HERE, 'keyterms', '%s-names.json' % language)
-    if not os.path.exists(path):
+def load_names(which='ja'):
+    """{Strong's: entry}: the table that comes with the package ('ja'), or your own .json file of the same shape
+    ({"names": [{"strong", "english", "forms", "source"}]}). A language the package has no table for gives {}."""
+    path = which if str(which).endswith('.json') else os.path.join(HERE, '%s-names.json' % which)
+    if path != which and not os.path.exists(path):
         return {}
     with open(path, encoding='utf-8') as f:
         return {n['strong']: n for n in json.load(f)['names']}
@@ -268,12 +268,24 @@ def name_hits(text, table):
 
 # ---------------------------------------------------------------- one verse
 
-def verse_findings(words, draft, table, near=()):
-    """Findings for one verse, in the shape of the script role (without id, ref and severity), and the counts.
-    words: its TAGNT words in text order; draft: the draft verse (text, term_map); table: load_names(); near: the Strong's numbers
-    of the verse before and after, whose names may stand here."""
-    text = re.sub(r'[\[\]［］]', '', draft.get('text', ''))
+def check_verse(words, text, names, near=(), ignore=()):
+    """(findings, counts) for one verse.
+
+    words   its Greek words in text order: dicts with 'strong' (G5062), 'morph' (TAGNT's code, for names), and, if you have them,
+            'greek', 'lemma', 'sense' and 'gloss_in_context' (read_tagnt gives all of them)
+    text    the translated verse. Words in [ ] or ［ ］ are words the translator marked as added, and are not reported as added
+    names   load_names(...)
+    near    Strong's numbers of the verse before and after: their names may stand here
+    ignore  words of the translation that hold a numeral but are known to say something else
+
+    A finding is a question for a person, never a verdict: {'category': 'number' or 'name', 'what': 'missing', 'added' or 'no-form',
+    'draft_words', 'problem', 'evidence'}."""
+    marked, text = text or '', re.sub(r'[\[\]［］]', '', text or '')
     out = []
+
+    def add(category, what, words_there, problem, evidence):
+        out.append({'category': category, 'what': what, 'draft_words': words_there, 'problem': problem, 'evidence': evidence})
+
     facts = greek_numbers(words)
     found = 0
     for f in facts:
@@ -281,74 +293,27 @@ def verse_findings(words, draft, table, near=()):
             found += 1
             continue
         how = ', about' if f['approximate'] else ', may mean "a", not a count' if f['indefinite'] else ''
-        out.append({'category': 'number', 'draft_words': '', 'rule': 'P6',
-                    'problem': 'the Greek has the %s %d (%s%s); the draft does not write it' % (f['kind'], f['value'], f['greek'], how),
-                    'evidence': 'TAGNT Strong\'s numbers, number table after Aquilla greek-numbers.ts'})
-    hide = [x for m in draft.get('term_map', []) if m['strong'] not in NUMBER_STRONGS for x in m['words_in_draft']]
-    for v, w in extra_numbers(masked(draft.get('text', ''), hide), facts, [IMPLIES[x['strong']] for x in words if x['strong'] in IMPLIES]):
-        out.append({'category': 'number', 'draft_words': w, 'rule': 'P6',
-                    'problem': 'the draft writes %d, which the Greek of this verse does not have' % v,
-                    'evidence': 'TAGNT: %s' % (', '.join('%s %d' % (f['kind'], f['value']) for f in facts) or 'no number in this verse')})
-    names = greek_names(words)
+        add('number', 'missing', '', 'the Greek has the %s %d (%s%s); the draft does not write it' % (f['kind'], f['value'], f['greek'], how),
+            'TAGNT Strong\'s numbers, number table after Aquilla greek-numbers.ts')
+    for v, w in extra_numbers(masked(marked, ignore), facts, [IMPLIES[x['strong']] for x in words if x['strong'] in IMPLIES]):
+        add('number', 'added', w, 'the draft writes %d, which the Greek of this verse does not have' % v,
+            'TAGNT: %s' % (', '.join('%s %d' % (f['kind'], f['value']) for f in facts) or 'no number in this verse'))
+    here = greek_names(words)
     named = 0
-    for n in names:
-        entry = table.get(n['strong'])
+    for n in here:
+        entry = names.get(n['strong'])
         if not entry:
-            out.append({'category': 'name', 'draft_words': '', 'rule': 'P7', 'evidence': 'TAGNT %s, %s' % (n['strong'], n['kind']),
-                        'problem': '%s (%s) has no sourced Japanese form yet, so the script could not look for it' % (n['english'], n['greek'])})
-            continue
-        if any(form_spans(text, f) for f in entry['forms']):
+            add('name', 'no-form', '', '%s (%s) has no sourced form in the names table yet, so the script could not look for it' % (n['english'], n['greek']),
+                'TAGNT %s, %s' % (n['strong'], n['kind']))
+        elif any(form_spans(text, f) for f in entry['forms']):
             named += 1
-            continue
-        out.append({'category': 'name', 'draft_words': '', 'rule': 'P7', 'evidence': 'TAGNT %s; forms: %s' % (n['strong'], entry['source']),
-                    'problem': 'the Greek names %s (%s); the draft has none of %s' % (n['english'], n['greek'], '、'.join(entry['forms']))})
-    here = {n['strong'] for n in names} | set(near)
-    for form, strongs in name_hits(masked(draft.get('text', '')), table):
-        if not strongs & here:
-            out.append({'category': 'name', 'draft_words': form, 'rule': 'P7',
-                        'problem': 'the draft names %s, whom the Greek of this verse and the verses next to it does not name' % table[sorted(strongs)[0]]['english'],
-                        'evidence': 'TAGNT names here: %s' % (', '.join(n['english'] for n in names) or 'none')})
-    return out, {'numbers_in_greek': len(facts), 'numbers_found_in_draft': found, 'names_in_greek': len(names), 'names_found_in_draft': named}
-
-
-# ---------------------------------------------------------------- the sources of the name forms
-
-def measure_names(raw_dir, text_path, table=None):
-    """For each entry, in how many verses that TAGNT's Byzantine words name it the open text has each form: {strong: {form: (hits, verses, first)}}."""
-    table = table or load_names('ja')
-    with open(text_path, encoding='utf-8') as f:
-        text = {x['ref']: x['text'] for x in map(json.loads, f)}
-    refs = {s: set() for s in table}
-    for path in sorted(glob.glob(os.path.join(raw_dir, 'tagnt-*.txt'))):
-        with open(path, encoding='utf-8-sig') as f:
-            for line in f:
-                m = re.match(r'^([1-3]?[A-Za-z]+)\.(\d+)\.(\d+)#\d+=\S+\t', line)
-                if not m:
-                    continue
-                p = line.split('\t')
-                g = re.match(r'G(\d+)', p[3])
-                if g and 'Byz' in p[5] and 'G%04d' % int(g.group(1)) in refs:
-                    refs['G%04d' % int(g.group(1))].add('%s.%s.%s' % m.groups())
-    out = {}
-    for s, n in table.items():
-        have = sorted(r for r in refs[s] if r in text)
-        out[s] = {f: (sum(1 for r in have if form_spans(text[r], f)), len(have), next((r for r in have if form_spans(text[r], f)), ''))
-                  for f in n['forms']}
-    return out
-
-
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    sub = ap.add_subparsers(dest='cmd', required=True)
-    m = sub.add_parser('measure-names', help='count each name form in an open text, where TAGNT has the name')
-    m.add_argument('--raw', default=os.path.join(os.path.dirname(HERE), 'data', 'raw'))
-    m.add_argument('--text', default=os.path.join(os.path.dirname(HERE), 'data', 'bench-texts', 'jpnm.jsonl'))
-    a = ap.parse_args(argv)
-    table = load_names('ja')
-    for s, forms in measure_names(a.raw, a.text, table).items():
-        for f, (hit, n, first) in forms.items():
-            print('%s %s %s: in %d of %d verses (first %s)' % (s, table[s]['english'], f, hit, n, first or '-'))
-
-
-if __name__ == '__main__':
-    sys.exit(main())
+        else:
+            add('name', 'missing', '', 'the Greek names %s (%s); the draft has none of %s' % (n['english'], n['greek'], '、'.join(entry['forms'])),
+                'TAGNT %s; forms: %s' % (n['strong'], entry.get('source', 'your table')))
+    allowed = {n['strong'] for n in here} | set(near)
+    for form, strongs in name_hits(masked(marked), names):
+        if not strongs & allowed:
+            add('name', 'added', form,
+                'the draft names %s, whom the Greek of this verse and the verses next to it does not name' % names[sorted(strongs)[0]]['english'],
+                'TAGNT names here: %s' % (', '.join(n['english'] for n in here) or 'none'))
+    return out, {'numbers_in_greek': len(facts), 'numbers_found_in_draft': found, 'names_in_greek': len(here), 'names_found_in_draft': named}

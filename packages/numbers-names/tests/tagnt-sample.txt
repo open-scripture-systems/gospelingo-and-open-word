@@ -1,0 +1,42 @@
+# Mark 1:9 and 1:13 from STEPBible TAGNT, Tyndale House Cambridge, CC BY 4.0, https://github.com/STEPBible/STEPBible-Data , unchanged; the other verses are left out
+Mrk.1.9#01=NKO	Καὶ (Kai)	And	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Y	and	#01	G2532_A					
+Mrk.1.9#02=NKO	ἐγένετο (egeneto)	it came to pass	G1096=V-2ADI-3S	γίνομαι=to be	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			llegó a ser	to be	#02	G1096					
+Mrk.1.9#03=NKO	ἐν (en)	in	G1722=PREP	ἐν=in/on/among	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			en	in	#03	G1722					
+Mrk.1.9#04=NKO	ἐκείναις (ekeinais)	those	G1565=D-DPF	ἐκεῖνος=that	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			aquellos	that	#04»06:G2250	G1565					
+Mrk.1.9#05=NKO	ταῖς (tais)	<the>	G3588=T-DPF	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			los	the	#05»06:G2250	G3588_A					
+Mrk.1.9#06=NKO	ἡμέραις (hēmerais)	days	G2250=N-DPF	ἡμέρα=day	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			días	days	#06	G2250					
+Mrk.1.9#07=NKO	ἦλθεν (ēlthen)	[that] came	G2064=V-2AAI-3S	ἔρχομαι=to come/go	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			vino	to come	#07	G2064					
+Mrk.1.9#08=NKO	Ἰησοῦς (Iēsous)	Jesus	G2424G=N-NSM-P	Ἰησοῦς=Jesus/Joshua	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Jesús	Jesus»Jesus|Jesus@Mat.1.1	#08	G2424					
+Mrk.1.9#09=NKO	ἀπὸ (apo)	from	G0575=PREP	ἀπό=away from	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			desde	from	#09	G0575					
+Mrk.1.9#10=NKO	Ναζαρὲτ (Nazaret)	Nazareth	G3478=N-GSF-L	Ναζαρέθ, Ναζαρά=Nazareth	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Nazaret	Nazareth»Nazareth|Nazareth@Mat.2.23	#10	G3478					
+Mrk.1.9#11=NKO	τῆς (tēs)	<the>	G3588=T-GSF	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de la	the	#11»12:G1056	G3588_B					
+Mrk.1.9#12=NKO	Γαλιλαίας (Galilaias)	of Galilee	G1056G=N-GSF-L	Γαλιλαία=Galilee	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Galilea	Galilee»Galilee|Galilee@Jos.12.23	#12	G1056					
+Mrk.1.9#13=NKO	καὶ (kai)	and	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			y	and	#13	G2532_B					
+Mrk.1.9#14=NKO	ἐβαπτίσθη (ebaptisthē)	was baptized	G0907=V-API-3S	βαπτίζω=to baptize	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			fue sumergido	to baptize	#14	G0907					
+Mrk.1.9#15=NKO	εἰς (eis)	in	G1519=PREP	εἰς=toward	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			hacia dentro	toward	#15	G1519					
+Mrk.1.9#16=NKO	τὸν (ton)	the	G3588=T-ASM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			el	the	#16»17:G2446	G3588_C					
+Mrk.1.9#17=NKO	Ἰορδάνην (Iordanēn)	Jordan	G2446=N-ASM-L	Ἰορδάνης=Jordan	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Jordán	Jordan»Jordan|Jordan@Gen.13.10	#17	G2446					
+Mrk.1.9#18=NKO	ὑπὸ (hupo)	by	G5259G=PREP	ὑπό=by/under	NA28+NA27+Tyn+SBL+WH+Treg+TR«4+Byz«4			por	: by»by/under|1_by	#18	G5259					
+Mrk.1.9#19=NKO	Ἰωάννου. (Iōannou)	John.	G2491G=N-GSM-P	Ἰωάννης=John	NA28+NA27+Tyn+SBL+WH+Treg+TR«5+Byz«5		WH: Ἰωάνου ; 	Juan	John»John|John@Mat.3.1	#19	G2491					
+Mrk.1.13#01=NKO	καὶ (kai)	And	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Y	and	#01	G2532_A					
+Mrk.1.13#02=NKO	ἦν (ēn)	He was	G1510=V-IAI-3S	εἰμί=to be	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estaba siendo	to be	#02	G1510_A	G2258				
+Mrk.1.13#03=k	ἐκεῖ (ekei)	there	G1563=ADV	ἐκεῖ=there	TR+Byz			allí	there	#03	G1563					
+Mrk.1.13#04=NKO	ἐν (en)	in	G1722=PREP	ἐν=in/on/among	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			en	in	#04	G1722					
+Mrk.1.13#05=NKO	τῇ (tē)	the	G3588=T-DSF	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			el	the	#05»06:G2048	G3588_A					
+Mrk.1.13#06=NKO	ἐρήμῳ (erēmō)	wilderness	G2048=A-DSF	ἔρημος=deserted	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			desierto	deserted	#06	G2048					
+Mrk.1.13#07=NKO	τεσσεράκοντα (tesserakonta)	forty	G5062=A-NUI	τεσσαράκοντα=forty	NA28»1+NA27»1+Tyn»1+SBL»1+WH»1+Treg»1+TR»1+Byz»1		TR»1: τεσσαράκοντα ; 	cuarenta	forty	#07	G5062					
+Mrk.1.13#08=NKO	ἡμέρας (hēmeras)	days	G2250=N-APF	ἡμέρα=day	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			días	day	#08	G2250					
+Mrk.1.13#09=NKO	πειραζόμενος (peirazomenos)	being tempted	G3985G=V-PPP-NSM	πειράζω=to test/tempt	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estando siendo puesto a prueba	: tempt»to test/tempt|1_tempt	#09	G3985					
+Mrk.1.13#10=NKO	ὑπὸ (hupo)	by	G5259G=PREP	ὑπό=by/under	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			por	: by»by/under|1_by	#10	G5259					
+Mrk.1.13#11=NKO	τοῦ (tou)	<the>	G3588=T-GSM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			el	the	#11»12:G4567	G3588_B					
+Mrk.1.13#12=NKO	σατανᾶ (satana)	Satan	G4567=N-GSM-T	Σατανᾶς=Satan	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Adversario	Satan»Satan|Satan@Deu.13.13	#12	G4567					
+Mrk.1.13#13=NKO	καὶ (kai)	And	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			y	and	#13	G2532_B					
+Mrk.1.13#14=NKO	ἦν (ēn)	He was	G1510=V-IAI-3S	εἰμί=to be	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estaba siendo	to be	#14	G1510_B	G2258				
+Mrk.1.13#15=NKO	μετὰ (meta)	with	G3326=PREP	μετά=with/after	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			con	with	#15	G3326					
+Mrk.1.13#16=NKO	τῶν (tōn)	the	G3588=T-GPN	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			las	the	#16»17:G2342	G3588_C					
+Mrk.1.13#17=NKO	θηρίων· (thēriōn)	wild animals;	G2342=N-GPN	θηρίον=wild animal	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			bestias salvajes	wild animal	#17	G2342					
+Mrk.1.13#18=NKO	καὶ (kai)	and	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			y	and	#18	G2532_C					
+Mrk.1.13#19=NKO	οἱ (hoi)	the	G3588=T-NPM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			los	the	#19»20:G0032	G3588_D					
+Mrk.1.13#20=NKO	ἄγγελοι (angeloi)	angels	G0032G=N-NPM	ἄγγελος=angel	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			mensajeros	: angel»angel|2_angel	#20	G0032					
+Mrk.1.13#21=NKO	διηκόνουν (diēkonoun)	were ministering	G1247=V-IAI-3P	διακονέω=to serve	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estaban sirviendo	to serve	#21	G1247					
+Mrk.1.13#22=NKO	αὐτῷ.¶ (autō)	to Him.	G0846=P-DSM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a él	to him	#22«21:G1247	G0846	G3778				

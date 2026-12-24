@@ -1,5 +1,6 @@
 """BB-Text across passages: scores only, languages kept apart, and the committed set and results keep their shape."""
 import glob
+import importlib.util
 import json
 import os
 import shutil
@@ -10,6 +11,7 @@ from bench.text import wide
 from bench.text.engine import refs, textio
 
 
+@unittest.skipUnless(importlib.util.find_spec('sacrebleu'), 'pip install -r bench/requirements.txt')
 class WideNoText(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()

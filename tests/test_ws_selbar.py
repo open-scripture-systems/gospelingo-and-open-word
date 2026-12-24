@@ -16,7 +16,7 @@ class TestSelBar(unittest.TestCase):
         for sel in ("'sb-' + l", "'sb-ruby'", "'sb-romaji'", "'sb-align'"):
             self.assertIn(sel, APP)
         self.assertIn('href="../sources/"', APP)  # each text's licence links to the sources page
-        for k in ('sel_head', 'sel_none', 'sel_on', 'sel_off', 'sel_draft', 'sel_src'):
+        for k in ('sel_head', 'sel_none', 'sel_on', 'sel_off', 'flagAny', 'sel_src'):
             self.assertRegex(APP, k + r": \{ en: '[^']+', ja: '[^']+' \}")
 
     def test_only_texts_the_build_carries_are_offered(self):

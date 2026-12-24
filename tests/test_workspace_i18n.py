@@ -229,6 +229,43 @@ class Page(unittest.TestCase):
             self.assertEqual(self.errors, [], code)
             page.close()
 
+    def test_a_chinese_or_spanish_word_opens_the_greek_or_hebrew_behind_it(self):
+        """The interface language's own Bible is in front; with the word links on, a tapped word opens the card of the word
+        it renders, on a wide screen and on a phone. Only that language's links are fetched, and nothing before the switch."""
+        for code, tid, love, god, strong in (("zh", "ccb", "爱", "上帝", "G0025"), ("es", "pdt", "amó", "ʼElohim", "G0025")):
+            for width in (1280, 375):
+                page = self.open("?lang=" + code, width)
+                asked = []
+                page.on("request", lambda r: asked.append(r.url))
+                text = '[data-text="%s"]' % tid
+                page.evaluate("id => { const p = WS.ensurePanel(id); p.api.setActive(); WS.go('Jhn', 3, 16); }", tid)
+                page.wait_for_selector(text + '[data-verse="16"]', state="visible")
+                self.assertFalse([u for u in asked if "/links/" in u or "/align/" in u])
+                self.assertEqual(page.locator(text + " .jl").count(), 0)
+                page.evaluate("WS.setAlign(true)")
+                word = page.locator(text + '[data-verse="16"] .jl[data-s="%s"]' % strong).first
+                word.wait_for(state="visible")
+                self.assertEqual(word.inner_text(), love)
+                word.click()
+                page.wait_for_selector(".wmenu")
+                card = page.inner_text(".wmenu")
+                self.assertIn("G0025", card)
+                self.assertIn(love, card)
+                self.assertEqual(page.locator(".wmenu.wm-sheet").count(), 1 if width == 375 else 0)
+                self.assertFalse(re.search(FORBIDDEN, card))
+                page.keyboard.press("Escape")
+                page.evaluate("WS.go('Gen', 1, 1)")
+                word = page.locator(text + '[data-verse="1"] .jl[data-to="hbo"]', has_text=god).first
+                word.wait_for(state="visible")
+                word.click()
+                page.wait_for_selector('.wmenu b[lang="hbo"]')
+                self.assertIn("H0430G", page.inner_text(".wmenu"))
+                links = {u.split("/data/")[1].split("/")[0] + "/" + u.split("/data/")[1].split("/")[1] for u in asked if "/links/" in u or "/align/" in u or "/ws-align/" in u}
+                self.assertEqual(links, {"links/" + tid})
+                self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                self.assertEqual(self.errors, [], (code, width))
+                page.close()
+
     def test_the_subtitle_the_site_adds_is_translated(self):
         """The built site puts a subtitle next to the name (#brandSub); the page fills it in the language in view."""
         for code, want in (("es", "Espacio de estudio"), ("zh", "研经工作区"), ("fr", "Espace d'étude"), ("en", "Study Workspace"), ("ja", "ワークスペース")):

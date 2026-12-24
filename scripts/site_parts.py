@@ -11,7 +11,7 @@ import learn_pack  # the working name of the learning app, in one place (learn_p
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 F = os.path.join(ROOT, 'frontends')
 WS = os.path.join(F, 'workspace')
-WS_CODE = ['app.css', 'app.js', 'panels.js', 'kana.js', 'wordstudy.js', 'resources.js', 'search.js', 'guide.js', 'wordmenu.js', 'wordtable.js', 'xrefs.js', 'gsearch.js', 'usage.js', 'hover.js', 'struct.js', 'hebrew.js', 'hword.js', 'hsearch.js', 'grammar.js', 'readplan.js']
+WS_CODE = ['app.css', 'bibleref.js', 'app.js', 'panels.js', 'kana.js', 'wordstudy.js', 'resources.js', 'search.js', 'guide.js', 'wordmenu.js', 'wordtable.js', 'xrefs.js', 'gsearch.js', 'usage.js', 'hover.js', 'struct.js', 'hebrew.js', 'hword.js', 'hsearch.js', 'grammar.js', 'readplan.js']
 # folder, English name, Japanese name (the Japanese names are the ones in frontends/i18n/ja.json)
 TOOLS = [
     ['reader', 'Interlinear Reader', '逐語対訳リーダー'], ['compare', 'Compare Translations', '翻訳の比較'],
@@ -740,6 +740,7 @@ def build_workspace(site, draft, preview=False, ja='kougo'):
         shutil.copy(os.path.join(WS, f), os.path.join(out, f))
     shutil.copytree(os.path.join(WS, 'vendor', 'dockview'), os.path.join(out, 'vendor', 'dockview'))
     shutil.copytree(os.path.join(WS, 'vendor', 'wanakana'), os.path.join(out, 'vendor', 'wanakana'))  # romaji over the reading (MIT)
+    shutil.copytree(os.path.join(WS, 'vendor', 'bcv-parser'), os.path.join(out, 'vendor', 'bcv-parser'))  # Bible references in the command box (MIT)
     # The Kougo-yaku's Old Testament (1955) ships like its New Testament, with the same risk note (card k20-1118-bible-29,
     # decided 2026-11-19 on the same terms Kentaro set for the New Testament). --with kougo-ot-hold leaves it out again,
     # by folder (t/kougo/<OT book>), with the manifest listing only the books shipped: the takedown takes one release.
@@ -776,6 +777,7 @@ def build_workspace(site, draft, preview=False, ja='kougo'):
             src['license'] = KOUGO_RISK_EN + ' ' + KOUGO_RISK_JA
     if not draft:
         m['rings']['draft'] = ''
+        m['texts'].get('kougo', {}).pop('links', None)  # its files are left out above; the other texts' word links (links/) stay
     for t in skip_text:
         left.add(m['texts'].pop(t)['source'])
     m['sources'] = [s for s in m['sources'] if s['id'] not in left]

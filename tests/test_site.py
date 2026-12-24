@@ -579,7 +579,7 @@ class SiteTests(unittest.TestCase):
         exec(src[i:src.index('\n]\n', i) + 3], ns)
         ROWS = {'sblgnt': 'SBL Greek New Testament', 'tagnt': 'TAGNT', 'kougo': '口語訳', 'bsb': 'Berean Standard Bible',
                 'bungo': '文語訳', 'web': 'World English Bible', 'denmo': '電網聖書', 'jpnm': 'フリーダム・バイブル',
-                'urdoucv': 'Open Urdu Contemporary Version', 'cmn-cu89s': 'Chinese Union Version', 'fraLSG': 'Louis Segond 1910', 'kjv': 'King James Version', 'bsb-tables': 'Berean interlinear tables',
+                'urdoucv': 'Open Urdu Contemporary Version', 'cmn-cu89s': 'Chinese Union Version', 'fraLSG': 'Louis Segond 1910', 'spaRV1909': 'Reina-Valera 1909 (Spanish)', 'cmncbs': 'Open Chinese Contemporary Bible', 'spapddpt': 'Palabra de Dios para ti (Spanish)', 'text-links': 'part-alignments', 'kjv': 'King James Version', 'bsb-tables': 'Berean interlinear tables',
                 'ult-ust': 'unfoldingWord Literal Text', 'dockview': 'dockview',
                 'kougo-align': None}  # the draft word links: described in SOURCES.md and on the workspace's own banner
         for row in ns['SOURCES']:
@@ -588,7 +588,8 @@ class SiteTests(unittest.TestCase):
                 self.assertIn(ROWS[row['id']], s, row['id'])
         for lib in os.listdir(os.path.join(ROOT, 'frontends', 'vendor')) + os.listdir(os.path.join(ROOT, 'frontends', 'workspace', 'vendor')):
             if os.path.isdir(os.path.join(ROOT, 'frontends', 'vendor', lib)) or os.path.isdir(os.path.join(ROOT, 'frontends', 'workspace', 'vendor', lib)):
-                self.assertIn(lib.lower(), s.lower(), 'a vendored library with no row on the sources page: ' + lib)
+                name = {'bcv-parser': 'bible-passage-reference-parser'}.get(lib, lib.lower())
+                self.assertIn(name, s.lower(), 'a vendored library with no row on the sources page: ' + lib)
         self.assertIn('hebrew-transliteration', s)
         # a copy of a library on the site keeps its licence notice beside it
         for f in ('learn/wanakana.LICENSE.txt', 'learn/fsrs.LICENSE.txt', 'gospel-japanese/wanakana.LICENSE.txt'):
