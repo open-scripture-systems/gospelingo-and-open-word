@@ -259,7 +259,7 @@ window.WS = (function () {
   /* ---------- word links: one path for every language ----------
    * A text of the manifest that has links says where its files are and which original they point at:
    * "links": { "path": "links/spa/", "to": ["grc", "hbo"] }. Every file has the same shape: { verses: { v: [{ g: word
-   * numbers, s: Strong's numbers, sp: [[start, end]] }] }, count }. */
+   * numbers, s: Strong's numbers, sp: [[start, end]], ov: the original's verse number where it is another one }] }, count }. */
   function original() { return covers('grc') ? 'grc' : 'hbo'; }
   function linked(id) { var i = manifest.texts[id]; return !!(i && i.links && i.links.to.indexOf(original()) >= 0); }
   function linkPath(id) { return manifest.texts[id].links.path + here() + '.json'; }
@@ -288,6 +288,15 @@ window.WS = (function () {
     var a = linksOf(id || LT());
     return (a && a.verses[v]) || [];
   }
+  /* The same from the other side: the links that open a word of verse v of the original, each with the text's own verse number.
+   * They differ where a text counts another way (l.ov): the French Psaume 51:3 is Hebrew verse 1. */
+  function linksTo(v, id) {
+    var a = linksOf(id || LT()), out = [];
+    Object.keys((a && a.verses) || {}).forEach(function (k) {
+      a.verses[k].forEach(function (l) { if ((l.ov || +k) === +v) out.push({ l: l, v: +k }); });
+    });
+    return out;
+  }
   function unlinked(v) {
     var a = linksOf(LT());
     return (a && a.u && a.u[v]) || {};
@@ -295,10 +304,11 @@ window.WS = (function () {
   /* What the links of LT() say about Greek or Hebrew word i of verse v: { ja, st, by } for a link shown, { u: 'a' | 'p' | 'w' }
    * for a word shown as unlinked on purpose, or null when the draft has nothing. */
   function linkFor(v, i) {
-    var ls = links(v), str = plainJa(v);
+    var ls = linksTo(v);
     for (var k = 0; k < ls.length; k++) {
+      var l = ls[k].l, str = plainJa(ls[k].v);
       /* a link whose Japanese stands in a neighbouring verse carries its text and says where it is */
-      if (ls[k].g.indexOf(i) >= 0) return { ja: ls[k]['in'] ? ls[k].t : ls[k].sp.map(function (p) { return str.slice(p[0], p[1]); }).join('…'), where: ls[k]['in'] || '', st: ls[k].st || 'm', by: ls[k].by || '' };
+      if (l.g.indexOf(i) >= 0) return { ja: l['in'] ? l.t : l.sp.map(function (p) { return str.slice(p[0], p[1]); }).join('…'), where: l['in'] || (l.ov ? state.ch + ':' + ls[k].v : ''), st: l.st || 'm', by: l.by || '' };
     }
     var u = unlinked(v)[i];
     if (u) return { u: u };
@@ -309,8 +319,11 @@ window.WS = (function () {
   function stateText(l) { return l.u ? t('u_' + l.u) : t('st_' + l.st) + (l.by ? ' · ' + l.by : '') + (l.where ? ' · ' + t('inVerse') + ' ' + l.where : ''); }
   function plainJa(v) { var ja = verse(LT(), v) || []; return typeof ja === 'string' ? ja : ja.map(function (s) { return s[0]; }).join(''); }
   function jaFor(v, i, id) {
-    var ls = links(v, id), x = verse(id || LT(), v) || '', str = typeof x === 'string' ? x : x.map(function (s) { return s[0]; }).join('');
-    for (var k = 0; k < ls.length; k++) if (ls[k].g.indexOf(i) >= 0) return ls[k].sp.map(function (p) { return str.slice(p[0], p[1]); }).join('…');
+    var ls = linksTo(v, id);
+    for (var k = 0; k < ls.length; k++) if (ls[k].l.g.indexOf(i) >= 0) {
+      var x = verse(id || LT(), ls[k].v) || '', str = typeof x === 'string' ? x : x.map(function (q) { return q[0]; }).join('');
+      return ls[k].l.sp.map(function (p) { return str.slice(p[0], p[1]); }).join('…');
+    }
     return '';
   }
   function refs(book) { return getJSON('refs/' + book + '.json'); }
@@ -370,9 +383,10 @@ window.WS = (function () {
 
   /* The same for a word of the Hebrew: it opens in Hebrew Word Study. */
   function selectHebrew() { return route(selectHebrewIn, arguments); }
-  function selectHebrewIn(v, n, strong, origin, quiet) {
-    state.v = v; state.word = v + ':' + n; state.strong = null;
-    if (view === 'A') store.set('ws.at', [state.book, state.ch, v]); else setAt();
+  /* at: the number the tapped text gives the verse, where it is not the Hebrew's (Psaume 51:12 opens Hebrew 10): the reader stays there */
+  function selectHebrewIn(v, n, strong, origin, quiet, at) {
+    state.v = at || v; state.word = v + ':' + n; state.strong = null;
+    if (view === 'A') store.set('ws.at', [state.book, state.ch, state.v]); else setAt();
     WS.hsel = strong;
     if (!(quiet && phone())) { var p = ensurePanel('hword'); if (p) p.api.setActive(); }
     emit('verse', origin);
@@ -439,9 +453,9 @@ window.WS = (function () {
           var n = owner[at + start], raw = str.slice(start, c), piece = esc(raw), h;
           if (n === undefined) h = piece;
           else {
-            var l = ls[n], mw = mainWord(v, l);
-            h = '<span class="jl st-' + (l.st || 'm') + '" title="' + esc(stateText({ st: l.st || 'm', by: l.by })) + '" data-v="' + v + '" data-i="' + l.g[mw] + '" data-s="' + esc(l.s[mw]) + '"' + (plain ? ' data-to="' + original() + '" data-in="' + id + '"' : '') + ' data-g="' +
-              l.g.map(function (i) { return v + ':' + i; }).join(' ') + '">' + piece + '</span>';
+            var l = ls[n], mw = mainWord(v, l), ov = l.ov || v;   /* the verse of the original it opens */
+            h = '<span class="jl st-' + (l.st || 'm') + '" title="' + esc(stateText({ st: l.st || 'm', by: l.by })) + '" data-v="' + ov + (l.ov ? '" data-at="' + v : '') + '" data-i="' + l.g[mw] + '" data-s="' + esc(l.s[mw]) + '"' + (plain ? ' data-to="' + original() + '" data-in="' + id + '"' : '') + ' data-g="' +
+              l.g.map(function (i) { return ov + ':' + i; }).join(' ') + '">' + piece + '</span>';
           }
           inner += seg[1] || plain ? h : rmBox(rmText(raw), h);
           start = c;
@@ -523,16 +537,21 @@ window.WS = (function () {
       }
     });
   }
+  /* the verse of this tile that holds the selected word, when it is not the reader's own number */
+  function away(root) {
+    var h = state.word && +state.word.split(':')[0] !== state.v && root.querySelector('[data-verse] .hit');
+    return h ? h.closest('[data-verse]').dataset.verse : '';
+  }
   function paint(root) {
     root.querySelectorAll('.hit,.same').forEach(function (n) { n.classList.remove('hit', 'same'); });
     if (state.strong) root.querySelectorAll('.gw[data-s="' + state.strong + '"],.iw[data-s="' + state.strong + '"]').forEach(function (n) { n.classList.add('same'); });
     if (state.word) root.querySelectorAll('[data-g~="' + state.word + '"]').forEach(function (n) { n.classList.add('hit'); });
     root.querySelectorAll('.cur').forEach(function (n) { n.classList.remove('cur'); });
-    root.querySelectorAll('[data-verse="' + state.v + '"]').forEach(function (n) { n.classList.add('cur'); });
+    root.querySelectorAll('[data-verse="' + (away(root) || state.v) + '"]').forEach(function (n) { n.classList.add('cur'); });
     markEnglish(root);
   }
   function reveal(root) {
-    var n = root.querySelector('[data-verse="' + state.v + '"]') || root.querySelector('.cur');
+    var n = root.querySelector('[data-verse="' + (away(root) || state.v) + '"]') || root.querySelector('.cur');
     if (!n || !n.scrollIntoView) return;
     /* a verse already in view stays where it is; one out of view comes to the middle of its tile, not to its last line */
     var a = n.getBoundingClientRect(), r = root.getBoundingClientRect();
@@ -542,7 +561,7 @@ window.WS = (function () {
   function wireClicks(root, self) {
     root.addEventListener('click', function (ev) {
       var w = ev.target.closest('[data-i][data-v]');  /* a word carries its verse; other buttons with data-i (the guide's step numbers) are not words */
-      if (w && w.dataset.to === 'hbo') { selectHebrew(+w.dataset.v, +w.dataset.i, w.dataset.s, self, true); return; }
+      if (w && w.dataset.to === 'hbo') { selectHebrew(+w.dataset.v, +w.dataset.i, w.dataset.s, self, true, +w.dataset.at); return; }
       if (w) { selectWord(+w.dataset.v, +w.dataset.i, w.dataset.s, self, true); return; }
       var v = ev.target.closest('[data-verse]');
       if (v) selectVerse(+v.dataset.verse, self);
