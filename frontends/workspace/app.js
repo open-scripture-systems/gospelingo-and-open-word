@@ -841,7 +841,8 @@ window.WS = (function () {
     var p = dock.getPanel(id);
     if (p) { if (!p.api.isActive && id !== 'word') p.api.setActive(); else if (id === 'word' && !p.api.isVisible) p.api.setActive(); return p; }
     if (ITEM[id] && ITEM[id].text) picked();
-    var g = dock.activeGroup;
+    var g = dock.activeGroup, w = id === 'hword' && !narrow() && dock.getPanel('word');
+    if (w) g = w.group;  /* Hebrew Word Study goes to the tile where Word Study is: a tapped word does not cover the Bible it stands in */
     return add(id, id === 'word' && dock.panels.length ? { referencePanel: dock.panels[dock.panels.length - 1].id, direction: narrow() ? 'below' : 'right' } : (g ? { referenceGroup: g.id } : undefined));
   }
   /* The original language follows the book. In an Old Testament chapter the Hebrew stands in front where the Greek

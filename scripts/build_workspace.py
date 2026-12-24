@@ -206,8 +206,8 @@ EBIBLE_FOLDER = {tid: TEXTS[tid]["source"] for tid in EBIBLE}
 # A reader who already chose on or off keeps that choice either way. The Bible text itself is never touched.
 KOUGO_RUBY_UNCHECKED = "label_off"
 KOUGO_RUBY_NOTE = {
-    "en": "The furigana of this text, and the romaji made from it, come from a volunteer digital text. They have not yet been checked against the ruby of the Japan Bible Society's printed edition. Please use them as a reading aid.",
-    "ja": "この訳のふりがなと、そこから作るローマ字は、有志が作った電子テキストによるものです。日本聖書協会の印刷版のルビとは、まだ照らし合わせていません。読みの助けとしてお使いください。"}
+    "en": "The furigana of this text, and the romaji made from it, come from a volunteer digital text. They may differ from the ruby of the Japan Bible Society's printed edition, so they are a reading aid.",
+    "ja": "この訳のふりがなと、そこから作るローマ字は、有志が作った電子テキストによるものです。日本聖書協会の印刷版のルビと違うことがあるので、読みの助けとしてお使いください。"}
 KOUGO_RUBY_OFF_NOTE = {
     "en": " For that reason furigana starts switched off, for the 文語訳 too, because the two share one switch. You can turn it on under Display.",
     "ja": "そのため、ふりがなは初めは消してあります。スイッチが共通なので、文語訳も同じです。「表示」で付けられます。"}
@@ -230,8 +230,8 @@ TEXTS["kougo"] = kougo_ruby_text()
 # interface around it stays English or Japanese until a person who reads Urdu has read any Urdu we would add.
 TEXTS["urd"] = {"short": "اردو", "en": "Urdu (Biblica Open Urdu Contemporary Version)", "ja": "ウルドゥー語（Biblica Open Urdu Contemporary Version）",
                 "lang": "ur", "dir": "rtl", "kind": "plain", "source": "urdoucv",
-                "note": {"en": "Biblica® Open Urdu Contemporary Version™, copyright © 1999, 2005, 2022, 2024 by Biblica, Inc. CC BY-SA 4.0. Footnotes and headings are not shown. No one who reads Urdu has checked how it is shown here yet.",
-                         "ja": "Biblica® Open Urdu Contemporary Version™、著作権 © 1999, 2005, 2022, 2024 Biblica, Inc.。CC BY-SA 4.0。脚注と見出しは表示していません。ここでの表示は、ウルドゥー語を読める人がまだ確かめていません。"}}
+                "note": {"en": "Biblica® Open Urdu Contemporary Version™, copyright © 1999, 2005, 2022, 2024 by Biblica, Inc. CC BY-SA 4.0. Footnotes and headings are not shown.",
+                         "ja": "Biblica® Open Urdu Contemporary Version™、著作権 © 1999, 2005, 2022, 2024 Biblica, Inc.。CC BY-SA 4.0。脚注と見出しは表示していません。"}}
 # The eBible USFM book codes of the Freedom Bible (jpnm_usfm.zip), in canon order: OT_BOOKS order, then the 27 NT books
 JPNM_OT = ("GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN "
            "HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL").split()
@@ -260,7 +260,7 @@ SOURCES = [
      "license_url": "https://www.bible.or.jp/read/bible_copyright.html",
      "url": "https://github.com/seven1m/open-bibles",
      "credit": "日本聖書協会 1954/1955 text, digitized in seven1m/open-bibles (jpn-kougo.osis.xml)",
-     "changes": "None to the wording. Furigana kept as ruby, as the volunteer digital file has it; not yet checked against the printed edition, so it is a reading aid. Romaji is made from that furigana by WanaKana."},
+     "changes": "None to the wording. Furigana kept as ruby, as the volunteer digital file has it; it may differ from the printed edition, so it is a reading aid. Romaji is made from that furigana by WanaKana."},
     {"id": "bsb", "name": "Berean Standard Bible (BSB)", "used": "English text",
      "license": "Public domain since 2023-04-30", "license_url": "https://berean.bible/terms.htm",
      "url": "https://github.com/scrollmapper/bible_databases",

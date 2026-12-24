@@ -257,7 +257,10 @@ class Page(unittest.TestCase):
         class Quiet(http.server.SimpleHTTPRequestHandler):
             def log_message(self, *a):
                 pass
-        cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(SITE)))
+
+        class Server(http.server.ThreadingHTTPServer):
+            request_queue_size = 128  # the page fetches many data files at once (see tests/test_workspace.py)
+        cls.server = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=str(SITE)))
         cls.addClassCleanup(cls.server.server_close)
         cls.addClassCleanup(cls.server.shutdown)
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
@@ -286,9 +289,34 @@ class Page(unittest.TestCase):
                 if width == 375:
                     self.assertIn("51:12", page.inner_text(".wmenu .wm-h"))
                     self.assertIn("cur", page.locator('[data-text="fra"][data-verse="12"]').first.get_attribute("class"))
-                else:   # Hebrew Word Study opens in front of the French text; in the Hebrew tile the word itself is marked, in its own verse 10, with the French word under it
+                else:   # in the Hebrew tile the word itself is marked, in its own verse 10, with the French word under it
                     self.assertIn("Crée", page.inner_text('.hb-v[data-verse="10"] .hw.hit'))
                     self.assertEqual(page.eval_on_selector_all(".hb-v.cur", "ns => ns.map(n => n.dataset.verse)"), ["10"])
+                page.close()
+
+    def test_a_first_tap_in_the_old_testament_does_not_cover_the_bible(self):
+        # a new reader on a wide screen, first tap: Hebrew Word Study opened in the tile of the Bible and the small card jumped to the
+        # corner of the page (an independent reading, 2026-12-24). It opens where Word Study is.
+        for lang, tid, ref in (("fr", "fra", "Psa.23.1"), ("es", "pdt", "Psa.23.1"), ("zh", "ccb", "Psa.23.1"), ("en", "urd", "Psa.23.1")):
+            with self.subTest(lang=lang, text=tid):
+                page = self.browser.new_page(viewport={"width": 1280, "height": 850})
+                page.goto(f"http://127.0.0.1:{self.server.server_port}/?ref={ref}&lang={lang}&links=1")
+                if tid == "urd":   # no interface language opens on it: a reader picks it in the tile
+                    page.locator('.vs[data-verse="1"]').first.wait_for(timeout=60000)
+                    page.evaluate("t => { const s = [...document.querySelectorAll('select')].find(e => [...e.options].some(o => o.value === t)); "
+                                  "s.value = t; s.dispatchEvent(new Event('change', { bubbles: true })); }", tid)
+                word = page.locator('[data-text="%s"][data-verse="1"] .jl[data-s^="H"]' % tid).first
+                word.wait_for(timeout=60000)
+                before = word.bounding_box()
+                word.click()
+                page.wait_for_timeout(700)
+                self.assertTrue(word.is_visible())
+                self.assertAlmostEqual(word.bounding_box()["x"], before["x"], delta=12)
+                self.assertTrue(page.evaluate("!!document.querySelector('.tab[data-panel=\"hword\"]')"))
+                card = page.locator(".wmenu")
+                if card.count() and card.is_visible():
+                    c = card.bounding_box()
+                    self.assertGreater(c["x"] + c["y"], 60)   # by its word, not in the corner of the page
                 page.close()
 
 
