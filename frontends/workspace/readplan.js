@@ -40,7 +40,11 @@
     tick: { en: 'Mark as read', ja: '読了にする' }
   };
 
-  function plans() { return WS.store.get('ws.plans', {}); }
+  function plans() {   /* a damaged entry is passed over, not a page that stops */
+    var m = WS.store.get('ws.plans', {}), o = {};
+    Object.keys(m).forEach(function (k) { if (m[k] && Array.isArray(m[k].items)) o[k] = m[k]; });
+    return o;
+  }
   function setPlans(m) { WS.store.set('ws.plans', m); }
   function cur() { var id = WS.store.get('ws.plan.cur', ''), p = plans(); return p[id] ? id : Object.keys(p)[0] || ''; }
   function done(id) { return WS.store.get('ws.plan.done.' + id, {}); }

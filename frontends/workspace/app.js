@@ -14,7 +14,7 @@ window.WS = (function () {
   var $ = function (id) { return document.getElementById(id); };
 
   var store = {
-    get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    get: function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private window */ } },
     keys: function () { try { return Object.keys(localStorage); } catch (e) { return []; } },
     drop: function (k) { try { localStorage.removeItem(k); } catch (e) { /* private window */ } }

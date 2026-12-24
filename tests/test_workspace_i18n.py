@@ -431,6 +431,21 @@ class Page(unittest.TestCase):
             self.assertEqual(self.errors, [])
             page.close()
 
+    def test_damaged_storage_does_not_stop_the_page(self):
+        for key, value in (("ws.auto", "null"), ("ws.auto", '"x"'), ("ws.auto", "{bad"), ("ws.plans", "null"), ("ws.plans", '{"a":{"title":"t"}}'),
+                           ("ws.copy.text", '"gone"'), ("ws.copy.text", '{"a":1}')):
+            page = self.open("?lang=ja", first_visit=True)
+            page.wait_for_timeout(400)
+            page.evaluate("([k, v]) => localStorage.setItem(k, v)", [key, value])
+            page.goto(self.url + "?lang=es")
+            page.wait_for_selector(".dv-tab")
+            for panel, shown in (("readplan", "#rready"), ("copyverses", "#cvOut")):
+                page.evaluate("p => WS.ensurePanel(p).api.setActive()", panel)
+                page.wait_for_selector(shown, state="attached")
+            self.globe(page, "fr")
+            self.assertEqual(self.errors, [], (key, value))
+            page.close()
+
     def test_nothing_lies_over_the_language_menu(self):
         """Every language can be pressed along its whole width: a divider between two tiles used to lie over the open menu."""
         for width in (1280, 1000, 768, 375, 320):
