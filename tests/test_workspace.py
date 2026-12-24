@@ -131,14 +131,14 @@ class DataLayer(unittest.TestCase):
         self.assertNotIn("NA28", self.greek("Mat", 17, 21)["ed"])
         self.assertNotIn("21", load("t/bsb/Mat/17.json")["v"])   # the BSB leaves it out too
         self.assertIn("21", load("t/kougo/Mat/17.json")["v"])
-        # the Kougo-yaku prints Romans 1:9-10 together
-        self.assertEqual(notes["Rom.1.10"], {"kougo": "1:9"})
+        # the Kougo-yaku and the Contemporary Bible print Romans 1:9-10 together
+        self.assertEqual(notes["Rom.1.10"], {"kougo": "1:9", "ccb": "1:9-10"})
         # 2 Corinthians 13: the English 13:14 is the Greek 13:13 and keeps its own number as a label
         co = load("t/bsb/2Co/13.json")
         self.assertEqual(co["lab"], {"12": "13:12-13", "13": "13:14"})
         self.assertTrue(co["v"]["13"].startswith("The grace of the Lord Jesus Christ"))
         self.assertEqual(self.manifest["books"]["2Co"]["verses"]["13"], 13)
-        self.assertEqual(notes["3Jn.1.15"], {"bsb": "1:14", "kjv": "1:14", "web": "1:14", "jpnm": "1:14"})
+        self.assertEqual(notes["3Jn.1.15"], {"bsb": "1:14", "kjv": "1:14", "web": "1:14", "jpnm": "1:14", "spa": "1:14"})
         # the WEB prints the doxology of Romans after 14:23; every text points at where the other has it
         self.assertEqual(notes["Rom.16.25"], {"web": "14:24", "jpnm": "14:24"})  # the Freedom Bible is numbered like the WEB
         self.assertEqual(notes["Rom.14.24"]["kjv"], "16:25")
@@ -146,7 +146,7 @@ class DataLayer(unittest.TestCase):
         self.assertEqual(self.manifest["books"]["Rom"]["verses"]["14"], 26)
 
     def test_five_versions_for_the_parallel_panel(self):
-        self.assertEqual(list(self.manifest["texts"]), ["grc", "kougo", "bungo", "bsb", "web", "kjv", "denmo", "jpnm", "cmn", "fra", "urd", "hbo"])
+        self.assertEqual(list(self.manifest["texts"]), ["grc", "kougo", "bungo", "bsb", "web", "kjv", "denmo", "jpnm", "ccb", "cmn", "fra", "pdt", "spa", "urd", "hbo"])
         # the Urdu Bible (CC BY-SA 4.0): its own folder, right to left, its notice in the sources, joined verses labelled
         urd = self.manifest["texts"]["urd"]
         self.assertEqual((urd["lang"], urd.get("dir")), ("ur", "rtl"))
@@ -718,6 +718,21 @@ class Page(unittest.TestCase):
         page.click('.srch .sres >> nth=0')
         self.assertEqual(self.errors, [])
         page.close()
+
+    def test_the_reference_library_comes_with_the_first_reference(self):
+        """bible-passage-reference-parser is fetched when a reference is typed, not with the page, and only the languages it
+        needs. A range opens at its first verse; a chapter that is not there is said."""
+        page = self.open()
+        got = "() => performance.getEntriesByType('resource').map(e => e.name).filter(n => n.includes('bcv-parser')).map(n => n.split('bcv-parser/')[1])"
+        self.assertEqual(page.evaluate(got), [])
+        page.fill("#cmdBox", "John 3:16-18")
+        page.press("#cmdBox", "Enter")
+        page.wait_for_function("WS.state.book === 'Jhn' && WS.state.ch === 3 && WS.state.v === 16")
+        self.assertEqual(sorted(page.evaluate(got)), ["bcv_parser.js", "lang/en.js"])
+        page.fill("#cmdBox", "John 99")
+        page.press("#cmdBox", "Enter")
+        page.wait_for_function("document.querySelector('#status').textContent.includes('John 99')")
+        self.assertEqual(page.evaluate("[WS.state.book, WS.state.ch]"), ["Jhn", 3])
 
     def test_a_new_reader_starts_with_three_tiles(self):
         """Start here: one Japanese text, the Greek, Word Study. The older layouts are one choice away and are kept."""

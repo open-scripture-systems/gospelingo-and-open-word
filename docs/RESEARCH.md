@@ -21,7 +21,7 @@ Longer notes live in the project's private hub (`docs/research/oss-dialects/ai-t
 | [translationCore](https://github.com/unfoldingWord/translationCore) | GPL-2.0-or-later | code opened | field names of the human decision record, no code |
 | [Greek Room](https://github.com/BibleNLP/greek-room) | BSD-3-Clause | code opened | not used: its repeated-word check treats an unspaced Japanese run as one word |
 | [Wildebeest](https://github.com/uhermjakob/wildebeest) | MIT | code opened | an outside character check that can be run on a draft; not a dependency |
-| [Aquilla](https://github.com/genesis-ai-dev/aquilla) | MIT | code opened (commit 07762a6) | about 30 checks by code against the Greek; we took the idea of counting negatives, and ported its number and name checks (N1, N2, P1, P5) to `mts/numbers_names.py` |
+| [Aquilla](https://github.com/genesis-ai-dev/aquilla) | MIT | code opened (commit 07762a6) | about 30 checks by code against the Greek; we took the idea of counting negatives, and ported its number and name checks (N1, N2, P1, P5) to `packages/numbers-names` |
 | [4k-bible-harness](https://github.com/peachesbpo/4k-bible-harness), [BibleSkill](https://github.com/lodebar2026/BibleSkill) | MIT | code opened | same idea of prompts in files and a key-term list by Strong's number; no code taken |
 | [Fide AI FMG-Bench](https://github.com/FideAI/fmg-bench) | CC BY 4.0 | docs read | doctrine tiers on BB's creed and cross checks |
 | [MQM typology](https://themqm.org/the-mqm-typology/) | CC BY 4.0 | docs read | category names for findings |
@@ -80,7 +80,7 @@ lane. No copyrighted translation is in a prompt, a build or git here.
 
 ## Still open
 
-1. **Aquilla's checks.** Numbers and names are ported (mts/numbers_names.py); who "you" is, quotations and namesakes are
+1. **Aquilla's checks.** Numbers and names are ported (packages/numbers-names); who "you" is, quotations and namesakes are
    not reused yet. It is TypeScript keyed to the SBLGNT; our base is Byzantine, so the port keys by Strong's number.
 2. **One good prompt as a control:** done on John 3:14-21 Nagoya ([mts/pilot/CONTROL-TEST.md](../mts/pilot/CONTROL-TEST.md)). The pipeline kept 38 of 38 meaning units, the single prompt 35, and BB's automatic measures could not tell them apart. One passage only.
 3. **A drafter from another model family**, or plain model calls instead of agents. Every role so far is a Claude model.

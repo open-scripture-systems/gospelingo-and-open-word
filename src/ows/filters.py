@@ -56,14 +56,14 @@ def matches(word, where):
 
 
 def parse_range(spec):
-    """'Mat.5.1-7.29' or 'Mat.5' or 'Jhn.1.1-18' -> (book, (ch, vs), (ch, vs))."""
+    """'Mat.5.1-7.29', 'Mat.5', 'Mat.5-7.10' or 'Jhn.1.1-18' -> (book, (ch, vs), (ch, vs))."""
     m = re.match(r'^([1-3]?[A-Za-z]{2,3})\.(\d+)(?:\.(\d+))?(?:-(\d+)(?:\.(\d+))?)?$', spec.strip())
     if not m:
         raise ValueError('expected a range like Mat.5.1-7.29, Mat.5 or Jhn.1.1-18')
     book, c1, v1, x, y = m.groups()
     c1 = int(c1)
     if v1 is None:
-        start, end = (c1, 1), (int(x) if x else c1, 999)
+        start, end = (c1, 1), (int(x) if x else c1, int(y) if y else 999)
     else:
         start = (c1, int(v1))
         if x is None:
@@ -72,6 +72,8 @@ def parse_range(spec):
             end = (c1, int(x))
         else:
             end = (int(x), int(y))
+    if end < start:
+        raise ValueError('the range %s ends before it starts' % spec.strip())
     return book, start, end
 
 

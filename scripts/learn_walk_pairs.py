@@ -1,6 +1,6 @@
 """Walk of mix and match on /learn/ (scripts/learn_pairs.py): python3 scripts/learn_walk_pairs.py BASE_URL OUTDIR
 
-Four pairs at 390 and 1440 wide: Spanish to English, Chinese to English and Japanese to Spanish (verse units, no course of
+Five pairs at 390 and 1440 wide: Spanish to English, Chinese to English, Japanese to Spanish and Japanese to Chinese (verse units, no course of
 their own) and English to Japanese (the Japanese course, unchanged). Each opens from its address (?from=..&to=..), shows the
 two Bibles' credits on every step, finishes its first lesson and keeps the pair in the address and in the saved choices.
 Then the picker ("I speak", "I want to learn") and an old saved choice with no pair in it."""
@@ -34,6 +34,7 @@ def check(c, m):
 PAIRS = [('es', 'en', 'read-mx-es-en-Gen.1.1', ('Berean Standard Bible', 'Palabra de Dios para ti'), 'In the beginning', 'principio'),
          ('zh', 'en', 'read-mx-zh-en-Gen.1.1', ('Berean Standard Bible', 'Biblica'), 'In the beginning', '上帝创造了天地'),
          ('ja', 'es', 'read-mx-ja-es-Gen.1.1', ('Palabra de Dios para ti', 'Freedom Bible'), 'principio', '神は天と地を創造された'),
+         ('ja', 'zh', 'read-mx-ja-zh-Gen.1.1', ('Biblica', 'Freedom Bible'), '上帝创造了天地', '神は天と地を創造された'),
          ('en', 'ja', 'read-Gen.1.1', (), '', '')]
 with sync_playwright() as pw:
     b = launch(pw)
@@ -68,6 +69,14 @@ with sync_playwright() as pw:
                 txt = p.inner_text('#lr-app')
                 if credits and not all(c in txt for c in credits):
                     missing.append(steps)
+                if credits and p.query_selector('.lr-pieces'):  # the verse in pieces: the learner's own Bible's words beside them
+                    kinds.add('pieces')
+                    n = p.locator('.lr-pieces .lr-piece > span[lang="%s"]' % f).count()
+                    check(n >= 2, '%s: %d pieces show the words of the learner\'s Bible' % (tag, n))
+                    check(p.evaluate('document.documentElement.scrollWidth <= innerWidth'), '%s: no sideways scroll on the pieces' % tag)
+                    p.screenshot(path=os.path.join(OUT, '%s-pieces.png' % tag), full_page=True)
+                if p.query_selector('#lr-body .lr-gap'):
+                    kinds.add('gap')
                 if p.query_selector('#lr-pool'):
                     kinds.add('build')
                     if 'shot' not in kinds:
@@ -78,6 +87,9 @@ with sync_playwright() as pw:
                 elif p.query_selector('#lr-body .ows-choice'):
                     kinds.add('choice')
                     p.click('#lr-body .ows-choice')
+                elif p.query_selector('#lr-body input'):
+                    kinds.add('type')
+                    p.fill('#lr-body input', 'a')   # a wrong answer is enough to go on
                 btn = p.query_selector('#lr-go')
                 if btn.is_disabled():
                     break
@@ -86,11 +98,13 @@ with sync_playwright() as pw:
                     p.click('#lr-go')
             done = p.evaluate("id => JSON.parse(localStorage.getItem('ows-learn')).done[id] === true", first)
             check(done, '%s: first lesson finished (%d steps, %s)' % (tag, steps, sorted(kinds)))
+            if credits:
+                check('gap' in kinds and 'pieces' in kinds, '%s: a word is blanked in the verse, and the pieces were shown' % tag)
             check(not missing, '%s: both credits on every step %s' % (tag, missing[:5]))
             p.screenshot(path=os.path.join(OUT, '%s-end.png' % tag), full_page=True)
             check(('from=%s' % f) in p.url and ('to=%s' % t) in p.url, '%s: the pair stays in the address: %s' % (tag, p.url.split('/learn/')[-1]))
             if t != 'ja' or f != 'en':
-                p.goto(BASE + '/learn/?from=%s&to=%s#credit' % (f, t)); p.wait_for_selector('[data-credit]')
+                p.goto(BASE + '/learn/?from=%s&to=%s#credit' % (f, t)); p.wait_for_function("() => document.querySelector('#lr-app h2') && /licence/.test(document.querySelector('#lr-app h2').textContent)")   # the lesson has a credit line too: wait for the credit screen
                 full = p.inner_text('#lr-app')
                 if f == 'zh':
                     check('The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.' in full and 'Copyright © 1979, 2005, 2007, 2011, 2022 by Biblica, Inc.' in full,
@@ -102,10 +116,10 @@ with sync_playwright() as pw:
         p = quiet(b.new_context(viewport={'width': w, 'height': 900})).new_page(); p.set_default_timeout(10000)
         p.goto(BASE + '/learn/#start'); p.wait_for_selector('#lr-app .ows-choice')
         a = p.eval_on_selector_all('#lr-app .ows-choice', 'els => els.map(e => e.dataset.v)')
-        check(a == ['en', 'ja', 'es', 'zh', 'ur'], '%d: I speak lists %s' % (w, a))
+        check(a == ['en', 'ja', 'es', 'zh', 'ur', 'screens:fr'], '%d: I speak lists %s' % (w, a))
         p.click('#lr-app .ows-choice[data-v="es"]'); p.click('#lr-next'); p.wait_for_timeout(200)
         a = p.eval_on_selector_all('#lr-app .ows-choice', 'els => els.map(e => e.dataset.v)')
-        check(a == ['en', 'ja', 'zh', 'ur'] and 'I want to learn' in p.inner_text('#lr-app h2'), '%d: I want to learn lists %s' % (w, a))
+        check(a == ['en', 'ja', 'zh', 'ur'] and p.inner_text('#lr-app h2').strip(), '%d: I want to learn lists %s' % (w, a))
         p.screenshot(path=os.path.join(OUT, 'picker-%d.png' % w), full_page=True)
         p.click('#lr-app .ows-choice[data-v="ja"]')
         for _ in range(5):
@@ -121,7 +135,7 @@ with sync_playwright() as pw:
         p.goto(BASE + '/learn/'); p.evaluate("() => localStorage.setItem('ows-learn', JSON.stringify({v: 1, setup: {lang: 'es', minutes: 10, script: 'latin', bible: 'pdt'}, done: {}, items: {}, days: {}, time: {d: '', ms: 0}, notes: {}}))")
         p.goto(BASE + '/learn/#reading'); p.reload(); p.wait_for_selector('.ows-steps')
         steps = p.eval_on_selector_all('.ows-step', 'els => els.map(e => e.getAttribute("href"))')
-        check(steps and all('mx-' not in s for s in steps) and 'from=en&to=es' in p.url, '%d: an old saved Spanish choice opens the Spanish course: %s %s' % (w, steps[:1], p.url.split('/learn/')[-1]))
+        check(steps and steps[0] == '#lesson/es-r1' and all('mx-' not in s or 'mx-en-es-' in s for s in steps) and 'from=en&to=es' in p.url, '%d: an old saved Spanish choice opens the Spanish course: %s %s' % (w, steps[:1], p.url.split('/learn/')[-1]))
         p.goto(BASE + '/learn/#lesson/' + steps[0][len('#lesson/'):]); p.wait_for_selector('#lr-go')
         check(True, '%d: an old lesson address opens' % w)
         p.screenshot(path=os.path.join(OUT, 'old-course-%d.png' % w), full_page=True)
