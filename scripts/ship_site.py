@@ -14,7 +14,7 @@ The machine alignment is in the workspace, labelled as a draft and off until the
 2026-11-17 card 17 A, and 2026-12-09: "make it clear those are drafts and need review"); OWS_DRAFT=0 leaves it out. OWS_JA=bungo publishes the workspace with the Bungo-yaku (1917) as its Japanese
 text and no Kougo-yaku at all (and so no alignment either).
 """
-import json, os, re, shutil, subprocess, sys, tempfile, time
+import atexit, json, os, re, shutil, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = 'https://github.com/open-scripture-systems/open-scripture-systems.github.io.git'
@@ -145,6 +145,15 @@ def keep_previews(live, cache='', repo=None):
         shutil.copytree(src, os.path.join(live, 'preview'), dirs_exist_ok=True)
         print('kept staging previews:', ', '.join(sorted(os.listdir(src))))
     shutil.rmtree(tmp, ignore_errors=True)
+
+
+def work_folder(keep=False):
+    """The folder the live site is copied into. A copy is several hundred megabytes, so it is removed when the run ends,
+    also a failed one. A dry run keeps it, because it prints its path to look at."""
+    tmp = tempfile.mkdtemp(prefix='ows-ship-')
+    if not keep:
+        atexit.register(shutil.rmtree, tmp, ignore_errors=True)
+    return tmp
 
 
 def push_stage(live, head, repo=None):
@@ -349,7 +358,7 @@ def main():
         run(sys.executable, '-m', 'unittest', 'discover', '-s', 'tests')
     run(sys.executable, 'scripts/check_design.py', '--require-site')  # every page built for release has the EN / JA / larger text controls
     mark('built and tested')
-    tmp = tempfile.mkdtemp(prefix='ows-ship-')
+    tmp = work_folder(keep=dry)
     live = os.path.join(tmp, 'site')
     clone_live(live)
     run(sys.executable, 'scripts/site_overlay.py', live)

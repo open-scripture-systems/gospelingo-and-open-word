@@ -66,6 +66,19 @@ class StagePushTests(unittest.TestCase):
         self.assertGreater(self.own_objects(live), 100)
 
 
+class WorkFolderTests(unittest.TestCase):
+    def test_the_copy_of_the_site_is_gone_after_a_run_also_a_failed_one_and_a_dry_run_keeps_it(self):
+        with tempfile.TemporaryDirectory() as top:
+            def left(call, end=''):
+                code = ("import sys, os; sys.path.insert(0, %r); import ship_site; d = ship_site.work_folder(%s); "
+                        "open(os.path.join(d, 'page'), 'w').close(); %s") % (os.path.join(ROOT, 'scripts'), call, end)
+                subprocess.run([sys.executable, '-c', code], env=dict(os.environ, TMPDIR=top), capture_output=True)
+                return [d for d in os.listdir(top) if d.startswith('ows-ship-')]
+            self.assertEqual(left(''), [])
+            self.assertEqual(left('', "sys.exit('the push failed')"), [])
+            self.assertEqual(len(left('keep=True')), 1)
+
+
 class PagesWorkflowTests(unittest.TestCase):
     def test_upload_and_deploy_are_separate_jobs(self):
         """deploy-pages in the same job as the upload can find no artifact (actions/deploy-pages#451): two jobs."""
