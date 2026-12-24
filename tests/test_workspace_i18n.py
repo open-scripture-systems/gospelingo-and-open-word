@@ -422,6 +422,15 @@ class Page(unittest.TestCase):
         self.assertEqual(self.errors, [])
         page.close()
 
+    def test_the_japanese_word_links_on_an_english_page(self):
+        """An English reader who asks for them gets the Japanese text with links in the Bible's tile, by the switch or by a link."""
+        for query, width in (("?lang=en&ref=Jhn.3.16&links=1", 820), ("?lang=en&ref=Jhn.3.16&links=1", 1280), ("?lang=en&ref=Jhn.3.16&links=1", 375)):
+            page = self.open(query, width, first_visit=True)
+            page.wait_for_selector('[data-text="kougo"][data-verse="16"] .jl', state="visible")
+            self.assertEqual(page.evaluate("WS.dock.getPanel('kougo').group.id === WS.dock.getPanel('bsb').group.id"), True, width)
+            self.assertEqual(self.errors, [])
+            page.close()
+
     def test_nothing_lies_over_the_language_menu(self):
         """Every language can be pressed along its whole width: a divider between two tiles used to lie over the open menu."""
         for width in (1280, 1000, 768, 375, 320):

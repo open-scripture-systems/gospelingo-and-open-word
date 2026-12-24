@@ -1209,7 +1209,13 @@ window.WS = (function () {
     var there = dock.getPanel(J()), ja = openTexts('ja').filter(function (id) { return setOf(id) === 'A'; });
     if (there) there.api.setActive();
     else if (ja.length) { swapText(ja[0], J()); wantFocus = null; }  /* focus stays on the switch */
-    else { var p = ensurePanel(J()); if (p) p.api.setActive(); }
+    else beside(J());
+  }
+  /* A Bible opened by the word links goes to the tile where a Bible is, not over Word Study, which a tapped word then brings up. */
+  function beside(id) {
+    var t = dock.getPanel(id) ? null : dock.panels.filter(function (p) { return ITEM[p.id] && ITEM[p.id].component === 'bible' && ITEM[p.id].text && setOf(p.id) === 'A'; })[0];
+    var p = t ? add(id, { referencePanel: t.id, direction: 'within' }) : ensurePanel(id);
+    if (p) p.api.setActive();
   }
 
   /* ---------- command box ---------- */
@@ -1318,8 +1324,8 @@ window.WS = (function () {
   function linksAsked() { return /[?&]links=1(?:&|$)/.test(location.search) && hasLinks(); }
   function linksInFront() {
     if (openIds().some(function (id) { var o = dock.getPanel(id); return linked(id) && o && o.api.isVisible; })) return;
-    var id = [own(), J()].filter(function (x) { return x && manifest.texts[x] && linked(x); })[0], p = id && ensurePanel(id);
-    if (p) p.api.setActive();
+    var id = [own(), J()].filter(function (x) { return x && manifest.texts[x] && linked(x); })[0];
+    if (id) beside(id);
   }
   function verseUrl(v) { return location.origin + location.pathname + '?ref=' + state.book + '.' + state.ch + '.' + v + '&lang=' + siteLang() + (state.align ? '&links=1' : ''); }
   function copyRef() {
