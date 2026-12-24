@@ -53,7 +53,7 @@ class LabelsOnThePages(unittest.TestCase):
         sys.path.insert(0, str(ROOT / 'scripts'))
         import build_workspace as bw
         rows = [(3, 3, v, '%d:1' % v, 'form', 'V-PAI-3S', ('Jhn', 3, v, 1), 1) for v in (1, 2, 3)]
-        rend = {('Jhn', 3, 1, 1): {'BSB': ('beloved', 'belov', 'beloved'), 'ULT': ('loved', 'loved', 'loved')},
+        rend = {('Jhn', 3, 1, 1): {'BSB': ('beloved', 'belov', 'beloved'), 'ULT': ('loved', 'love', 'loved')},
                 ('Jhn', 3, 2, 1): {'BSB': ('my beloved', 'belov', 'my beloved')}}
         with TemporaryDirectory() as tmp, mock.patch.object(bw, 'OUT', Path(tmp)):
             wrote = {}
