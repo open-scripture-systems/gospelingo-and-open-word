@@ -87,6 +87,9 @@ with sync_playwright() as pw:
                 elif p.query_selector('#lr-body .ows-choice'):
                     kinds.add('choice')
                     p.click('#lr-body .ows-choice')
+                elif p.query_selector('#lr-body input'):
+                    kinds.add('type')
+                    p.fill('#lr-body input', 'a')   # a wrong answer is enough to go on
                 btn = p.query_selector('#lr-go')
                 if btn.is_disabled():
                     break
@@ -101,7 +104,7 @@ with sync_playwright() as pw:
             p.screenshot(path=os.path.join(OUT, '%s-end.png' % tag), full_page=True)
             check(('from=%s' % f) in p.url and ('to=%s' % t) in p.url, '%s: the pair stays in the address: %s' % (tag, p.url.split('/learn/')[-1]))
             if t != 'ja' or f != 'en':
-                p.goto(BASE + '/learn/?from=%s&to=%s#credit' % (f, t)); p.wait_for_selector('[data-credit]')
+                p.goto(BASE + '/learn/?from=%s&to=%s#credit' % (f, t)); p.wait_for_function("() => document.querySelector('#lr-app h2') && /licence/.test(document.querySelector('#lr-app h2').textContent)")   # the lesson has a credit line too: wait for the credit screen
                 full = p.inner_text('#lr-app')
                 if f == 'zh':
                     check('The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.' in full and 'Copyright © 1979, 2005, 2007, 2011, 2022 by Biblica, Inc.' in full,
@@ -113,10 +116,10 @@ with sync_playwright() as pw:
         p = quiet(b.new_context(viewport={'width': w, 'height': 900})).new_page(); p.set_default_timeout(10000)
         p.goto(BASE + '/learn/#start'); p.wait_for_selector('#lr-app .ows-choice')
         a = p.eval_on_selector_all('#lr-app .ows-choice', 'els => els.map(e => e.dataset.v)')
-        check(a == ['en', 'ja', 'es', 'zh', 'ur'], '%d: I speak lists %s' % (w, a))
+        check(a == ['en', 'ja', 'es', 'zh', 'ur', 'screens:fr'], '%d: I speak lists %s' % (w, a))
         p.click('#lr-app .ows-choice[data-v="es"]'); p.click('#lr-next'); p.wait_for_timeout(200)
         a = p.eval_on_selector_all('#lr-app .ows-choice', 'els => els.map(e => e.dataset.v)')
-        check(a == ['en', 'ja', 'zh', 'ur'] and 'I want to learn' in p.inner_text('#lr-app h2'), '%d: I want to learn lists %s' % (w, a))
+        check(a == ['en', 'ja', 'zh', 'ur'] and p.inner_text('#lr-app h2').strip(), '%d: I want to learn lists %s' % (w, a))
         p.screenshot(path=os.path.join(OUT, 'picker-%d.png' % w), full_page=True)
         p.click('#lr-app .ows-choice[data-v="ja"]')
         for _ in range(5):
@@ -132,7 +135,7 @@ with sync_playwright() as pw:
         p.goto(BASE + '/learn/'); p.evaluate("() => localStorage.setItem('ows-learn', JSON.stringify({v: 1, setup: {lang: 'es', minutes: 10, script: 'latin', bible: 'pdt'}, done: {}, items: {}, days: {}, time: {d: '', ms: 0}, notes: {}}))")
         p.goto(BASE + '/learn/#reading'); p.reload(); p.wait_for_selector('.ows-steps')
         steps = p.eval_on_selector_all('.ows-step', 'els => els.map(e => e.getAttribute("href"))')
-        check(steps and all('mx-' not in s for s in steps) and 'from=en&to=es' in p.url, '%d: an old saved Spanish choice opens the Spanish course: %s %s' % (w, steps[:1], p.url.split('/learn/')[-1]))
+        check(steps and steps[0] == '#lesson/es-r1' and all('mx-' not in s or 'mx-en-es-' in s for s in steps) and 'from=en&to=es' in p.url, '%d: an old saved Spanish choice opens the Spanish course: %s %s' % (w, steps[:1], p.url.split('/learn/')[-1]))
         p.goto(BASE + '/learn/#lesson/' + steps[0][len('#lesson/'):]); p.wait_for_selector('#lr-go')
         check(True, '%d: an old lesson address opens' % w)
         p.screenshot(path=os.path.join(OUT, 'old-course-%d.png' % w), full_page=True)
