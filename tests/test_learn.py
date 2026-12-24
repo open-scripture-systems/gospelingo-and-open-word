@@ -1259,7 +1259,7 @@ class TestLessonFirst(unittest.TestCase):
 
     def test_one_change_link_in_the_lesson_bar_and_on_the_home(self):
         self.assertIn("function changeLink() { return '<a class=\"lr-link\" href=\"#start\">' + T('change') + '</a>'; }", APP)
-        self.assertEqual(APP.count('changeLink()'), 3)  # written once, used in the lesson bar and on the home
+        self.assertEqual(APP.count('changeLink()'), 4)  # written once, used in the lesson bar, on the home and where a newcomer picks a language
         self.assertIn("T('leave') + '</a>' + scriptControl() + changeLink() + '</div>'", APP)
         self.assertIn("continueBlock() + '<p>' + changeLink() + '</p>'", APP)
         self.assertEqual(APP.count('href="#start"'), 1)

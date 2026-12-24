@@ -200,6 +200,15 @@ window.owsLearn.ready('./', function () {
      The ids carry the pair, so nothing is mixed with a course of its own. */
   /* base: a course of its own that goes on with the verse units (PAIRS.extend: Spanish and Chinese for English speakers, whose
      hand-cut lessons are John 3:16-17). The verses it has are left out, and a word it teaches is not taught again. */
+  /* The Berean Standard Bible's words come with their little words ("is death", "of sin", "in the paths"): right in the
+     verse, wrong on a word card, where muerte would be taught as "is death". They are taken off when a word of its own is left. */
+  var SMALL = /^(?:a|an|the|of|in|on|to|through|is|are|be|has|been|he|his|i|will|should|your|and|for)$/i;
+  function bareEn(x) {
+    var a = x.split(' '), b = a.slice();
+    while (b.length > 1 && SMALL.test(b[0])) b.shift();
+    if (b.length > 1 && /^me$/i.test(b[b.length - 1])) b.pop();
+    return b.length && !SMALL.test(b[0]) && !/^(?:with|me|this|come|done|obey|want|my|was|were|not)$/i.test(b[0]) || b.length === a.length ? b.join(' ') : x;
+  }
   function mixCourse(f, t, base) {
     var F = pairLang(f), L = pairLang(t);
     if (!F || !L || f === t) return null;
@@ -225,10 +234,13 @@ window.owsLearn.ready('./', function () {
         var words = [{ id: key + ':' + ref, verse: true, text: tv.text, alt: tv.alt || null, reading: '', pronunciation: pieces.map(function (p) { return p.pronunciation; }).join(' ').trim(), meaning: fv.text,
                        parts: pieces.map(function (p) { return [p.text, p.pronunciation]; }), state: 'open' }];
         WT.forEach(function (w) {
-          if (!own[w[0]] || words.length > 6 || used[w[1].toLowerCase()] || used['=' + own[w[0]].join(' / ')]) return;
-          used[w[1].toLowerCase()] = used['=' + own[w[0]].join(' / ')] = 1;
+          var bare = function (code, x) { return code === 'en' ? bareEn(x) : x; };
+          w = [w[0], bare(t, w[1])];
+          var mean = (own[w[0]] || []).map(function (x) { return f === 'en' && w[1].indexOf(' ') < 0 ? bareEn(x) : x; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(' / ');
+          if (!own[w[0]] || words.length > 6 || used[w[1].toLowerCase()] || used['=' + mean]) return;
+          used[w[1].toLowerCase()] = used['=' + mean] = 1;
           var at = tv.alt || say ? tv.text.indexOf(w[1]) : -1;  /* the word in traditional characters: the same place in the other edition */
-          words.push({ id: key + ':' + ref + ':' + w[0], text: w[1], alt: at >= 0 && tv.alt ? tv.alt.substr(at, w[1].length) : null, reading: '', pronunciation: at >= 0 ? sayAt(at, at + w[1].length) : '', meaning: own[w[0]].join(' / '), strong: w[0], state: 'open' });
+          words.push({ id: key + ':' + ref + ':' + w[0], text: w[1], alt: at >= 0 && tv.alt ? tv.alt.substr(at, w[1].length) : null, reading: '', pronunciation: at >= 0 ? sayAt(at, at + w[1].length) : '', meaning: mean, strong: w[0], state: 'open' });
         });
         if (!WT.length) (PAIRS.strongs[ref] || []).forEach(function (e) {  /* no word-for-word file in this build: the concordance alone */
           var a = e[1][t], b = e[1][f], form;
@@ -595,6 +607,9 @@ window.owsLearn.ready('./', function () {
     else h = '<span class="lr-big"' + TL + '>' + esc(kana) + '</span>' + (r ? '<span class="lr-small lr-tap">' + esc(r) + '</span>' : '');
     return '<span class="lr-jp lr-' + (size || 'md') + '">' + h + '</span>';
   }
+  /* Japanese, Chinese and Urdu for a reader of other letters: the line that says how to read it shows from the start (it was
+     behind a button, and a newcomer was asked to read kanji aloud). The button hides it, and that is remembered. */
+  function readLine() { root.classList.toggle('lr-showr', !!(UR && CUR.roman && /^(ja|zh|ur)$/.test(CUR.language.code) && !(P.setup && P.setup.noread))); }
   var onScript = null;
   function scriptControl() {
     var m = script(), o = function (v, k) { return '<option value="' + v + '"' + (m === v ? ' selected' : '') + '>' + T(k) + '</option>'; };
@@ -637,7 +652,7 @@ window.owsLearn.ready('./', function () {
     if (e.target.closest && e.target.closest('#lr-keep-save')) saveCopy();
     if (e.target.closest && e.target.closest('#lr-keep-load')) document.getElementById('lr-keep-file').click();
     var b = e.target.closest && e.target.closest('#lr-romaji');
-    if (b) b.setAttribute('aria-pressed', String(root.classList.toggle('lr-showr')));
+    if (b) { var sh = root.classList.toggle('lr-showr'); b.setAttribute('aria-pressed', String(sh)); if (UR && P.setup) { P.setup.noread = !sh; save(); } }
     var n = e.target.closest && e.target.closest('#lr-naskh');
     if (n) { var on = root.classList.toggle('lr-naskh'); n.setAttribute('aria-pressed', String(on)); P.setup = P.setup || {}; P.setup.naskh = on; save(); }
   });
@@ -1007,8 +1022,15 @@ window.owsLearn.ready('./', function () {
     } else if (wordKind(it.x) === wordKind(x.x)) sc += 1;
     return sc + (x.group === it.group ? 0.5 : 0) + Math.random() * 0.9;
   }
-  function others(it, n, kind) {
-    var pool = Object.keys(ITEMS).map(function (id) { return ITEMS[id]; }).filter(function (x) { return x.id !== it.id && x.en !== it.en && x.x.text !== it.x.text && !!x.word === !!it.word && (it.x.avoid || []).indexOf(x.id) < 0 &&
+  /* "Which word is missing?" cannot be answered by looking: a wrong option is never a word that stands in the verse on the
+     screen, words the learner has met come first, and the word left out does not stand in the verse a second time. */
+  function times(v, t) { return v.text.toLowerCase().split(String(t).toLowerCase()).length - 1; }
+  function gapWords(v, words) {
+    var inV = words.filter(function (it) { return times(v, it.x.text) > 0; }), once = inV.filter(function (it) { return times(v, it.x.text) === 1; });
+    return shuffle(once.length ? once : inV).slice(0, 2);
+  }
+  function others(it, n, kind, verse) {
+    var pool = Object.keys(ITEMS).map(function (id) { return ITEMS[id]; }).filter(function (x) { return x.id !== it.id && x.en !== it.en && x.x.text !== it.x.text && !!x.word === !!it.word && (it.x.avoid || []).indexOf(x.id) < 0 && !(verse && times(verse, x.x.text)) &&
       !(MORE && it.word && enWords(x.en).some(function (w) { return enWords(it.en).indexOf(w) >= 0; })); });  /* hand-cut words and verse units together: "all" and "All" would both be right */
     var near = shuffle(pool.filter(function (x) { return x.group === it.group; })), far = shuffle(pool.filter(function (x) { return x.group !== it.group; })), out = [], seen = {};
     var list = near.concat(far), mode = script();
@@ -1017,6 +1039,7 @@ window.owsLearn.ready('./', function () {
       list.forEach(function (x) { sc[x.id] = closeness(it, x, kind, mode); });
       list.sort(function (p, q) { return sc[q.id] - sc[p.id]; });
     }
+    if (verse) list = list.filter(function (x) { return P.items[x.id]; }).concat(list.filter(function (x) { return !P.items[x.id]; }));
     list.forEach(function (x) { if (out.length < n && !seen[x.en] && !seen[x.x.text] && !seen[kanaOf(x.x)]) { seen[x.en] = seen[x.x.text] = seen[kanaOf(x.x)] = 1; out.push(x); } });
     return out;
   }
@@ -1175,7 +1198,7 @@ window.owsLearn.ready('./', function () {
 
   function run(o) {  /* o: id, title, back, steps, end(el, stats) */
     var queue = o.steps.slice(), n = 0, asked = {}, first = 0, missed = {}, cur = null, prevPct = 0;
-    root.classList.remove('lr-showr');
+    readLine();
     tick(true);
     var TOTAL = o.steps.length, k = 0;  /* the count a learner sees: the lesson's own steps; a missed question that comes back is "Again", not a new step */
     onScript = function () { if (cur) { queue.unshift(cur); n--; if (!cur.again) k--; } next(true); };
@@ -1298,9 +1321,9 @@ window.owsLearn.ready('./', function () {
         answer: function () { return '<div class="lr-verse">' + jp(whole, 'md') + '</div>'; }, speak: whole.text }));
     });
     if (others(vi, 1).length) steps.push(question(vi, 'meaning'));
-    shuffle(words.filter(function (it) { return v.pieces.some(function (p) { return p.text.indexOf(it.x.text) >= 0; }); })).slice(0, 2).forEach(function (it) {
+    gapWords(v, words.filter(function (it) { return v.pieces.some(function (p) { return p.text.indexOf(it.x.text) >= 0; }); })).forEach(function (it) {
       steps.push(choice({ key: it.id + '/gap', verse: true, prompt: T('gap'), card: function () { return label + gapLine(v, it) + wholeEn(v); },
-        options: [it].concat(others(it, 3, 'gap')).map(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; }), right: it.id, answer: function () { return answerOf(it); }, speak: v.text }));
+        options: [it].concat(others(it, 3, 'gap', v)).map(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; }), right: it.id, answer: function () { return answerOf(it); }, speak: v.text }));
     });
     steps.push(aloudStep(v, null));
     run({ id: r.id, title: B(v.reference), back: '#reading', verse: true, steps: steps, end: function (el, st) {
@@ -1325,10 +1348,10 @@ window.owsLearn.ready('./', function () {
     /* 5 build the verse */
     steps = steps.concat(buildSteps(v, ck));
     /* 6 fill the gap: the verse with one of its words missing */
-    shuffle(words.filter(function (it) { return v.text.indexOf(it.x.text) >= 0; })).slice(0, 2).forEach(function (it) {
+    gapWords(v, words).forEach(function (it) {
       steps.push(choice({ key: it.id + '/gap', check: ck, verse: true, prompt: T('gap'),
         card: label + gapLine(v, it) + wholeEn(v),
-        options: [it].concat(others(it, 3, 'gap')).map(function (x) { return { k: x.id, h: jp(x.x, 'md') }; }), right: it.id, answer: answerOf(it), speak: v.text }));
+        options: [it].concat(others(it, 3, 'gap', v)).map(function (x) { return { k: x.id, h: jp(x.x, 'md') }; }), right: it.id, answer: answerOf(it), speak: v.text }));
     });
     /* 7 read it aloud */
     steps.push(aloudStep(v, ck));
@@ -1364,7 +1387,7 @@ window.owsLearn.ready('./', function () {
       }
       return verseLabel(v) + urLines(u.join(CUR.join), ro.join(' '), 'lg') + '<p class="lr-en" lang="' + ML + '">' + esc(pool ? p.meaning : v.pieces.map(function (x) { return x.meaning; }).join(' ')) + '</p>';
     };
-    var opts = [it].concat(pool ? shuffle(pool.filter(function (x) { return x !== it; })).slice(0, 3) : others(it, 3));
+    var opts = [it].concat(pool ? shuffle(pool.filter(function (x) { return x !== it; })).slice(0, 3) : others(it, 3, 'gap', v));
     return choice({ key: it.id + '/gap', check: ck, verse: true, prompt: T(pool ? 'gapSmall' : 'gap'), card: card, options: opts.map(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; }),
       right: it.id, answer: function () { return answerOf(it); }, speak: pool ? p.text : v.text });
   }
