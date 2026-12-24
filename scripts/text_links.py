@@ -65,6 +65,11 @@ TEXTS = {
     "pdt": dict(ES, folder="s/spa/spa_pdt", verses="_versification_eng+2CO13-13"),
     "spa": dict(ES, folder="s/spa/spa_r09", verses="_versification_eng+3JN1-14+REV12-17"),
 }
+# The words that say "not" in the originals (Strong's numbers: no, not, no one, nor, never, not yet; Hebrew and Aramaic no, there is no, without)
+# and the characters that say it in Chinese. A 不 that stands for one of these words is not part of the word beside it.
+NOT = {"grc": {3361, 3364, 3365, 3366, 3367, 3368, 3369, 3371, 3380, 3381, 3383, 3387, 3756, 3760, 3761, 3762, 3763, 3764, 3765, 3766, 3768, 3777, 3780},
+       "hbo": {369, 408, 409, 1077, 1097, 1115, 3808, 3809}}
+NOT_ZH = "不没未勿无莫"
 NT = "MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split()
 OT = ("GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN "
       "HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL").split()
@@ -287,6 +292,10 @@ def candidates(tid):
                 mine = {at[e[3]] for e in entry["tokens"] if e[2] and e[3] in at}
                 whole = whole_words(text, off, [pos[j] for j in mine if meta["method"][n][j] in t["strong"]], t["trim"], t["small"])
             held = Counter(p for e in entry["tokens"] if e[3] in at for p in pos[at[e[3]]])
+            no = NOT[src]
+            says_no = {p for e in entry["tokens"] if number(e[1]) in no and e[3] in at for p in pos[at[e[3]]]}   # what the verse's own "not" is linked to
+            nos = [i for i, x in enumerate(got[c][2].get(v, [])) if number(x["s"]) in no]
+            order = {x["n"]: i for i, x in enumerate(got[c][2].get(v, []))}
             some = lambda ch: [int(x) for x in meta[ch][n].split()] if meta.get(ch) else None
             pairs, lexn, dom = some("pairs"), some("lexn"), some("dom")
             for k, (_, lexeme, content, carrier) in enumerate(entry["tokens"]):
@@ -295,6 +304,8 @@ def candidates(tid):
                 j = at[carrier]
                 p = whole(pos[j]) if whole else sorted(pos[j])
                 rows.append({"ref": f"{book}.{c}.{v}", "src": src, "lexeme": lexeme, "word": word.get(k), "p": p, "off": off, "text": text,
+                             "raw": pos[j], "says_no": says_no, "is_no": number(lexeme) in no, "has_no": bool(nos),
+                             "no_before": word.get(k) in order and any(0 < order[word[k]] - i <= 3 for i in nos),
                              "says": "".join(toks[q] for q in p) if t["words"] == "jieba" else "", "method": meta["method"][n][j],
                              "agree": int(meta["conf"][n][j]), "shared": any(held[q] > 1 for q in pos[j]),
                              "small": all(toks[q].lower() in t["small"] for q in p),
@@ -317,9 +328,65 @@ def keep(tid, rows):
     return [r for r in good if r["word"] and all(held[(r["ref"], q)] == 1 for q in r["p"])]
 
 
+# What is left when the "not" is taken off must still be a word for the original. It is when the same Bible also uses it on its own for the same
+# word; the verbs that nearly always stand with a "not" cannot show that, so their pairs were read one by one: these still say it.
+# Not here, so left out: 住地 of 不住地, 尝 of 未尝, 用 of 不用, 穷 of 无穷, 贞 of 不贞.
+STILL = {("能", 3201), ("能", 2480), ("肯", 14), ("愿", 14), ("愿", 2309), ("知", 1492), ("知", 1847), ("可", 1832), ("益", 3276), ("益", 5623),
+         ("配", 514), ("配", 2425), ("远", 3112), ("许", 1439), ("容", 1439), ("够", 714), ("算", 3049), ("洁", 2889), ("力", 3581),
+         ("仅", 3440), ("断", 3973), ("永", 5331), ("懊悔", 3338), ("免受罚", 5352)}
+OTHER = {("找", 4672), ("找", 2147), ("追", 5381)}   # to seek is not to find, to chase is not to overtake
+READ_WRONG = {("cmn", "Deu.25.7", 14), ("ccb", "Heb.9.17", 2480)}   # the character belongs to another verb of the verse
+
+
+def positive(tid, kept, rows):
+    """Chinese: no link holds the "not" of another word. jieba takes 不能 as one word, so the link of δύναται (is able) held the 不
+    of οὐ (not) too, and a tap on 不能 opened "is able" (Jhn 10:35). Only the links with such a character (NOT_ZH) change:
+    - It stays where the word itself says no (ἀδικία 不义, Λευίτης 利未人): in the verses with no "not" at all, most links of that word
+      hold such a character too.
+    - The dataset links the character to the verse's own "not": it leaves the link, which keeps the part that the dataset links
+      to this word (能 of 不能, 听 of 必不听), without a 可, 能 or 法 in front that belongs to the "not" (奸淫 of 不可奸淫),
+      when that part is still a word for the original (STILL).
+    - Everything else is left out: a link that is missing is better than one that says the opposite.
+    Returns (links, repaired, left out)."""
+    t = TEXTS[tid]
+    if t["words"] != "jieba":
+        return kept, [], []
+    word = lambda r: (r["lexeme"], r["src"])
+    # 没 at the end of a word is "to sink" (淹没), not "not"
+    signs = lambda r: {q for q in r["p"] if r["text"][r["off"][q][0]] in NOT_ZH and not (r["text"][r["off"][q][0]] == "没" and q == r["p"][-1] != r["p"][0])}
+    alone, with_sign = Counter(word(r) for r in kept if not r["has_no"]), Counter(word(r) for r in kept if not r["has_no"] and signs(r))
+    usual = Counter(word(r) + (r["says"],) for r in kept)
+    out, repaired, dropped = [], [], []
+    for r in kept:
+        char = lambda q: r["text"][r["off"][q][0]:r["off"][q][1]]
+        holds = signs(r)
+        no = {q for q in holds if q in r["says_no"]}
+        if not holds or r["is_no"] or with_sign[word(r)] > alone[word(r)] / 2:
+            out.append(r)
+            continue
+        raw, runs = set(r["raw"]) - no, []
+        for q in (q for q in r["p"] if q not in no):
+            if runs and q == runs[-1][-1] + 1:
+                runs[-1].append(q)
+            else:
+                runs.append([q])
+        p = [q for run in runs if raw & set(run) for q in run]
+        while len(p) > 1 and char(p[0]) in "可能法" and p[0] - 1 in no:
+            p = p[1:]
+        left, strong = "".join(map(char, p)), number(r["lexeme"])
+        sure = usual[(r["lexeme"], r["src"], left)] >= 2 or (left, strong) in STILL
+        if holds != no or not sure or (left, strong) in OTHER or (tid, r["ref"], strong) in READ_WRONG or set(p) & holds:
+            dropped.append(r)
+            continue
+        repaired.append(dict(r, p=p, was=r["p"]))
+        out.append(repaired[-1])
+    return out, repaired, dropped
+
+
 def refresh(tid):
     rows, same, chapters, differ = candidates(tid)
-    kept, by = keep(tid, rows), defaultdict(list)
+    kept, repaired, dropped = positive(tid, keep(tid, rows), rows)
+    by = defaultdict(list)
     for r in kept:
         runs = []
         for q in r["p"]:
@@ -343,6 +410,8 @@ def refresh(tid):
             f.write(f"{ref}\t{pin(pins[1][int(v)], [w['t'] for w in pins[2][int(v)]])}\t" + " ".join(f"{i}:{s}" for _, i, s in sorted(by[ref])) + "\n")
     print(f"{tid}: {same} of {chapters} chapters hold the same text; not linked: {' '.join(differ) or 'none'}")
     print(f"{tid}: {len(kept)} links kept of {len(rows)} content words linked, in {len(by)} verses")
+    if repaired or dropped:
+        print(f"{tid}: \"not\" taken off {len(repaired)} links, {len(dropped)} left out because it was not certain")
 
 
 def check():

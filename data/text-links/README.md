@@ -10,7 +10,7 @@ Chinese and Spanish.
 | In the workspace | opens first in Chinese | opens first in Spanish | second choice | second choice |
 | Same edition in the dataset | `cmn_cbs` | `spa_pdt` | `cmn_cu1` | `spa_r09` |
 | Chapters with the same text, linked | 1,177 of 1,189 | 1,177 of 1,189 | 1,166 of 1,189 | 1,185 of 1,189 |
-| Links | 116,170 in 29,294 verses | 173,509 in 30,463 verses | 150,374 in 29,881 verses | 194,281 in 30,616 verses |
+| Links | 115,893 in 29,274 verses | 173,509 in 30,463 verses | 150,058 in 29,877 verses | 194,281 in 30,616 verses |
 | Kept, of the dataset's links of content words | 43% | 62% | 54% | 68% |
 
 The links are [bcv-commons part-alignments](https://huggingface.co/datasets/bcv-commons/part-alignments) (CC BY 4.0, made by
@@ -33,7 +33,15 @@ The links are [bcv-commons part-alignments](https://huggingface.co/datasets/bcv-
    agree, or a usual rendering of that word; no word of the translation claimed twice; no link that holds only small words.
 4. **Whole words in Chinese.** The dataset links single characters. A link grows to the whole word (jieba), without 的 or 了 at its edge.
    A phrase that the word list holds as one entry (神爱世人 in John 3:16, 天地) is divided where the strong links divide it.
-5. **Pinned.** Each verse carries a hash of its text and of its Greek or Hebrew words. If either changes, that verse loses its links.
+5. **The "not" of another word leaves a Chinese link (2026-12-24).** Step 4 had joined the 不 of 不能 to δύναται (is able) in John 10:35, though
+   the dataset itself links that 不 to οὐ (not). Now a 不, 没, 未, 勿, 无 or 莫 leaves the link: 能 opens δύναται, and the 不 is no link. (On a phone
+   the browser itself moves a tap beside a link onto it, so a tap on 不 can open the card of 能; the card says 能.)
+   The rest must still be a word for the original: the same Bible uses it on its own for that word at least twice, or it is in a short
+   list that was read pair by pair (`STILL`). If not, there is no link (住地 of 不住地, 找 of 找不着). A word that says no itself keeps its
+   character: in verses with no "not" at all, most links of ἀδικία hold one too (不义). What the rule cannot settle is left out. Code:
+   `positive()`. Union Version: 564 links shortened, 316 left out. Contemporary Bible: 391 shortened, 277 left out. No other link changed,
+   none was added, and the two Spanish files are the same byte for byte. Among those left out are right ones (坦然无惧, 不多).
+6. **Pinned.** Each verse carries a hash of its text and of its Greek or Hebrew words. If either changes, that verse loses its links.
 
 ## How they were measured (2026-12-23)
 
@@ -62,6 +70,11 @@ each from the Gospels, the letters and the Old Testament, are held out.
 | Spanish (Reina-Valera 1909), before the filter (both halves) | 150 | 141 | 5 | 4 |
 | Spanish, held out, kept links | 75 | 75 | 0 | 0 |
 | **Spanish, finished file** | 75 | 75 | 0 | 0 |
+
+All these readings were made before step 5 of the list above. A first form of step 5 was read on 60 shortened links by a machine reader that had not made them:
+53 right, 5 partly, 2 wrong. Its findings led to the form above. The form above was then read by the same machine
+reader, all 955 shortened links in their clause: 946 right, 9 partly, none wrong, and none says the opposite. The 9 stood in the same place
+before. Of 60 drawn from the 593 left out, 12 had been right. No person who knows these languages has read them yet.
 
 Two limits. The reader knew that the links of the fill-up and of the later sets were kept ones. And reading the held-out half is what showed
 that ids could not be taken over (step 2): that mistake was then corrected; the filter was not touched.
@@ -96,6 +109,8 @@ rule, ...` hold only links the rule changed; the second form shows what step 3 d
 ## What is weak
 
 - More than half of the links of the Contemporary Bible, and a third or more of the others, are left out, so many words open nothing.
+- Chinese has 不, 没 and 无 with no link of their own where the original's "not" is only a small word, so they are no links. With a mouse a click on
+  them opens nothing; on a phone the tap can open the word beside them.
 - Some Chinese words are marked with a neighbour (丰年 for "years", 有大 for "great"), and a few names are cut (拦 of 以拦 in Jer 49:38).
 - Where a word stands twice in a verse, a link can sit on the other one (接待 in Mrk 9:37).
 - Articles, prepositions, pronouns and particles have no links at all.
