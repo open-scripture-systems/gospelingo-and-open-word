@@ -1139,6 +1139,7 @@ window.WS = (function () {
   }
   function setAlign(onNow) {
     state.align = onNow;
+    if (!onNow) dropParam('links');
     syncChrome(); emit('align');
     load([]).then(legend).catch(fail);
   }
@@ -1212,6 +1213,7 @@ window.WS = (function () {
   /* ---------- a link to a passage ----------
    * workspace/?ref=Jhn.3.16&lang=es opens that verse in that language. ref is a code of this page (Jhn.3.16, Jhn.3) or a reference
    * as people type it (John 3:16-18, Juan 3:16). Anything else, or a chapter this build lacks, opens the page as without it.
+   * links=1 shows the word links from the start; the choice is not saved.
    * What the link says is only looked up, never shown. The reader's own place stays saved until they move, and then the
    * address drops its ref, so that it never names a passage they have left. */
   var linked0 = null;
@@ -1233,13 +1235,24 @@ window.WS = (function () {
   function dropRef() {
     if (!linked0 || (state.book === linked0.book && state.ch === linked0.ch && state.v === linked0.v)) return;
     linked0 = null;
+    dropParam('ref');
+  }
+  function dropParam(name) {
     try {
-      var u = new URL(location.href); u.searchParams.delete('ref');
+      var u = new URL(location.href); if (!u.searchParams.has(name)) return;
+      u.searchParams.delete(name);
       history.replaceState(history.state, '', u.pathname + u.search + u.hash);
     } catch (e) { /* file: page */ }
   }
+  /* The word links asked for by the address. The Japanese page opens on a text without links: the linked one comes forward. */
+  function linksAsked() { return /[?&]links=1(?:&|$)/.test(location.search) && hasLinks(); }
+  function linksInFront() {
+    if (openIds().some(function (id) { var o = dock.getPanel(id); return linked(id) && o && o.api.isVisible; })) return;
+    var id = [own(), J()].filter(function (x) { return x && manifest.texts[x] && linked(x); })[0], p = id && ensurePanel(id);
+    if (p) p.api.setActive();
+  }
   function copyRef() {
-    var url = location.origin + location.pathname + '?ref=' + state.book + '.' + state.ch + '.' + state.v + '&lang=' + siteLang();
+    var url = location.origin + location.pathname + '?ref=' + state.book + '.' + state.ch + '.' + state.v + '&lang=' + siteLang() + (state.align ? '&links=1' : '');
     var shown = function () { window.prompt(t('copyRef'), url); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { say(t('copiedRef')); }, shown);
     else shown();
@@ -1278,6 +1291,7 @@ window.WS = (function () {
     /* A build may ask for the draft to be showing from the start (a private preview for its reviewers). The banner,
      * the legend and the review state of every link still show; the choice is never saved. */
     if (manifest.alignment.present && manifest.alignment.default === 'on') state.align = true;   /* a build without the draft has no switch for it (the rail) */
+    if (linksAsked()) state.align = true;
     var theme = document.documentElement.getAttribute('data-theme');   /* a host may set the theme itself */
     var dark = theme ? theme === 'dark' : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     dock = DV.createDockview($('dock'), {
@@ -1353,6 +1367,7 @@ window.WS = (function () {
     on(function (kind, o, from) { if ((kind === 'verse' || kind === 'word') && (from || 'A') === active) syncChrome(); });
     on(function (kind, o, from) { if ((kind === 'chapter' || kind === 'verse' || kind === 'word') && (from || 'A') === 'A') use('A', dropRef); });
     if (state.align) load([]).then(legend).catch(fail);
+    if (linksAsked()) linksInFront();
     firstWord();
     openFromAddress();
   }

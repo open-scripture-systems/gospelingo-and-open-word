@@ -293,6 +293,20 @@ class Page(unittest.TestCase):
         self.assertIn("lang=en", page.url)
         self.assertEqual(page.evaluate("WS.store.get('ws.at', null)"), ["Rom", 9, 1])
         page.close()
+        # links=1 shows the word links at once, in the text the reader sees, on a phone too; switched off, the address drops it
+        for code, tid in (("es", "pdt"), ("zh", "ccb"), ("ja", "kougo")):
+            for width in (1280, 375):
+                page = self.open("?ref=Jhn.3.16&links=1&lang=" + code, width)
+                page.locator('[data-text="%s"][data-verse="16"] .jl[data-s="G0025"]' % tid).first.wait_for(state="visible")
+                page.evaluate("Object.defineProperty(navigator, 'clipboard', { value: { writeText: s => { window.copied = s; return Promise.resolve(); } } })")
+                if width == 375:
+                    page.click("#railToggle")
+                page.click("#rail [data-copyref]")
+                self.assertTrue(page.evaluate("window.copied").endswith("?ref=Jhn.3.16&lang=%s&links=1" % code))
+                page.evaluate("WS.setAlign(false)")
+                self.assertNotIn("links=1", page.url)
+                self.assertEqual(self.errors, [], code)
+                page.close()
 
     def test_the_subtitle_the_site_adds_is_translated(self):
         """The built site puts a subtitle next to the name (#brandSub); the page fills it in the language in view."""
