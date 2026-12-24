@@ -1,4 +1,0 @@
-{
- "_readme": "Where the volunteer application page (/join/apply/, frontends/home/join-apply.html) sends its answers. \"store\": \"feedback\" means the store of the Feedback button (frontends/feedback.json): a Google Form that only the project lead can read. Each application goes there as one note: the first line \"Volunteer application\", then one line \"<question>: <answer>\" for each answer given, in the order of site_parts.APPLY_FIELDS; page is \"join/apply\", lang the language the page was read in, contact the applicant's email. The build stops if the Feedback store is not a Google Form formResponse address with its four entry ids (site_parts.apply_store).",
- "store": "feedback"
-}

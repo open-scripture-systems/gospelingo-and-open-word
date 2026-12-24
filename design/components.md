@@ -255,17 +255,17 @@ the rules take the band's ink.
 ## Two doors
 
 ```html
-<h2 id="paths">Two ways to join</h2>
+<h2 id="paths">Two ways in</h2>
 <div class="ows-split">
   <section class="ows-track" aria-labelledby="door-a"><h3 id="door-a">Between jobs</h3>
     <p>Who it is for.</p> <p>What it asks.</p>
     <dl class="ows-defs"><dt>Designer</dt><dd>8 weeks, at 5 hours a week</dd></dl>
     <a class="ows-btn" href="./apply/?path=between-jobs">Apply between jobs</a></section>
-  <section class="ows-track" aria-labelledby="door-b"><h3 id="door-b">Volunteer internship</h3> ... </section>
+  <section class="ows-track" aria-labelledby="door-b"><h3 id="door-b">Student</h3> ... </section>
 </div>
 ```
 
-Two ways into the same thing, for two kinds of people (the Join page): two tracks (Learning parts, Track) in one split,
+Two ways into the same thing, for two kinds of people (no page uses it now; the Join page did until 2026-12-23): two tracks (Learning parts, Track) in one split,
 side by side and the same height, one above the other under 900 pixels. Each has a name, a few one-line paragraphs and
 one button that says where it goes; neither button is the main one. Two only: three or more things are ruled rows.
 A door may also hold a short list of plain lines (`ul`, what the door is and is not) and short answers
@@ -441,7 +441,7 @@ once (use toggle buttons or checkboxes inside a menu) and not for commands (use 
 </form>
 ```
 
-A page of questions a person answers and sends (the volunteer application, `/join/apply/`). Not for one search box (use
+A page of questions a person answers and sends (no page uses it now; the volunteer application did until 2026-12-23). Not for one search box (use
 the filter of the interaction kit) and not for a choice that acts at once (use a select or buttons).
 
 - A question is `ows-field`: a `<div>` with a `<label for>` and its control, or a `<fieldset>` with a `<legend>` and a

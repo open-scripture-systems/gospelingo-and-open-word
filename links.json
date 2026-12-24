@@ -335,6 +335,11 @@
  ],
  "redirects": {
   "good-news/": "tract/",
-  "ja/good-news/": "tract/?lang=ja"
+  "ja/good-news/": "tract/?lang=ja",
+  "join/apply/": "join/",
+  "ja/join/apply/": "join/?lang=ja",
+  "es/join/apply/": "join/?lang=es",
+  "zh/join/apply/": "join/?lang=zh",
+  "fr/join/apply/": "join/?lang=fr"
  }
 }
