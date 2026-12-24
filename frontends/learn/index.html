@@ -194,12 +194,6 @@ window.owsLearn.ready('./', function () {
     if (!sep) return text.indexOf(w) >= 0;
     try { return new RegExp('(^|[^\\p{L}])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^\\p{L}])', 'u').test(text); } catch (e) { return false; }
   }
-  /* The verse units of a pair, in the shape of a card course: the verses both Bibles have, each with its pieces, the whole verse
-     as one item on the review ladder (its meaning: the learner's own Bible), and the words of the verse where both languages
-     have them in the Strong's concordance (data/concordance/), each meaning the learner's own Bible's word for that number.
-     The ids carry the pair, so nothing is mixed with a course of its own. */
-  /* base: a course of its own that goes on with the verse units (PAIRS.extend: Spanish and Chinese for English speakers, whose
-     hand-cut lessons are John 3:16-17). The verses it has are left out, and a word it teaches is not taught again. */
   /* The Berean Standard Bible's words come with their little words ("is death", "of sin", "in the paths"): right in the
      verse, wrong on a word card, where muerte would be taught as "is death". They are taken off when a word of its own is left. */
   var SMALL = /^(?:a|an|the|of|in|on|to|through|is|are|be|has|been|he|his|i|will|should|your|and|for)$/i;
@@ -209,6 +203,12 @@ window.owsLearn.ready('./', function () {
     if (b.length > 1 && /^me$/i.test(b[b.length - 1])) b.pop();
     return b.length && !SMALL.test(b[0]) && !/^(?:with|me|this|come|done|obey|want|my|was|were|not)$/i.test(b[0]) || b.length === a.length ? b.join(' ') : x;
   }
+  /* The verse units of a pair, in the shape of a card course: the verses both Bibles have, each with its pieces, the whole verse
+     as one item on the review ladder (its meaning: the learner's own Bible), and the words of the verse where both languages
+     have them in the Strong's concordance (data/concordance/), each meaning the learner's own Bible's word for that number.
+     The ids carry the pair, so nothing is mixed with a course of its own. */
+  /* base: a course of its own that goes on with the verse units (PAIRS.extend: Spanish and Chinese for English speakers, whose
+     hand-cut lessons are John 3:16-17). The verses it has are left out, and a word it teaches is not taught again. */
   function mixCourse(f, t, base) {
     var F = pairLang(f), L = pairLang(t);
     if (!F || !L || f === t) return null;
@@ -216,6 +216,8 @@ window.owsLearn.ready('./', function () {
     if (base) { base.verses.forEach(function (v) { have[v.ref] = 1; }); base.words.forEach(function (w) { used[w.text.toLowerCase()] = used['=' + w.meaning] = 1; }); }
     PAIRS.units.forEach(function (u) {
       titles[u[0]] = u[1];
+      /* the Japanese pairs have four of the five verses of the first unit (no John 3:17 yet): the title counts what is there */
+      if (u[0] === 1 && u[2].filter(function (ref) { return VF[ref] && VT[ref]; }).length === 4) titles[1] = { en: 'The Gospel in four verses', ja: '四つの聖句で知る福音' };
       u[2].forEach(function (ref) {
         var tv = VT[ref], fv = VF[ref];
         if (!tv || !fv || have[ref]) return;  /* a verse one of the two Bibles does not have is left out, never filled */
@@ -881,7 +883,12 @@ window.owsLearn.ready('./', function () {
   /* ---------- home: the three tracks ---------- */
   function trackState(list) { var s = {}; list.forEach(function (x) { s[x.state] = 1; }); return s.draft ? 'draft' : s.review ? 'review' : list.length ? 'checked' : 'draft'; }
   /* The next lesson not yet done: Reading in order, then Speaking. Shown on the home once one lesson is done. */
-  function nextLesson() {
+  function nextLesson(from) {
+    var at = MORE && from ? DATA.reading.map(function (x) { return x.id; }).indexOf(from) : -1;
+    if (at >= 0 && DATA.reading[at].mix) {  /* a learner who opened a verse goes on to the next verse, not back to Speaking each time */
+      var v = DATA.reading.slice(at + 1).filter(function (x) { return x.mix && !P.done[x.id]; })[0];
+      if (v) return { href: '#lesson/' + v.id, name: B(VERSES[v.ref].reference) };
+    }
     var todo = DATA.reading.filter(function (x) { return !P.done[x.id]; }), r = todo.filter(function (x) { return !MORE || !x.mix; })[0];
     if (r) return { href: '#lesson/' + r.id, name: UR && !CARDS ? 'R' + r.n + ': ' + B(r.title) : B(VERSES[r.ref].reference) };
     var L = DATA.speaking.filter(function (x) { return !P.done[x.id]; })[0];
@@ -890,8 +897,8 @@ window.owsLearn.ready('./', function () {
     return null;
   }
   function continueBlock() {
-    var to = Object.keys(P.done).length ? nextLesson() : null;
-    return to ? '<div class="lr-say"><a class="ows-btn ows-btn-main" id="lr-continue" href="' + to.href + '">' + T('goOn') + ': ' + esc(to.name) + '</a></div>' : '';
+    var any = Object.keys(P.done).length, to = nextLesson();
+    return to ? '<div class="lr-say"><a class="ows-btn ows-btn-main" id="lr-continue" href="' + to.href + '">' + (any ? T('goOn') + ': ' + esc(to.name) : T('begin')) + '</a></div>' : '';
   }
   /* This app goes alongside the course a learner already uses (Kentaro, 2026-12-21: a supplement, not a whole course). No
      other app is named or linked here (tests: no outside address, no other app's name), so one plain line on the home screen. */
@@ -907,7 +914,7 @@ window.owsLearn.ready('./', function () {
       '<details class="ows-more lr-how"><summary>' + T('howTitle') + '</summary><ol><li>' + T('how1') + '</li><li>' + T('how2') + '</li><li>' + T('how3') + '</li></ol></details>' +
       /* the heading sits right over the course cards, not over the days and the continue button (Kentaro, 2026-12-18:
          "whys it say 3 courses and I see only one?"); a pair shows one course, so it has no "three" heading */
-      (MX ? '' : '<h2>' + T('tracks') + '</h2>') + '<p class="lr-muted">' + T('tracksNote') + '</p><ul class="ows-tracks">' +
+      (MX ? '' : '<h2>' + T('tracks') + '</h2>') + (MX || UR ? '' : '<p class="lr-muted">' + T('tracksNote') + '</p>') + '<ul class="ows-tracks">' +
       [['1', 'reading', trackState(DATA.reading), '#reading'], ['2', 'speaking', trackState(DATA.speaking), '#speaking', 'speak'], ['3', 'translating', 'draft', '#translating', 'trans']].map(function (t, i) {
         if (MX && i) return '';  /* a pair: the verse units only, and one line under them */
         if (UR && i && !(i === 1 && DATA.speaking.length)) return '<li class="ows-track"><span class="ows-track-num">' + t[0] + '</span><h3>' + T(t[1]) + '</h3><p>' + CT(t[4]) + '</p><p><span class="ows-state">' + T('notMade') + '</span></p></li>';  /* an honest line, no button */
@@ -1254,7 +1261,7 @@ window.owsLearn.ready('./', function () {
     next(true);
   }
   function endButtons(back, afterLesson) {  /* after a lesson: the next unfinished lesson comes first */
-    var goal = P.setup && P.setup.minutes || 10, to = afterLesson ? nextLesson() : null;
+    var goal = P.setup && P.setup.minutes || 10, to = afterLesson ? nextLesson(String(location.hash).replace('#lesson/', '')) : null;
     return (minutesToday() >= goal ? '<p><b>' + T('doneToday') + '</b></p>' : '') + '<div class="lr-act lr-say">' +
       (to ? '<a class="ows-btn ows-btn-main" id="lr-next-lesson" href="' + to.href + '">' + T('nextLesson') + ': ' + esc(to.name) + '</a>' : '') +
       '<a class="ows-btn' + (to ? '' : ' ows-btn-main') + '" href="' + back + '">' + T('backTo') + '</a><a class="ows-btn" href="#home">' + T('home') + '</a></div>';
@@ -1430,7 +1437,7 @@ window.owsLearn.ready('./', function () {
     steps.push(info({ check: ck, html: function () { return '<h2 class="lr-q">' + T('conv') + ': ' + esc(B(c.title)) + '</h2><p>' + T('convD') + '</p>'; } }));
     for (i = 0; i + 1 < c.turns.length; i += 2) (function (f, y, k) {
       var fp = PHRASE[f[1]], yp = PHRASE[y[1]];
-      var wrong = shuffle(L.phrases.filter(function (p) { return p.text !== yp.text && p.text !== fp.text; })).slice(0, 2);
+      var wrong = shuffle((c.wrong || []).map(function (id) { return PHRASE[id]; }).filter(Boolean)).slice(0, 2);  /* written by hand: a phrase of the same lesson can be a right reply too ("I am still learning too") */
       steps.push(choice({ key: c.id + '/' + k, check: ck, prompt: T('friendSays'), card: jp(fp, 'lg') + '<p class="lr-en" lang="' + ML + '">' + esc(fp.meaning) + '</p>' + C.sayButtons(vc, fp.text), auto: fp.text,
         prompt2: T('pickReply'), options: [yp].concat(wrong).map(function (p) { return { k: p.id, h: jp(p, 'md') }; }), right: yp.id, answer: answerOf(ITEMS[yp.id]), speak: yp.text }));
     })(c.turns[i], c.turns[i + 1], i);

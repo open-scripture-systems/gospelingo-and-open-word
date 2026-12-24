@@ -619,6 +619,20 @@ class TestOpenCourses(unittest.TestCase):
             for w in words:
                 self.assertIn(w, page, w)
 
+    def test_a_gap_is_not_solved_by_looking(self):
+        """A wrong option never stands in the verse on the screen (486 of 1,430 gaps had all three there, 2026-12-24)."""
+        self.assertIn('!(verse && times(verse, x.x.text))', APP)
+        self.assertEqual(APP.count("others(it, 3, 'gap', v)"), 3)
+        self.assertEqual(APP.count('gapWords(v, '), 3)  # the function and its two uses
+
+    def test_a_wrong_reply_in_a_conversation_is_written_by_hand(self):
+        """"I am still learning too" was marked wrong as a reply to "Who is God?"."""
+        self.assertIn('(c.wrong || []).map', APP)
+        for c in learn_pack.CONVERSATIONS:
+            self.assertGreaterEqual(len(c['wrong']), 2, c['id'])
+            self.assertFalse(set(c['wrong']) & {pid for _, pid in c['turns']}, c['id'])
+            self.assertFalse(set(c['wrong']) & {'mada-manande', 'issho-ni', 'hanashi', 'aishite-imasu'}, c['id'])
+
     def test_a_gap_word_is_in_its_lessons_verse(self):
         """"Which word is missing?" blanks a word inside the lesson's verse, so every gapwords word must stand in that verse."""
         for code in ('es', 'zh'):
@@ -1216,7 +1230,7 @@ class TestOpeningLine(unittest.TestCase):
 
 
 class TestLessonFirst(unittest.TestCase):
-    """A first visit opens on a lesson, not on questions (UX findings, 2026-12-16). In a browser: scripts/learn_walk.py, first_visit."""
+    """A first visit asks one thing, the language to learn, and one tap opens its first lesson. In a browser: scripts/learn_walk.py, first_visit."""
 
     def route(self):
         r = APP[APP.index('  function route() {'):]
@@ -1247,6 +1261,23 @@ class TestLessonFirst(unittest.TestCase):
             self.assertNotIn(name, ob)
         self.assertIn("if (auto) P.setup.auto = true; else keepSafe();", APP)
         self.assertIn("if (!kept) {", APP)  # nothing can be saved (private mode): no reload that would come back to the same place
+
+    def test_a_newcomer_picks_the_language_to_learn(self):
+        """Every first visit used to land in Japanese, whatever language the reader speaks."""
+        r = self.route()
+        ask = "if (PAIRS && (!h || h === 'first') && !(P.setup && P.setup.to)) return askTo();"
+        self.assertIn(ask, r)
+        self.assertLess(r.index(ask), r.index('firstVisit()'))
+
+    def test_the_answer_and_the_question_are_brought_into_view_on_a_phone(self):
+        self.assertIn('function showResult(fb)', APP)
+        self.assertIn('function toStep()', APP)
+        self.assertGreaterEqual(APP.count('showResult('), 2)
+        self.assertGreaterEqual(APP.count('toStep('), 2)
+
+    def test_the_home_has_a_way_to_start_and_says_three_tracks_only_where_there_are_three(self):
+        self.assertIn("(any ? T('goOn') + ': ' + esc(to.name) : T('begin'))", APP)
+        self.assertIn("(MX || UR ? '' : '<p class=\"lr-muted\">' + T('tracksNote') + '</p>')", APP)
 
     def test_minutes_a_day_is_asked_once_at_the_end_of_the_first_lesson(self):
         self.assertIn("      if (P.setup && P.setup.auto) askMinutes(app);\n", APP)

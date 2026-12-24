@@ -45,12 +45,18 @@ def past_q0(page):
         page.click('#lr-next'); page.wait_for_timeout(200)
 
 def first_visit(b, lang, width, tag):
-    """A first visit with nothing saved: no setup screen, the first lesson at once with the defaults saved, one "Change my
-    choices" link in the lesson bar; at the end of that lesson minutes a day is asked once, and the answer is kept."""
+    """A first visit with nothing saved: one question, which language to learn; one tap opens its first lesson with the
+    defaults saved, one "Change my choices" link in the lesson bar; at the end of that lesson minutes a day is asked once, and the answer is kept."""
     ctx = quiet(b.new_context(viewport={'width': width, 'height': 800})); page = ctx.new_page()
     page.on('pageerror', lambda e: note(tag, 'first visit, page error: %s' % e))
     q = '?lang=' + lang
-    page.goto(BASE + '/learn/' + q); page.wait_for_selector('#lr-go'); page.wait_for_timeout(600)
+    page.goto(BASE + '/learn/' + q); page.wait_for_selector('#lr-app .ows-choice'); page.wait_for_timeout(600)
+    checks(page, tag, 'first visit, which language')
+    if page.query_selector('#lr-body'): note(tag, 'a first visit opens a lesson before a language was picked')
+    if lang == 'ja' and page.locator('#lr-app .ows-choice[data-to="ja"]').count(): note(tag, 'Japanese is offered to a reader of Japanese')
+    if lang == 'ja': page.goto(BASE + '/learn/' + q + '&from=en&to=ja')  # the walk below is the Japanese course
+    else: page.locator('#lr-app .ows-choice[data-to="ja"]').click()
+    page.wait_for_selector('#lr-go'); page.wait_for_timeout(600)
     if page.locator('#lr-app .ows-choices').count() and not page.query_selector('#lr-body'): note(tag, 'a first visit shows a setup screen')
     if '#lesson/read-Gen.1.1' not in page.url: note(tag, 'a first visit did not open the first lesson: ' + page.url)
     st = page.evaluate("() => JSON.parse(localStorage.getItem('ows-learn')).setup")
@@ -225,7 +231,7 @@ def run(lang, width):
             if n_urdu < 0 and urdu.get_attribute('aria-pressed') == 'true': note(tag, 'Urdu could be picked in a build without it')
             if n_urdu < 0 and 'Being prepared' not in urdu.inner_text() and '準備中' not in urdu.inner_text(): note(tag, 'Urdu does not say "Being prepared"')
             if n_urdu >= 0 and urdu.get_attribute('aria-pressed') != 'true': note(tag, 'Urdu could not be picked in a build with it')
-            page.locator('#lr-app .ows-choice[data-v="ja"]').click()
+            page.locator('#lr-app .ows-choice[data-to="ja"]').click()
         elif n_urdu >= 0: note(tag, 'Urdu is in the build and not in the list of languages to learn')
         both = page.evaluate("() => { const D = JSON.parse(document.getElementById('lr-data').textContent); return !!D.jpnm; }")  # learn_pack.SHOW_KOUGO on: the Kougo-yaku can be picked too
         for k in range(3):
