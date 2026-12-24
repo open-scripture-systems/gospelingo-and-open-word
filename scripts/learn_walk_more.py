@@ -80,7 +80,7 @@ with sync_playwright() as pw:
                     btn.click(); p.wait_for_timeout(80)
                     if p.query_selector('#lr-result .ows-result'):
                         p.click('#lr-go')
-                check({'pieces', 'gap', 'build', 'choice'} <= kinds and not blank, '%s %s: every kind of step (%s)' % (tag, ref, sorted(kinds)))
+                check({'pieces', 'build', 'choice'} | ({'gap'} if ref != 'Gen.1.1' else set()) <= kinds and not blank, '%s %s: every kind of step (%s)' % (tag, ref, sorted(kinds)))
                 check(p.evaluate("id => JSON.parse(localStorage.getItem('ows-learn')).done[id] === true", lid), '%s %s: finished' % (tag, ref))
             st = json.loads(p.evaluate("() => localStorage.getItem('ows-learn')"))
             check(all(st['done'].get(k) for k in old['done']) and all(st['items'].get(i) == old['items'][i] for i in ids) and st['notes'] == old['notes'] and st['setup']['lang'] == code and st['setup']['script'] == script,

@@ -517,7 +517,7 @@ def run_urdu(width):
         shot(page, 'build-verse', full_page=True)
         s = lesson(page, tag, ('rtl',), 'en', width, urdu=True)
         print(tag, 'R6:', {k: (sorted(v) if isinstance(v, set) else v) for k, v in s.items()}, flush=True)
-        if 'order' not in s['kinds'] or 'gap' not in s['kinds']: note(tag, 'R6 lacks build the verse or fill the gap')
+        if 'order' not in s['kinds']: note(tag, 'R6 lacks build the verse')  # opened first, no word is met yet, so no word is left out
         if 'You can now read this verse' not in page.inner_text('#lr-app'): note(tag, 'R6 does not end on the verse')
         # the same in Roman letters: left to right
         page.goto(BASE + '/learn/?lang=en#reading'); page.wait_for_selector('.ows-steps')

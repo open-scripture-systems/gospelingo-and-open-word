@@ -622,7 +622,10 @@ class TestOpenCourses(unittest.TestCase):
     def test_a_gap_is_not_solved_by_looking(self):
         """A wrong option never stands in the verse on the screen (486 of 1,430 gaps had all three there, 2026-12-24)."""
         self.assertIn('!(verse && times(verse, x.x.text))', APP)
-        self.assertEqual(APP.count("wrongFor(it, 'gap', "), 3)
+        self.assertEqual(APP.count("wrongFor(it, 'gap', "), 4)  # the three questions and gapOr
+        # and only when it is fair: two wrong choices the learner has met, the answer nowhere else on the screen (77 of 3,240 were not)
+        self.assertIn('if (wrong.length > 1 && wrong.every(met) && !readable(v, it)) return steps.push(make());', APP)
+        self.assertEqual(APP.count('gapOr(steps, v, it, '), 4)  # the function and its three uses
         self.assertEqual(APP.count('gapWords(v, '), 3)  # the function and its two uses
 
     def test_the_verse_stands_alone_at_the_end(self):

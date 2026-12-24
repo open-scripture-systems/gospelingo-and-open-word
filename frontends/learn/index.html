@@ -1068,6 +1068,22 @@ window.owsLearn.ready('./', function () {
     var once = words.filter(function (it) { return times(v, it.x.text) === 1; });
     return shuffle(once).slice(0, 2);
   }
+  /* Can the missing word be read somewhere else on the screen? In the learner's own Bible under the verse, where the two languages share a word
+     or a character (名, 信), in the Bible's name (Dios), or inside another word of the verse as it is read (なか in うちかたなかった). */
+  function readable(v, it) {
+    var w = it.x.text.toLowerCase(), t = (DATA.bible.version + ' ' + (v.line ? v.line.text : '')).toLowerCase(), rd = it.x.reading, all = rd && v.whole.reading ? v.whole.reading.split(rd).length - 1 : 0;
+    var esc1 = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return all > 1 || (/[\u3040-\u30ff\u3400-\u9fff]/.test(w) ? t.indexOf(w) >= 0 : new RegExp('(^|[^\\p{L}])' + esc1 + '(?!\\p{L})', 'u').test(t));
+  }
+  /* A missing word is asked only when it is a fair question: two wrong choices that the learner has met and that do not stand in the verse, and the
+     answer nowhere else on the screen. In a first lesson every word met stands in the verse, so the right choice would be the only known one.
+     Then the same word is asked in a way this lesson has not used yet, where the other words of the verse are the choices. */
+  function gapOr(steps, v, it, make) {
+    var wrong = wrongFor(it, 'gap', v);
+    if (wrong.length > 1 && wrong.every(met) && !readable(v, it)) return steps.push(make());
+    var kind = kinds(it).filter(function (k) { return k !== 'order' && !steps.some(function (st) { return st.key === it.id + '/' + k; }); }).pop();
+    if (kind) steps.push(question(it, kind));
+  }
   /* The wrong choices for one question. verse: the text on the screen, whose words are never a choice (they would be crossed
      out by looking). only: take these first (the small words of a lesson). */
   function wrongFor(it, kind, verse, only, again) {
@@ -1400,8 +1416,8 @@ window.owsLearn.ready('./', function () {
     });
     if (wrongFor(vi, 'meaning').length) { var told = question(vi, 'meaning'); told.item = null; steps.push(told); }  /* the review day of the verse is set by the last step, the verse alone */
     gapWords(v, words.filter(function (it) { return v.pieces.some(function (p) { return p.text.indexOf(it.x.text) >= 0; }); })).forEach(function (it) {
-      steps.push(choice({ key: it.id + '/gap', verse: true, prompt: T('gap'), card: function () { return label + gapLine(v, it) + wholeEn(v); },
-        options: function (again) { return [it].concat(wrongFor(it, 'gap', v, null, again)).map(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; }); }, right: it.id, answer: function () { return answerOf(it); }, speak: v.text }));
+      gapOr(steps, v, it, function () { return choice({ key: it.id + '/gap', verse: true, prompt: T('gap'), card: function () { return label + gapLine(v, it) + wholeEn(v); },
+        options: function (again) { return [it].concat(wrongFor(it, 'gap', v, null, again)).map(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; }); }, right: it.id, answer: function () { return answerOf(it); }, speak: v.text }); });
     });
     steps.push(aloudStep(v, null), aloneStep(v, null));
     run({ id: r.id, title: B(v.reference), back: '#reading', verse: true, steps: steps, end: function (el, st) {
@@ -1427,9 +1443,9 @@ window.owsLearn.ready('./', function () {
     steps = steps.concat(buildSteps(v, ck));
     /* 5 fill the gap: the verse with one of its words missing */
     gapWords(v, words).forEach(function (it) {
-      steps.push(choice({ key: it.id + '/gap', check: ck, verse: true, prompt: T('gap'),
+      gapOr(steps, v, it, function () { return choice({ key: it.id + '/gap', check: ck, verse: true, prompt: T('gap'),
         card: label + gapLine(v, it) + wholeEn(v),
-        options: function (again) { return [it].concat(wrongFor(it, 'gap', v, null, again)).map(function (x) { return { k: x.id, h: jp(x.x, 'md') }; }); }, right: it.id, answer: answerOf(it), speak: v.text }));
+        options: function (again) { return [it].concat(wrongFor(it, 'gap', v, null, again)).map(function (x) { return { k: x.id, h: jp(x.x, 'md') }; }); }, right: it.id, answer: answerOf(it), speak: v.text }); });
     });
     /* 6 read it aloud, then the verse alone */
     steps.push(aloudStep(v, ck), aloneStep(v, ck));
@@ -1477,7 +1493,7 @@ window.owsLearn.ready('./', function () {
       else if (kind === 'meaning' || kind === 'say') shuffle(words).forEach(function (it) { steps.push(question(it, kind)); });
       else if (kind === 'listen') { if (vc.has()) shuffle(words).slice(0, 2).forEach(function (it) { steps.push(question(it, 'listen')); }); }
       else if (kind === 'gapwords') shuffle(words).forEach(function (it) { steps.push(urGapStep(v, it, ck, words)); });
-      else if (kind === 'gap') shuffle(inVerse).slice(0, 2).forEach(function (it) { steps.push(urGapStep(v, it, ck, null)); });
+      else if (kind === 'gap') shuffle(inVerse).slice(0, 2).forEach(function (it) { gapOr(steps, v, it, function () { return urGapStep(v, it, ck, null); }); });
       else if (kind === 'pieces') steps.push(piecesStep(v, v.pieces.filter(function (p, i) { return r.pieces.indexOf(i + 1) >= 0; }), ck));
       else if (kind === 'build') steps = steps.concat(buildSteps(v, ck));
       else if (kind === 'listenpiece') {  /* hear a piece, choose its meaning: left out when the device has no Urdu voice */

@@ -109,7 +109,8 @@ with sync_playwright() as pw:
             done = p.evaluate("id => JSON.parse(localStorage.getItem('ows-learn')).done[id] === true", first)
             check(done, '%s: first lesson finished (%d steps, %s)' % (tag, steps, sorted(kinds)))
             if credits:
-                check('gap' in kinds and 'pieces' in kinds, '%s: a word is blanked in the verse, and the pieces were shown' % tag)
+                # in a first lesson every word met stands in the verse, so no blank could have a known wrong choice (gapOr); learn_walk_more.py sees the blanks
+                check('gap' not in kinds and 'pieces' in kinds, '%s: no word is blanked in a first lesson, and the pieces were shown' % tag)
             check(not missing, '%s: both credits on every step %s' % (tag, missing[:5]))
             p.screenshot(path=os.path.join(OUT, '%s-end.png' % tag), full_page=True)
             check(('from=%s' % f) in p.url and ('to=%s' % t) in p.url, '%s: the pair stays in the address: %s' % (tag, p.url.split('/learn/')[-1]))
