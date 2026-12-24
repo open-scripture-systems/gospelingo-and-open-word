@@ -189,7 +189,7 @@
       }
     });
     function starter(open) {
-      return '<details class="gteach"' + (open ? ' open' : '') + '><summary>' + esc(L(S.ready)) + '</summary>' +
+      return '<details class="gready"' + (open ? ' open' : '') + '><summary>' + esc(L(S.ready)) + '</summary>' +
         '<label class="ows-field">' + esc(L(S.pick)) + '<select id="rready" class="ows-select">' + READY.map(function (r) { return '<option value="' + r[0] + '">' + esc(L(S[r[1]])) + '</option>'; }).join('') + '</select></label>' +
         '<label class="ows-field">' + esc(L(S.rday)) + '<input type="date" id="rfrom" class="ows-input" value="' + iso(new Date()) + '" required></label>' +
         '<div class="grow"><button class="btn" data-r="start">' + esc(L(S.start)) + '</button></div><p class="small">' + esc(L(S.ysrc)) + '</p></details>';
@@ -230,7 +230,7 @@
         (nextI < 0 ? '<p>' + esc(L(S.all)) + '</p>' : day ? '<h3>' + esc(L(S.today)) + '</h3>' + list(day[0], day[1]) : '<p><b>' + esc(L(S.next)) + WS.colon() + '</b>' +
           '<button class="btn" data-r="go" data-b="' + esc(x1.b) + '" data-c="' + x1.c + '"' + (x1.v ? ' data-v="' + x1.v + '"' : '') + '>' + esc(place(x1)) + '</button></p>') +
         /* a year has more than a thousand readings: the full list is drawn when it is asked for */
-        (p.items.length > 60 ? '<details class="gteach" data-every' + (openAll ? ' open' : '') + '><summary>' + esc(L(S.every)) + '</summary><div class="rall">' + (openAll ? list(0) : '') + '</div></details>' : list(0)) +
+        (p.items.length > 60 ? '<details class="gready" data-every' + (openAll ? ' open' : '') + '><summary>' + esc(L(S.every)) + '</summary><div class="rall">' + (openAll ? list(0) : '') + '</div></details>' : list(0)) +
         starter(false) + teach(id) + '<p id="rsay" class="small" role="status" aria-live="polite"></p>';
       var back = focus && el.querySelector('[data-tick="' + focus + '"]');
       if (back) back.focus(); else if (focus) { var nx = el.querySelector('[data-tick]'); if (nx) nx.focus(); }   /* the day is done: on to the next one */

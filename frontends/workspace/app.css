@@ -542,8 +542,8 @@ html.owsbig.romaji .rm { font-size: 12px; }
 /* reading plan (shares the guide's picker, teacher tools and field styles) */
 .rplan .gpick { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0 6px; }
 .rplan .gpick select { max-width: 100%; font: inherit; }
-.rplan .gteach { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 6px; }
-.rplan .gteach summary { cursor: pointer; font-size: var(--fs-sm); }
+.rplan .gteach, .rplan .gready { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 6px; }
+.rplan .gteach summary, .rplan .gready summary { cursor: pointer; font-size: var(--fs-sm); }
 .rplan .glink { width: 100%; min-height: 60px; font: var(--fs-sm) var(--mono); }
 .rplan .grow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .rplan .gfield { display: block; font-size: var(--fs-sm); margin: 6px 0; }
@@ -551,6 +551,7 @@ html.owsbig.romaji .rm { font-size: 12px; }
 .rplan progress { width: 100%; }
 .rplan .rlist { list-style: none; padding-left: 0; }
 .rplan h3 { font-size: 15px; margin: 12px 0 4px; }
+@media (pointer: coarse) { .rplan .rlist li, .rplan .gteach summary, .rplan .gready summary { min-height: var(--ctl); align-content: center; } .rplan .rlist input { width: 22px; height: 22px; vertical-align: middle; } .rplan .rgo { min-height: var(--ctl); } }
 .rplan .rlist li { margin: 3px 0; }
 .rplan .rlist li.rdone .rgo { color: var(--mute); text-decoration: line-through; }
 .rplan .rgo { border: 0; background: transparent; color: var(--accent); cursor: pointer; font: inherit; padding: 2px 4px; }

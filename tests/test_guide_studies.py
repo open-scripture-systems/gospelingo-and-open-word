@@ -211,7 +211,7 @@ class GuideStudies(unittest.TestCase):
         self.assertEqual(page.locator(".rlist li").count(), 4)              # the other days are not drawn until asked for
         self.assertIn("2027-02-27", page.inner_text(".rlist"))
         for n in range(4):
-            page.check('.rlist input[data-tick="%d"]' % n)
+            page.click('.rlist input[data-tick="%d"]' % n)
         page.wait_for_function("document.querySelector('.rlist').textContent.includes('2027-02-28')")
         self.assertEqual(day(), ["Gen2", "Mat2", "Ezr2", "Act2"])
         self.assertEqual(page.evaluate("document.activeElement.dataset.tick"), "4")   # the keyboard goes on to the next day
