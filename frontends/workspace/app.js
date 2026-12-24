@@ -327,10 +327,31 @@ window.WS = (function () {
   function say(msg) { $('status').textContent = msg || ''; }
   function fail(e) { say(t('loadFail') + ' ' + (e && e.message || e)); }
 
+  /* ---------- the way back: the browser's own history ----------
+   * Each chapter opened is one step, so Back (the button, the keys, a swipe on a phone) returns to the passage the reader came
+   * from, at the verse that was in view, instead of leaving the site; the browser's own list of pages names each passage. Only
+   * link set A is followed. STEP Bible keeps its passages in the browser's history in the same way. */
+  var stepping = false, pageTitle = document.title;
+  function spot() { return { ows: [state.book, state.ch, state.v] }; }
+  function keepSpot() { try { history.replaceState(spot(), ''); } catch (e) { /* file: page */ } }
+  function newStep(book, ch, v) {
+    if (stepping || view !== 'A') return;
+    keepSpot();
+    try { history.pushState({ ows: [book, ch, v] }, ''); } catch (e) { return; }
+    document.title = bookName(book) + ' ' + ch + ' | ' + pageTitle;
+  }
+  function stepBack(ev) {
+    var a = ev.state && ev.state.ows;
+    if (!a || !manifest.books[a[0]]) return;
+    stepping = true;
+    try { use('A', function () { goIn(a[0], a[1], a[2]); }); } finally { stepping = false; }
+    document.title = bookName(a[0]) + ' ' + a[1] + ' | ' + pageTitle;
+  }
   function go() { return route(goIn, arguments); }
   function goIn(book, ch, v, origin) {
     if (!manifest.books[book]) return say(t('notBuilt') + ' ' + book);
     var changed = book !== state.book || ch !== state.ch;
+    if (changed) newStep(book, ch, v || 1);
     state.book = book; state.ch = ch; state.v = v || 1;
     if (changed) { state.word = null; en = null; }
     if (view === 'A') store.set('ws.at', [state.book, state.ch, state.v]); else setAt();
@@ -350,6 +371,7 @@ window.WS = (function () {
   function goWordIn(book, ch, v, i, strong, origin) {
     if (!manifest.books[book]) return say(t('notBuilt') + ' ' + book);
     var changed = book !== state.book || ch !== state.ch;
+    if (changed) newStep(book, ch, v);
     state.book = book; state.ch = ch; state.v = v; state.word = v + ':' + i; state.strong = strong;
     if (view === 'A') store.set('ws.at', [book, ch, v]); else setAt();
     emit(changed ? 'chapter' : 'word', origin);
@@ -1393,6 +1415,8 @@ window.WS = (function () {
     on(function (kind, o, from) { if ((kind === 'chapter' || kind === 'verse' || kind === 'word') && (from || 'A') === 'A') use('A', dropRef); });
     if (state.align) load([]).then(legend).catch(fail);
     if (linksAsked()) linksInFront();
+    keepSpot();
+    window.addEventListener('popstate', stepBack);
     firstWord();
     openFromAddress();
   }
