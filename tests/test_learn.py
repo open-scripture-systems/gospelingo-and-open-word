@@ -297,7 +297,7 @@ class TestPages(unittest.TestCase):
         self.assertIn("/\\/i18n\\/[a-z-]+\\.json$/", sw)  # the strings of another language are kept when that language is shown
         for code in learn_pack.review_sets.LANGS:
             self.assertIn('ui-%s.json' % code, learn_pack.ASSETS)  # the app's own screen text in that language, kept from the start
-        for name in ('./', './check/', './wanakana.min.js', './fsrs.js', './manifest.webmanifest') + tuple('./' + a for a in learn_pack.ASSETS):
+        for name in ('./', './check/', './wanakana.min.js', './fsrs.js', './choices.js', './manifest.webmanifest') + tuple('./' + a for a in learn_pack.ASSETS):
             self.assertIn(name, files, name)  # every file the app needs offline is kept from the start
         self.assertIn('url.origin !== self.location.origin', sw)  # nothing from another site is kept
         self.assertIn("url.pathname.indexOf(SCOPE) !== 0 && !strings", sw)  # nothing of the rest of this site but the strings
@@ -381,7 +381,7 @@ class TestPages(unittest.TestCase):
         self.assertNotIn('/site.webmanifest', s)
         self.assertIn('<link rel="apple-touch-icon" href="./apple-touch-icon.png">', s)
         self.assertRegex(read('site', 'learn', 'sw.js'), r"var CACHE = 'ows-learn-[0-9a-f]{12}';")  # the built worker carries its version
-        for name in ('manifest.webmanifest', 'sw.js', 'wanakana.min.js', 'fsrs.js') + learn_pack.ASSETS:
+        for name in ('manifest.webmanifest', 'sw.js', 'wanakana.min.js', 'fsrs.js', 'choices.js') + learn_pack.ASSETS:
             self.assertTrue(os.path.exists(os.path.join(ROOT, 'site', 'learn', name)), name)
         self.assertTrue(os.path.exists(os.path.join(ROOT, 'site', 'ja', 'learn', 'check', 'index.html')))
         links = json.loads(read('links.json'))
@@ -393,6 +393,30 @@ URDU_UNIT = json.loads(read('frontends', 'learn', 'urdu-unit1.json'))
 URDU_BUILT = os.path.exists(os.path.join(learn_pack.WS_DATA, 't', 'urd', 'Jhn', '3.json'))
 ARABIC = re.compile('[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]')
 needs_urdu = unittest.skipUnless(URDU_BUILT, 'no built Urdu text (frontends/workspace/data is not in git): run scripts/build_workspace.py')
+
+
+class TestReaderFindings(unittest.TestCase):
+    """What an independent reader found in all 20 pairs, 2026-12-24."""
+    def test_a_double_tap_does_not_pass_over_a_card(self):
+        self.assertIn('performance.now() - shown > 450) next()', APP)
+
+    def test_the_note_in_brackets_does_not_mark_the_right_choice(self):
+        self.assertIn('plainMeaning(x.en)', APP)
+
+    def test_no_meaning_holds_the_word_it_asks_for(self):
+        for f in ('chinese-unit1.json', 'spanish-unit1.json', 'urdu-unit1.json'):
+            with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'frontends', 'learn', f), encoding='utf8') as fh:
+                d = json.load(fh)
+            for w in d['words']:
+                m = w['meaning'] if isinstance(w['meaning'], str) else w['meaning']['en']
+                self.assertIsNone(re.search('[\u0600-\u06ff\u3400-\u9fff]', m), (f, m))
+
+    def test_a_learner_of_chinese_has_the_pinyin_in_every_pair(self):
+        self.assertIn('var say = tv.say,', APP)
+        for v in learn_pack.build()['pairs']['verses']['zh'].values():  # John 3:16 too
+            self.assertTrue(any(v.get('say') or []), v['text'])
+        self.assertIn("own: there ? null", APP)  # the card shows the learner's own Bible's word where the meaning is another word
+        self.assertIn('endsAmen(v.text) !== endsAmen(v.line.text)', APP)
 
 
 class TestUrduOff(unittest.TestCase):
@@ -507,7 +531,7 @@ class TestSiteAudit(unittest.TestCase):
 
     def test_the_step_count_does_not_grow(self):
         self.assertIn("var TOTAL = o.steps.length, k = 0;", APP)
-        self.assertIn("if (!ok) { missed[st.key] = 1; st.again = true; queue.push(st); }", APP)  # a missed question comes back as "Again", not as a new step
+        self.assertIn("back.key = st.key; back.again = true; queue.push(back); }", APP)  # a missed question comes back as "Again", not as a new step
         self.assertNotIn("n + queue.length", APP)
 
     def test_one_day_and_japanese_brackets(self):
@@ -517,7 +541,7 @@ class TestSiteAudit(unittest.TestCase):
         self.assertIn("lp: [' (', '（'], rp: [')', '）']", APP)
 
     def test_the_whole_verse_in_english_is_english(self):
-        self.assertEqual(APP.count("wholeEn(v)"), 7)  # the gap card and the end screen, and the function itself; four in the verse units of a pair (mixLesson)
+        self.assertEqual(APP.count("wholeEn(v)"), 8)  # the gap card and the end screen, and the function itself; four in the verse units of a pair (mixLesson)
         if os.path.exists(os.path.join(ROOT, 'frontends', 'workspace', 'data', 't', 'bsb', 'Gen', '1.json')) and DATA['verses'] and DATA['verses'][0]['id'].startswith('verse:jpnm:'):
             gen = [v for v in DATA['verses'] if v['ref'] == 'Gen.1.1'][0]
             self.assertEqual(gen['english'], 'In the beginning God created the heavens and the earth.')  # the Berean Standard Bible, not the pieces in Japanese order
@@ -618,6 +642,52 @@ class TestOpenCourses(unittest.TestCase):
                             (read('frontends', 'learn', 'KNOWN-GAPS.md'), ('text-spa-pdt.json', 'text-cmn-ccb.json', 'OPEN_FALLBACK'))):
             for w in words:
                 self.assertIn(w, page, w)
+
+    def test_a_gap_is_not_solved_by_looking(self):
+        """A wrong option never stands in the verse on the screen (486 of 1,430 gaps had all three there, 2026-12-24)."""
+        self.assertIn('!(verse && times(verse, x.x.text))', APP)
+        self.assertEqual(APP.count("wrongFor(it, 'gap', "), 4)  # the three questions and gapOr
+        # and only when it is fair: two wrong choices the learner has met, the answer nowhere else on the screen (77 of 3,240 were not)
+        self.assertIn('if (wrong.length > 1 && wrong.every(met) && !readable(v, it)) return steps.push(make());', APP)
+        self.assertEqual(APP.count('gapOr(steps, v, it, '), 4)  # the function and its three uses
+        self.assertEqual(APP.count('gapWords(v, '), 3)  # the function and its two uses
+
+    def test_the_verse_stands_alone_at_the_end(self):
+        """The last step hides the learner's own Bible until they ask for it, tells nobody they are wrong, and sets the review day."""
+        self.assertEqual(APP.count("aloudStep(v, ck), aloneStep(v, ck)"), 2)
+        self.assertIn("aloudStep(v, null), aloneStep(v, null)", APP)
+        step = APP[APP.index('  function aloneStep('):APP.index('  /* The whole verse in English.')]
+        self.assertLess(step.index("show.addEventListener('click'"), step.index('wholeEn(v)'))
+        self.assertIn('if (st.self) { mark(st.item, ok); save(); return next(); }', APP)
+
+    def test_a_lesson_opens_with_words_that_are_due(self):
+        self.assertIn('if (o.id) o.steps = dueFirst(o).concat(o.steps);', APP)
+        self.assertIn('return P.items[a].due - P.items[b].due; }).slice(0, 3)', APP)
+
+    def test_japanese_opens_with_the_whole_verse(self):
+        lesson = APP[APP.index('  function readingLesson(r)'):]
+        self.assertLess(lesson.index('piecesStep(v, v.pieces, ck)'), lesson.index('steps.push(meetStep(it))'))
+
+    def test_the_choices_come_from_the_library_and_grow_with_memory(self):
+        """quiz-difficulty, unchanged: three choices, then three close ones, two when a missed question returns; a word not met only when nothing else is left."""
+        self.assertIn('QD.buildOptions(', APP)
+        for t in ("{ name: 'again', wrongOptions: 1,", "{ name: 'new', wrongOptions: known,", "{ name: 'learning', wrongOptions: 2,", "{ name: 'settled', wrongOptions: 2, rings: near.concat(wide) }"):
+            self.assertIn(t, APP)
+        self.assertIn("sets.distractors[again ? 'again' : levelOf(it)]", APP)  # a missed question comes back with two choices
+        self.assertIn("question(it, kind === 'type' ? 'say' : 'listen')", APP)  # and typing comes back as choosing
+        ring = APP[APP.index('    var wide = ['):]
+        ring = ring[:ring.index('];')]
+        self.assertLess(ring.rindex('met(x)'), ring.index('ring(met)'))
+        self.assertTrue(ring.endswith('ring(function () { return true; })'))
+        self.assertIn('MIT License', read('frontends', 'vendor', 'quiz-difficulty', 'LICENSE'))
+
+    def test_a_wrong_reply_in_a_conversation_is_written_by_hand(self):
+        """"I am still learning too" was marked wrong as a reply to "Who is God?"."""
+        self.assertIn('(c.wrong || []).map', APP)
+        for c in learn_pack.CONVERSATIONS:
+            self.assertGreaterEqual(len(c['wrong']), 2, c['id'])
+            self.assertFalse(set(c['wrong']) & {pid for _, pid in c['turns']}, c['id'])
+            self.assertFalse(set(c['wrong']) & {'mada-manande', 'issho-ni', 'hanashi', 'aishite-imasu'}, c['id'])
 
     def test_a_gap_word_is_in_its_lessons_verse(self):
         """"Which word is missing?" blanks a word inside the lesson's verse, so every gapwords word must stand in that verse."""
@@ -811,7 +881,7 @@ class TestUrdu(unittest.TestCase):
         self.assertIn("creditLine() + meterNone()", APP)             # on the list of lessons
         self.assertIn("(ur ? creditLine(UD) + C.sayButtons(VC[it.lang], it.text)", CHECK)  # on every Urdu item of the verifier page
         fn = APP[APP.index('  function creditLine() {'):APP.index('  function creditFull() {')]
-        for needle in ("B(DATA.bible.credit)", "licenceLink()", "T('changedShort')", 'href="#credit"'):
+        for needle in ("B(DATA.bible.credit)", "credited(", "T('changedShort')", 'href="#credit"'):
             self.assertIn(needle, fn)
         src = read('SOURCES.md')
         row = next(line for line in src.split('\n') if 'Open Urdu Contemporary Version' in line)
@@ -838,7 +908,7 @@ class TestUrdu(unittest.TestCase):
         tokens = read('design', 'tokens.css')
         self.assertIn('--urdu-naskh: "Noto Naskh Arabic"', tokens)
         self.assertNotIn('Nastaliq', tokens.split('--urdu-naskh:')[1].split(';')[0])
-        for needle in ("' lang=\"' + CODE + '\" dir=\"' + (RTL ? 'rtl' : 'ltr') + '\"'", "T('naskh')", "(rtl() ? ' dir=\"rtl\"' : '')", "notMade('speaking', 'speak')", "notMade('translating', 'trans')", "T('notMeasuredYet')"):
+        for needle in ("' lang=\"' + CODE + '\" translate=\"no\" dir=\"' + (RTL ? 'rtl' : 'ltr') + '\"'", "T('naskh')", "(rtl() ? ' dir=\"rtl\"' : '')", "notMade('speaking', 'speak')", "notMade('translating', 'trans')", "T('notMeasuredYet')"):
             self.assertIn(needle, APP, needle)
         self.assertNotIn("classList.add('lr-ur')", APP)  # the class of Urdu text is never put on the page itself: it would turn the whole page right to left
         self.assertIn('media="print"', site_parts.urdu_fonts('../'))  # loaded as the workspace loads its Urdu face, and only in a build with Urdu
@@ -1216,7 +1286,7 @@ class TestOpeningLine(unittest.TestCase):
 
 
 class TestLessonFirst(unittest.TestCase):
-    """A first visit opens on a lesson, not on questions (UX findings, 2026-12-16). In a browser: scripts/learn_walk.py, first_visit."""
+    """A first visit asks one thing, the language to learn, and one tap opens its first lesson. In a browser: scripts/learn_walk.py, first_visit."""
 
     def route(self):
         r = APP[APP.index('  function route() {'):]
@@ -1248,6 +1318,23 @@ class TestLessonFirst(unittest.TestCase):
         self.assertIn("if (auto) P.setup.auto = true; else keepSafe();", APP)
         self.assertIn("if (!kept) {", APP)  # nothing can be saved (private mode): no reload that would come back to the same place
 
+    def test_a_newcomer_picks_the_language_to_learn(self):
+        """Every first visit used to land in Japanese, whatever language the reader speaks."""
+        r = self.route()
+        ask = "if (PAIRS && (!h || h === 'first') && !(P.setup && P.setup.to)) return askTo();"
+        self.assertIn(ask, r)
+        self.assertLess(r.index(ask), r.index('firstVisit()'))
+
+    def test_the_answer_and_the_question_are_brought_into_view_on_a_phone(self):
+        self.assertIn('function showResult(fb)', APP)
+        self.assertIn('function toStep()', APP)
+        self.assertGreaterEqual(APP.count('showResult('), 2)
+        self.assertGreaterEqual(APP.count('toStep('), 2)
+
+    def test_the_home_has_a_way_to_start_and_says_three_tracks_only_where_there_are_three(self):
+        self.assertIn("(any ? T('goOn') + ': ' + esc(to.name) : T('begin'))", APP)
+        self.assertIn("(MX || UR ? '' : '<p class=\"lr-muted\">' + T('tracksNote') + '</p>')", APP)
+
     def test_minutes_a_day_is_asked_once_at_the_end_of_the_first_lesson(self):
         self.assertIn("      if (P.setup && P.setup.auto) askMinutes(app);\n", APP)
         ask = APP[APP.index('  function askMinutes(el) {'):]
@@ -1259,7 +1346,7 @@ class TestLessonFirst(unittest.TestCase):
 
     def test_one_change_link_in_the_lesson_bar_and_on_the_home(self):
         self.assertIn("function changeLink() { return '<a class=\"lr-link\" href=\"#start\">' + T('change') + '</a>'; }", APP)
-        self.assertEqual(APP.count('changeLink()'), 3)  # written once, used in the lesson bar and on the home
+        self.assertEqual(APP.count('changeLink()'), 4)  # written once, used in the lesson bar, on the home and where a newcomer picks a language
         self.assertIn("T('leave') + '</a>' + scriptControl() + changeLink() + '</div>'", APP)
         self.assertIn("continueBlock() + '<p>' + changeLink() + '</p>'", APP)
         self.assertEqual(APP.count('href="#start"'), 1)

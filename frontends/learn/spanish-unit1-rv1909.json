@@ -99,7 +99,8 @@
    "title": {"en": "God and the world", "ja": "神と世"},
    "why": {"en": "Two words at the centre of the verse, and the five vowels.", "ja": "この節の中心にある二つのことばと、五つの母音。"},
    "words": ["dios", "mundo"],
-   "do": ["script", "meet", "meaning", "say", "listen"],
+   "do": ["pieces", "script", "meet", "meaning", "say", "listen"],
+   "pieces": [1, 2, 3, 4, 5, 6, 7],
    "script": {
     "points": [
      {"en": "Spanish uses the Latin letters you already know, and it is read from left to right.", "ja": "スペイン語は、すでに知っているラテン文字を使い、左から右へ読みます。"},
@@ -121,7 +122,8 @@
    "title": {"en": "The Son", "ja": "御子"},
    "why": {"en": "Two words about the Son, a silent letter, and where the stress falls.", "ja": "御子についての二つのことば、発音しない文字、そして強く読む場所。"},
    "words": ["hijo", "unigenito"],
-   "do": ["script", "meet", "meaning", "say", "listen"],
+   "do": ["pieces", "script", "meet", "meaning", "say", "listen"],
+   "pieces": [1, 2, 3, 4, 5, 6, 7],
    "script": {
     "points": [
      {"en": "A word that ends in a vowel, n or s is stressed on the beat before the last: HI-jo, MUN-do. A word that ends in any other consonant is stressed on the last beat.", "ja": "母音、n、s で終わることばは、最後から二番目の拍を強く読みます（HI-jo、MUN-do）。それ以外の子音で終わることばは、最後の拍を強く読みます。"},
@@ -142,7 +144,8 @@
    "title": {"en": "The little words that hold it together", "ja": "文をつなぐ小さなことば"},
    "why": {"en": "Five small words. In Spanish they come before the word they belong to, as in English.", "ja": "五つの小さなことば。スペイン語では英語と同じく、かかることばの前に置きます。"},
    "words": ["que", "para-que", "el", "no", "por"],
-   "do": ["script", "meet", "gapwords", "listen"],
+   "do": ["pieces", "script", "meet", "gapwords", "listen"],
+   "pieces": [1, 2, 3, 4, 5, 6, 7],
    "script": {
     "points": [
      {"en": "One idea of grammar: Spanish joins two small words into one. al is a (to) and el (the) said together: al mundo, to the world.", "ja": "文法のポイントを一つ：スペイン語は二つの小さなことばを一つにまとめます。al は a（〜へ）と el（その）を合わせた形です。al mundo は「世へ」。"},

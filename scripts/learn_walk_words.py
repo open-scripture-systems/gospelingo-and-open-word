@@ -8,7 +8,7 @@ page error and no sideways scroll. A screenshot of the first two word steps of e
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playwright.sync_api import sync_playwright
-from quiet_browser import launch, quiet
+from quiet_browser import card_seen, launch, quiet
 import learn_pairs
 # the right order of the tiles on the screen (the same as scripts/learn_walk_pairs.py)
 ORDER_JS = '''() => {
@@ -71,7 +71,7 @@ with sync_playwright() as pw:
                 btn = p.query_selector('#lr-go')
                 if btn.is_disabled():
                     break
-                btn.click(); p.wait_for_timeout(100)
+                card_seen(p); btn.click(); p.wait_for_timeout(100)
                 if p.query_selector('#lr-result .ows-result'):
                     p.click('#lr-go')
             check(len(seen) >= 2, '%s: word steps teach concordance words with the learner\'s meaning: %s' % (tag, seen[:4]))
