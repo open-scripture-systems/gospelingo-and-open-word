@@ -322,7 +322,7 @@ SOURCES = [
      "credit": "Santa Biblia, Reina-Valera 1909. Official distribution: eBible.org (spaRV1909_usfm.zip)",
      "changes": "None to the wording. Footnotes, cross references, section headings and psalm titles are not shown. Its word links are the row \"Word links of the Chinese, Spanish, French and Urdu Bibles\"."},
     {"id": "text-links", "name": "Word links of the Chinese, Spanish, French and Urdu Bibles: bcv-commons part-alignments",
-     "used": "Off until the reader turns the word links on: the Greek or Hebrew word behind a word of the four Chinese, Spanish, French and Urdu Bibles",
+     "used": "Off until the reader turns the word links on: the Greek or Hebrew word behind a word of the Chinese, Spanish, French and Urdu Bibles",
      "license": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0/",
      "url": "https://huggingface.co/datasets/bcv-commons/part-alignments",
      "credit": "bcv-commons (part-alignments, made by anaf); source analysis: MACULA Greek and Hebrew, Clear Bible, CC BY 4.0",
