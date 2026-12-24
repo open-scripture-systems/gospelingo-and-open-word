@@ -83,7 +83,7 @@ with sync_playwright() as pw:
             st = json.loads(p.evaluate("() => localStorage.getItem('ows-learn')"))
             check(all(st['done'].get(k) for k in old['done']) and all(st['items'].get(i) == old['items'][i] for i in ids) and st['notes'] == old['notes'] and st['setup']['lang'] == code and st['setup']['script'] == script,
                   '%s: the old progress, words, notes and choices are as they were' % tag)
-            p.goto(BASE + '/learn/?lang=en&from=en&to=%s#credit' % code); p.wait_for_selector('[data-credit]')
+            p.goto(BASE + '/learn/?lang=en&from=en&to=%s#credit' % code); p.wait_for_function("() => document.querySelector('#lr-app h2') && /licence/.test(document.querySelector('#lr-app h2').textContent)")
             t = p.inner_text('#lr-app')
             check('bcv-commons' in t and 'Berean' in t, '%s: the credit screen names the word links and the English Bible' % tag)
             check(not errs, '%s: no page errors %s' % (tag, errs[:2]))

@@ -282,6 +282,48 @@ class Page(unittest.TestCase):
                 self.assertEqual(self.errors, [], (code, width))
                 page.close()
 
+    def test_a_link_opens_a_passage_in_a_language(self):
+        """?ref= opens the verse; a wrong one opens the page as without it and puts nothing of the link on the page. The
+        reader's own place stays saved until they move, and then the address drops the ref."""
+        at = "() => [workspace.state.book, workspace.state.ch, workspace.state.v].join('.')"
+        for query, want in (("?ref=Jhn.3.16&lang=es", "Jhn.3.16"), ("?lang=es&ref=Juan+3:16", "Jhn.3.16"), ("?ref=John+3:16-18&lang=zh", "Jhn.3.16"),
+                            ("?ref=Rom.8&lang=en", "Rom.8.1"), ("?ref=Gen.1.1&lang=ja", "Gen.1.1"),
+                            ("?ref=Jhn.99.1&lang=es", "Jhn.1.1"), ("?ref=constructor.1.1&lang=en", "Jhn.1.1"), ("?ref=3:16&lang=en", "Jhn.1.1"),
+                            ("?ref=%3Cimg%20src=x%20onerror=window.bad=1%3E%203:16&lang=en", "Jhn.1.1"), ("?ref=&lang=es", "Jhn.1.1")):
+            page = self.open(query)
+            page.wait_for_timeout(300)
+            self.assertEqual(page.evaluate(at), want, query)
+            self.assertIsNone(page.evaluate("window.bad || null"))
+            self.assertEqual(page.locator('img[src="x"]').count(), 0)
+            self.assertEqual(self.errors, [], query)
+            page.close()
+        page = self.open("?ref=Rom.8.28&lang=en")
+        self.assertIsNone(page.evaluate("WS.store.get('ws.at', null)"))
+        self.assertIn("ref=Rom.8.28", page.url)
+        page.evaluate("Object.defineProperty(navigator, 'clipboard', { value: { writeText: s => { window.copied = s; return Promise.resolve(); } } })")
+        page.click("#rail [data-copyref]")
+        self.assertTrue(page.evaluate("window.copied").endswith("/index.html?ref=Rom.8.28&lang=en"))
+        page.wait_for_function("() => document.getElementById('status').textContent.startsWith('Link copied')")
+        page.click("#nextCh")
+        page.wait_for_function("() => !location.search.includes('ref=')")
+        self.assertIn("lang=en", page.url)
+        self.assertEqual(page.evaluate("WS.store.get('ws.at', null)"), ["Rom", 9, 1])
+        page.close()
+        # links=1 shows the word links at once, in the text the reader sees, on a phone too; switched off, the address drops it
+        for code, tid in (("es", "pdt"), ("zh", "ccb"), ("ja", "kougo")):
+            for width in (1280, 375):
+                page = self.open("?ref=Jhn.3.16&links=1&lang=" + code, width)
+                page.locator('[data-text="%s"][data-verse="16"] .jl[data-s="G0025"]' % tid).first.wait_for(state="visible")
+                page.evaluate("Object.defineProperty(navigator, 'clipboard', { value: { writeText: s => { window.copied = s; return Promise.resolve(); } } })")
+                if width == 375:
+                    page.click("#railToggle")
+                page.click("#rail [data-copyref]")
+                self.assertTrue(page.evaluate("window.copied").endswith("?ref=Jhn.3.16&lang=%s&links=1" % code))
+                page.evaluate("WS.setAlign(false)")
+                self.assertNotIn("links=1", page.url)
+                self.assertEqual(self.errors, [], code)
+                page.close()
+
     def test_the_subtitle_the_site_adds_is_translated(self):
         """The built site puts a subtitle next to the name (#brandSub); the page fills it in the language in view."""
         for code, want in (("es", "Espacio de estudio"), ("zh", "研经工作区"), ("fr", "Espace d'étude"), ("en", "Study Workspace"), ("ja", "ワークスペース")):
