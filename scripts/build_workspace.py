@@ -688,7 +688,7 @@ def shard(strong, n):
 
 
 def read_renderings(db):
-    """(book, ch, vs, TAGNT word number) -> {version: (english, sense label)} from data/ows.sqlite, or {}."""
+    """(book, ch, vs, TAGNT word number) -> {version: (english, sense key, normalized)} from data/ows.sqlite, or {}."""
     if not db.exists():
         return {}
     import sqlite3
@@ -697,17 +697,19 @@ def read_renderings(db):
     out = {}
     for book, ch, vs, wn, version, english, norm in con.execute(
             "SELECT w.book, w.ch, w.vs, w.wn, r.version, r.english, r.norm FROM rendering r JOIN word w ON w.id = r.word_id"):
-        out.setdefault((book, ch, vs, wn), {})[version] = (english.strip(), sense_key(norm))
+        out.setdefault((book, ch, vs, wn), {})[version] = (english.strip(), sense_key(norm), norm)
     return out
 
 
-def ring(values):
-    """One translation over a word's occurrences: distinct renderings, their sense labels, an index per occurrence."""
+def ring(values, names):
+    """One translation over a word's occurrences: distinct renderings, their sense labels, an index per occurrence.
+    names: sense key -> the label to show (ows.api.sense_labels over every translation of the word)."""
     texts, at, x = [], {}, []
     for v in values:
         if v is None:
             x.append(-1)
             continue
+        v = (v[0], names[v[1]])
         if v not in at:
             at[v] = len(texts)
             texts.append(v)
@@ -718,6 +720,7 @@ def ring(values):
 
 def write_word_study(occ, rend, ja_of, lex):
     """occ: Strong's -> [(book index, ch, verse, word id on the page, form, morph, TAGNT key)] in canon order."""
+    from ows.api import sense_labels
     free, sa, drafts = defaultdict(dict), defaultdict(dict), defaultdict(dict)
     by_label = defaultdict(Counter)
     for s, rows in occ.items():
@@ -734,15 +737,16 @@ def write_word_study(occ, rend, ja_of, lex):
                 fat[f] = len(forms)
                 forms.append(list(f))
             fx.append(fat[f])
+        names = sense_labels(got[2] for r in rows for v, got in rend.get(r[6], {}).items() if v in RING_FREE + RING_SA)
         entry = {"o": [[r[0], r[1], r[2], r[3]] for r in rows], "f": forms, "fx": fx,
-                 "r": {v: ring([rend.get(r[6], {}).get(v) for r in rows]) for v in RING_FREE}}
+                 "r": {v: ring([rend.get(r[6], {}).get(v) for r in rows], names) for v in RING_FREE}}
         main = Counter(rend.get(r[6], {}).get("BSB", (None, None))[1] for r in rows)
         main.pop(None, None)
         if main:
             top = main.most_common(1)[0][0]
-            entry["same"] = [top, [[o, n] for o, n in by_label[top].most_common(12) if o != s and n >= 2][:6]]
+            entry["same"] = [names[top], [[o, n] for o, n in by_label[top].most_common(12) if o != s and n >= 2][:6]]
         free[name][s] = entry
-        sa[name][s] = {v: ring([rend.get(r[6], {}).get(v) for r in rows]) for v in RING_SA}
+        sa[name][s] = {v: ring([rend.get(r[6], {}).get(v) for r in rows], names) for v in RING_SA}
         ja = [ja_of.get((r[6][0], r[6][1], r[6][2], r[7])) for r in rows]
         if any(ja):
             texts = sorted({j for j in ja if j and not j.startswith("\0")})

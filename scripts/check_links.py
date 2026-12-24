@@ -56,6 +56,10 @@ def main():
         ok = code == 200 and (not p.endswith('/') and '?' not in p and p != '' or ('Open Word' in body or 'Open Logos' in body or 'Word of God Workshop' in body or 'みことば工房' in body or 'Open Word Study' in body) or 'Freedom Bible' in body)
         if ok and p == '' and '--after' in sys.argv:
             ok = 'ows-seo' in body  # the page being served is the new build, not a cached older one
+        if p in L['redirects']:  # a page that moved holds only the way to its new address, and that address answers
+            to = L['redirects'][p]
+            ok = code == 200 and '../%s"' % to in body and get(site + to)[0] == 200
+            return '%s %s %s -> %s' % ('ok   ' if ok else 'FAIL ', code, site + p, to), int(not ok)
         for lc in [c for c, _, _ in site_parts.ALL_LANGS if c != 'en']:
             if p.startswith(lc + '/') and p.endswith('/'):
                 # the /ja/, /es/ ... paths are redirect pages into that language's view; their text is in that language,

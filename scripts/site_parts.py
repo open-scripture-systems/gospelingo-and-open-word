@@ -122,8 +122,7 @@ with open(os.path.join(DESIGN, 'chrome.css'), encoding='utf8') as _f:
 TIERS = {
     'landing': ('', 'join', 'projects', 'tools'),
     'product': ('workspace', 'learn', 'workshop', 'gospel-japanese'),
-    'project': ('why', 'read', 'lab', 'languages', 'lessons', 'revival', 'sources', 'updates', 'design', 'tract', 'auth', 'signin',
-                'join/apply'),  # the long application: a page to read and fill in, not a front door like join/ above it
+    'project': ('why', 'read', 'lab', 'languages', 'lessons', 'revival', 'sources', 'updates', 'design', 'tract', 'auth', 'signin'),
     'tool': ('companion', 'compare', 'factbook', 'finder', 'hebrew', 'lens', 'reader', 'wheel', 'word-study', 'workbench',
              'screen-guide', 'jpnm-review', 'review-send', 'kougo-concordance', 'kougo-review'),
 }
@@ -139,7 +138,7 @@ def tier_of(rel):
     parts = rel.replace(os.sep, '/').split('/')[:-1]
     if parts and parts[0] in CODES:
         parts = parts[1:]
-    # a page named with its whole path (join/apply) has its own tier; any other takes the tier of its first folder
+    # a page may be named with its whole path; any other takes the tier of its first folder
     return TIER_OF.get('/'.join(parts)) or TIER_OF.get(parts[0] if parts else '', 'tool')
 
 
@@ -386,152 +385,6 @@ def links():
 def feedback_config():
     with open(os.path.join(F, 'feedback.json'), encoding='utf8') as f:
         return json.load(f)
-
-
-# ---------- The volunteer application page (frontends/home/join-apply.html, served at /join/apply/) ----------
-# One answer for each question of the application, in the order of the page. The page script (answers()) fills the
-# same names, and the page sends them packed into one note to the Feedback store (frontends/apply.json says which store),
-# one line "<name>: <answer>" for each answer given, in this order. tests/test_join_apply.py holds the two together.
-APPLY_FIELDS = (
-    'path', 'student_school', 'student_weeks', 'student_hours', 'student_written', 'between_length', 'between_hours',  # 1. You: the path first
-    'name', 'email', 'country', 'profile',
-    'role', 'role_other', 'heard',                                            # 2. Role
-    'church', 'faith', 'faith_question',                                      # 3. Faith and church
-    'experience', 'work_links', 'portfolio', 'code',                          # 4. Experience
-    'languages', 'ja_native', 'ja_years', 'ja_cefr', 'ja_jlpt', 'en_native', 'en_years', 'en_cefr',
-    'grc_years', 'grc_level', 'hbo_years', 'hbo_level', 'languages_other',    # 5. Languages
-    'reviewer_language', 'reviewer_line', 'reviewer_better', 'greek_suggestion', 'design_screen', 'design_changes', 'led_link', 'first_step',  # 6. Sample task
-    'time', 'start', 'ref1', 'ref2',                                          # 7. Time and references
-    'agreements', 'anything_else',                                            # 8. Agreements
-    'page_lang',                                                              # the language the page was read in
-)
-APPLY_PAGE = 'join/apply'  # the page name each application carries in the store, as the Feedback button carries its page's
-# The two doors of the Join page (between jobs, student) and the same question on the application page. The minimum
-# time of each role and the name of the student door are written here and nowhere else: both pages hold only the marks
-# below, and each strings file reads the numbers back with a pattern. To change a minimum, change it in "roles". To
-# change the name of the student door, change it here and change the same key in each frontends/i18n/<code>.json.
-# A row of "roles": the role as the application page's role question sends it, its name on the doors, the fewest weeks
-# and the fewest hours a week, each as (from, to), the two the same when it is one number. None for both: no number,
-# the time is agreed by talking it through. These are working numbers (the group's owner, 2026-12-16).
-JOIN_TERMS = {
-    'student_name': 'Volunteer internship',
-    'roles': (
-        ('language-reviewer', 'Language reviewer', (4, 4), (2, 2)),
-        ('greek-reviewer', 'Greek reviewer', (8, 8), (2, 3)),
-        ('designer', 'Designer', (8, 8), (5, 5)),
-        ('engineer', 'Engineer', (8, 12), (8, 10)),
-        ('project-owner', 'Project owner', None, None),
-    ),
-}
-JOIN_AGREED = 'Agreed by talking it through'  # a role with no number, on the doors
-JOIN_MARKS = ('__STUDENT_NAME__', '__ROLE_MINIMUMS__')
-
-
-def _from_to(pair, unit):
-    return '%d %s' % (pair[0], unit) if pair[0] == pair[1] else '%d to %d %s' % (pair[0], pair[1], unit)
-
-
-def role_minimum(weeks, hours):
-    """The minimum of one role as the doors say it: "8 weeks, at 2 to 3 hours a week"."""
-    return JOIN_AGREED if weeks is None else '%s, at %s a week' % (_from_to(weeks, 'weeks'), _from_to(hours, 'hours'))
-
-
-def role_minimums():
-    """The five roles and the minimum of each, as short answers (design/components.md, Two doors)."""
-    return '<dl class="ows-defs">%s</dl>' % ''.join('<dt>%s</dt><dd>%s</dd>' % (html.escape(name), html.escape(role_minimum(w, h))) for _, name, w, h in JOIN_TERMS['roles'])
-
-
-def role_minimums_data():
-    """The same table for the script of the application page: {role: {"weeks": [from, to], "hours": [from, to]}}, or
-    null for a role whose time is agreed by talking it through."""
-    return json.dumps({slug: None if w is None else {'weeks': list(w), 'hours': list(h)} for slug, _, w, h in JOIN_TERMS['roles']})
-
-
-def join_terms(s):
-    """A page with the minimums by role and the name of the student door filled in (JOIN_TERMS). On the Join page the
-    mark of the minimums is the list of a door; in the script of the application page it is the table as data."""
-    for mark in JOIN_MARKS:
-        assert mark in s, mark
-    s = s.replace('__STUDENT_NAME__', html.escape(JOIN_TERMS['student_name']))
-    s = s.replace('var MIN = __ROLE_MINIMUMS__;', 'var MIN = %s;' % role_minimums_data())
-    return s.replace('__ROLE_MINIMUMS__', role_minimums())
-
-
-def apply_config():
-    """Which store the application page sends to (frontends/apply.json). "store": "feedback" is the only one: the store
-    of the Feedback button (frontends/feedback.json), each application packed into one note."""
-    with open(os.path.join(F, 'apply.json'), encoding='utf8') as f:
-        return json.load(f)
-
-
-def apply_store(cfg=None):
-    """Where the page posts and the four questions of the store it fills. Anything else stops the build: an answer sent
-    to a wrong address would be lost without anyone seeing it, because the browser is told nothing back (no-cors, as for
-    the Feedback button)."""
-    cfg = apply_config() if cfg is None else cfg
-    assert cfg.get('store') == 'feedback', 'frontends/apply.json: "store" must be "feedback"'
-    fb = feedback_config()
-    assert re.match(r'^https://docs\.google\.com/forms/d/e/[\w-]+/formResponse$', fb.get('endpoint', '')), 'frontends/feedback.json: endpoint is not a Google Form formResponse address'
-    fields = fb.get('fields', {})
-    assert sorted(fields) == ['contact', 'lang', 'message', 'page'], 'frontends/feedback.json: fields must be message, page, lang and contact'
-    assert all(re.match(r'^entry\.\d+$', v) for v in fields.values()) and len(set(fields.values())) == 4, 'frontends/feedback.json: entry ids'
-    return {'endpoint': fb['endpoint'], 'fields': fields, 'page': APPLY_PAGE, 'order': list(APPLY_FIELDS)}
-
-
-def join_parts():
-    """The words the application page shares with the Join page, read from frontends/home/join.html so that there is one
-    copy: (the statement of faith with the sentence before and after it, the safety note). The one example the Join
-    page gives of a way of life stays on the Join page alone (tests/test_no_church_names.py)."""
-    with open(os.path.join(F, 'home', 'join.html'), encoding='utf8') as f:
-        join = f.read()
-    faith = re.search(r'<h2 id="faith">.*?</h2>\n(.*?)\n\s*<h2 ', join, flags=re.S).group(1)
-    faith, n = re.subn(r'[ \t]*<p>One example of [^<]*<a href="[^"]*">[^<]*</a>[^<]*</p>\n', '', faith)
-    assert n == 1 and faith.count('<ol>') == 1 and faith.count('<li>') == 6, 'the statement of faith on the Join page changed shape'
-    safety = re.search(r'<div class="ows-note"><p><strong>If being known for this.*?</p></div>', join, flags=re.S).group(0)
-    return faith.strip(), safety
-
-
-def apply_samples():
-    """The sample tasks of the application page (frontends/apply-samples.json, written by scripts/apply_samples.py from
-    the Study Workspace data): one verse of the Freedom Bible (five rows of the draft alignment are in the file, no longer shown)."""
-    with open(os.path.join(F, 'apply-samples.json'), encoding='utf8') as f:
-        return json.load(f)
-
-
-def apply_page(s, cfg=None, kougo=True):
-    """The application page with its parts filled in. `kougo` is kept for the callers: the language reviewer's sample
-    needs no text of the site's, so it is the same in every build."""
-    conf = apply_store(cfg)
-    faith, safety = join_parts()
-    d, e = apply_samples(), html.escape
-    credit = '<p class="ows-note-small"><a href="../../sources/">Every source and its licence</a></p>'
-    links = ('<div data-roles="language-reviewer">\n'
-             '    <p>Open Gospelingo or Open Word in a language you read well. Find one line of lesson text, instruction or added explanation that reads wrongly or unnaturally. Tell us where you saw it and what you would write instead.</p>\n'
-             '    <p class="ows-row"><a class="ows-go" href="../../learn/">Go to Gospelingo</a><a class="ows-go" href="../../workspace/">Go to Open Word</a></p>\n'
-             '    <div class="ows-field"><label for="ap-rev-lang">Which language is it?</label>\n'
-             '      <input class="ows-input" id="ap-rev-lang" name="reviewer_language" type="text" maxlength="200" required></div>\n'
-             '    <div class="ows-field"><label for="ap-rev-line">The line, and where you saw it</label>\n'
-             '      <textarea class="ows-input" id="ap-rev-line" name="reviewer_line" maxlength="2000" required></textarea></div>\n'
-             '    <div class="ows-field"><label for="ap-rev-better">What you would write instead, and why</label>\n'
-             '      <textarea class="ows-input" id="ap-rev-better" name="reviewer_better" maxlength="2000" required></textarea></div>\n    '
-             + credit + '\n  </div>')
-    v = d['verse']
-    verse = ('<div data-roles="greek-reviewer">\n'
-             '    <p>Read this verse of the Freedom Bible beside the Greek. Write one place where the Japanese could follow the Greek more closely, and why. '
-             'If you find none, say so and say why.</p>\n'
-             '    <blockquote class="ows-verse"><p lang="grc" translate="no">%s</p><cite><span>%s</span>, <span translate="no">SBLGNT</span></cite></blockquote>\n'
-             '    <blockquote class="ows-verse"><p lang="ja" translate="no">%s</p><cite><span>%s</span>, <span>Freedom Bible</span></cite></blockquote>\n'
-             '    <div class="ows-field"><label for="ap-greek">Your suggestion, and why</label>\n'
-             '      <textarea class="ows-input" id="ap-greek" name="greek_suggestion" maxlength="4000" required></textarea></div>\n'
-             '    <p class="ows-note-small">Greek text: SBLGNT, CC BY 4.0. Japanese text: the Freedom Bible from eBible.org, public domain, a draft translation.</p>\n    '
-             % (e(v['greek']), e(v['ref']), e(v['ja']), e(v['ref'])) + credit + '\n  </div>')
-    submit = '<p class="ows-row"><button type="submit" class="ows-btn ows-btn-main" id="ap-send">Send my application</button></p>'
-    s = join_terms(s)
-    for mark, part in (('__SAFETY__', safety), ('__FAITH__', faith), ('__SAMPLE_LINKS__', links), ('__SAMPLE_VERSE__', verse), ('__SUBMIT__', submit),
-                       ('__APPLY_CONF__', json.dumps(conf, ensure_ascii=False).replace('</', '<\\/'))):
-        assert s.count(mark) == 1, mark
-        s = s.replace(mark, part)
-    return s
 
 
 FEEDBACK = """<!-- ows-feedback -->
@@ -843,7 +696,7 @@ def check_permanent(site):
 # ---------- Search and AI answer engines (no tracking involved) ----------
 SITE_URL = 'https://open-scripture-systems.github.io/'
 NAME_JA = {f: ja for f, _, ja in TOOLS}
-NAME_JA.update({'auth': 'サインイン', 'signin': 'サインインについて', 'join/apply': 'ボランティア応募フォーム', 'projects': 'プロジェクト', 'screen-guide': '聖書ドラマ視聴ガイド', '': 'みことば工房', 'workshop': 'みんなのみことば', 'join': '参加する', 'workspace': 'スタディ・ワークスペース', 'jpnm-review': 'フリーダム・バイブルの訂正案', 'design': 'デザインシステム', 'gospel-japanese': '福音を伝える日本語', 'revival': 'リバイバルの歴史から言えること', 'why': 'それぞれの取り組みの理由', 'read': '全体を読む', 'languages': '地域のことば', 'lessons': 'あなたのことばで福音のレッスンを', 'tract': '新しい友だちに渡すカード', 'tools': 'ツール', 'languages/nagoya': '名古屋弁の下書き', 'languages/mikawa': '西三河弁の下書き',
+NAME_JA.update({'auth': 'サインイン', 'signin': 'サインインについて', 'projects': 'プロジェクト', 'screen-guide': '聖書ドラマ視聴ガイド', '': 'みことば工房', 'workshop': 'みんなのみことば', 'join': '参加する', 'workspace': 'スタディ・ワークスペース', 'jpnm-review': 'フリーダム・バイブルの訂正案', 'design': 'デザインシステム', 'gospel-japanese': '福音を伝える日本語', 'revival': 'リバイバルの歴史から言えること', 'why': 'それぞれの取り組みの理由', 'read': '全体を読む', 'languages': '地域のことば', 'lessons': 'あなたのことばで福音のレッスンを', 'tract': '新しい友だちに渡すカード', 'tools': 'ツール', 'languages/nagoya': '名古屋弁の下書き', 'languages/mikawa': '西三河弁の下書き',
                 'lab': 'ラボ', 'lab/translation-benchmark': '翻訳ベンチマーク', 'lab/translation-system': '翻訳システム'})
 TITLE = {  # folder -> (English title, Japanese title); the brand comes last so the tool name is read first
     '': ('Open Scripture Systems | Opening up Scripture, for any language', 'みことば工房 | どの言語の人にも、聖書を開く'),
@@ -866,7 +719,6 @@ TITLE = {  # folder -> (English title, Japanese title); the brand comes last so 
     'projects': ('Projects | Open Scripture Systems', 'プロジェクト | みことば工房'),
     'auth': ('Signing in | Open Scripture Systems', 'サインイン中 | みことば工房'),
     'signin': ('Sign in to keep your progress | Open Scripture Systems', 'サインインして進み具合を保存 | みことば工房'),
-    'join/apply': ('Apply to volunteer | Open Scripture Systems', 'ボランティア応募フォーム | みことば工房'),
     'screen-guide': ('Screen Guide: The Chosen and Testament, scene by scene | Open Scripture Systems', '聖書ドラマ視聴ガイド：「チョーズン」と「テスタメント」を場面ごとに | みことば工房'),
     'why': ('Why we build each project | Open Scripture Systems', 'それぞれの取り組みの理由 | みことば工房'),
     'revival': ('What history shows about revival | Open Scripture Systems', 'リバイバルの歴史から言えること | みことば工房'),
@@ -876,7 +728,6 @@ TITLE = {  # folder -> (English title, Japanese title); the brand comes last so 
 DESCRIBE_JA = {
     'auth': 'YouVersion での任意のサインインを完了しています。',
     'signin': 'YouVersion での任意のサインインで保存されるもの、保存されないもの、削除の方法。',
-    'join/apply': 'みことば工房のボランティア応募フォームです。日本語の確認、ギリシア語の確認、デザイン、エンジニア、取り組みの責任者の役割に応募できます。信仰と教会、読める言語、経験についての質問と、役割ごとの短い課題があります。',
     'learn': learn_pack.NAME_JA + '：聖書と福音の語学レッスン（無料）。イエス・キリストを指し示す語学コース。ほかの国の言葉で聖書を読み、その言葉を話す友だちと福音について話し、公開されている聖書翻訳の確認を手伝えるように学びます。アカウント不要。下書き。',
     'learn/check': '日本語がよく読める方へ。レッスンのフレーズ、聖句の区切り、ことばを一つずつ確かめ、どう聞こえるかを知らせるページです。お名前は不要です。',
     '': 'どの言語の人にも、聖書を開く。みことば工房は、キリストのからだがことばの壁をこえてつながれるように、オープンソースのツールを作る、デジタル言語ミニストリーのグループです。無料でオープンです。日本語から始めました。',
@@ -894,7 +745,7 @@ DESCRIBE_JA = {
     'revival': '韓国、中国、ベトナムで教会が急に成長した歴史から、信徒が聖書を学ぶことについて言えること、言えないこと、日本のために作るものへの生かし方をまとめました。どの主張にも出典へのリンクがあります。',
     'design': 'みことば工房のデザインシステム。色、文字、ヘッダーの切り替えボタン、すべてのページに使う部品をまとめています。',
     'workshop': '聖書をギリシア語・ヘブライ語と並べて読むための、無料のスタディ画面です。公開データだけで作っています。アカウント不要、無料、日本語で使えます。',
-    'join': '日本語が読める方、ギリシア語が読める方、デザイナーの方を探しています。自由に使える聖書の翻訳と学びの道具を、信頼でき、使いやすいものにする手伝いです。ボランティアは提案し、各翻訳の編集者が決めます。',
+    'join': 'みことば工房の働きは、いま小さなグループで進めています。ゴスペリンゴとみんなのみことばを試して、気づいたことをお聞かせください。だれが決めるか、私たちが信じていることも載せています。',
     'lab': 'みことば工房の下書き段階の取り組みは、ホームのほかの取り組みと一緒に、「下書き」と表示して載せています。',
     'lab/translation-benchmark': '準備中：聖書の翻訳と、聖書を題材にした映画・テレビ作品を、読みやすさ、文脈、忠実さ、教理の面から、公開された確かめられる方法で評価し、それぞれの翻訳の得失を見えるようにする提案です。',
     'lab/translation-system': '準備中：歴史をそのまま保ち、もとの文脈を見えるようにしながら、読み手の言葉と文化に向けて聖書を訳す方法の提案です。決めるのは人です。',
@@ -933,7 +784,7 @@ NAME_EN = dict({f: en for f, en, _ in TOOLS}, **{
     '': 'Open Scripture Systems', 'workshop': 'Open Word', 'join': 'Join us', 'workspace': 'Study Workspace', 'jpnm-review': 'Freedom Bible Review',
     'design': 'Design system', 'gospel-japanese': 'Gospel Japanese', 'revival': 'What history shows about revival', 'why': 'Why we build each project',
     'read': 'Read: the whole story', 'languages': 'Local languages and dialects', 'lessons': 'Gospel lessons in your language',
-    'tract': 'A card for a new friend', 'tools': 'Tools', 'projects': 'Projects', 'auth': 'Signing in', 'signin': 'Sign in', 'join/apply': 'Apply to volunteer', 'screen-guide': 'Screen Guide', 'languages/nagoya': 'Draft in the Nagoya dialect',
+    'tract': 'A card for a new friend', 'tools': 'Tools', 'projects': 'Projects', 'auth': 'Signing in', 'signin': 'Sign in', 'screen-guide': 'Screen Guide', 'languages/nagoya': 'Draft in the Nagoya dialect',
     'languages/mikawa': 'Draft in the West Mikawa dialect', 'lab': 'Lab', 'lab/translation-benchmark': 'Translation Benchmark',
     'lab/translation-system': 'Translation System', 'learn': learn_pack.NAME, 'learn/check': 'Help check the lessons'})
 
@@ -1077,7 +928,7 @@ def write_crawl_files(site, describe_en, with_workspace=True, draft=False, ja='k
     root of its host, so crawlers do read robots.txt here (before, it was a project path under another owner's host)."""
     open(os.path.join(site, 'robots.txt'), 'w', encoding='utf8').write('User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n' % SITE_URL)
     # /lab/ itself only redirects to the home page, so it is not listed (and says noindex); the learning app is.
-    folders = ['', 'languages', 'languages/nagoya', 'languages/mikawa', 'workshop', 'join', 'join/apply', 'read', 'revival', 'why', 'gospel-japanese', 'learn', 'lessons', 'tract', 'tools', 'projects', 'screen-guide', 'lab/translation-benchmark', 'lab/translation-system'] + (['workspace'] if with_workspace else []) + [f for f, _, _ in TOOLS]
+    folders = ['', 'languages', 'languages/nagoya', 'languages/mikawa', 'workshop', 'join', 'read', 'revival', 'why', 'gospel-japanese', 'learn', 'lessons', 'tract', 'tools', 'projects', 'screen-guide', 'lab/translation-benchmark', 'lab/translation-system'] + (['workspace'] if with_workspace else []) + [f for f, _, _ in TOOLS]
     rows = []
     # design/, jpnm-review/ and learn/check/ are public pages too, in the sitemap since 2026-12-15 (tests/test_seo_gate.py);
     # llms.txt below keeps to the tools and pages about the group
@@ -1093,8 +944,7 @@ def write_crawl_files(site, describe_en, with_workspace=True, draft=False, ja='k
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + ''.join(rows) + '</urlset>\n')
     en = {f: e for f, e, _ in TOOLS}
     en['workspace'] = 'Open Word: the Study Workspace'
-    en['workshop'], en['join'] = 'About Open Word, with a demo video', 'Join us, for volunteers'
-    en['join/apply'] = 'Apply to volunteer: the full application'
+    en['workshop'], en['join'] = 'About Open Word, with a demo video', 'Join us: who does the work right now, and how to send feedback'
     en['languages'] = 'Local languages and dialects: where each one stands, and how to propose one'
     en['languages/nagoya'], en['languages/mikawa'] = 'First draft in the Nagoya dialect', 'First draft in the West Mikawa dialect'
     en['lessons'] = 'Gospel lessons in your language: how to write and propose them'
