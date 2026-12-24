@@ -21,6 +21,16 @@ class Files(unittest.TestCase):
     def test_the_files_are_whole(self):
         tl.check()
 
+    def test_no_page_says_a_linked_bible_has_no_links(self):
+        # the French Bible got its links and its note still said "Its words have no links" (seen on staging, 2026-12-24)
+        import build_workspace as bw
+        for t in tl.TEXTS:
+            self.assertNotIn("no links", bw.TEXTS[t]["note"]["en"], t)
+            self.assertNotIn("対応はありません", bw.TEXTS[t]["note"]["ja"], t)
+        page = (ROOT / "frontends" / "home" / "sources.html").read_text(encoding="utf-8")
+        part = page[page.index("Louis Segond 1910 (French)"):]
+        self.assertNotIn("no links", part[:part.index("</li>")])
+
     def test_no_link_in_a_chapter_whose_text_differs(self):
         self.assertFalse([r for r in tl.read("cmn") if r.startswith(("Luk.9.", "Jhn.12.", "1Sa.25."))])
         self.assertFalse([r for r in tl.read("spa") if r.startswith(("Psa.22.", "Jhn.11."))])
