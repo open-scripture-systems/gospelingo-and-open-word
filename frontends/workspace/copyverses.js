@@ -14,11 +14,10 @@
   };
   function L(k) { return WS.pick(C[k]); }
   function ids() { return Object.keys(WS.manifest.texts); }
-  /* The text to start with: the one chosen last; in English the BSB; else the Bible text in front on the screen. */
+  /* The text to start with: the one chosen last, or the Bible text in front on the screen. */
   function first() {
     var saved = WS.store.get('ws.copy.text', null), T = WS.manifest.texts;
     if (saved && T[saved]) return saved;
-    if (state.lang === 'en' && T.bsb) return 'bsb';
     var open = (WS.dock ? WS.dock.panels : []).filter(function (p) { return T[p.id] && p.api.isVisible; })[0];
     return open ? open.id : WS.own() || WS.ja();
   }

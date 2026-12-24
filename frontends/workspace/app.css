@@ -127,7 +127,7 @@ html.owsbig .uidraft { zoom: var(--ows-big-zoom, 1.25); }
 .rail .ows-more { border-top: 1px solid var(--line); }
 .rail .ows-more.last { border-bottom: 1px solid var(--line); }
 .rail .ows-more > .mbody { padding: 0 0 var(--sp-2); }
-.dock { flex: 1; min-width: 0; position: relative; }
+.dock { flex: 1; min-width: 0; position: relative; isolation: isolate; }  /* dockview's layers (its dividers are at 99) stay inside: they lay over the language menu and took its presses */
 .pane { height: 100%; overflow: auto; padding: 10px 14px 40px; background: var(--panel); color: var(--ink); }
 .pane > h2 { margin: 0 0 8px; font-size: var(--fs-sm); color: var(--mute); font-weight: 600; }
 /* The head of a text tile: one version picker (a native select grouped by language) and the place. */
