@@ -1,6 +1,7 @@
 /* Copy verses: a run of verses of the chapter in view, with the reference and the name of the translation, ready to paste into
- * a handout, a message or a talk. The words are copied exactly as the text has them (furigana is left out, it is a reading
- * aid). A text whose licence asks for credit (CC BY, CC BY-SA) carries its credit line. Data: the chapter files already read. */
+ * a handout, a message or a talk. It is the Interlinear Reader's verse copy (frontends/reader/template.html, citation and
+ * copyVerse: reference and Bible on the first line, the text, the address), widened to several verses, every Bible of the
+ * workspace and all its languages. The words are copied exactly as the text has them (furigana is left out, it is a reading aid). A text whose licence asks for credit (CC BY, CC BY-SA) carries its credit line. Data: the chapter files already read. */
 (function () {
   'use strict';
   var state = WS.state, esc = WS.esc;
@@ -43,7 +44,8 @@
     var body = got.map(function (x) { return (nums ? (x.hi > x.lo ? x.lo + '-' + x.hi : x.lo) + ' ' : '') + x.t; }).join(tight && !nums ? '' : ' ');
     var src = WS.manifest.sources.filter(function (s) { return s.id === info.source; })[0] || {};
     var credit = /^CC /.test(src.license || '') ? '\n' + src.credit + (src.license_url ? ' ' + src.license_url : '') : '';
-    return body + '\n' + WS.bookName() + ' ' + state.ch + ':' + lo + (hi > lo ? '-' + hi : '') + (WS.siteLang() === 'ja' ? '、' : ', ') + WS.textName(id) + credit;
+    return WS.bookName() + ' ' + state.ch + ':' + lo + (hi > lo ? '-' + hi : '') + (WS.siteLang() === 'ja' ? '、' : ', ') + WS.textName(id) + '\n' +
+      body + credit + '\n' + WS.verseUrl(state.v < a || state.v > b ? a : state.v);
   }
   function panel(el) {
     el.classList.add('copyv');
@@ -70,7 +72,7 @@
         (text ? '<textarea id="cvOut" readonly rows="8" lang="' + info.lang + '" dir="' + (info.dir || (info.lang === 'hbo' ? 'rtl' : 'ltr')) + '" aria-label="' + esc(L('out')) + '">' + esc(text) + '</textarea>' : '<p>' + esc(L('none')) + '</p>') +
         '<p class="small" id="cvSay" role="status">' + esc(msg || '') + '</p>';
       var box = el.querySelector('#cvOut'), back = keep && document.getElementById(keep);
-      if (box) box.style.height = Math.min(box.scrollHeight + 4, 560) + 'px';   /* the reference stands last: keep it in sight */
+      if (box) box.style.height = Math.min(box.scrollHeight + 4, 560) + 'px';
       if (back) back.focus();
     }
     el.addEventListener('change', function (ev) {
@@ -85,7 +87,11 @@
     el.addEventListener('click', function (ev) {
       if (!ev.target.closest('#cvGo')) return;
       var box = el.querySelector('#cvOut'), say = function (k) { el.querySelector('#cvSay').textContent = L(k); };
-      var byHand = function () { box.focus(); box.select(); say('press'); };
+      var byHand = function () {   /* no clipboard permission (an embedded or old browser): as the Reader does, then by hand */
+        box.focus(); box.select();
+        var ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* not there */ }
+        say(ok ? 'done' : 'press');
+      };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value).then(function () { say('done'); }, byHand); else byHand();
     });
     return {

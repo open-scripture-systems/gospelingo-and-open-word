@@ -51,6 +51,15 @@ class Overlays(unittest.TestCase):
         self.assertNotIn("logos", got)  # an example inside a comment is not a string of the page
         self.assertNotIn("", got)
 
+    def test_every_script_of_the_page_is_in_the_builds(self):
+        """The public site and the preview copy the workspace's files by name: a script the page loads must be on both lists."""
+        import pack_preview
+        import site_parts
+        page = (WS / "index.html").read_text(encoding="utf-8")
+        for f in re.findall(r'<script src="([^"/]+)"', page):
+            self.assertIn(f, site_parts.WS_CODE + site_parts.HELD_VCARD, f)
+            self.assertIn(f, pack_preview.CODE, f)
+
     def test_each_overlay_covers_every_string(self):
         for code in CODES:
             missing, empty, stale, broken = workspace_strings.check(code)

@@ -800,13 +800,15 @@ class Page(unittest.TestCase):
         page.wait_for_function("document.querySelector('#cvOut').value.includes('口語訳')")
         out = page.input_value("#cvOut")
         verse = "".join(base for base, _ in load("t/kougo/Jhn/3.json")["v"]["16"])
-        self.assertEqual(out, "16 %s\nヨハネによる福音書 3:16、口語訳（1954）" % verse)          # no furigana, no other change
+        lines = out.split("\n")                                                                  # the order the Reader's copy has
+        self.assertEqual(lines[:2], ["ヨハネによる福音書 3:16、口語訳（1954）", "16 " + verse])      # no furigana, no other change
+        self.assertTrue(lines[2].endswith("?ref=Jhn.3.16&lang=ja"), lines[2])
         page.select_option("#cvText", "bsb")
         page.select_option("#cvTo", "18")
         page.uncheck("#cvNums")
         page.wait_for_function("document.querySelector('#cvOut').value.includes('3:16-18')")
         bsb = load("t/bsb/Jhn/3.json")["v"]
-        self.assertTrue(page.input_value("#cvOut").startswith(" ".join(bsb[str(v)].strip() for v in (16, 17, 18)) + "\n"))
+        self.assertEqual(page.input_value("#cvOut").split("\n")[1], " ".join(bsb[str(v)].strip() for v in (16, 17, 18)))
         page.select_option("#cvText", "ccb")                                                      # CC BY-SA: credit and licence go with it
         page.wait_for_function("document.querySelector('#cvOut').value.includes('Biblica')")
         self.assertIn("creativecommons.org/licenses/by-sa/4.0", page.input_value("#cvOut"))
