@@ -647,6 +647,18 @@ window.owsLearn.ready('./', function () {
     if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
     if (app.getBoundingClientRect().top < 0) app.scrollIntoView({ block: 'start' });
   }
+  /* On a phone the site's header, the notices and the lesson bar take most of the first screen, so from the second step on
+     a step starts at its own line (Step 2 of 17): the question and its answers are what a learner sees. */
+  function phone() { return window.matchMedia && matchMedia('(max-width: 600px)').matches; }
+  function toStep() {
+    var l = app.querySelector('.lr-step');
+    if (l && phone()) window.scrollTo(0, Math.max(0, l.getBoundingClientRect().top + window.scrollY - 8)); else if (app.getBoundingClientRect().top < 0) app.scrollIntoView({ block: 'start' });
+  }
+  /* After Check the answer is moved above the button that stays at the bottom of a phone screen: it was behind it. */
+  function showResult(fb) {
+    var act = app.querySelector('.lr-go'), low = getComputedStyle(act).position === 'sticky' ? window.innerHeight - act.offsetHeight : window.innerHeight, r = fb.getBoundingClientRect();
+    if (r.bottom + 8 > low) window.scrollBy(0, Math.min(r.bottom + 8 - low, r.top - 8));  /* a long answer: from its first line */
+  }
   function foot(c) {  /* under every exercise: who has checked it, and the way to the verifier page at this item */
     return c ? '<p class="lr-foot"><a class="lr-link" href="./check/?item=' + encodeURIComponent(c.id) + '">' + T('helpCheck') + '</a></p>' : '';
   }
@@ -679,7 +691,7 @@ window.owsLearn.ready('./', function () {
     var SRC = PAIRS ? PAIRS.langs.map(function (l) { return { code: l.language.code, name: l.language.name }; }) :  /* mix and match: every language with a Bible here */
       [BASE.for].concat(CL.map(function (c) { return c.for || BASE.for; })).filter(function (x, i, a) { return a.map(function (y) { return y.code; }).indexOf(x.code) === i; });
     var fromSaved = null; try { fromSaved = sessionStorage.getItem('ows-learn-from'); } catch (e) {}
-    var from0 = fromSaved || (P.setup && P.setup.from) || (UR && CUR.for ? CUR.for.code : C.FILED.indexOf(C.LANG) >= 0 ? C.LANG : 'en');  /* a first visit in Spanish or Chinese starts from that language */
+    var from0 = fromSaved || (P.setup && P.setup.from) || (UR && CUR.for ? CUR.for.code : C.LANG === 'ja' || C.FILED.indexOf(C.LANG) >= 0 ? C.LANG : 'en');  /* a first visit in Japanese, Spanish or Chinese starts from that language */
     if (!SRC.some(function (x) { return x.code === from0; })) from0 = 'en';
     function forOf(lang) { var c = COURSES[lang]; return lang === 'ja' ? 'en' : (c && c.for ? c.for.code : 'en'); }
     var pick = { from: from0, to: (P.setup && P.setup.to) || (UR ? CODE : 'ja'), lang: MX ? 'mx' : CODE, script: script(), bible: UR ? CUR.bibles[0].id : DATA.bible ? DATA.bible.id : JDEF, minutes: P.setup && P.setup.minutes || 10 };
@@ -717,11 +729,28 @@ window.owsLearn.ready('./', function () {
     fitLang();
     return { CL: CL, SRC: SRC, from0: from0, pick: pick, course: pickCourse, forOf: forOf, fitTo: fitTo, fitLang: fitLang, keep: keep };
   }
-  /* A first visit asks nothing: I speak the language of the screens, the course that fits it, that course's first script
+  /* A first visit with no language in the address asks one thing, the language to learn: one tap opens its first lesson.
+     It asked nothing before, and every visitor was taught Japanese, a Japanese reader too (played through 2026-12-24). */
+  function askTo() {
+    root.classList.remove('lr-in'); onScript = null;
+    var ch = choices(), here = ch.SRC.filter(function (x) { return x.code === ch.pick.from; })[0];
+    app.innerHTML = '<h2 class="lr-q">' + T('q1x') + '</h2><div class="ows-choices" role="group" aria-label="' + T('q1x') + '">' +
+      PAIRS.langs.filter(function (l) { return l.language.code !== ch.pick.from; }).map(function (l) {
+        return '<button type="button" class="ows-choice" data-to="' + esc(l.language.code) + '"><span>' + langName(l.language.code, l.language.name) + '</span></button>'; }).join('') + '</div>' +
+      '<p class="lr-muted">' + T('q0') + ': <span lang="' + esc(here.code) + '" translate="no">' + esc(here.name.own || B(here.name)) + '</span> ' + changeLink() + '</p>';
+    [].forEach.call(app.querySelectorAll('[data-to]'), function (b) {
+      b.addEventListener('click', function () {
+        P.setup = P.setup || {}; P.setup.from = ch.pick.from; P.setup.to = b.getAttribute('data-to');
+        if (!firstVisit()) go('#lesson/' + FIRST);
+      });
+    });
+  }
+  /* The rest is not asked: I speak the language of the screens, the course that fits it, that course's first script
      and Bible, five minutes a day. The lesson comes first; "Change my choices" (#start) is in the lesson bar and on the
      home, and minutes a day is asked once, at the end of the first lesson (askMinutes). */
   function firstVisit() {
     var ch = choices();
+    if (P.setup && P.setup.to) { ch.pick.lang = PAIRS ? laneOf(ch.pick.from, ch.pick.to) : ch.pick.lang; }
     if (!(P.setup && P.setup.script)) ch.pick.script = '';  /* nothing chosen: the course's first script */
     ch.fitTo();
     ch.pick.minutes = 5;
@@ -1182,11 +1211,13 @@ window.owsLearn.ready('./', function () {
           save();
           var fb = document.getElementById('lr-result');
           fb.innerHTML = '<div class="ows-result ' + (ok ? 'is-right' : 'is-wrong') + '" role="status"><p>' + T(ok ? 'right' : 'wrong') + '</p>' + (typeof st.answer === 'function' ? st.answer() : st.answer || '') + '</div>';
-          btn.textContent = T('cont'); btn.disabled = false; btn.focus();
+          btn.textContent = T('cont'); btn.disabled = false; btn.focus({ preventScroll: true });
+          showResult(fb);
           if (st.speak && vc.has()) vc.speak(st.speak);
         });
       }
       focusTop();
+      if (n > 1) toStep();
     }
     function finish() {
       cur = null; onScript = null;
@@ -1525,6 +1556,7 @@ window.owsLearn.ready('./', function () {
     if (window.speechSynthesis) try { window.speechSynthesis.cancel(); } catch (e) {}
     if (h === 'start') return onboard();
     if (!P.setup || !P.setup.minutes) {  /* a first visit: the defaults, and the lesson first (an address that names a screen still opens that screen) */
+      if (PAIRS && (!h || h === 'first') && !(P.setup && P.setup.to)) return askTo();
       if (firstVisit()) return;
       if (!h) h = 'first';
     }
