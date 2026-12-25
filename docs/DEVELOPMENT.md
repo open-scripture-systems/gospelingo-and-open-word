@@ -15,7 +15,7 @@ Without the data most tests fail: they count words in it.
 
 ## Work on the pages
 
-    make inputs pages preview   # the whole site on your computer: http://127.0.0.1:8778/
+    make pages preview          # the whole site on your computer: http://127.0.0.1:8778/
     scripts/workspace.sh        # only Open Word: http://127.0.0.1:8777/
     make check                  # every test, the design rules and the permanent links
 

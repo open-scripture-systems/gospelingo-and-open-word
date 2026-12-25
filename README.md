@@ -1,6 +1,6 @@
 # Gospelingo and Open Word
 
-Two free websites for reading the Bible across languages. They work in the browser, with no ads, nothing to install and no account needed.
+Two free websites: one for looking behind the words of a Bible translation, one for learning a language with Bible verses. They work in the browser, with no ads, nothing to install and no account needed.
 Both are in beta: they work, and they are not finished.
 
 | | What you do there | Try it |
@@ -29,7 +29,7 @@ The menus are in English, Spanish, Chinese, French and Japanese: press the globe
   [Spanish](https://open-scripture-systems.github.io/learn/check/?lang=es&course=es), [Chinese](https://open-scripture-systems.github.io/learn/check/?lang=zh&course=zh),
   [Urdu](https://open-scripture-systems.github.io/learn/check/?course=ur)
 - **You found a mistake or have an idea:** [open an issue](https://github.com/open-scripture-systems/gospelingo-and-open-word/issues), or press Feedback on any page.
-- **You write code:** the pages are plain HTML and JavaScript, built with Python 3. `scripts/fetch_data.sh` gets the open data (about 120 MB), then `make inputs pages preview`
+- **You write code:** the pages are plain HTML and JavaScript, built with Python 3. `scripts/fetch_data.sh` gets the open data (about 120 MB), then `make pages preview`
   shows the whole site on your computer. The rest is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Where things are
