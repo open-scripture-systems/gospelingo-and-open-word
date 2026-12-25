@@ -2,7 +2,7 @@
 
 Where each part of the system lives and what to open first. Everything is Python 3 with the standard library only (the one exception is
 `mts/render.py`, whose API call needs the `anthropic` package and is not used by the pipeline), and every script is run
-from the repository root. The diagrams are in [ARCHITECTURE.md](ARCHITECTURE.md).
+from the repository root. The picture of the whole is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Start here
 
