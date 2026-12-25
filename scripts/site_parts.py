@@ -541,6 +541,14 @@ HELD_VCARD = ['vcard.js', 'cards.json']  # the verse card for learners: not on t
 HELD_NOTES = 'study-notes'  # the verse notes (scripts/export_study_notes.py): not on the public site until Kentaro has judged their teaching (--with study-notes)
 HELD_TEXTS = []  # 電網聖書 approved by Kentaro on 2026-11-18 (card k20-1118-bible-23: 入れる). To hold the Freedom Bible back: ['jpnm']
 WITH = [a for i, a in enumerate(__import__('sys').argv) if i and __import__('sys').argv[i - 1] == '--with']
+
+
+def held(s, named=None):
+    """A page without the parts between <!-- held:name --> and <!-- /held --> that this build does not name with --with."""
+    named = WITH if named is None else named
+    return re.sub(r' *<!-- held:([\w-]+) -->\n(.*?) *<!-- /held -->\n', lambda m: m.group(2) if m.group(1) in named else '', s, flags=re.S)
+
+
 WS_DESCRIBE = ''  # set by variant(): what the workspace holds depends on the build
 
 

@@ -691,7 +691,7 @@ def main():
             shutil.copy(os.path.join(F, 'vendor', 'ts-fsrs', 'LICENSE'), os.path.join(SITE, folder, 'fsrs.LICENSE.txt'))
     # The sources and updates pages are plain HTML with no data, built with the same head and footer
     for plain in ('sources', 'updates'):
-        s = open(os.path.join(F, 'home', plain + '.html'), encoding='utf8').read()
+        s = site_parts.held(open(os.path.join(F, 'home', plain + '.html'), encoding='utf8').read())
         title = re.search(r'<title>(.*?)</title>', s).group(1)
         s = s.replace('<title>%s</title>' % title, '<title>%s</title>' % site_parts.titles(plain, title)[0])
         i = s.index('<div class="wrap">')

@@ -607,6 +607,9 @@ class SiteTests(unittest.TestCase):
                 name = {'bcv-parser': 'bible-passage-reference-parser'}.get(lib, lib.lower())
                 self.assertIn(name, s.lower(), 'a vendored library with no row on the sources page: ' + lib)
         self.assertIn('hebrew-transliteration', s)
+        # the verse notes are held: their row stands on the page of a build that serves them, and of no other
+        self.assertEqual('Aquifer Open Study Notes' in s, os.path.isdir(os.path.join(SITE, 'workspace', 'data', 'c', 'study-notes')))
+        self.assertNotIn('held:', s)
         # a copy of a library on the site keeps its licence notice beside it
         for f in ('learn/wanakana.LICENSE.txt', 'learn/fsrs.LICENSE.txt', 'gospel-japanese/wanakana.LICENSE.txt'):
             self.assertTrue(os.path.exists(os.path.join(SITE, f)), f)
@@ -745,7 +748,7 @@ class SiteTests(unittest.TestCase):
         ja = json.load(open(os.path.join(SITE, 'i18n', 'ja.json'), encoding='utf8'))
         raw = ' '.join(page(f) for f in GROUP + LAB + TOOLS + ['sources', 'updates', 'design', 'revival', 'why', 'languages', 'read', 'jpnm-review', 'tools', 'projects', 'screen-guide'])
         flat = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', raw)))
-        raw = html.unescape(raw)
+        raw = html.unescape(raw) + open(os.path.join(ROOT, 'frontends', 'home', 'sources.html'), encoding='utf8').read()  # with the rows a build holds back
         for key in ja['blocks']:
             self.assertIn(key, flat, key[:60])
         for key in ja['text']:
@@ -873,10 +876,12 @@ class LatinSearchTests(unittest.TestCase):
         self.assertIn('href="../workspace/"', page('workshop'))
         self.assertIn('href="../workspace/?word=G746#kougo-draft"', page('read'))  # the Japanese Strong's card opens its draft for one word
         self.assertNotIn('claude.ai', ws)
-        self.assertFalse(os.path.exists(os.path.join(SITE, 'workspace', 'data', 'c')))  # commentaries: printing not traced
+        c = os.path.join(SITE, 'workspace', 'data', 'c')
+        named = os.listdir(c) if os.path.exists(c) else []
+        self.assertIn(named, ([], ['study-notes']))  # the old commentaries never (printing not traced), the verse notes only when a build names them
         with open(os.path.join(SITE, 'workspace', 'data', 'manifest.json'), encoding='utf8') as f:
             m = json.load(f)
-        self.assertEqual(m['commentaries'], {})
+        self.assertEqual(list(m['commentaries']), named)
         self.assertEqual(m['alignment']['status'], 'unverified')
         if m['alignment']['present']:  # the machine alignment may only be there with the draft banner on from the start
             self.assertEqual(m['alignment']['default'], 'off')  # there, labelled, and off until the reader turns it on

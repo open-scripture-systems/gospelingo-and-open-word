@@ -27,8 +27,26 @@ SOURCE = {
     'license': 'CC BY-SA 4.0', 'license_url': 'https://creativecommons.org/licenses/by-sa/4.0/',
     'url': 'https://github.com/BibleAquifer/AquiferOpenStudyNotes',
     'credit': 'Aquifer Open Study Notes, © 2026 Mission Mutual, an adaptation of Tyndale Open Study Notes, © 2023 Tyndale House Publishers. Both CC BY-SA 4.0.',
-    'changes': 'Each note stands under the chapter it starts in. Verse references are links. Pointers to theme notes and profiles, which are not here, '
-               'are taken out. One note the source has not reviewed is left out.'}
+    'changes': 'Each note stands under the chapter it starts in. Verse references are links. Pointers to theme notes, profiles and book introductions, which are not here, '
+               'are taken out. One note the source has not reviewed is left out, and so are the notes that take one side where churches teach differently (LEFT_OUT).'}
+# Notes left out because they give one tradition's answer to a question on which churches differ, as if it were the only one: the
+# source's id and the passage. The rest of a chapter keeps its notes. A first choice, made on 2026-12-25 from two readings of the
+# notes at 82 such places; whoever answers for the teaching decides. A note comes back by taking its line out.
+LEFT_OUT = {
+    # baptism and the Lord's Supper
+    '19121': 'John 3:5', '13764': '1 Corinthians 12:13', '20817': 'Luke 22:19-20',
+    # can salvation be lost
+    '18958': 'John 15:6', '13290': 'Hebrews 6:6', '14778': '2 Peter 1:10', '15325': '1 John 2:19', '15363': '1 John 5:16',
+    # what fire tests on the last day
+    '13891': '1 Corinthians 3:12-15',
+    # the gifts of the Spirit, healing
+    '13761': '1 Corinthians 12:10', '13782': '1 Corinthians 13:12', '17453': 'James 5:15',
+    # women in church offices
+    '25654': 'Romans 16:7', '17315': '1 Timothy 2:12', '25945': 'Titus 1:5-9',
+    # the end times
+    '25501': 'Revelation 7:4-8', '25384': 'Revelation 20:3',
+    # Peter
+    '21805': 'Matthew 16:18', '21806': 'Matthew 16:19'}
 
 
 class Note(HTMLParser):
@@ -63,9 +81,19 @@ class Note(HTMLParser):
         self.out.append(html.escape(data))
 
 
-# "(see “Blessing” Theme Note)": a pointer to an article that is not here
-GONE = re.compile(r'\s*\(see (?:the )?“<data class="resource-ref"[^>]*data-resource-code="AquiferOpenStudyNotes(?:Themes|Profiles)"[^>]*>[^<]*</data>”'
-                  r' (?:Theme Note|Profile)\)')
+# Pointers to articles that are not here (theme notes, profiles, book introductions), in the cleaned text: "(see “Blessing” Theme Note)",
+# "See the “Lot” Profile.", "; see Mark Book Introduction, “Setting”". What only points there goes; the rest of the note stays as it is.
+NAMED = r'(?:&quot;|[“"])[^“”"<>]{2,60}?(?:&quot;|[”"]),?(?:&quot;|[”"])?'
+AWAY = (r'(?:(?:the )?' + NAMED + r' *(?:Theme Note|Profile)|the Theme Note titled ' + NAMED + r'|Theme Note for ' + NAMED + r'|the profile on ' + NAMED +
+        r'|' + NAMED + r' in the Book Introduction|(?:[1-3] )?(?:Song of Songs|[A-Z][a-z]+) Book Introduction(?:, (?:' + NAMED + r'|[A-Z][^.;()<>]{3,60}))?)')
+AWAY += r'(?:(?:; | and |, )' + AWAY + ')*'
+GONE = [(re.compile(x), y) for x, y in (
+    (r'\s*\((?:for [^.;()<>]{3,60}, )?(?:[Ss]ee )?(?:also )?' + AWAY + r'\.?\)', ''),                                      # the whole bracket
+    (r'\((?:see )?(?:also )?' + AWAY + r'; (?:(?:see also|also see|see) )?(compare )?', lambda m: '(' + (m.group(1) or 'see ')),  # first in a bracket
+    (r'[;,] (?:(?:see also|also see|see) )?(?:the )?' + AWAY + r'\.?(?=[;,).<])', ''),              # after something else
+    (r'\b[Ss]ee (?:also )?' + AWAY + r'[;,] (?:also )?see ', 'See '),
+    (r' ?(?:(?:For more|To learn more)[^.<>]{0,90}[,.] )?\b[Ss]ee (?:also )?' + AWAY + r'\.?(?=[\s<]|$)', ''))]       # a sentence of its own
+BARE = re.compile(r'<(p|li)>(?:[^<>]|</?(?:em|strong)>){0,140}:\s*(?:</(?:em|strong)>)?\s*</\1>')  # only the words of the verse are left
 
 
 # a verse button with the bracket before it and the mark after it: one piece, so that a line does not end in a lone "("
@@ -74,10 +102,15 @@ LINKS = re.compile(r'\(?(?:<button class="lx-ref"[^>]*>[^<]*</button>)+[),.;:]*'
 
 def clean(content, books):
     p = Note(books)
-    p.feed(GONE.sub('', content))
+    p.feed(content)
     p.close()
     s = re.sub(r'\s+', ' ', ''.join(p.out))
-    s = re.sub(r'<(p|li|em|strong)>\s*</\1>', '', s)
+    if re.search('Theme Note|Profile|profile on|Book Introduction', s):
+        for find, put in GONE:
+            s = find.sub(put, s)
+        s = BARE.sub('', s)
+    for _ in range(3):  # a list can be empty once its only point is
+        s = re.sub(r'<(p|li|em|strong|ul|ol)>\s*</\1>', '', s)
     s = LINKS.sub(lambda m: '<span class="nb">%s</span>' % m.group(0), s)
     return re.sub(r'\s+(</(?:p|li)>)', r'\1', s).strip()
 
@@ -87,7 +120,7 @@ def notes(raw, books):
     out = {}
     for path in sorted(raw.glob('*.content.json')):
         for n in json.loads(path.read_text(encoding='utf8')):
-            if n['review_level'] != 'Professional' or n['language'] != 'eng':
+            if n['review_level'] != 'Professional' or n['language'] != 'eng' or n.get('content_id') in LEFT_OUT:
                 continue
             a, _, b = n['index_reference'].partition('-')
             b = b or a

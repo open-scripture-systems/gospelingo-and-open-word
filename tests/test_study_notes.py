@@ -29,7 +29,15 @@ class StudyNotes(unittest.TestCase):
     def test_a_pointer_to_an_article_that_is_not_here_goes_and_the_words_stay(self):
         self.assertEqual(sn.clean('<p>He blessed them%s. Then</p>' % THEME, BOOKS), '<p>He blessed them. Then</p>')
         other = THEME.replace('Themes', '')
-        self.assertIn('Blessing', sn.clean('<p>x%s</p>' % other, BOOKS))
+        self.assertIn('Blessing', sn.clean('<p>x%s</p>' % other.replace(' Theme Note', ''), BOOKS))
+        for said, kept in (
+                ('<ul><li><p><em>again:</em> He came. See the “Lot” Profile.</p></li><li><p><em>baptized</em>: See “Baptism” Theme Note.</p></li></ul>',
+                 '<ul><li><p><em>again:</em> He came.</p></li></ul>'),
+                ('<p>be baptized: See “Baptism” Theme Note.</p>', ''),
+                ('<p>He ran (see 1&nbsp;John Book Introduction, “Setting”). Then</p>', '<p>He ran. Then</p>'),
+                ('<p>He ran (see Mark 1:2; see also “Joy” Theme Note).</p>', '<p>He ran (see Mark 1:2).</p>'),
+                ('<p>He ran (see “Joy” Theme Note; see also Mark 1:2).</p>', '<p>He ran (see Mark 1:2).</p>')):
+            self.assertEqual(sn.clean(said, BOOKS), kept)
 
     def test_only_reviewed_english_and_the_whole_passage_first(self):
         with tempfile.TemporaryDirectory() as d:
@@ -48,9 +56,28 @@ class StudyNotes(unittest.TestCase):
                 tags |= set(re.findall(r'<([a-z0-9]+)', body))
                 self.assertEqual(re.sub(r'<button class="lx-ref" data-ref="[1-3A-Za-z]{3}\.\d+\.\d+">|<span class="nb">|</?(?:p|ul|ol|li|em|strong|button|span)>', '', body).count('<'), 0, (f, label))
                 self.assertLessEqual(v, to)
+                self.assertNotRegex(re.sub('<[^>]*>', '', body), r'Theme Note|Book Introduction|(?:”|&quot;) Profile', (f, label))
         self.assertGreater(n, 16000)
         self.assertEqual(tags, {'p', 'ul', 'ol', 'li', 'em', 'strong', 'button', 'span'})
         self.assertIn('CC BY-SA 4.0', (sn.DATA / 'c' / sn.ID / 'LICENCE.txt').read_text(encoding='utf8'))
+
+    @unittest.skipUnless(list(sn.RAW.glob('*.content.json')), 'no source files here')
+    def test_the_notes_left_out_are_the_ones_named(self):
+        ids = {}
+        for f in sn.RAW.glob('*.content.json'):
+            ids.update({n['content_id']: n['title'] for n in json.loads(f.read_text(encoding='utf8')) if n['content_id'] in sn.LEFT_OUT})
+        self.assertEqual({k: v.replace('\u2013', '-') for k, v in ids.items()}, sn.LEFT_OUT)
+
+    def test_the_sources_page_has_the_row_only_with_the_notes(self):
+        import site_parts
+        s = Path(ROOT, 'frontends', 'home', 'sources.html').read_text(encoding='utf8')
+        without, with_ = site_parts.held(s, []), site_parts.held(s, ['study-notes'])
+        self.assertNotIn('Aquifer', without)
+        for part in ('Mission Mutual', 'Tyndale House Publishers', 'creativecommons.org/licenses/by-sa/4.0/', 'BibleAquifer/AquiferOpenStudyNotes', 'Changed here'):
+            self.assertIn(part, with_)
+        for page in (without, with_):
+            self.assertNotIn('held', page)
+            self.assertEqual(page.count('<li>'), page.count('</li>'))
 
     def test_the_public_site_leaves_the_notes_out_until_a_build_names_them(self):
         import site_parts
