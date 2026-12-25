@@ -930,7 +930,8 @@ class Page(unittest.TestCase):
         self.assertEqual(page.eval_on_selector_all("#rail details[data-menu]", "ns => ns.map(n => n.dataset.menu + ':' + n.open)"),
                          ["study:true", "texts:false", "original:false", "more:false"])
         shown = page.eval_on_selector_all("#rail [data-open]", "ns => ns.filter(n => n.checkVisibility()).map(n => n.dataset.open)")
-        self.assertEqual(shown, ["word", "lexicon", "xrefs", "parallel", "search", "notes", "copyverses", "guide", "vcard"])
+        notes = ["commentary"] if page.evaluate("Object.keys(WS.manifest.commentaries || {}).length") else []  # a build with notes shows them here, one without leaves them under More
+        self.assertEqual(shown, ["word"] + notes + ["lexicon", "xrefs", "parallel", "search", "notes", "copyverses", "guide", "vcard"])
         every = page.eval_on_selector_all("#rail [data-open]", "ns => ns.map(n => n.dataset.open)")
         for panel in ("kougo", "bsb", "sblgnt", "greek", "hebrew", "grammar", "readplan", "sources", "commentary", "gsearch", "struct"):
             self.assertIn(panel, every)                                    # nothing a reader could open is gone
@@ -1086,6 +1087,7 @@ class Page(unittest.TestCase):
             self.assertEqual(page.eval_on_selector_all(".comm .cm.cur", on), ["3:16-21", "3:16"])
             page.evaluate("WS.selectVerse(20)")                      # every note on the verse in view, not only one that starts there
             page.wait_for_function("document.querySelectorAll('.comm .cm.cur').length === 2 && [...document.querySelectorAll('.comm .cm.cur h3')].some(h => h.textContent.includes('3:19-20'))")
+            self.assertRegex(page.evaluate("document.querySelector('#rail details[data-menu=study]').textContent"), 'Commentary|注解')  # found where a reader looks first
             self.assertIn("© 2026 Mission Mutual", page.inner_text(".comm"))      # the credit and the licence stand under the notes
             self.assertIn("CC BY-SA 4.0", page.inner_text(".comm"))
             page.click('.comm .lx-ref[data-ref="1Jn.4.9"]')          # a verse named in a note is followed, and stays the verse in view
