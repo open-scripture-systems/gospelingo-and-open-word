@@ -1,4 +1,4 @@
-Open Logos (みことば工房), by Open Scripture Systems, formerly Open Word Study: https://open-scripture-systems.github.io/ (earlier at https://vadneyk.github.io/open-word-study-site/ and https://vadneyk.github.io/open-scripture-systems/, which redirect)
+Gospelingo, Open Word and the study tools of Open Scripture Systems: https://open-scripture-systems.github.io/
 
 # Data sources and licences
 
