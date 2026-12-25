@@ -13,6 +13,9 @@ import test_workspace as tw
 from test_workspace import sync_playwright, DATA
 
 
+JAPANESE = "try { if (localStorage.getItem('ows-lang') === null) localStorage.setItem('ows-lang', 'ja'); } catch (e) {}"   # these tests read the Japanese page
+
+
 @unittest.skipUnless(sync_playwright and (DATA / "manifest.json").exists(), "needs Playwright and built data")
 class GuideStudies(unittest.TestCase):
     setUpClass = tw.Page.__dict__['setUpClass']      # the same local server and browser, without re-running Page's tests
@@ -20,6 +23,7 @@ class GuideStudies(unittest.TestCase):
 
     def guided(self, width=1440, hash_=""):
         page = self.browser.new_page(viewport={"width": width, "height": 900 if width > 900 else 740})
+        page.add_init_script(JAPANESE)
         self.errors = []
         page.on("pageerror", lambda e: self.errors.append(str(e)))
         page.on("console", lambda m: self.errors.append(m.text) if m.type == "error" else None)
@@ -68,6 +72,7 @@ class GuideStudies(unittest.TestCase):
         self.assertIn("&at=Jhn.3", link)
         page.close()
         student = self.browser.new_context(viewport={"width": 414, "height": 740})
+        student.add_init_script(JAPANESE)
         sp = student.new_page()
         errs = []
         sp.on("pageerror", lambda e: errs.append(str(e)))
@@ -103,6 +108,7 @@ class GuideStudies(unittest.TestCase):
         self.assertEqual(data["notes"]["0"], "初めにことばがあった、を何度も読んだ。")
         # the teacher opens it in their own workspace
         teacher = self.browser.new_context()
+        teacher.add_init_script(JAPANESE)
         tp = teacher.new_page()
         tp.goto(self.url)
         tp.wait_for_selector(".vs", state="attached")
@@ -187,6 +193,7 @@ class GuideStudies(unittest.TestCase):
         link = page.evaluate("navigator.clipboard.readText()")
         page.close()
         student = self.browser.new_context()
+        student.add_init_script(JAPANESE)
         sp = student.new_page()
         errs = []
         sp.on("pageerror", lambda e: errs.append(str(e)))

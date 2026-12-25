@@ -146,7 +146,8 @@ def data_lines(folder=LEARN):
         out += [pack['bible']['changes']['en']] if isinstance((pack.get('bible') or {}).get('changes'), dict) else [pack['changes']['en']] if isinstance(pack.get('changes'), dict) else []  # said beside the Bible's credit
         out += [s[k]['en'] for s in pack.get('scripts', []) if s['id'] != 'roman' for k in ('name', 'note')]  # a pair of languages offers these (learn_pairs.py)
         out += [L['title']['en'] for L in pack.get('lessons', []) if path.endswith('.json') and 'unit' in os.path.basename(path) and L.get('title')]  # the headings of the review list
-    out += [L['title']['en'] for L in _load(os.path.join(ROOT, 'lessons', 'gospel-spanish', 'pack.json'))['lessons']]  # its speaking lesson
+    for name in ('gospel-spanish', 'gospel-english-ja'):  # their speaking lessons
+        out += [L['title']['en'] for L in _load(os.path.join(ROOT, 'lessons', name, 'pack.json'))['lessons']]
     out += list(BOOK_NAMES) + ['Reading', 'Speaking']  # the headings of the review list: "Spanish, Reading: John 3:16"
     out += ['Screen text, ' + p for p in dict.fromkeys(part for _, _, part in english(folder))]
     return list(dict.fromkeys(x for x in out if x.strip()))
