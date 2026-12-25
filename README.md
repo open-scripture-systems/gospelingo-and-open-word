@@ -1,168 +1,51 @@
 # Gospelingo and Open Word
 
-The public source of two free Bible tools from Open Scripture Systems:
+Two free websites: one for looking behind the words of a Bible translation, one for learning a language with Bible verses. They work in the browser, with no ads, nothing to install and no account needed.
+Both are in beta: they work, and they are not finished.
 
-- Gospelingo, a web app for learning to read, speak and help translate Scripture in a new language: https://open-scripture-systems.github.io/learn/ (code in `frontends/learn`, `scripts/learn_pack.py`)
-  Japanese is the first course. Urdu, Spanish and Mandarin Chinese are machine drafts that no native speaker has checked yet; each says so on every screen and has a page for a native speaker to review it (`/learn/check/?course=es`, `?course=zh`, `?course=ur`).
-- Open Word, a Bible study space that puts the Japanese Bible beside the Greek and Hebrew, built only from open data: https://open-scripture-systems.github.io/workspace/
-
-The two share one build, design system and data, so they live in one repository. The site at https://open-scripture-systems.github.io/ is built from this code; day-to-day work happens in a private working copy and is published here from its main branch.
-
-Code: MIT (LICENSE). Data keeps its own licences, listed in NOTICE.md. Corrections and feedback on anything here are always welcome: open an issue.
-
-Both are beta products. Open Word is not affiliated with Logos Bible Software or Faithlife.
-
-## 日本語
-
-# ゴスペリンゴとみんなのみことば（Open Word）
-
-どちらもベータ版のプロダクトです。みんなのみことばは、Logos Bible Software、Faithlife とは関係ありません。
-
----
-
-# Gospelingo and Open Logos: the source
-
-The source of Open Logos (みことば工房) and Gospelingo, https://open-scripture-systems.github.io/ . The site was called Open Word Study until 2026-11-18, and this code lived in a private workshop repository of that name until 2026-12-09; this public repository is now the only source.
-
-Free, open tools for the Greek New Testament: word study, translation wheel, grammar highlighting, passage guide, verse finder and factbook. It started as a word study with a translation wheel
-that shows how each occurrence of a word is rendered across several open English translations.
-
-It is built only from open data and an original design. It is a study aid and a work in progress; it is
-not a replacement for paid tools such as Logos, and it does not try to copy them.
-
-## How it works: diagrams, code, a sample, research
-
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): one picture, and which parts the live site uses
-- [docs/REUSE.md](docs/REUSE.md): take only the part you need, and what to use instead of ours
-- [docs/CODE-TOUR.md](docs/CODE-TOUR.md): which module does what, and where to start reading
-- [docs/SAMPLE-MACHINE-TRANSLATION.md](docs/SAMPLE-MACHINE-TRANSLATION.md): one machine draft, John 3:14-21 in Nagoya speech, labelled as a draft
-- [docs/RESEARCH.md](docs/RESEARCH.md): what was researched for MTS and BB, with links, and what is still open
-
-## Run it
-
-    scripts/fetch_data.sh                       # downloads the open sources (about 120 MB), builds data/ows.sqlite
-    python3 -m unittest discover -s tests       # demo cases, counts checked against STEPBible
-    PYTHONPATH=src python3 -m ows.server 8765   # JSON API on 127.0.0.1
-
-Endpoints: `/api/guide/Jhn.1.1-18`, `/api/passage/Mat.5.1-7.29?mood=imperative`, `/api/lemma/G4637`, `/api/concordance/G1343?book=Mat`, `/api/wheel/G4637?versions=BSB,ULT,UST,TAGNT`,
-`/api/verse/Jhn/1/14`, `/api/sources`.
-
-## Demo cases
-
-- σκηνόω (skenoo, G4637, "to tent, dwell"): 5 NT occurrences (John 1:14; Rev 7:15, 12:12, 13:6, 21:3).
-  In the BSB and the ULT most of them are rendered "dwell".
-- δικαιοσύνη (dikaiosyne, G1343): 92 in the NT, 7 in Matthew. δίκαιος (dikaios, G1342): 79 in the NT, 17 in Matthew.
-
-Counts are NA28 words as tagged in STEPBible TAGNT. Some words are not aligned in every translation
-(the ULT and UST follow the UGNT text, and Strong's numbering differs in places); the wheel reports
-those as "unaligned" instead of hiding them.
-
-## Study workspace (local draft, not published)
-
-A Logos-style workspace over one shared data layer: tiles of tabs, a left rail, a command box, and Japanese and
-English side by side. It covers all 27 New Testament books: the SBLGNT with STEPBible lemma, Strong's number and
-morphology under each word, the 1954 Kougo-yaku with furigana, and the BSB. Click a Greek word to open Word Study.
-The command box takes "John 3:16", "ヨハネ 3:16", "第一コリント 13:4", a Strong's number or a word.
-Word Study docks the rings (one ring a translation: TAGNT gloss, UST, ULT, BSB) and the Word Wheel's ledger of every
-occurrence, for the whole New Testament or one book; it needs data/ows.sqlite (scripts/fetch_data.sh) for the rings.
-The parallel panel sets 口語訳, 電網聖書, フリーダム・バイブル (Freedom Bible, a public domain draft, no word alignment), 文語訳, BSB, WEB and KJV side by side with differences marked. The lexicon panel shows
-Abbott-Smith (1922) for the word in view, and the commentary panel Jamieson-Fausset-Brown (1871) or Adam Clarke for
-the verse in view. All of it needs scripts/fetch_data.sh once.
-
-    python3 scripts/pack_preview.py   # a private preview: John only, four data packs, no alignment data at all (preview/)
-
-    scripts/workspace.sh        # builds frontends/workspace/data, serves http://127.0.0.1:8777/
-    python3 -m unittest tests.test_workspace
-
-The page is checked at phone widths (tabs in two stacked tiles, the rail as a drawer), in dark mode and with axe-core.
-The older tests in tests/ need `scripts/fetch_data.sh` first (it builds data/ows.sqlite); without it they fail, not skip.
-
-The Kougo-yaku alignment and Japanese concordance are a machine draft that no person has checked. They load only
-behind the "Unverified alignment" switch, which is off on every page load. Do not publish or deploy this folder
-with frontends/workspace/data in it. Sources and licences: SOURCES.md.
-
-## Gospel lessons in other languages
-
-Gospel Japanese is a lesson pack in a player that works for any language. The guide for
-volunteers is the page /lessons/ (frontends/home/lessons.html); lessons/README.md explains the file, and lessons/template is the
-pack to copy.
-
-    python3 scripts/check_lessons.py lessons/gospel-mylanguage/pack.json   # says in plain words what to fix
-
-## Data and licences
-
-See NOTICE.md. The downloaded data and the built database are not committed.
-
-## The tools
-
-Public site since 2026-11-07: https://open-scripture-systems.github.io/ (built by scripts/build_site.py into site/, published from the open-scripture-systems/open-scripture-systems.github.io repo; the earlier addresses under vadneyk.github.io only redirect). On the site, Grammar Lens and Passage Workbench open any New Testament chapter, Passage Companion any chapter of the Bible, and every verse reference opens the Interlinear Reader. The claude.ai pages below are the earlier private single-file builds.
-
-| Tool | What it helps you see | Page |
+| | What you do there | Try it |
 |---|---|---|
-| Home | Every tool in one place | https://claude.ai/artifact/DZQMQSyLy6Uje84AqijuJT |
-| Greek Word Study | Any NT word: where, forms, renderings, words translated the same way | https://claude.ai/artifact/XTrBBYGzKywuQwd5xshDU4 |
-| Hebrew Word Study | The same for every OT word (TAHOT, BSB) | https://claude.ai/artifact/N7yjH4Rbx35e9ZV1sufgv2 |
-| Word Wheel | One word, every occurrence, a ring per translation (plus 8 design studies) | https://claude.ai/artifact/XR9MCnaRK3GbQa27DxU6c5 |
-| Compare Translations | BSB, ULT and UST side by side for a New Testament verse, differences traced through the Greek (site only) | https://open-scripture-systems.github.io/compare/ |
-| Interlinear Reader | English first, the Greek or Hebrew word under each word, all 66 books (site only) | https://open-scripture-systems.github.io/reader/ |
-| Passage Companion | Cross references, translation notes, people and places for a passage | https://claude.ai/artifact/3FA5TqMvivFDkB7iEaAiFD |
-| Passage Workbench | Word by word: rare and repeated words, where Greek editions differ | https://claude.ai/artifact/Sa7v75WN1EfVS7wZkeCEVp |
-| Grammar Lens | Color commands, aorists or one word through a passage | https://claude.ai/artifact/SUmSbQ8Egvny9JbwyHwNck |
-| Verse Finder | Verses meeting several conditions: words, people, places, grammar | https://claude.ai/artifact/XeddsR4NtNhiVW4j2Xvbww |
-| Factbook | NT people, places and things, with every mention and their Greek names | https://claude.ai/artifact/B9YXty85PkdBk2zwY6mVeT |
+| **Open Word** | Read a Bible, tap a word, and see the Greek or Hebrew word behind it, how it is used elsewhere, and other translations beside it. | [Open John 3:16](https://open-scripture-systems.github.io/workspace/?lang=en&ref=Jhn.3.16&links=1) |
+| **Gospelingo** | Learn a language with short lessons made of Bible verses. | [Start a lesson](https://open-scripture-systems.github.io/learn/) |
 
-All design-study variants of the wheel are listed in frontends/ARTIFACTS.md.
+The Bible was written in Hebrew, Aramaic and Greek. A translation has to choose one word where the original may say more, and Open Word lets you look. Here a reader
+tapped "world" in John 3:16:
 
-## Rebuilding the pages
+<img src="docs/images/open-word-john-3-16.png" width="300" alt="Open Word on a phone: John 3:16 in English. The word world is marked, and a card names the Greek word behind it, kosmos.">
 
-    PYTHONPATH=src python3 -m ows.build
-    for s in export_demo export_passages export_guides export_lexicon export_hlexicon export_ubs export_factbook export_browser export_passage_guides export_reader export_compare export_lens export_workbench export_companion; do python3 scripts/$s.py; done
-    python3 scripts/build_pages.py
-    python3 scripts/build_variants.py && mv frontends/wheel/dist/base.html frontends/wheel/dist/index.html
+The menus are in English, Spanish, Chinese, French and Japanese: press the globe at the top right. Smaller study tools are on [the tools page](https://open-scripture-systems.github.io/tools/).
 
-Pages are single self-contained HTML files with the data inlined. Keep each under about 4.5 MB (larger uploads
-time out); the Hebrew lexicon uses a compact encoding for that reason.
+## How far each language is
 
-## Checks
+- **Open Word** links words to the Greek and Hebrew in English, Chinese, French, Japanese, Spanish and Urdu Bibles. The English links come from the
+  publisher of that translation, the Berean Standard Bible. The others were matched by programs and still have mistakes; [this page](data/text-links/README.md) says how
+  they were made and what a sample showed. The Japanese ones cover the New Testament only.
+- **Gospelingo** teaches Japanese, Spanish, Mandarin Chinese and Urdu. Japanese is the furthest along. The other three are drafts that no native speaker has
+  checked yet.
 
-- `python3 -m unittest discover -s tests`: 92 tests, counts checked against STEPBible TAGNT and TAHOT.
-- Every page was checked at 375 px and in dark mode, and with axe (WCAG 2 A and AA): 0 violations on 2026-11-07.
-- How we build, and what every pull request answers: [docs/REDEMPTIVE-DESIGN.md](docs/REDEMPTIVE-DESIGN.md) (serve the
-  person, rest without shame, true words, data stewardship, accessibility). `tests/test_redemptive_design.py` checks the
-  parts a script can: no streak or guilt copy, no notification prompts, no trackers or outside scripts, alt text, and
-  reduced motion.
+## How you can help
 
-## The public site, one navigation, and links that never die
+- **You speak Spanish, Chinese or Urdu well:** read a lesson and say what sounds wrong. No account is needed.
+  [Spanish](https://open-scripture-systems.github.io/learn/check/?lang=es&course=es), [Chinese](https://open-scripture-systems.github.io/learn/check/?lang=zh&course=zh),
+  [Urdu](https://open-scripture-systems.github.io/learn/check/?course=ur)
+- **You found a mistake or have an idea:** [open an issue](https://github.com/open-scripture-systems/gospelingo-and-open-word/issues), or press Feedback on any page.
+- **You write code:** the pages are plain HTML and JavaScript, built with Python 3. `scripts/fetch_data.sh` gets the open data (about 120 MB), then `make pages preview`
+  shows the whole site on your computer. The rest is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
-    make check      tests, then every permanent link on the live site (links.json, docs/LINKS.md)
-    make preview    the whole site on this Mac at http://127.0.0.1:8778/ (workspace included, feedback button in preview mode)
-    make ui-check   the group's pages on that preview, English and Japanese, nine widths: cut or wrapped labels, covered text
-    make ship-dry   rehearse a release: build, test, lay the new parts over a fresh copy of the live site, push nothing
-    make stage      the same build and overlay, pushed to staging, then every permanent link and the layout check there
-    make ship       the only way to release; refuses without OWS_SHIP=yes, and unless this commit is what is on staging
+## Where things are
 
-### Release process: main, staging, production
+Three folders hold most of what the websites use:
 
-- **main is the one line.** Every change comes in as a pull request into main, is reviewed, fixed and merged. The live
-  site is built only from main. (Until 2026-11-25 releases were built from stacked feature branches and main lagged
-  behind; main was fast-forwarded to the released line, f21bbb4, that day.)
-- **Staging** is https://open-scripture-systems.github.io/staging/ (repo open-scripture-systems/staging, GitHub Pages,
-  free, public). `make stage` builds main exactly as a release would, lays it over a fresh copy of the live site, marks
-  every page noindex with a red STAGING bar, force-pushes one commit, waits for Pages, checks every permanent link with
-  `check_links.py --site`, then runs the layout check (`scripts/stage_layout.py`: nine widths, English and Japanese).
-  Staging is public, so it follows the same content rules as the live site: no copyrighted text, never a `--preview` or
-  `--with` build that a release would not make. Don't submit the feedback button there: staging
-  is wired to the real endpoints.
-- **Applications** are closed for now (2026-12-23): a small group does the work, and /join/ asks for feedback. To bring the
-  ways to join and the application page back, revert the commit "Join page: no applications for now, ask for feedback"; it
-  holds the pages, the code, the tests and every translation. /join/apply/ is a permanent address and leads to /join/ until then.
-- **Production** is one tap from Kentaro after he has seen the staging link and the checks. Then
-  `OWS_SHIP=yes make ship` (with the same OWS_* flags as the stage run). The release refuses if the tree is dirty, if
-  HEAD is not the commit last staged from this checkout, or if the flags differ; it checks every permanent link live
-  and rolls back on failure.
+- [`frontends/`](frontends): the pages. `learn` is Gospelingo, `workspace` is Open Word.
+- [`scripts/`](scripts): the programs that build the pages from open Bible data, test them and publish them.
+- [`data/`](data): the data we keep here, such as [which word translates which](data/text-links/README.md).
 
-The Study Workspace is a folder of the same site (workspace/). Every tool page links to it and its rail lists every
-tool. A release lays the new parts over the live site (scripts/site_overlay.py) and leaves the live tool pages and
-their data as they are. The commentaries are left out of the public workspace until their printing is traced, and the
-machine alignment goes in only with OWS_DRAFT=1, where the page starts with the draft banner showing.
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) shows the whole system in one picture and says what the live site really uses. The folders `mts`, `bench` and
+`research` are experiments. To take one part for your own project, read [docs/REUSE.md](docs/REUSE.md).
 
+## Licence and sources
+
+The code is free to use under the [MIT licence](LICENSE). The Bible texts and dictionaries belong to others and keep their own licences: [NOTICE.md](NOTICE.md) lists each one,
+and so does [the sources page](https://open-scripture-systems.github.io/sources/).
+
+Made by volunteers of [Open Scripture Systems](https://open-scripture-systems.github.io/). Not connected with any Bible publisher or Bible software company.
