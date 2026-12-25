@@ -865,8 +865,8 @@ window.owsLearn.ready('./', function () {
     return null;
   }
   function continueBlock() {
-    var to = Object.keys(P.done).length ? nextLesson() : null;
-    return to ? '<div class="lr-say"><a class="ows-btn ows-btn-main" id="lr-continue" href="' + to.href + '">' + T('goOn') + ': ' + esc(to.name) + '</a></div>' : '';
+    var to = nextLesson(), any = Object.keys(P.done).length;   /* before the first lesson is finished it leads back to that one */
+    return to ? '<div class="lr-say"><a class="ows-btn ows-btn-main" id="lr-continue" href="' + to.href + '">' + (any ? T('goOn') + ': ' : T('begin') + ': ') + esc(to.name) + '</a></div>' : '';
   }
   /* This app goes alongside the course a learner already uses (Kentaro, 2026-12-21: a supplement, not a whole course). No
      other app is named or linked here (tests: no outside address, no other app's name), so one plain line on the home screen. */

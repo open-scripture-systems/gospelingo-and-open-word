@@ -298,7 +298,8 @@ window.owsLearn.ready('../', function () {
   function where1(o) {
     var m = C.said(o) === 'en' && !JA && /^(.+), (Reading|Speaking)( R\d+)?: (.+)$/.exec(o.en), b = function (s) { return B({ en: s }); };
     if (!m) return B(o);
-    return b(m[1]) + ', ' + b(m[2]) + (m[3] || '') + ': ' + m[4].split(': ').map(b).join(': ');
+    var whole = b(m[4]);   /* a lesson's title, or else its pieces */
+    return b(m[1]) + ', ' + b(m[2]) + (m[3] || '') + ': ' + (whole !== m[4] ? whole : m[4].split(': ').map(b).join(': '));
   }
   function draw() {
     var shown = DATA.items.filter(function (it) { return inView(it) && (filter === 'all' || jo(it) === filter) && (!only || it.lang === only); }), n = marked().length;
