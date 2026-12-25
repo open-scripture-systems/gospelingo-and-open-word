@@ -86,7 +86,7 @@ html.lr-wait .wrap { visibility: hidden; }
     <p class="ows-en" data-ui="check:html.noName">No name is asked, and none is needed. Your marks do not change a lesson by themselves: a maintainer reads them and edits the lesson, and only then does an item become "Checked by a person". The Bible text itself (the Freedom Bible, フリーダム・バイブル) is not changed here; for a verse, the question is whether the pieces, readings and meanings are right.</p>
     <p class="ows-ja" lang="ja">お名前はお聞きしませんし、必要ありません。いただいた印だけでレッスンが変わることはありません。管理者が読んでレッスンを直し、そのとき初めて「人が確認済み」になります。聖書本文（フリーダム・バイブル）そのものはここでは変えません。聖句については、区切り、読み、意味が正しいかどうかを見てください。</p>
   </div>
-  <noscript><p>This page needs JavaScript. このページには JavaScript が必要です。</p></noscript>
+  <noscript><p>This page needs JavaScript.</p></noscript>
   <div id="lc-app" data-app="__NAME__"></div>
 
   <div class="lc-chrome">
@@ -108,7 +108,7 @@ window.owsLearn.ready('../', function () {
   'use strict';
   var C = window.owsLearn, JA = C.JA, esc = C.esc, B = C.B;
   /* this page's own words come in two languages; in any other language of the menu their English is marked as English */
-  function EB(x) { return JA ? esc(B(x)) : '<span lang="en">' + esc(B(x)) + '</span>'; }
+  function EB(x) { return JA ? esc(B(x)) : '<span lang="' + C.said(x) + '">' + esc(B(x)) + '</span>'; }
   var DATA = JSON.parse(document.getElementById('lc-data').textContent), LNG = DATA.language, TL = ' lang="' + LNG.code + '"';
   var S = {
     show: ['Show', '表示'], all: ['Everything', 'すべて'], items: ['items', '件'], marked: ['marked by you', '件に印を付けました'],
@@ -293,6 +293,13 @@ window.owsLearn.ready('../', function () {
     if (c) c.textContent = shown + ' ' + T('items') + T('sep') + marked().length + ' ' + T('marked');
   }
 
+  /* A heading is made of a language, a part, a unit and a passage or a title ("Spanish, Reading: John 3:16", "Mandarin Chinese,
+     Reading R2: The Son"): each piece the strings file has is said in the language of the screens. */
+  function where1(o) {
+    var m = C.said(o) === 'en' && !JA && /^(.+), (Reading|Speaking)( R\d+)?: (.+)$/.exec(o.en), b = function (s) { return B({ en: s }); };
+    if (!m) return B(o);
+    return b(m[1]) + ', ' + b(m[2]) + (m[3] || '') + ': ' + m[4].split(': ').map(b).join(': ');
+  }
   function draw() {
     var shown = DATA.items.filter(function (it) { return inView(it) && (filter === 'all' || jo(it) === filter) && (!only || it.lang === only); }), n = marked().length;
     var urBar = shown.some(risk) && !(want && BY[want] && !risk(BY[want]));  /* opened at a Japanese item: as before */
@@ -313,8 +320,8 @@ window.owsLearn.ready('../', function () {
           (only ? '' : '<p><a href="./?course=' + esc(it.lang) + '">' + CT('onlyLink', c) + '</a></p>') + creditLine(c) + '</div>';
         where = '';
       }
-      var wh = B(it.where);
-      if (wh !== where) { h += (where ? '</ul>' : '') + '<h3' + (JA ? '' : ' lang="en"') + '>' + esc(where = wh) + '</h3><ul class="lc-list">'; }
+      var wh = where1(it.where);
+      if (wh !== where) { h += (where ? '</ul>' : '') + '<h3' + (C.said(it.where) === 'en' && wh === it.where.en ? ' lang="en"' : '') + '>' + esc(where = wh) + '</h3><ul class="lc-list">'; }
       if (it.kind === 'question' && it.options && it.options.length) { h += question(it); return; }
       h += '<li><details class="ows-more lc-item" data-id="' + esc(it.id) + '"><summary>' + (/^(review|checked)$/.test(it.state) ? C.stateLabel(it.state) + ' ' : '') + '<span class="lr-small">' + TT('kind', it.kind) + (it.ref ? ' ' + EB(it.ref) : '') + '</span> <span class="lc-ja' + (c ? cls(c) + '"' + attrs(c) : it.tl ? ' lc-co" lang="' + esc(it.tl) + '"' : '"' + TL) + '>' + esc(it.text) + '</span>' +
            '<span class="lc-mine">' + esc(mine(it)) + '</span></summary><div class="lc-body"></div></details></li>';

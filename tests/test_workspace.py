@@ -450,10 +450,13 @@ class Page(unittest.TestCase):
         cls.pw.stop()
         cls.httpd.shutdown()
 
-    def open(self, width=1440, wait=".il .iw", layout="nichiei", **ctx):
+    def open(self, width=1440, wait=".il .iw", layout="nichiei", lang="ja", **ctx):
+        """lang: the language an earlier visit chose (most tests here are about the Japanese page); None is a first visit."""
         ctx.setdefault("reduced_motion", "reduce")  # measure sizes at rest: a tile that rises in (design/motion.css) is mid-move for 150 ms
         page = self.browser.new_page(viewport={"width": width, "height": 900 if width > 900 else 740}, **ctx)
         page.add_init_script(SILENT)  # no sound from tests: see SILENT
+        if lang:
+            page.add_init_script("try { if (localStorage.getItem('ows-lang') === null) localStorage.setItem('ows-lang', '%s'); } catch (e) {}" % lang)
         if layout == "nichiei":
             page.add_init_script(CLASSIC)
         self.errors = []
@@ -525,7 +528,8 @@ class Page(unittest.TestCase):
     @needs_draft
     def test_two_people_go_from_a_japanese_word_to_the_greek_and_back(self):
         """The path of two people reading one passage, from a first visit, in Japanese and English, at desktop, tablet and
-        phone width: open the passage, switch the word links on, tap a Japanese word, see its Greek word, come back."""
+        phone width: open the passage, switch the word links on (in English they are on), tap a word of the Bible in that
+        language, see its Greek word, come back."""
         for width in (1440, 820, 390):
             for code in ("ja", "en"):
                 with self.subTest(width=width, lang=code):
@@ -535,11 +539,15 @@ class Page(unittest.TestCase):
                     page.fill("#cmdBox", "ヨハネ 3:16" if code == "ja" else "John 3:16")
                     page.press("#cmdBox", "Enter")
                     page.wait_for_function("document.querySelector('#chLabel').textContent.includes('3:16')")
-                    if page.is_hidden("#alignFlag"):
-                        page.click("#railToggle")
-                    page.check("#alignFlag")
+                    if code == "ja":
+                        if page.is_hidden("#alignFlag"):
+                            page.click("#railToggle")
+                        page.check("#alignFlag")
+                    else:
+                        self.assertTrue(page.is_checked("#alignFlag"))
                     # the text that has links comes to the front, and where the menu lies over the text it gives way to it
-                    word = '.t-ja[data-verse="16"] .jl[data-s="G0025"] >> nth=0'
+                    tid, says = ("kougo", "愛して下さった") if code == "ja" else ("bsb", "loved")
+                    word = '[data-text="%s"][data-verse="16"] .jl[data-s="G0025"] >> nth=0' % tid
                     page.wait_for_selector(word, state="visible")
                     self.assertEqual(page.is_visible("#rail"), width == 1440)
                     page.locator(word).scroll_into_view_if_needed()
@@ -549,7 +557,7 @@ class Page(unittest.TestCase):
                     if width == 390:
                         page.wait_for_selector(".wmenu.wm-sheet")
                         self.assertIn(greek, nfc(page.inner_text(".wmenu")))
-                        self.assertIn("愛して下さった", page.inner_text(".wmenu"))
+                        self.assertIn(says, page.inner_text(".wmenu"))
                         self.assertTrue(page.is_visible(word))                 # the Japanese stays in view above the sheet
                         page.click(".wmenu [data-m=x]")                        # back: the same place in the text
                         self.assertEqual(page.locator(".wmenu").count(), 0)
@@ -557,7 +565,7 @@ class Page(unittest.TestCase):
                         page.click(word)
                         page.click(".wmenu [data-m=study]")                    # further in, and back by the tab
                         self.lemma(page, "ἀγαπάω")
-                        page.click('.dv-tab[data-tab-panel-id="kougo"]')
+                        page.click('.dv-tab[data-tab-panel-id="%s"]' % tid)
                         page.wait_for_selector(word, state="visible")
                     elif width == 820:
                         self.lemma(page, "ἀγαπάω")                             # Word Study is under the text and shows the word
@@ -566,10 +574,14 @@ class Page(unittest.TestCase):
                     else:
                         page.wait_for_selector('.iw.hit[data-g="16:3"]', state="visible")
                         self.assertIn(greek, nfc(page.inner_text('.iw.hit[data-g="16:3"]')))
-                        self.assertEqual(page.locator(".wmenu").count(), 0)    # the Greek and Word Study are beside it already
+                        # a Japanese word opens no card, the Greek and Word Study are beside it already; every other language's does
+                        if code == "ja":
+                            self.assertEqual(page.locator(".wmenu").count(), 0)
+                        else:
+                            page.wait_for_selector(".wmenu")
                         self.lemma(page, "ἀγαπάω")
                         page.click('.iw[data-g="16:7"]')                       # and back from the Greek: κόσμον marks 世
-                        page.wait_for_selector('.t-ja[data-verse="16"] .jl.hit[data-s="G2889"]')
+                        page.wait_for_selector('[data-text="%s"][data-verse="16"] .jl.hit[data-s="G2889"]' % tid)
                     self.assertEqual(self.errors, [])
                     page.close()
 
@@ -668,8 +680,49 @@ class Page(unittest.TestCase):
     def kougo_front(self, page):
         page.click('.dv-tab[data-tab-panel-id="kougo"]')
 
-    def test_japanese_comes_first(self):
-        """A first visit is in Japanese: labels, book names, grammar terms. Short book names as Japanese Bibles print
+    def test_a_first_visit_is_in_english(self):
+        """English unless the address or an earlier choice says otherwise, also in a browser set to Japanese (Kentaro,
+        2026-12-25), and with no Japanese on the page: the English Bible beside the Greek, not a Japanese and English pair."""
+        for width in (1440, 375):
+            page = self.open(width, wait=".vs", layout=None, lang=None, locale="ja-JP")
+            self.assertEqual(page.evaluate("document.documentElement.lang"), "en")
+            self.assertEqual(page.eval_on_selector_all(".dv-tab", "ns => ns.map(n => n.dataset.tabPanelId)")[0], "bsb")
+            kana = page.evaluate("""() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), out = [];
+                while (w.nextNode()) { const e = w.currentNode.parentElement;
+                  if (/[\\u3040-\\u30ff\\u4e00-\\u9fff]/.test(w.currentNode.data) && e.checkVisibility() && !e.closest('option, #langMenu')) out.push(w.currentNode.data); }
+                return out; }""")
+            self.assertEqual(kana, [])
+            self.assertEqual(self.errors, [])
+            page.close()
+
+    def test_an_address_opens_the_card_of_one_word(self):
+        """links=1 shows the word links and word= opens the card of that word in the verse, in every language with links,
+        on a phone as on a desktop. A word the verse does not have opens Word Study instead."""
+        seen = {"en": "world", "fr": "monde", "es": "mundo", "zh": "\u4e16\u4eba"}
+        for width in (1280, 375):
+            for lang, word in seen.items():
+                with self.subTest(width=width, lang=lang):
+                    page = self.open(width, wait=".vs", layout=None, lang=None)
+                    page.goto(self.url + "?lang=%s&ref=Jhn.3.16&links=1&word=G2889" % lang)
+                    page.wait_for_selector(".wmenu")
+                    self.assertIn(nfc("\u03ba\u03cc\u03c3\u03bc\u03bf\u03bd"), nfc(page.inner_text(".wmenu")))
+                    self.assertIn(word, page.inner_text(".wmenu"))
+                    self.assertTrue(page.is_visible(".jl.hit"))
+                    self.assertEqual(self.errors, [])
+                    page.close()
+        page = self.open(1280, wait=".vs", layout=None, lang=None)
+        page.goto(self.url + "?lang=en&ref=Gen.1.1&links=1&word=H430")
+        page.wait_for_selector(".wmenu")
+        self.assertIn("God", page.inner_text(".wmenu"))
+        page.goto(self.url + "?lang=en&ref=Jhn.3.16&links=1&word=G26")      # the noun is not in John 3:16
+        self.lemma(page, "\u1f00\u03b3\u03ac\u03c0\u03b7")
+        self.assertEqual(page.locator(".wmenu").count(), 0)
+        page.goto(self.url + "?lang=fr&ref=Jhn.3.16")                       # without links=1 nothing is switched on in French
+        page.wait_for_selector(".vs")
+        self.assertEqual(page.locator(".jl").count(), 0)
+
+    def test_the_japanese_page(self):
+        """The page in Japanese: labels, book names, grammar terms. Short book names as Japanese Bibles print
         them reach the right place, furigana can be turned off, and a Japanese word (or its reading) searches the text."""
         page = self.open()
         self.kougo_front(page)
@@ -896,7 +949,7 @@ class Page(unittest.TestCase):
         self.assertTrue(page.evaluate("document.querySelector('#rail details[data-menu=\"more\"]').open"))
         self.assertEqual(page.locator(".top #alignFlag").count(), 0)        # the draft switch moved out of the top bar
         if draft_built():
-            self.assertIn("日本語の語の対応", page.inner_text("#rail .flag"))   # a plain name, no not-checked label (Kentaro, 2026-12-10)
+            self.assertIn("語の対応", page.inner_text("#rail .flag"))   # a plain name, no not-checked label (Kentaro, 2026-12-10)
             self.assertNotIn("未検証", page.inner_text("#rail .flag"))
         self.assertEqual(self.errors, [])
 
@@ -1094,7 +1147,7 @@ class Page(unittest.TestCase):
         self.assertEqual(page.inner_text('.iw[data-g="1:4"] .j'), "未リンク")       # ὁ
         self.assertIn("冠詞", page.get_attribute('.iw[data-g="1:4"] .j', "title"))
         self.assertIn("助詞", page.get_attribute('.iw[data-g="1:1"] .j', "title"))  # ἐν, drafted as に
-        self.assertEqual(page.locator('.jl[data-s="G3588"]').count(), 0)
+        self.assertEqual(page.locator('.t-ja .jl[data-s="G3588"]').count(), 0)
         self.assertTrue(page.is_visible("#alignLegend"))
         self.assertRegex(page.inner_text("#alignLegend"), r"対応あり.*576")       # plain counts, no made-by-AI label
         self.assertNotIn("未確認", page.inner_text(".ws .here"))
@@ -1166,12 +1219,12 @@ class Page(unittest.TestCase):
         page.wait_for_selector(".lexi")
         pick_lang(page, "en")
         self.assertIn("Word Study", page.inner_text("#rail"))
-        # reload: flag is off again, layout and place are remembered
+        # reload: the links asked for are off again, only the English Bible's own show on an English page; layout and place are remembered
         page.reload()
         page.wait_for_selector(".il .iw")
         self.assertIn("Romans 1", page.inner_text("#chLabel"))
-        self.assertFalse(page.is_checked("#alignFlag"))
-        self.assertEqual(page.locator(".jl").count(), 0)
+        self.assertEqual(page.evaluate("WS.state.align"), "bsb")
+        self.assertEqual(page.locator(".t-ja .jl").count(), 0)
         self.assertEqual(page.input_value("#layoutPick"), "word")
         self.assertEqual(self.errors, [])
 

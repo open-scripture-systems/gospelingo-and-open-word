@@ -96,7 +96,7 @@ def main():
     page = (SITE / "index.html").read_text(encoding="utf-8")
     body = page[page.index("<body>") + 6:page.index("</body>")]
     body = body.replace('<script src="app.js"></script>',
-                        '<script>window.WS_LANG = "ja"; window.WS_PACK = {"": "pack/core.json", "ws": "pack/ws.json", '
+                        '<script>window.WS_LANG = "en"; window.WS_PACK = {"": "pack/core.json", "ws": "pack/ws.json", '
                         '"lx/": "pack/lx.json", "c/": "pack/c.json"' +
                         (', "align/": "pack/draft.json", "lex.align": "pack/draft.json", "ws-align/": "pack/draft.json"' if draft else '') +
                         '};</script>\n<script src="app.js"></script>')

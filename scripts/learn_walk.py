@@ -1,4 +1,4 @@
-"""Walk the learning app in a headless browser: a first visit (no setup screen: the first lesson at once, "Change my
+"""Walk the learning app in a headless browser: a first visit (one question, what to learn, then the first lesson; "Change my
 choices" in the lesson bar, minutes a day asked once at the end of that lesson), onboarding at #start, all of Reading lesson 1, all of Speaking lesson 1 with its
 conversation, the script choice, Translating, the verifier page; in English and Japanese at 375 and 1280 wide, and larger
 text once. Checks as it goes (sideways scroll, 44 pixel targets, state labels, what is saved, what the feedback form
@@ -45,13 +45,21 @@ def past_q0(page):
         page.click('#lr-next'); page.wait_for_timeout(200)
 
 def first_visit(b, lang, width, tag):
-    """A first visit with nothing saved: no setup screen, the first lesson at once with the defaults saved, one "Change my
+    """A first visit with nothing saved: one screen that asks what to learn, every language in the same size; one tap opens the
+    first lesson with the defaults saved. Then one "Change my
     choices" link in the lesson bar; at the end of that lesson minutes a day is asked once, and the answer is kept."""
     ctx = quiet(b.new_context(viewport={'width': width, 'height': 800})); page = ctx.new_page()
     page.on('pageerror', lambda e: note(tag, 'first visit, page error: %s' % e))
     q = '?lang=' + lang
-    page.goto(BASE + '/learn/' + q); page.wait_for_selector('#lr-go'); page.wait_for_timeout(600)
-    if page.locator('#lr-app .ows-choices').count() and not page.query_selector('#lr-body'): note(tag, 'a first visit shows a setup screen')
+    page.goto(BASE + '/learn/' + q); page.wait_for_selector('#lr-courses .ows-choice'); page.wait_for_timeout(600)
+    offered = page.eval_on_selector_all('#lr-courses .ows-choice', 'els => els.map(e => e.dataset.v)')
+    if lang in offered or len(offered) < 3: note(tag, 'a first visit offers %s' % offered)
+    sizes = page.eval_on_selector_all('#lr-courses .ows-choice', 'els => [...new Set(els.map(e => Math.round(e.getBoundingClientRect().width)))]')
+    if len(sizes) != 1: note(tag, 'the languages are not the same size: %s' % sizes)
+    checks(page, tag, 'first visit, what to learn')
+    page.screenshot(path=OUT + 'first-visit-choose-%s-%s.png' % (lang, width))
+    if lang == 'ja': ctx.close(); return   # a Japanese reader is not offered Japanese; the walk goes on by an address with a pair
+    page.click('#lr-courses .ows-choice[data-v="ja"]'); page.wait_for_selector('#lr-go'); page.wait_for_timeout(600)
     if '#lesson/read-Gen.1.1' not in page.url: note(tag, 'a first visit did not open the first lesson: ' + page.url)
     st = page.evaluate("() => JSON.parse(localStorage.getItem('ows-learn')).setup")
     want = {'from': 'en', 'lang': 'ja', 'script': 'romaji', 'bible': 'jpnm', 'minutes': 5, 'auto': True}
@@ -215,6 +223,7 @@ def run(lang, width):
         page.on('console', lambda m: note(tag, 'console %s: %s' % (m.type, m.text)) if m.type == 'error' else None)
         q = '?lang=' + lang
         first_visit(b, lang, width, tag)
+        if lang == 'ja': q += '&from=en&to=ja'
         page.goto(BASE + '/learn/' + q + '#start'); page.wait_for_selector('#lr-app .ows-choice'); past_q0(page); page.wait_for_timeout(1200)
         page.screenshot(path=OUT + 'onboarding-1-%s-%s.png' % (lang, width)); checks(page, tag, 'onboarding 1')
         n_jp = page.evaluate("() => JSON.parse(document.getElementById('lr-data').textContent).items.length")  # the Japanese items the verifier page lists

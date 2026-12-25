@@ -187,6 +187,7 @@ ALL_LANGS = [('en', 'English', 'EN'), ('ja', '日本語', '日本語'), ('es', '
 I18N = os.path.join(F, 'i18n')
 LANGS = [l for l in ALL_LANGS if l[0] == 'en' or os.path.exists(os.path.join(I18N, l[0] + '.json'))]
 CODES = [c for c, _, _ in LANGS]
+EN_NAME = {'en': 'English', 'ja': 'Japanese', 'es': 'Spanish', 'zh': 'Chinese', 'fr': 'French'}   # for llms.txt
 # What the page's lang attribute, hreflang and og:locale say for a code (Chinese here is the Simplified script; Spanish is
 # Latin American, a region og:locale can name and hreflang need not)
 HTML_LANG = {'zh': 'zh-Hans'}
@@ -252,7 +253,7 @@ GLOBE = ('<svg class="owsglobe-ic" viewBox="0 0 24 24" width="18" height="18" ar
          '2.8 3.9 6 3.9 9.5S14.6 18.7 12 21.5M12 2.5C9.4 5.3 8.1 8.5 8.1 12s1.3 6.7 3.9 9.5"/></g></svg>')
 CONTROLS = ('<div class="owsctl" data-ows-controls role="group" aria-label="Language and text size">'
             '<div class="owslang" data-ows-control="lang" translate="no">'
-            '<button type="button" class="owsglobe" aria-expanded="false" aria-controls="owslang-menu" aria-label="EN (English), Language / 言語">'
+            '<button type="button" class="owsglobe" aria-expanded="false" aria-controls="owslang-menu" aria-label="EN (English), Language">'
             + GLOBE + '<span class="owsglobe-cur">EN</span></button>'
             '<ul class="owslang-menu" id="owslang-menu" hidden>'
             + ''.join('<li><button type="button" class="owslang-btn" data-lang="%s" lang="%s" aria-pressed="%s">%s</button></li>'
@@ -490,11 +491,11 @@ def feedback(page_name, preview=False):
 WS_OVERLAYS = ['es', 'zh', 'fr']
 WS_CODES = '|'.join(['ja', 'en'] + WS_OVERLAYS)
 WS_LANG = ("<script>window.WS_SITE = {home: '../', tools: __TOOLS__, house: __HOUSE__};\n"
-           "// One language choice for the whole site: ?lang= wins, then the choice made on any page (ows-lang), then Japanese.\n"
+           "// One language choice for the whole site: ?lang= wins, then the choice made on any page (ows-lang), then English.\n"
            "(function () { try { var m = /[?&]lang=(__CODES__)\\b/.exec(location.search), o = localStorage.getItem('ows-lang'), w = localStorage.getItem('ws.lang');\n"
            "  if (m) { window.WS_LANG_FORCE = m[1]; localStorage.setItem('ows-lang', m[1]); }\n"
            "  else if (o && /^(__CODES__)$/.test(o) && !(o === 'ja' && w === '\"both\"')) window.WS_LANG_FORCE = o;\n"
-           "  window.WS_LANG = 'ja'; } catch (e) {} })();</script>\n").replace('__CODES__', WS_CODES)
+           "  window.WS_LANG = 'en'; } catch (e) {} })();</script>\n").replace('__CODES__', WS_CODES)
 def early_draft_notice(m):
     """The draft notice of the workspace, shown by the page itself before app.js runs, so the tiles do not jump down
     when app.js shows it a moment later (layout shift). Same rule and text as syncNotices in frontends/workspace/app.js:
@@ -510,7 +511,7 @@ def early_draft_notice(m):
     books = grc.get('books') or [c for c, b in m['books'].items() if not b.get('ot')]
     return ('<script>(function () { try {\n'
             '  var S = %s, B = %s, g = function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };\n'
-            '  var l = window.WS_LANG_FORCE || g(\'ws.lang\', window.WS_LANG || \'ja\'), t = l === \'both\' ? (S.ja === S.en ? S.ja : S.ja + \' · \' + S.en) : S[l] != null ? S[l] : S.ja;\n'
+            '  var l = window.WS_LANG_FORCE || g(\'ws.lang\', window.WS_LANG || \'en\'), t = l === \'both\' ? (S.ja === S.en ? S.ja : S.ja + \' · \' + S.en) : S[l] != null ? S[l] : S.en;\n'
             '  var at = g(\'ws.at\', null), h = 0, i;\n'
             '  if (B.indexOf(at && at[0] || \'Jhn\') < 0) return;\n'
             '  for (i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;\n'
@@ -546,8 +547,8 @@ def variant(draft, ja):
     """The sentences that say what is in the workspace, for this build: which Japanese text, and the draft links or not."""
     global WS_DESCRIBE
     both = ja == 'kougo'
-    WS_DESCRIBE = ('A free study workspace for the New Testament: Japanese (%s), Greek with grammar, English, a lexicon and '
-                   'word study, side by side in tiles you can drag.' % (('Kougo-yaku, Bungo-yaku' if both else 'Bungo-yaku, 1917') + (', the Denmo Bible draft in modern Japanese' if 'denmo' not in HELD_TEXTS else '') + (', the Freedom Bible draft' if 'jpnm' not in HELD_TEXTS else '')))
+    WS_DESCRIBE = ('A free study workspace: your Bible beside the Greek and Hebrew, word by word, with a lexicon and word study in tiles you '
+                   'can drag. Bibles in English, Chinese, French, Spanish, Urdu and Japanese (%s).' % (('Kougo-yaku, Bungo-yaku' if both else 'Bungo-yaku, 1917') + (', the Denmo Bible draft in modern Japanese' if 'denmo' not in HELD_TEXTS else '') + (', the Freedom Bible draft' if 'jpnm' not in HELD_TEXTS else '')))
     DESCRIBE_JA['workspace'] = ('新約聖書の無料の学習用ワークスペース。%s、文法付きのギリシア語本文、英訳、辞書、語句研究を、動かせるタイルに並べて読めます。'
                                 % (('口語訳・文語訳（ふりがな付き）' if both else '文語訳（大正改訳 1917、ふりがな付き）') + ('・電網聖書（現代語の草稿）' if 'denmo' not in HELD_TEXTS else '') + ('・フリーダム・バイブル（草案）' if 'jpnm' not in HELD_TEXTS else '')))
     en = ('The texts side by side in tiles you can drag: Japanese (%s), the Greek with grammar under each word, '
@@ -653,10 +654,10 @@ def build_workspace(site, draft, preview=False, ja='kougo'):
         '<title>%s</title>\n<meta name="description" content="%s">\n<meta property="og:title" content="%s">\n'
         '<meta property="og:description" content="%s">\n<meta property="og:type" content="website">\n<meta property="og:url" content="%sworkspace/">\n'
         '<meta name="twitter:card" content="summary_large_image">\n<script>try{var l=(/[?&]lang=(%s)\\b/.exec(location.search)||[])[1]||localStorage.getItem("ows-lang");'
-        'if(/^(en|%s)$/.test(l))document.documentElement.lang=l;else document.documentElement.classList.add("owsja")}catch(e){}</script>\n%s'
+        'if(/^(ja|%s)$/.test(l))document.documentElement.lang=l;if(l==="ja")document.documentElement.classList.add("owsja")}catch(e){}</script>\n%s'
         % (TITLE['workspace'][0], WS_DESCRIBE, TITLE['workspace'][0], WS_DESCRIBE, SITE_URL, WS_CODES, '|'.join(WS_OVERLAYS), seo('workspace', 'Study Workspace', WS_DESCRIBE)))
     rep('<meta name="twitter:card" content="summary_large_image">\n', '<meta name="twitter:card" content="summary_large_image">\n' + BRAND_HEAD)
-    rep('<span id="brandName">Open Word</span> <span>workspace</span>', '<a href="../" class="wsbrand" style="display:inline-flex;align-items:center;gap:8px">' + brand_mark('../', 26, 'osslogo osslogo-ws') + '<span id="brandName">Open Word</span></a> <span id="brandSub">ワークスペース</span>')
+    rep('<span id="brandName">Open Word</span> <span>workspace</span>', '<a href="../" class="wsbrand" style="display:inline-flex;align-items:center;gap:8px">' + brand_mark('../', 26, 'osslogo osslogo-ws') + '<span id="brandName">Open Word</span></a> <span id="brandSub">Study Workspace</span>')
     for code in WS_OVERLAYS:  # the interface in Spanish, Chinese and French: app.js fetches the one the reader chose
         shutil.copy(os.path.join(WS, 'ui-%s.json' % code), os.path.join(out, 'ui-%s.json' % code))
     # A local run loads the design system through two links (frontends/workspace/tokens.css and components.css point at
@@ -886,15 +887,14 @@ def seo(folder, page_title, describe_en):
     en, ja = titles(folder, page_title)
     kind = 'WebSite' if folder == '' else 'WebPage' if folder in ('sources', 'updates', 'workshop', 'join', 'design', 'jpnm-review') or folder.startswith('lab') or folder in ('languages', 'lessons', 'read', 'tract', 'tools', 'projects') or folder.startswith('languages/') else 'WebApplication'
     ld = {'@context': 'https://schema.org', '@type': kind, 'name': page_title if folder else 'Open Scripture Systems',
-          'alternateName': (['みことば工房'] if folder == '' else NAME_JA.get(folder, page_title)), 'url': url, 'description': describe_en,
+          'url': url, 'description': describe_en,
           'inLanguage': [HTML_LANG.get(c, c) for c in CODES], 'isAccessibleForFree': True,
           'publisher': PUBLISHER}
     if kind == 'WebApplication':
         ld.update({'applicationCategory': 'EducationalApplication', 'operatingSystem': 'Any (web browser)',
                    'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'},
                    'audience': {'@type': 'EducationalAudience', 'educationalRole': 'student, teacher, pastor'},
-                   'isPartOf': {'@type': 'WebSite', 'name': 'Open Scripture Systems', 'alternateName': ['みことば工房'], 'url': SITE_URL}})
-    ld['disambiguatingDescription'] = DESCRIBE_JA[folder]  # the Japanese description, for readers and engines that do not run scripts
+                   'isPartOf': {'@type': 'WebSite', 'name': 'Open Scripture Systems', 'url': SITE_URL}})
     swap = {c: {'t': title_in(c, folder, page_title), 'd': describe_in(c, folder, describe_en), 'u': url + '?lang=' + c, 's': site_name(c),
                 'i': og_image(folder, c)[0]} for c in CODES if c != 'en'}
     more = [c for c in CODES if c not in ('en', 'ja')]
@@ -959,18 +959,17 @@ def write_crawl_files(site, describe_en, with_workspace=True, draft=False, ja='k
     en['learn'] = learn_pack.NAME + ' (beta): a free language course that points to Jesus Christ'
     name_ja = dict(NAME_JA, learn=learn_pack.NAME_JA)
     en['lab'], en['lab/translation-benchmark'], en['lab/translation-system'] = 'Lab (beta, under construction)', 'Translation Benchmark (beta, under construction)', 'Translation System (beta, under construction)'
-    lines = ['# Open Scripture Systems (みことば工房): Open Word (みんなのみことば) and ' + learn_pack.NAME, '', 'Open Scripture Systems is a digital software language ministry group building open source tools to equip the body of Christ to connect across language barriers. Open Word is its study space; the other tools are multilingual tools, listed on the Tools page. Volunteers check and suggest; the editors of each translation decide. Formerly Open Word Study (now the name of its word study tool only). Earlier addresses, https://vadneyk.github.io/open-word-study-site/ and https://vadneyk.github.io/open-scripture-systems/ , redirect here. The name comes from 2 Timothy 2:15, a workman who handles the word of truth rightly.', '',
-             '> Free Bible study tools for the Greek New Testament and the Hebrew Old Testament, in English and Japanese. Every source and its licence is listed on the sources page. No account, no cost and no ads; page visits are counted with Cloudflare Web Analytics, without cookies. Made for serious study by seminary students, teachers and pastors, including readers in Japan.', '',
-             'みんなのみことば（Open Word、旧名 Open Logos、その前は Word of God Workshop と Open Word Study）は、ギリシア語の新約聖書とヘブライ語の旧約聖書を学ぶための無料のスタディ・ワークスペースです。ほかのツールは、みことば工房の多言語ツールとしてツールのページにまとめています。日本語と英語で使えます。使っている資料とライセンスはすべて出典ページに載せています。アカウントも費用も広告もありません。ページの閲覧数はクッキーを使わない Cloudflare Web Analytics で数えています。神学生、教師、牧師など、聖書を原語から丁寧に学びたい人のためのものです。', '',
-             'Every page opens in Japanese with ?lang=ja added to its address. Greek, Hebrew and Strong\'s numbers are data and stay as they are.', '',
+    lines = ['# Open Scripture Systems: Open Word and ' + learn_pack.NAME, '', 'Open Scripture Systems is a digital software language ministry group building open source tools to equip the body of Christ to connect across language barriers. Open Word is its study space; the other tools are multilingual tools, listed on the Tools page. Volunteers check and suggest; the editors of each translation decide. Earlier addresses, https://vadneyk.github.io/open-word-study-site/ and https://vadneyk.github.io/open-scripture-systems/ , redirect here. The name comes from 2 Timothy 2:15, a workman who handles the word of truth rightly.', '',
+             '> Free Bible study tools for the Greek New Testament and the Hebrew Old Testament, in ' + ', '.join(EN_NAME[c] for c in CODES[:-1]) + ' and ' + EN_NAME[CODES[-1]] + '. Every source and its licence is listed on the sources page. No account, no cost and no ads; page visits are counted with Cloudflare Web Analytics, without cookies. Made for serious study by seminary students, teachers and pastors.', '',
+             'Every page opens in English unless its address or an earlier choice names another language (?lang=ja, ?lang=es and so on). Greek, Hebrew and Strong\'s numbers are data and stay as they are.', '',
              '## Tools and projects', '']
     for f in folders[1:]:
         if f in ('sources', 'updates'):
             continue
-        lines.append('- [%s](%s%s/): %s 日本語（%s）：%s' % (en[f], SITE_URL, f, describe_en[f], name_ja[f], DESCRIBE_JA[f]))
+        lines.append('- [%s](%s%s/): %s' % (en[f], SITE_URL, f, describe_en[f]))
     # Each later language of the site: the same pages, named and described in that language (its strings file, "meta")
     for c, own, _ in LANGS:
-        if c in ('en', 'ja'):
+        if c == 'en':
             continue
         lines += ['', '## %s (?lang=%s)' % (own, c), '',
                   'Every page opens in %s with ?lang=%s added to its address, or at %s%s/<page>/.%s' % (
@@ -978,10 +977,10 @@ def write_crawl_files(site, describe_en, with_workspace=True, draft=False, ja='k
         for f in folders[1:]:
             if f in ('sources', 'updates'):
                 continue
-            lines.append('- [%s](%s%s/?lang=%s): %s' % (name_in(c, f, NAME_EN.get(f, en[f])), SITE_URL, f, c, describe_in(c, f, describe_en[f])))
+            lines.append('- [%s](%s%s/?lang=%s): %s' % ((name_ja[f], SITE_URL, f, c, DESCRIBE_JA[f]) if c == 'ja' else (name_in(c, f, NAME_EN.get(f, en[f])), SITE_URL, f, c, describe_in(c, f, describe_en[f]))))
     lines += ['', '## What to know before citing it', '',
-              '- Texts and data: SBLGNT and STEPBible TAGNT, TAHOT and TIPNR (CC BY 4.0), Berean Standard Bible, World English Bible, King James Version' + (', 口語訳 (1954)' if ja == 'kougo' and with_workspace else '') + ' and 文語訳 (1917) (public domain), unfoldingWord ULT, UST and Translation Notes (CC BY-SA 4.0), OpenBible.info cross references (CC BY 4.0), Abbott-Smith lexicon (1922).',
-              '- No copyrighted translation is used (no ESV, NIV, 新改訳, 新共同訳 or 聖書協会共同訳).']
+              '- Texts and data: SBLGNT and STEPBible TAGNT, TAHOT and TIPNR (CC BY 4.0), Berean Standard Bible, World English Bible, King James Version' + (', Kougo-yaku (Japanese, 1954)' if ja == 'kougo' and with_workspace else '') + ' and Bungo-yaku (Japanese, 1917) (public domain), unfoldingWord ULT, UST and Translation Notes (CC BY-SA 4.0), OpenBible.info cross references (CC BY 4.0), Abbott-Smith lexicon (1922).',
+              '- No copyrighted translation is used (no ESV, NIV, Shinkaiyaku or Bible Society interconfessional Japanese Bible).']
     if with_workspace and draft:
         lines.append('- In the Study Workspace, the links from Japanese words to Greek words are a draft: please do not cite them as a checked concordance.')
     lines += ['- It is a study aid and a work in progress, not a replacement for a full Bible software library, and it is not affiliated with any Bible software company.', '',

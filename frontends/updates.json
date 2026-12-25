@@ -1,8 +1,8 @@
 [
  {
-  "date": "2026-12-10",
-  "en": "Open Logos is now called Open Word. In Japanese the study tools are now みんなのみことば, and the group, Open Scripture Systems, is みことば工房. Gospelingo is ゴスペリンゴ. Every address stays the same.",
-  "ja": "Open Logos の名前を Open Word に変えました。日本語では、学びの道具の名前が「みんなのみことば」に、グループ（Open Scripture Systems）の名前が「みことば工房」になりました。Gospelingo は「ゴスペリンゴ」です。アドレスはすべて変わりません。"
+  "date": "2026-12-28",
+  "en": "The English Bible now has word links: tap an English word to see the Greek or Hebrew word it stands for, in all 66 books. The links come from the translation tables of the Berean Bible's publisher. The site also opens in English now, unless an address or an earlier choice says otherwise.",
+  "ja": "英語の聖書でも、語の対応を使えるようになりました。英語の語をタップすると、もとのギリシア語・ヘブライ語の語が分かります（全66巻）。対応は、ベレア聖書の出版元の翻訳対応表によるものです。また、アドレスや前に選んだ言語の指定がなければ、サイトは英語で開くようになりました。"
  },
  {
   "date": "2026-12-10",
@@ -31,8 +31,8 @@
  },
  {
   "date": "2026-12-09",
-  "en": "The Open Logos tools page has a Go box: type a verse (John 3:16 or \u30e8\u30cf\u30cd 3:16), a range (\u30ed\u30fc\u30de 8:28-39), a Strong's number (G26) or a Greek or English word (\u03bb\u03cc\u03b3\u03bf\u03c2, love), and it opens the reader, the Passage Workbench or Word Study.",
-  "ja": "Open Logos のツールの一覧ページに、移動用の検索欄を加えました。節（John 3:16、ヨハネ 3:16）、節の範囲（ローマ 8:28-39）、ストロング番号（G26）、ギリシア語か英語の語（λόγος、love）を入れると、聖書リーダー、本文ワークベンチ、語句研究が開きます。"
+  "en": "The tools page has a Go box: type a verse (John 3:16), a range (Romans 8:28-39), a Strong's number (G26) or a Greek or English word (λόγος, love), and it opens the reader, the Passage Workbench or Word Study.",
+  "ja": "ツールの一覧ページに、移動用の検索欄を加えました。節（John 3:16、ヨハネ 3:16）、節の範囲（ローマ 8:28-39）、ストロング番号（G26）、ギリシア語か英語の語（λόγος、love）を入れると、聖書リーダー、本文ワークベンチ、語句研究が開きます。"
  },
  {
   "date": "2026-12-09",
@@ -63,20 +63,15 @@
   "date": "2026-12-07",
   "en": "The learning app Gospelingo has a first Urdu reading unit, John 3:16-17. It is a draft. The Bible text is the Open Urdu Contemporary Version of Biblica, unchanged.",
   "ja": "学習アプリ「ゴスペリンゴ」に、ウルドゥー語の最初の「読む」単元（ヨハネ3章16節から17節）を加えました。下書きです。聖書本文は Biblica の Open Urdu Contemporary Version で、変更していません。"
-  },
-  {
-   "date": "2026-12-07",
-  "en": "The home page now shows more and says less: our two projects as large marks you can press, a three-step picture, and LinkedIn and GitHub as buttons with their own marks, here and at the foot of every page. Nothing was removed: the detail is behind “What is inside” and on the Read page. The mark of Open Logos is now the ring with an O in it (it was a W for a few hours).",
-  "ja": "ホームを、読むより見るページにしました。二つの取り組みを押せる大きな印で示し、三つの段階を絵にし、LinkedIn と GitHub はそれぞれの印のボタンにしました。このボタンは、どのページの下にもあります。消したものはありません。詳しい説明は「中身を見る」と「じっくり読む」のページにあります。Open Logos の印は、輪の中に O になりました（数時間だけ W でした）。"
  },
  {
   "date": "2026-12-07",
-  "en": "Word of God Workshop has a new English name: Open Logos. Logos is the Greek word for “word”. The Japanese name, みことば工房, the addresses and the tools are the same. Open Logos is not affiliated with Logos Bible Software or Faithlife.",
-  "ja": "Word of God Workshop の英語の名前を Open Logos に変えました。Logos は「ことば」を意味するギリシア語です。日本語の名前「みことば工房」、アドレス、道具は変わりません。Open Logos は、Logos Bible Software とも Faithlife とも関係ありません。"
+  "en": "The home page now shows more and says less: our two projects as large marks you can press, a three-step picture, and LinkedIn and GitHub as buttons with their own marks, here and at the foot of every page. Nothing was removed: the detail is behind “What is inside” and on the Read page. The mark of Open Word is now the ring with an O in it (it was a W for a few hours).",
+  "ja": "ホームを、読むより見るページにしました。二つの取り組みを押せる大きな印で示し、三つの段階を絵にし、LinkedIn と GitHub はそれぞれの印のボタンにしました。このボタンは、どのページの下にもあります。消したものはありません。詳しい説明は「中身を見る」と「じっくり読む」のページにあります。みんなのみことばの印は、輪の中に O になりました（数時間だけ W でした）。"
  },
  {
   "date": "2026-12-07",
-  "en": "Corrections. Four verse cards in the source named a person as their checker, though nobody had signed them; the name is removed, and the Gospel Japanese note no longer says the verses were checked piece by piece: the wording is the 口語訳 unchanged. The furigana note in the Study Workspace now says that the 文語訳 also starts without furigana, because the two share one switch. Our own test browsers no longer make sound.",
+  "en": "Corrections. Four verse cards in the source named a person as their checker, though nobody had signed them; the name is removed, and the Gospel Japanese note no longer says the verses were checked piece by piece: the wording is the Kougo-yaku unchanged. The furigana note in the Study Workspace now says that the Bungo-yaku also starts without furigana, because the two share one switch. Our own test browsers no longer make sound.",
   "ja": "訂正です。ソースの中の聖句カード四枚に、確認者として人の名前が書かれていましたが、だれも署名していませんでした。名前を消し、「福音を伝える日本語」の注から「区切りごとに確認済み」という言い方をなくしました。言葉は口語訳のままです。スタディ・ワークスペースのふりがなの注には、スイッチが共通なので文語訳も初めはふりがななしになることを書きました。自動テストのブラウザから音が出ないようにしました。"
  },
  {
@@ -126,7 +121,7 @@
  },
  {
   "date": "2026-11-30",
-  "en": "The home page now starts with our vision and our mission. Vision: a revival in Japan, many people in Japan meeting Jesus through His Word, and churches equipped to lead them. Mission: we build open-licensed software and data for Scripture, together with groups like FaithTech, and connect it with churches and seminaries in Japan. The Word of God Workshop page now opens with what the Workshop is for.",
+  "en": "The home page now starts with our vision and our mission. Vision: a revival in Japan, many people in Japan meeting Jesus through His Word, and churches equipped to lead them. Mission: we build open-licensed software and data for Scripture, together with groups like FaithTech, and connect it with churches and seminaries in Japan. The Open Word page now opens with what it is for.",
   "ja": "ホームの最初に、ビジョンとミッションを書きました。ビジョンは、日本のリバイバル。日本の多くの人がみことばを通してイエスに出会い、教会がその人たちを導けるようになることです。ミッションは、FaithTech などの団体と一緒に、オープンライセンスの聖書のソフトウェアとデータを作り、日本の教会と神学校につなげることです。みことば工房のページの最初には、工房が何のためにあるかを書きました。"
  },
  {
@@ -136,12 +131,12 @@
  },
  {
   "date": "2026-11-25",
-  "en": "The demo videos, about 5 minutes, in English and in Japanese, are back on the Word of God Workshop page (the one in your language shows, the other is a link under it). The home page links to them. Nothing plays until you press play.",
+  "en": "The demo videos, about 5 minutes, in English and in Japanese, are back on the Open Word page (the one in your language shows, the other is a link under it). The home page links to them. Nothing plays until you press play.",
   "ja": "約5分のデモ動画（英語版と日本語版）を、みことば工房のページにもどしました（見ている言語の動画が表示され、もう一方は下のリンクから開けます）。ホームからもリンクしています。再生ボタンを押すまで何も再生されません。"
  },
  {
   "date": "2026-11-25",
-  "en": "The Study Workspace now opens with the Freedom Bible (フリーダム・バイブル) as its Japanese text: a public domain translation from eBible.org that is still a draft, in all 66 books. Its words have no links to the Greek or Hebrew. The Kougo-yaku is one tab behind it, and a layout you already arranged stays as it was.",
+  "en": "The Study Workspace now opens with the Freedom Bible as its Japanese text: a public domain translation from eBible.org that is still a draft, in all 66 books. Its words have no links to the Greek or Hebrew. The Kougo-yaku is one tab behind it, and a layout you already arranged stays as it was.",
   "ja": "ワークスペースは、日本語本文としてフリーダム・バイブルを最初に開くようになりました。eBible.org が公開しているパブリックドメインの翻訳で、まだ草案です。全66書があります。語とギリシア語・ヘブライ語の対応はありません。口語訳はそのすぐ後ろのタブにあります。すでに並べた配置はそのままです。"
  },
  {
@@ -151,7 +146,7 @@
  },
  {
   "date": "2026-11-23",
-  "en": "The home page is now the home of Open Scripture Systems, the volunteer group behind this site, with a Join us page for people who read Japanese, people who read Greek, and designers. The list of tools, Word of God Workshop, has its own page; every earlier link still works.",
+  "en": "The home page is now the home of Open Scripture Systems, the volunteer group behind this site, with a Join us page for people who read Japanese, people who read Greek, and designers. The list of tools has its own page; every earlier link still works.",
   "ja": "ホームが、このサイトを作っているボランティアの集まり Open Scripture Systems の紹介になりました。日本語が読める方、ギリシア語が読める方、デザイナーの方に向けた「参加する」ページもあります。道具の一覧（みことば工房）は専用のページに移りました。これまでのリンクはすべてそのまま使えます。"
  },
  {
@@ -166,17 +161,17 @@
  },
  {
   "date": "2026-11-19",
-  "en": "Clearer Japanese names, to match the demo videos: 逐語対訳リーダー (was 行間対訳リーダー), 語句研究 (was 語の研究), and the home page box スタディ・ワークスペース (was 総合スタディ). Addresses stay the same.",
+  "en": "Clearer Japanese names, to match the demo videos. Addresses stay the same.",
   "ja": "日本語の名前をわかりやすくしました（紹介動画と同じ名前です）：逐語対訳リーダー（旧：行間対訳リーダー）、語句研究（旧：語の研究）、ホームの「スタディ・ワークスペース」（旧：総合スタディ）。アドレスは変わりません。"
  },
  {
   "date": "2026-11-19",
-  "en": "In the Study Workspace's Greek interlinear, each word now shows its reading in katakana with the Latin letters in brackets, for example ロゴス (logos), on Japanese screens (a seminary professor asked for this). It follows the Erasmian reading many Japanese seminaries teach beginners and is a reading aid, not the authority on pronunciation; a button hides it.",
+  "en": "In the Study Workspace's Greek interlinear, each word now shows its reading in katakana with the Latin letters in brackets, on Japanese screens (a seminary professor asked for this). It follows the Erasmian reading many Japanese seminaries teach beginners and is a reading aid, not the authority on pronunciation; a button hides it.",
   "ja": "スタディ・ワークスペースのギリシア語逐語で、各語の読みをカタカナで表示し、かっこ内にローマ字を添えるようにしました（例：ロゴス (logos)）。日本語の画面だけです（神学校の先生からのご提案です）。日本の神学校で初めに教えることの多いエラスムス式の読みによる、読み上げの助けで、正しい発音を決めるものではありません。ボタンで隠せます。"
  },
  {
   "date": "2026-11-19",
-  "en": "Plain names: the tool called Factbook is now People and Places in English (人名・地名事典 in Japanese, as before). Its address stays the same.",
+  "en": "Plain names: the tool called Factbook is now People and Places in English. Its address stays the same.",
   "ja": "名前をわかりやすくしました。英語で Factbook と呼んでいた道具は、People and Places になりました（日本語は今までどおり人名・地名事典）。アドレスは変わりません。"
  },
  {
@@ -286,11 +281,6 @@
  },
  {
   "date": "2026-11-18",
-  "en": "The site is now called Word of God Workshop (みことば工房 in Japanese). It was called Open Word Study. The web address is the same.",
-  "ja": "サイトの名前を「みことば工房」（英語は Word of God Workshop）にしました。旧名は Open Word Study です。サイトの住所は変わりません。"
- },
- {
-  "date": "2026-11-18",
   "en": "Added the Denmo Bible, a modern Japanese translation its makers placed in the public domain (a 2002 draft of 13 books), to the Study Workspace.",
   "ja": "スタディ・ワークスペースに、電網聖書を加えました。作った人たちがパブリックドメインにした現代語訳で、13書の草稿（2002年）です。"
  },
@@ -306,12 +296,12 @@
  },
  {
   "date": "2026-11-17",
-  "en": "Improved the Japanese wording and the Greek grammar terms (for example 未完了過去 and 能動態), and fixed closing quotation marks that were missing in the English verse text.",
+  "en": "Improved the Japanese wording and the Greek grammar terms, and fixed closing quotation marks that were missing in the English verse text.",
   "ja": "日本語の言い回しとギリシア語の文法用語（未完了過去、能動態など）を直しました。英語の本文で閉じかぎが抜けていた所も直しました。"
  },
  {
   "date": "2026-11-13",
-  "en": "Every tool can now be used in Japanese: press 日本語 at the top of any page.",
+  "en": "Every tool can now be used in Japanese: press the globe at the top of any page.",
   "ja": "すべてのツールを日本語で使えるようにしました。各ページ上の「日本語」で切り替えます。"
  },
  {
@@ -336,7 +326,7 @@
  },
  {
   "date": "2026-11-07",
-  "en": "First published, under the name Open Word Study.",
-  "ja": "最初の公開です（当時の名前は Open Word Study）。"
+  "en": "First published.",
+  "ja": "最初の公開です。"
  }
 ]

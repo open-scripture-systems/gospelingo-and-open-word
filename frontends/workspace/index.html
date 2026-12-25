@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,37 +12,37 @@
 </head>
 <body>
 <header class="top">
-  <button id="railToggle" class="icon" aria-label="メニュー" aria-expanded="true">☰</button>
+  <button id="railToggle" class="icon" aria-label="Menu" aria-expanded="true">☰</button>
   <h1 class="brand"><span id="brandName">Open Word</span> <span>workspace</span></h1>
   <label class="lay"><span id="layLabel"></span>
-    <select id="layoutPick" class="ows-select" aria-label="レイアウト"></select>
+    <select id="layoutPick" class="ows-select" aria-label="Layout"></select>
   </label>
   <form id="cmd" role="search">
-    <input id="cmdBox" type="search" autocomplete="off" spellcheck="false" aria-label="聖書箇所へ移動、ストロング番号、または語を検索">
+    <input id="cmdBox" type="search" autocomplete="off" spellcheck="false" aria-label="Go to a reference, a Strong's number, or search a word">
   </form>
   <div class="chap">
-    <button id="prevCh" class="icon" aria-label="前の章">‹</button>
+    <button id="prevCh" class="icon" aria-label="Previous chapter">‹</button>
     <span id="chLabel" aria-live="polite"></span>
-    <button id="nextCh" class="icon" aria-label="次の章">›</button>
+    <button id="nextCh" class="icon" aria-label="Next chapter">›</button>
   </div>
   <div class="wsctl" data-ows-controls>
     <div class="owslang" id="langSeg" data-ows-control="lang" translate="no">
-      <button type="button" class="owsglobe" id="langBtn" aria-expanded="false" aria-controls="langMenu" aria-label="日本語, 表示言語"><svg class="owsglobe-ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5S14.6 18.7 12 21.5M12 2.5C9.4 5.3 8.1 8.5 8.1 12s1.3 6.7 3.9 9.5"/></g></svg><span class="owsglobe-cur">日本語</span></button>
+      <button type="button" class="owsglobe" id="langBtn" aria-expanded="false" aria-controls="langMenu" aria-label="EN (English), Language"><svg class="owsglobe-ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5S14.6 18.7 12 21.5M12 2.5C9.4 5.3 8.1 8.5 8.1 12s1.3 6.7 3.9 9.5"/></g></svg><span class="owsglobe-cur">EN</span></button>
       <ul class="owslang-menu" id="langMenu" hidden>
-        <li><button type="button" class="owslang-btn" data-lang="ja" lang="ja" aria-pressed="true">日本語</button></li>
-        <li><button type="button" class="owslang-btn" data-lang="en" lang="en" aria-pressed="false">English</button></li>
+        <li><button type="button" class="owslang-btn" data-lang="en" lang="en" aria-pressed="true">English</button></li>
+        <li><button type="button" class="owslang-btn" data-lang="ja" lang="ja" aria-pressed="false">日本語</button></li>
         <li><button type="button" class="owslang-btn" data-lang="both" lang="ja" aria-pressed="false">日本語 + English</button></li>
         <li><button type="button" class="owslang-btn" data-lang="es" lang="es" aria-pressed="false">Español</button></li>
         <li><button type="button" class="owslang-btn" data-lang="zh" lang="zh" aria-pressed="false">中文</button></li>
         <li><button type="button" class="owslang-btn" data-lang="fr" lang="fr" aria-pressed="false">Français</button></li>
       </ul>
     </div>
-    <button id="bigText" class="bigbtn" type="button" aria-pressed="false" data-ows-control="big"><span class="glyph" aria-hidden="true">Aa</span><span class="lbl">文字を大きく</span></button>
+    <button id="bigText" class="bigbtn" type="button" aria-pressed="false" data-ows-control="big"><span class="glyph" aria-hidden="true">Aa</span><span class="lbl">Larger text</span></button>
   </div>
 </header>
-<div role="region" id="selwrap" aria-label="表示中の訳と表示の設定"><details id="selbar" class="selbar"></details></div>
-<div role="region" id="notices" aria-label="お知らせ">
-  <div id="draftBanner" class="banner ows-notice" hidden><p id="draftText"></p><button type="button" id="draftClose" class="ows-notice-x" aria-label="閉じる">×</button></div>
+<div role="region" id="selwrap" aria-label="Texts and display settings"><details id="selbar" class="selbar"></details></div>
+<div role="region" id="notices" aria-label="Notices">
+  <div id="draftBanner" class="banner ows-notice" hidden><p id="draftText"></p><button type="button" id="draftClose" class="ows-notice-x" aria-label="Close">×</button></div>
   <div id="uiDraft" class="uidraft" hidden><span id="uiDraftLabel" class="ows-label ows-label-draft"></span><span class="uidraft-t"><span id="uiDraftText"></span> <span id="uiDataEn"></span></span><button type="button" id="uiReport" class="uidraft-b ows-hit"></button></div>
   <div id="nrow" class="nrow" hidden>
     <button type="button" id="draftChip" class="ows-label ows-label-draft ows-hit" aria-controls="draftBanner" hidden></button>
@@ -52,7 +52,7 @@
   <div id="status" class="status" role="status" aria-live="polite"></div>
 </div>
 <div class="body">
-  <nav id="rail" class="rail" aria-label="ライブラリとレイアウト"></nav>
+  <nav id="rail" class="rail" aria-label="Library and layouts"></nav>
   <main id="dock" class="dock"></main>
 </div>
 <script src="vendor/dockview/dockview-core.min.js"></script>

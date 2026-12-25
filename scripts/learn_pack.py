@@ -60,7 +60,7 @@ JPNM_CARDS = os.path.join(ROOT, 'frontends', 'learn', 'cards-jpnm.json')
 # are in the app, and a learner whose saved choice was the 口語訳 is moved to the Freedom Bible. Its cards and this code
 # path stay; to offer it again once the readings are checked against the printed edition, set this to True (one line).
 SHOW_KOUGO = False
-KOUGO_OFF = {'en': '口語訳 (Kougo-yaku, 1955): coming back once its readings are checked against the printed edition.',
+KOUGO_OFF = {'en': 'Kougo-yaku (1955): coming back once its readings are checked against the printed edition.',
              'ja': '口語訳（1955年）：読みがなを紙の版と照らし合わせたあとで、また使えるようにします。'}
 # Courses whose Bible text is kept beside the unit (text-<id>.json): Spanish and Mandarin Chinese, each a machine draft until
 # a native speaker has checked it. Since 2026-12-10 they use modern open Bibles: Spanish the Palabra de Dios para ti

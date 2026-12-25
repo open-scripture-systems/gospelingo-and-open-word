@@ -340,11 +340,11 @@ SOURCES = [
      "credit": "King James Version, digitized by eBible.org and seven1m/open-bibles (eng-kjv.osis.xml, listed there as public domain)",
      "changes": "None to the wording. Notes and added-word markup are not shown."},
     {"id": "bsb-tables", "name": "Berean translation tables (bsb_tables.xlsx)",
-     "used": "Word Study rings and ledger: the BSB words that render each Greek word",
+     "used": "The word links of the BSB (each English word opens the Greek or Hebrew word it stands for), and Word Study rings and ledger",
      "license": "Public domain since 2023-04-30", "license_url": "https://berean.bible/terms.htm",
      "url": "https://bereanbible.com/bsb_tables.xlsx",
      "credit": "Berean Bible, dedicated to the public domain. Read through data/ows.sqlite (scripts/fetch_data.sh).",
-     "changes": "Reduced to the English words aligned to each Greek word; renderings grouped by their main word."},
+     "changes": "Reduced to the English words aligned to each Greek and Hebrew word; their places in the verse added; renderings grouped by their main word."},
     {"id": "ult-ust", "name": "unfoldingWord Literal Text and Simplified Text (ULT, UST)",
      "used": "Word Study rings and ledger only. Kept in their own files (data/ws-sa), apart from everything else",
      "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -1427,7 +1427,7 @@ def main():
     # Which texts have word links, where their files are, and which original they point at. The page reads only this.
     if with_draft:
         TEXTS["kougo"]["links"] = {"path": "align/", "to": ["grc"]}
-    for tid in text_links.TEXTS:
+    for tid in ["bsb", *text_links.TEXTS]:   # the BSB's come from its publisher (scripts/bsb_links.py)
         if tid not in TEXTS:
             continue
         n, stale = text_links.write_chapters(tid, OUT, write)
