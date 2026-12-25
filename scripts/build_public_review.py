@@ -44,7 +44,7 @@ LEDE_NEW = """  <header class="lede">
     <p>Suggested corrections to the Japanese Freedom Bible (<a href="https://ebible.org/jpnm/">jpnm</a>), measured against the Robinson-Pierpont Byzantine Greek that eBible.org names as its master text. These are the Mark 1 rows sent to eBible so far. Each card shows the Japanese, the steps behind the suggestion, and the Greek word by word, so anyone can check it.</p>
     <h2>How the rows were made</h2>
     <ol class="how">
-      <li>A script lines up each verse of jpnm with the Robinson-Pierpont Greek, the World English Bible (WEB) and 口語訳 (1955).</li>
+      <li>A script lines up each verse of jpnm with the Robinson-Pierpont Greek, the World English Bible (WEB) and the Kougo-yaku (1955).</li>
       <li>Each verse gets a suggested correction, with a reason that cites Strong's numbers.</li>
       <li>A script checks each claim against STEPBible's tagged Greek (TAGNT): are the cited words in the Byzantine verse, and do the two Greek texts differ there?</li>
       <li>Japanese is my native language, so I go through each row myself and keep, change or drop it. Only rows I've reviewed are shown, with my note at the bottom of each card.</li>

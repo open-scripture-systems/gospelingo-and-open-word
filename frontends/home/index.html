@@ -30,7 +30,6 @@ h2 + ul { margin-top: 12px; }
 .try a, .about a, .note a { color: var(--accent); }
 .verse { margin-top: 32px !important; }
 .about { margin: 10px 0 0; max-width: 62ch; }
-.formerly { margin: 4px 0 0; font-size: 14px; color: var(--ink-2); }
 .sub { margin: 4px 0 0; color: var(--ink-2); max-width: 62ch; }
 /* The all-in-one workspace is shown as an app on purpose, so it reads as a different kind of thing from the single tools. */
 .allin { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 18px; align-items: center; margin: 26px 0 0;
@@ -71,24 +70,23 @@ html:not([lang="ja"]) .demo-ja { display: none; }
 <div class="wrap">
   <p class="homelogo"><span class="ows-ringmark"><picture class="ows-ring"><source srcset="./brand/oss-mark-sm-dark.svg" media="(prefers-color-scheme: dark)"><img src="./brand/oss-mark-sm.svg" width="112" height="112" alt="Open Word mark: the Open Scripture Systems ring with an O"></picture><picture class="ows-ringmark-letter"><source srcset="./brand/letter-o-dark.svg" media="(prefers-color-scheme: dark)"><img src="./brand/letter-o.svg" width="112" height="112" alt=""></picture></span></p>
   <h1>Open Word</h1>
-  <p class="formerly">Formerly Open Logos, Word of God Workshop and Open Word Study.</p>
   <p class="lede"><strong>A free study space for reading the Bible beside its Greek and Hebrew.</strong> No account and no cost. Every source and its licence is listed on the <a href="./sources/">sources page</a>.</p>
   <form class="go" id="go" role="search">
     <label for="goq">Go to a verse, a passage or a word</label>
-    <div class="gorow"><input id="goq" type="search" autocomplete="off" placeholder="John 3:16, ヨハネ 3:16-21, G26, λόγος, love"><button type="submit">Go</button></div>
+    <div class="gorow"><input id="goq" type="search" autocomplete="off" placeholder="John 3:16, John 3:16-21, G26, λόγος, love"><button type="submit">Go</button></div>
     <p class="gohint" id="gohint" role="status">A verse opens the Interlinear Reader, a range opens the Passage Workbench, a Strong's number opens Word Study, and a Greek, Hebrew or English word opens Word Study's search.</p>
   </form>
   <!-- ows-allinone -->
   <h2>Looking for a single tool?</h2>
   <p class="about">Word Study, the Interlinear Reader, the Word Wheel and the other single tools are multilingual tools of Open Scripture Systems. They are on the <a href="./tools/">Tools page</a>.</p>
   <h2>About Open Word</h2>
-  <p class="lede">Open Word is for seminaries among unreached people groups whose language has no scholarly study tools yet. It brings them seminary-level Bible study like what Logos Bible Software offers in English (the original languages, the culture and the history), built on open scholarly resources, and free. It starts with Japan; Urdu or any other language could be next. It is the Study Workspace: several texts side by side, with the Greek or Hebrew word by word, a lexicon and word study.</p>
+  <p class="lede">Open Word is for seminaries among unreached people groups whose language has no scholarly study tools yet. It brings them seminary-level Bible study like what Logos Bible Software offers in English (the original languages, the culture and the history), built on open scholarly resources, and free. So far it links words to the Greek and Hebrew in Chinese, English, French, Japanese, Spanish and Urdu Bibles; any other language could be next. It is the Study Workspace: several texts side by side, with the Greek or Hebrew word by word, a lexicon and word study.</p>
   <figure class="demo demo-en" id="demo">
     <h2>Watch the demo</h2>
     <video controls preload="none" playsinline poster="./demo/demo-en-poster.webp" aria-label="Demo of Open Word, about 5 minutes, English captions" width="1920" height="1080">
       <source src="./demo/demo-en.mp4" type="video/mp4">
     </video>
-    <figcaption>About 5 minutes. The person who builds it walks through the Study Workspace: John 3 in Japanese with the Greek and English beside it, and tapping a word to see where it is used. English captions are in the video; nothing plays until you press play. <a href="./?lang=ja#demo">日本語版 (Japanese version)</a></figcaption>
+    <figcaption>About 5 minutes. The person who builds it walks through the Study Workspace: John 3 in Japanese with the Greek and English beside it, and tapping a word to see where it is used. English captions are in the video; nothing plays until you press play. <a href="./?lang=ja#demo">Japanese version</a></figcaption>
   </figure>
   <figure class="demo demo-ja" id="demo-ja">
     <h2>デモ動画を見る</h2>
@@ -159,7 +157,7 @@ html:not([lang="ja"]) .demo-ja { display: none; }
     load().then(function (list) {
       var to = where(q, list || []);
       if (to) location.href = base + to;
-      else if (to === '') $('gohint').textContent = 'Searching by a Japanese word is not on the site yet. Type a verse (ヨハネ 3:16), a Strong’s number (G26), or a Greek or English word.';
+      else if (to === '') $('gohint').textContent = 'Searching by a Japanese word is not on the site yet. Type a verse (John 3:16), a Strong’s number (G26), or a Greek or English word.';
     });
   });
   window.owsGoWhere = where;  // for the page test

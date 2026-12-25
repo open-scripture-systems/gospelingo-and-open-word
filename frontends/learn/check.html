@@ -82,11 +82,11 @@ html.lr-wait .wrap { visibility: hidden; }
   <h1 class="ows-ja" lang="ja">レッスンの確認を手伝う</h1>
   <p class="lc-chrome ows-lede ows-en" data-ui="check:html.lede">For people who read Japanese well. Every phrase, verse piece and word of the <a href="../">__NAME__</a> lessons is listed here with its state. Open one, say how it sounds, and send your mark.</p>
   <p class="lc-chrome ows-lede ows-ja" lang="ja">日本語がよく読める方のためのページです。<a href="../">__NAME_JA__</a> のレッスンのフレーズ、聖句の区切り、ことばを、状態と一緒にすべて並べています。一つ開いて、どう聞こえるかを選び、送ってください。</p>
-  <div class="ows-note">
+  <div class="ows-note lc-marks">
     <p class="ows-en" data-ui="check:html.noName">No name is asked, and none is needed. Your marks do not change a lesson by themselves: a maintainer reads them and edits the lesson, and only then does an item become "Checked by a person". The Bible text itself (the Freedom Bible, フリーダム・バイブル) is not changed here; for a verse, the question is whether the pieces, readings and meanings are right.</p>
     <p class="ows-ja" lang="ja">お名前はお聞きしませんし、必要ありません。いただいた印だけでレッスンが変わることはありません。管理者が読んでレッスンを直し、そのとき初めて「人が確認済み」になります。聖書本文（フリーダム・バイブル）そのものはここでは変えません。聖句については、区切り、読み、意味が正しいかどうかを見てください。</p>
   </div>
-  <noscript><p>This page needs JavaScript. このページには JavaScript が必要です。</p></noscript>
+  <noscript><p>This page needs JavaScript.</p></noscript>
   <div id="lc-app" data-app="__NAME__"></div>
 
   <div class="lc-chrome">
@@ -108,7 +108,7 @@ window.owsLearn.ready('../', function () {
   'use strict';
   var C = window.owsLearn, JA = C.JA, esc = C.esc, B = C.B;
   /* this page's own words come in two languages; in any other language of the menu their English is marked as English */
-  function EB(x) { return JA ? esc(B(x)) : '<span lang="en">' + esc(B(x)) + '</span>'; }
+  function EB(x) { return JA ? esc(B(x)) : '<span lang="' + C.said(x) + '">' + esc(B(x)) + '</span>'; }
   var DATA = JSON.parse(document.getElementById('lc-data').textContent), LNG = DATA.language, TL = ' lang="' + LNG.code + '"';
   var S = {
     show: ['Show', '表示'], all: ['Everything', 'すべて'], items: ['items', '件'], marked: ['marked by you', '件に印を付けました'],
@@ -161,6 +161,8 @@ window.owsLearn.ready('../', function () {
     qWords: ['A few words of your own (press Enter to save)', 'ひとこと（Enter キーで保存）'],
     qSaved: ['Saved. It goes with Send all my marks.', '保存しました。「付けた印をまとめて送る」で一緒に送られます。'],
     qCleared: ['Your answer was taken off.', '答えを取り消しました。'],
+    /* above the list of one course (?course=zh); the course's own note says what is not changed in its Bible */
+    courseMarks: ['No name is asked, and none is needed. Your marks do not change a lesson by themselves: a maintainer reads them and edits the lesson, and only then does an item become "Checked by a person".', 'お名前はお聞きしませんし、必要ありません。いただいた印だけでレッスンが変わることはありません。管理者が読んでレッスンを直し、そのとき初めて「人が確認済み」になります。'],
     /* small parts of a line */
     sep: [', ', '、'], howTo: ['How to review', '確認のしかた'], dlName: ['Draft in the {N}', '{N}の下書き'],
     /* the review sets of a language whose screens are a file (ui-es.json): its screen text, and the text of the website.
@@ -176,6 +178,7 @@ window.owsLearn.ready('../', function () {
     /* The lines that name a course's language, made from its own data (as in the app). {e}: the language taught;
        {re}: the name of its Roman line */
     cs: {
+      lede: ['For people who read {e} well. Every verse, piece of a verse and word of this course is listed here with its state. Open one, say how it sounds, and send your mark.', '{e}がよく読める方のためのページです。このコースの聖句、その区切り、ことばを、状態と一緒にすべて並べています。一つ開いて、どう聞こえるかを選び、送ってください。'],
       note: ['The wording of the Bible text is not changed here; for a verse, the question is whether the pieces, the English meanings and the {re} line are right.', '聖書本文のことばはここでは変えません。聖句については、区切り、英語の意味、{re}の行が正しいかどうかを見てください。'],
       howTitle: ['How to review the {e} course', '{e}コースの確認のしかた'],
       how1: ['Open an item below. Read the {e} and the English meaning a learner is shown.', '下の項目を開き、{e}と、学ぶ人に示す英語の意味を読んでください。'],
@@ -188,6 +191,7 @@ window.owsLearn.ready('../', function () {
     /* the same for a course whose target is checked text (a Bible) and whose meanings are in the learner's language.
        {e}: the language taught; {ce}: the learner's own */
     csx: {
+      lede: ['For people who read {ce} well. Every phrase, verse and word of this course is listed here with its state. Open one, say how it sounds, and send your mark.', '{ce}がよく読める方のためのページです。このコースのフレーズ、聖句、ことばを、状態と一緒にすべて並べています。一つ開いて、どう聞こえるかを選び、送ってください。'],
       note: ['The {e} Bible text is not changed; for a verse, the question is whether the {ce} meanings are right.', '{e}の聖書本文は変えません。聖句については、{ce}の意味が正しいかどうかを見てください。'],
       howTitle: ['How to review this course', 'このコースの確認のしかた'],
       how1: ['Open an item below. Read the {e} and the {ce} meaning a learner is shown.', '下の項目を開き、{e}と、学ぶ人に示す{ce}の意味を読んでください。'],
@@ -215,6 +219,9 @@ window.owsLearn.ready('../', function () {
   function cls(c) { return c.language.direction === 'rtl' ? ' lc-ur' : ' lc-co'; }
   var only = (/[?&]course=([a-z]{2,3})\b/.exec(location.search) || [])[1];  /* ?course=es: the review page of one course */
   if (!CO[only]) only = '';
+  if (only) [['.wrap > .ows-lede', CT('lede', CO[only])], ['.lc-marks > p', T('courseMarks')]].forEach(function (x) {  /* the fixed lines above speak of the Japanese lessons and their Bible */
+    [].forEach.call(document.querySelectorAll(x[0]), function (el) { el.textContent = x[1]; });
+  });
   var SETS = DATA.sets || {}, set = (/[?&]set=([a-z-]+)/.exec(location.search) || [])[1] || '';
   if (!SETS[set]) set = '';
   if (set) document.documentElement.classList.add('lc-set');
@@ -286,6 +293,14 @@ window.owsLearn.ready('../', function () {
     if (c) c.textContent = shown + ' ' + T('items') + T('sep') + marked().length + ' ' + T('marked');
   }
 
+  /* A heading is made of a language, a part, a unit and a passage or a title ("Spanish, Reading: John 3:16", "Mandarin Chinese,
+     Reading R2: The Son"): each piece the strings file has is said in the language of the screens. */
+  function where1(o) {
+    var m = C.said(o) === 'en' && !JA && /^(.+), (Reading|Speaking)( R\d+)?: (.+)$/.exec(o.en), b = function (s) { return B({ en: s }); };
+    if (!m) return B(o);
+    var whole = b(m[4]);   /* a lesson's title, or else its pieces */
+    return b(m[1]) + ', ' + b(m[2]) + (m[3] || '') + ': ' + (whole !== m[4] ? whole : m[4].split(': ').map(b).join(': '));
+  }
   function draw() {
     var shown = DATA.items.filter(function (it) { return inView(it) && (filter === 'all' || jo(it) === filter) && (!only || it.lang === only); }), n = marked().length;
     var urBar = shown.some(risk) && !(want && BY[want] && !risk(BY[want]));  /* opened at a Japanese item: as before */
@@ -306,8 +321,8 @@ window.owsLearn.ready('../', function () {
           (only ? '' : '<p><a href="./?course=' + esc(it.lang) + '">' + CT('onlyLink', c) + '</a></p>') + creditLine(c) + '</div>';
         where = '';
       }
-      var wh = B(it.where);
-      if (wh !== where) { h += (where ? '</ul>' : '') + '<h3' + (JA ? '' : ' lang="en"') + '>' + esc(where = wh) + '</h3><ul class="lc-list">'; }
+      var wh = where1(it.where);
+      if (wh !== where) { h += (where ? '</ul>' : '') + '<h3' + (C.said(it.where) === 'en' && wh === it.where.en ? ' lang="en"' : '') + '>' + esc(where = wh) + '</h3><ul class="lc-list">'; }
       if (it.kind === 'question' && it.options && it.options.length) { h += question(it); return; }
       h += '<li><details class="ows-more lc-item" data-id="' + esc(it.id) + '"><summary>' + (/^(review|checked)$/.test(it.state) ? C.stateLabel(it.state) + ' ' : '') + '<span class="lr-small">' + TT('kind', it.kind) + (it.ref ? ' ' + EB(it.ref) : '') + '</span> <span class="lc-ja' + (c ? cls(c) + '"' + attrs(c) : it.tl ? ' lc-co" lang="' + esc(it.tl) + '"' : '"' + TL) + '>' + esc(it.text) + '</span>' +
            '<span class="lc-mine">' + esc(mine(it)) + '</span></summary><div class="lc-body"></div></details></li>';

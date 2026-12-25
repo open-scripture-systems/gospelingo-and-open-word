@@ -10,7 +10,7 @@ and the stream are aria-hidden and marked translate="no" (the page's language sc
 The brick words (the word that means "language"):
   - three from Scripture, on the two days languages divided and met: Hebrew שָׂפָה (Genesis 11:1, "one language",
     Strong's H8193), Aramaic לִשָּׁן (Daniel 3:4, "languages", H3961) and Greek γλῶσσα (Acts 2:4, "other tongues", G1100);
-  - the site's own languages: language, 言語, ことば, 语言, lengua, idioma, langue;
+  - the site's own languages: language, 言語, 语言, lengua, idioma, langue;
   - and common dictionary words of other large languages, not yet checked by a native reader: 언어, لغة, भाषा, язык,
     زبان, língua, Sprache, lugha, bahasa, wika, ภาษา, ngôn ngữ.
 
@@ -23,13 +23,13 @@ import random
 
 BRICKS = [
     ('he', 'שָׂפָה'), ('arc', 'לִשָּׁן'), ('grc', 'γλῶσσα'),
-    ('en', 'language'), ('ja', '言語'), ('ja', 'ことば'), ('zh-Hans', '语言'), ('es', 'lengua'), ('es', 'idioma'),
+    ('en', 'language'), ('ja', '言語'), ('zh-Hans', '语言'), ('es', 'lengua'), ('es', 'idioma'),
     ('fr', 'langue'), ('ko', '언어'), ('ar', 'لغة'), ('hi', 'भाषा'), ('ru', 'язык'), ('ur', 'زبان'), ('pt', 'língua'),
     ('de', 'Sprache'), ('sw', 'lugha'), ('id', 'bahasa'), ('tl', 'wika'), ('th', 'ภาษา'), ('vi', 'ngôn ngữ'),
 ]
-# The middle of every row, where the wall breaks first and the only part a phone shows, is the languages we serve first
-# (the group's owner, 2026-12-17: Japan and China "unreached", Japan "still his ultimate goal"): Japanese and Chinese.
-TARGET = [('ja', 'ことば'), ('zh-Hans', '语言'), ('ja', '言語')]
+# The middle of every row, where the wall breaks first and the only part a phone shows, is the site's own languages, each
+# once (the group's owner, 2026-12-25: "multilingual is the way it's going"; until then Japanese and Chinese alone).
+TARGET = [('en', 'language'), ('es', 'lengua'), ('zh-Hans', '语言'), ('fr', 'langue'), ('ur', 'زبان'), ('ja', '言語')]
 MIDDLE = range(9, 11)
 RTL = {'he', 'arc', 'ar', 'ur'}
 ROWS, PER_ROW = 9, 20  # 20 bricks a row covers 2560 pixels at the largest brick size

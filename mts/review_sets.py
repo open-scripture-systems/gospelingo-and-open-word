@@ -133,7 +133,7 @@ def data_lines(folder=LEARN):
     of the units, of the Bibles and of the scripts), the names of the languages taught and of who hears them (the unit
     files and the lesson pack), the scripts a pair of languages lets the learner choose from, the books of the unit verses, and
     the headings of the review set itself. Lesson content
-    (titles, goals and notes of a lesson pack, the notes of a unit file, the meanings) is not screen text and stays as it is."""
+    (goals and notes of a lesson pack, the notes of a unit file, the meanings) is not screen text and stays as it is."""
     out = []
     for name in DATA_SCRIPTS:
         with open(os.path.join(ROOT, 'scripts', name), encoding='utf8') as f:
@@ -143,8 +143,12 @@ def data_lines(folder=LEARN):
         pack = _load(path)
         lang = pack['language']
         out += [lang['name']['en'], lang['listener']['en']] + ([lang['pronunciation']['en']] if isinstance(lang.get('pronunciation'), dict) else [])
+        out += [pack['bible']['changes']['en']] if isinstance((pack.get('bible') or {}).get('changes'), dict) else [pack['changes']['en']] if isinstance(pack.get('changes'), dict) else []  # said beside the Bible's credit
         out += [s[k]['en'] for s in pack.get('scripts', []) if s['id'] != 'roman' for k in ('name', 'note')]  # a pair of languages offers these (learn_pairs.py)
-    out += list(BOOK_NAMES)
+        out += [L['title']['en'] for L in pack.get('lessons', []) if path.endswith('.json') and 'unit' in os.path.basename(path) and L.get('title')]  # the headings of the review list
+    for name in ('gospel-spanish', 'gospel-english-ja'):  # their speaking lessons
+        out += [L['title']['en'] for L in _load(os.path.join(ROOT, 'lessons', name, 'pack.json'))['lessons']]
+    out += list(BOOK_NAMES) + ['Reading', 'Speaking']  # the headings of the review list: "Spanish, Reading: John 3:16"
     out += ['Screen text, ' + p for p in dict.fromkeys(part for _, _, part in english(folder))]
     return list(dict.fromkeys(x for x in out if x.strip()))
 
@@ -338,6 +342,12 @@ def question_options(run_dir):
     return _load(p)['questions'] if os.path.exists(p) else {}
 
 
+# What a reader needs, the line the dialect pages show (scripts/dialect_pages.py). The run's own label, which says how the
+# draft was made, stays in the run's file (Kentaro, 2026-12-10: no made-by-AI or not-checked notes on a page).
+DIALECT_LABEL = {'native': '最初の下書きです。聖書本文ではありません。おかしいところを教えてください。',
+                 'en': 'A first draft. It is not Scripture. Please tell us what is wrong.'}
+
+
 def dialect_items(name, runs=os.path.join(HERE, 'pilot', 'runs')):
     """The verifier page's items of one dialect set: each verse of the hand-over beside the Freedom Bible, then its questions."""
     run, lang = RUNS[name]
@@ -364,7 +374,7 @@ def dialect_items(name, runs=os.path.join(HERE, 'pilot', 'runs')):
                       'text': q['question'], 'reading': '', 'pronunciation': '', 'meaning': '',
                       # the answers the question names, as a list to pick from on the page; none if the question changed
                       'options': o['options'] if o and o['sha'] == q_sha(q['question']) else []})
-    return items, {'run': run, 'name': lang, 'label': d['label'], 'model': d.get('model', ''), 'date': d.get('date', '')}
+    return items, {'run': run, 'name': lang, 'label': DIALECT_LABEL, 'model': d.get('model', ''), 'date': d.get('date', '')}
 
 
 def withheld(name, runs=os.path.join(HERE, 'pilot', 'runs')):

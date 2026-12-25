@@ -12,6 +12,15 @@ IRREGULAR = {'dwelt': 'dwell', 'dwelled': 'dwell', 'dwelling': 'dwell', 'dwells'
              'living': 'live', 'lives': 'live', 'righteously': 'righteous', 'justly': 'just'}
 
 
+# Verb forms the cutting below cannot join: one verb a line, plain form first (scripts/verb_forms.py makes the file)
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verb_forms.txt')) as _f:
+    VERB_FORMS = {w: line.split()[0] for line in _f for w in line.split()}
+
+
+# "to found" a city, "the saw" and "a rose" are no past forms of find, see and rise
+OWN_WORDS = {('to', 'found'), ('will', 'found'), ('a', 'saw'), ('the', 'saw'), ('a', 'rose')}
+
+
 def connect(path=DB):
     con = sqlite3.connect(path)
     con.row_factory = sqlite3.Row
@@ -25,21 +34,24 @@ def normalize_strongs(s):
     return '%s%04d' % (m.group(1).upper(), int(m.group(2)))
 
 
-def sense_key(norm):
-    """Group key for the wheel: content words, lightly stemmed ("will dwell", "dwelling" -> "dwell").
+def cut(w):
+    """A word without its "ing" or "ed"."""
+    for suf in ('ing', 'ed'):
+        if w.endswith(suf) and len(w) > len(suf) + 3:
+            return w[:-len(suf)]
+    return w
 
-    A key only groups. The stem is often no English word ("belov", "receiv"), so show sense_labels(...)[key], not the key."""
-    words = [w for w in norm.split() if w not in STOP]
+
+def sense_key(norm):
+    """Group key for the wheel: content words, lightly stemmed ("will dwell", "dwelling" -> "dwell"), the forms of one verb
+    under its plain form ("received", "receiving" -> "receive"; "took" -> "take").
+
+    A key only groups. The stem is often no English word ("belov"), so show sense_labels(...)[key], not the key."""
+    said = norm.split()
+    words = [(before, w) for before, w in zip([''] + said, said) if w not in STOP]
     if not words:
         return norm or '(not rendered)'
-    out = []
-    for w in words:
-        w = IRREGULAR.get(w, w)
-        for suf in ('ing', 'ed'):
-            if w.endswith(suf) and len(w) > len(suf) + 3:
-                w = w[:-len(suf)]
-                break
-        out.append(w)
+    out = [w if (before, w) in OWN_WORDS else VERB_FORMS.get(w) or cut(IRREGULAR.get(w, w)) for before, w in words]
     last = out[-1]
     if last.endswith('ies') and len(last) > 5:
         out[-1] = last[:-3] + 'y'

@@ -40,7 +40,7 @@ class TestReviewSets(unittest.TestCase):
             verses = [i for i in items if i['kind'] == 'dialect']
             self.assertEqual(len(verses), 7 if review_sets.RUNS[name][0].startswith('Mrk.1.9-15') else 8)
             self.assertTrue(all(i['meaning'] and i['state'] == 'draft' for i in verses))
-            self.assertTrue(info['label']['native'])
+            self.assertEqual(info['label'], review_sets.DIALECT_LABEL)
         tmp = tempfile.mkdtemp()
         try:
             run = review_sets.RUNS['nagoya'][0]

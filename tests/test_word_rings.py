@@ -47,7 +47,7 @@ class WorkspaceDiagrams(unittest.TestCase):
         body = WORDSTUDY.split("function diagramHTML", 1)[1].split("function ledgerHTML", 1)[0]
         self.assertEqual(body.count("JA + ' · ' + esc(t('draftTag'))"), 2)   # with a ring, and with no rendering to show
         self.assertIn("ringcol' + (ja ? ' draft' : '')", body)
-        self.assertIn("draftTag: { en: 'DRAFT, unverified', ja: '下書き・未検証' }", WORDSTUDY)
+        self.assertIn("draftTag: { en: 'DRAFT', ja: '下書き' }", WORDSTUDY)
 
     def test_flag_off_shows_the_hidden_text_and_the_switch(self):
         body = WORDSTUDY.split("function diagramHTML", 1)[1].split("function ledgerHTML", 1)[0]
@@ -110,7 +110,7 @@ class StudyPageJapaneseRing(unittest.TestCase):
         self.assertNotIn("lex.align", RING)                              # 1.7 MB: never fetched by this page
         for banned in ("新改訳", "STEPANO", "api.bible", "API.Bible"):
             self.assertNotIn(banned, TEMPLATE)
-        self.assertIn("if (HE || DATA.lemmas || !k.startsWith('G')) return;", RING)   # Hebrew page and single-file build
+        self.assertIn("if (HE || DATA.lemmas || !k.startsWith('G') || document.documentElement.lang !== 'ja') return;", RING)   # Hebrew page, single-file build, pages in another language
 
     def test_slices_are_buttons_with_names(self):
         self.assertIn("'aria-label': `${JA_NAME}: ${s.name}, ${s.n} of ${N}`", RING)
@@ -139,7 +139,7 @@ HARNESS = r"""
 const files = JSON.parse(process.argv[process.argv.length - 1]), asked = [];
 globalThis.fetch = u => { asked.push(u); return Promise.resolve(u in files ? { ok: true, json: () => Promise.resolve(files[u]) } : { ok: false, status: 404 }); };
 const box = { hidden: true }, HE = false, DATA = {}, cur = 'G0746';
-const $ = id => box;
+const $ = id => box, document = { documentElement: { lang: '@LANG@' } };
 let drawn = 0;
 %s
 drawJa = () => { drawn++; };
@@ -152,8 +152,8 @@ drawJa = () => { drawn++; };
 
 @unittest.skipUnless(NODE, "Node is not installed")
 class StudyPageLoader(unittest.TestCase):
-    def run_page(self, files):
-        code = HARNESS % RING.replace("function drawJa()", "function drawJa0()").replace("const JA_FILES", "var drawJa; const JA_FILES")
+    def run_page(self, files, lang='ja'):
+        code = HARNESS.replace('@LANG@', lang) % RING.replace("function drawJa()", "function drawJa0()").replace("const JA_FILES", "var drawJa; const JA_FILES")
         out = subprocess.run([NODE, "-e", code, "--", json.dumps(files)], capture_output=True, text=True, timeout=60)
         self.assertEqual(out.returncode, 0, out.stderr)
         return json.loads(out.stdout)
@@ -175,6 +175,9 @@ class StudyPageLoader(unittest.TestCase):
         self.assertFalse(r["first"]["hidden"])
         self.assertEqual(r["first"]["drawn"], 1)
         self.assertEqual(r["first"]["word"]["refs"], [19004, 2020020, 3001001])
+        r = self.run_page(files, 'en')                                   # the English page has no Japanese ring and asks for no file
+        self.assertTrue(r["first"]["hidden"])
+        self.assertEqual(r["asked"], [])
 
     def test_hidden_when_the_two_files_disagree(self):
         files = {"../workspace/data/ws-align/G07.json": {"words": {"G0746": {"t": ["初め"], "x": [0, 0]}}},

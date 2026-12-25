@@ -109,7 +109,7 @@ LANG_JS = """<script data-home="__HOME__">
      language once its strings are in and in English */
   function globeName(word, comma) {
     var n = LANGS[cur];
-    return (n[0] === n[1] ? n[1] : n[1] + ' (' + n[0] + ')') + (cur === 'en' ? ', Language / 言語' : (word ? comma + word + ' / ' : ', ') + 'Language');
+    return (n[0] === n[1] ? n[1] : n[1] + ' (' + n[0] + ')') + (cur === 'en' ? ', Language' : (word ? comma + word + ' / ' : ', ') + 'Language');
   }
   [].forEach.call(document.querySelectorAll('.owslang-btn[data-lang]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === cur)); });
   /* The globe button opens the list of languages (design/components.md, Header controls): a disclosure, so Tab, Enter and
@@ -315,13 +315,14 @@ LANG_JS = (LANG_JS.replace('__LANGS__', site_parts.js({c: [name, short] for c, n
            .replace('__FORMAT_EN__', site_parts.js(site_parts.FORMAT_EN)))
 # The /<code>/ paths are the links to share in a language (/ja/reader/, /es/reader/): link previews (LINE, X, Facebook,
 # WhatsApp) do not run scripts, so the page's own ?lang=<code> title swap never reaches them. Each redirect carries the
-# title, description and card image of its language itself.
+# title, description and card image of its language itself. What the address says after its path goes along (?set=ui-zh,
+# ?course=zh, #hash); the language of the path stands before one in ?lang=.
 LANG_REDIRECT = ('<!doctype html>\n<html lang="{lang}">\n<head>\n<meta charset="utf-8">\n<title>{title}</title>\n'
                  '<meta name="robots" content="noindex">\n<meta name="description" content="{desc}">\n<link rel="canonical" href="{url}?lang={code}">\n'
                  '<meta property="og:site_name" content="{site}">\n<meta property="og:locale" content="{locale}">\n<meta property="og:type" content="website">\n'
                  '<meta property="og:title" content="{title}">\n<meta property="og:description" content="{desc}">\n<meta property="og:url" content="{self_url}">\n'
                  '{image}<meta name="twitter:card" content="summary_large_image">\n'
-                 '<script>location.replace("{to}?lang={code}" + location.hash)</script>\n</head>\n'
+                 '<script>location.replace("{to}?lang={code}" + location.search.replace(/[?&]lang=[^&]*/g, "").replace(/^[?]/, "&") + location.hash)</script>\n</head>\n'
                  '<body><p><a href="{to}?lang={code}">{open}</a></p></body>\n</html>\n')
 
 
@@ -582,7 +583,7 @@ def main():
         size = len(gzip.compress(s.encode()))
         weight = f' About {size / 1e6:.1f} MB to download the first time.' if size > 300000 else ''
         loading = (f'<p class="owsload" id="ows-load" role="status">Loading the data for this tool.{weight}</p>\n'
-                   '<noscript><p class="owsload">This tool needs JavaScript turned on. このツールには JavaScript が必要です。</p></noscript>\n')
+                   '<noscript><p class="owsload">This tool needs JavaScript turned on.</p></noscript>\n')
         # Styles go before any content so the page never flashes the wrong colors while the data downloads. Every tool page
         # carries the design system's components (design/components.css, ows- classes only, page rules under .ows-page) so a
         # tool can use the parts of the other pages (2026-12-15, the study pages' request); the ring mark with a letter is one.

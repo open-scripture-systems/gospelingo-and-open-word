@@ -40,9 +40,9 @@ class TestKougoRubyNote(unittest.TestCase):
 
     def test_the_note_says_what_the_readings_are_in_both_languages(self):
         en, ja = bw.KOUGO_RUBY_NOTE['en'], bw.KOUGO_RUBY_NOTE['ja']
-        for part in ('furigana', 'romaji', 'volunteer digital text', 'not yet been checked', 'printed edition', 'reading aid'):
+        for part in ('furigana', 'romaji', 'volunteer digital text', 'may differ', 'printed edition', 'reading aid'):
             self.assertIn(part, en)
-        for part in ('ふりがな', 'ローマ字', '有志', '印刷版', 'まだ照らし合わせていません', '読みの助け'):
+        for part in ('ふりがな', 'ローマ字', '有志', '印刷版', '違うことがある', '読みの助け'):
             self.assertIn(part, ja)
 
     def test_the_other_value_also_starts_furigana_off_and_says_so(self):
@@ -69,13 +69,13 @@ class TestKougoRubyNote(unittest.TestCase):
 
     def test_the_sources_say_it_too(self):
         row = [s for s in bw.SOURCES if s['id'] == 'kougo'][0]
-        self.assertIn('not yet checked against the printed edition', row['changes'])
+        self.assertIn('may differ from the printed edition', row['changes'])
         self.assertIn('WanaKana', row['changes'])
         page = read('frontends', 'home', 'sources.html')
         line = ("Its furigana in the Study Workspace, and the romaji made from that furigana, come from the volunteer digital text. "
                 "They may differ from the ruby of the Japan Bible Society's printed edition, so they are a reading aid.")
         self.assertEqual(page.count('<p>' + line + '</p>'), 1)
-        self.assertLess(page.index('Japanese Colloquial Bible (口語訳, 1955)'), page.index(line))
+        self.assertLess(page.index('Japanese Colloquial Bible (Kougo-yaku, 1955)'), page.index(line))
         ja = json.loads(read('frontends', 'i18n', 'ja.json'))
         found = [v for group in ([ja] + [g for g in ja.values() if isinstance(g, dict)]) for k, v in group.items() if k == line]
         self.assertEqual(len(found), 1)

@@ -287,8 +287,58 @@ class Page(unittest.TestCase):
                 page.wait_for_selector('.wmenu b[lang="hbo"]')
                 self.assertIn("H0430G", page.inner_text(".wmenu"))
                 links = {u.split("/data/")[1].split("/")[0] + "/" + u.split("/data/")[1].split("/")[1] for u in asked if "/links/" in u or "/align/" in u or "/ws-align/" in u}
-                self.assertEqual(links, {"links/" + tid})
+                self.assertEqual(links - {"links/bsb"}, {"links/" + tid})   # the BSB tile of this layout has links of its own
                 self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                self.assertEqual(self.errors, [], (code, width))
+                page.close()
+
+    def test_the_english_links_are_on_from_the_start_and_no_others(self):
+        """The links of the English Bible are its publisher's own, so an English page starts with them; a Japanese or Spanish text
+        opened beside it shows none until the switch. Switched off, they stay off on the next visit; another language starts without."""
+        for width in (375, 1280):
+            page = self.open("?ref=Jhn.3.16&lang=en", width, first_visit=True)
+            page.wait_for_selector('[data-text="bsb"][data-verse="16"] .jl', state="visible")
+            self.assertTrue(page.evaluate("document.querySelector('#alignFlag').checked"))
+            page.click('[data-text="bsb"][data-verse="16"] .jl[data-s="G2889"]')
+            page.wait_for_selector(".wmenu")
+            page.keyboard.press("Escape")
+            self.assertNotIn("links=1", page.url)
+            page.evaluate("WS.ensurePanel('kougo').api.setActive()")
+            page.wait_for_selector('[data-text="kougo"][data-verse="16"]', state="visible")
+            self.assertEqual(page.locator('[data-text="kougo"] .jl').count(), 0)
+            self.globe(page, "es")
+            page.wait_for_function("!document.querySelector('[data-text] .jl')")
+            self.assertFalse(page.evaluate("document.querySelector('#alignFlag').checked"))
+            self.globe(page, "en")
+            page.evaluate("WS.ensurePanel('bsb').api.setActive()")
+            page.wait_for_selector('[data-text="bsb"] .jl')
+            page.evaluate("WS.setAlign(false)")
+            page.reload()
+            page.wait_for_selector('.vs[data-text="bsb"]', state="attached")
+            page.wait_for_timeout(500)
+            self.assertEqual(page.locator("[data-text] .jl").count(), 0)
+            self.assertEqual(self.errors, [], width)
+            page.close()
+
+    def test_a_tap_with_the_links_off_says_what_is_there(self):
+        """A new reader taps a word and nothing seems to happen (2026-12-25, John 3:16 in Spanish at 375px): one button under
+        the verse shows the word links, and then the word opens its card. The links stay off until it is pressed."""
+        for code, tid in (("es", "pdt"), ("fr", "fra"), ("zh", "ccb")):
+            for width in (375, 1280):
+                page = self.open("?ref=Jhn.3.16&lang=" + code, width, first_visit=True)
+                verse = page.locator('[data-text="%s"][data-verse="16"]' % tid)
+                verse.click()
+                self.assertEqual(page.locator(".jl").count(), 0)
+                self.assertEqual(page.locator(".linkhint").count(), 1)
+                self.assertNotEqual(page.inner_text(".linkhint"), "Show word links, then tap a word")
+                self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+                page.click(".linkhint button")
+                word = page.locator('[data-text="%s"][data-verse="16"] .jl[data-s="G2889"]' % tid).first
+                word.wait_for(state="visible")
+                self.assertEqual(page.locator(".linkhint").count(), 0)
+                word.click()
+                page.wait_for_selector(".wmenu")
+                self.assertIn("G2889", page.inner_text(".wmenu"))
                 self.assertEqual(self.errors, [], (code, width))
                 page.close()
 
@@ -320,7 +370,7 @@ class Page(unittest.TestCase):
         self.assertEqual(page.evaluate("WS.store.get('ws.at', null)"), ["Rom", 9, 1])
         page.close()
         # links=1 shows the word links at once, in the text the reader sees, on a phone too; switched off, the address drops it
-        for code, tid in (("es", "pdt"), ("zh", "ccb"), ("ja", "kougo")):
+        for code, tid in (("en", "bsb"), ("es", "pdt"), ("zh", "ccb"), ("ja", "kougo")):
             for width in (1280, 375):
                 page = self.open("?ref=Jhn.3.16&links=1&lang=" + code, width)
                 page.locator('[data-text="%s"][data-verse="16"] .jl[data-s="G0025"]' % tid).first.wait_for(state="visible")
@@ -385,8 +435,8 @@ class Page(unittest.TestCase):
     def test_the_first_bible_follows_the_language_until_the_reader_picks_one(self):
         for width in (1280, 375):
             page = self.open("", width, first_visit=True)
-            self.assertEqual(page.evaluate(self.FRONT), ["jpnm"])
-            for code in ("en", "es", "zh", "fr", "both", "en"):
+            self.assertEqual(page.evaluate(self.FRONT), ["bsb"])           # a first visit is in English (Kentaro, 2026-12-25)
+            for code in ("ja", "es", "zh", "fr", "both", "en"):
                 self.globe(page, code)
                 self.assertEqual(page.evaluate(self.FRONT), [self.FIRST[code]], (width, code))
                 self.assertEqual(page.evaluate("WS.dock.panels.length"), 3)
@@ -422,12 +472,19 @@ class Page(unittest.TestCase):
         self.assertEqual(self.errors, [])
         page.close()
 
-    def test_the_japanese_word_links_on_an_english_page(self):
-        """An English reader who asks for them gets the Japanese text with links in the Bible's tile, by the switch or by a link."""
+    def test_the_word_links_on_an_english_page(self):
+        """An English reader who asks for them gets them in the English Bible, by the switch or by a link, and no Japanese text
+        comes along (until 2026-12-25 it did: the English Bible had no links). A Japanese text opened by hand has its own."""
         for query, width in (("?lang=en&ref=Jhn.3.16&links=1", 820), ("?lang=en&ref=Jhn.3.16&links=1", 1280), ("?lang=en&ref=Jhn.3.16&links=1", 375)):
             page = self.open(query, width, first_visit=True)
-            page.wait_for_selector('[data-text="kougo"][data-verse="16"] .jl', state="visible")
-            self.assertEqual(page.evaluate("WS.dock.getPanel('kougo').group.id === WS.dock.getPanel('bsb').group.id"), True, width)
+            page.wait_for_selector('[data-text="bsb"][data-verse="16"] .jl[data-s="G2889"]', state="visible")
+            self.assertEqual(page.evaluate("!!WS.dock.getPanel('kougo') || !!WS.dock.getPanel('jpnm')"), False, width)
+            page.evaluate("WS.ensurePanel('kougo').api.setActive()")
+            word = page.locator('[data-text="kougo"][data-verse="16"] .jl[data-s="G0025"]').first
+            word.wait_for(state="visible")
+            if width == 375:                                       # the card names the language of the text it was tapped in
+                word.click()
+                self.assertIn("\u611b\u3057\u3066", page.inner_text(".wmenu"))
             self.assertEqual(self.errors, [])
             page.close()
 
@@ -481,14 +538,14 @@ class Page(unittest.TestCase):
             self.assertEqual(page.input_value('.srch select[data-k="text"]'), verse, code)
             page.close()
 
-    def test_japanese_and_english_are_as_before(self):
-        page = self.open()
+    def test_the_japanese_and_the_english_page(self):
+        page = self.open("?lang=ja")
         self.assertEqual(page.evaluate("document.documentElement.lang"), "ja")
         self.assertEqual(page.get_attribute("#prevCh", "aria-label"), "前の章")
         self.assertFalse(page.is_visible("#uiDraft"))
         self.assertEqual(page.evaluate("workspace.t('L_word')"), "語句研究")
         page.close()
-        page = self.open("?lang=en")
+        page = self.open()                                       # and with nothing asked for, English
         self.assertEqual(page.evaluate("document.documentElement.lang"), "en")
         self.assertEqual(page.get_attribute("#prevCh", "aria-label"), "Previous chapter")
         self.assertEqual(page.inner_text("#chLabel"), "John 1:1")
