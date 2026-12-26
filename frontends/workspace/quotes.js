@@ -7,7 +7,7 @@
   var WS = window.WS, state = WS.state, esc = WS.esc;
   var Q = {
     title: { en: 'Old Testament in the New', ja: '新約の中の旧約' },
-    q: { en: 'Quotation', ja: '引用' }, w: { en: 'Shared wording', ja: '同じ言い方' }, c: { en: 'Compare', ja: '参照' },
+    q: { en: 'Quotation', ja: '引用' }, w: { en: 'Similar wording', ja: '似た言い方' }, c: { en: 'Compare', ja: '参照' },
     qHow: { en: 'The New Testament takes up the words of this verse: the footnote of the Berean Bible names the place under words it prints as quoted, or both sources name it.', ja: '新約がこの節の言葉を取り入れています。ベレア聖書の脚注が、引用として印刷した言葉の出どころに挙げているか、二つの資料がどちらも挙げている箇所です。' },
     wHow: { en: 'One of the two sources names this verse, or one names it and the other only says “See”.', ja: '二つの資料の一方だけが挙げている箇所、または一方が挙げ、もう一方は「See（参照）」とだけ書いている箇所です。' },
     cHow: { en: 'The footnote of the Berean Bible says “See”. It can be an allusion, an event, or a word that is explained there.', ja: 'ベレア聖書の脚注が「See（参照）」としている箇所です。それとなく触れた言葉、出来事、説明のある語などです。' },
@@ -60,20 +60,23 @@
     var a = maps[key(p[0], p[1])], z = maps[key(p[0], p[3])], x = a && a[p[2]], y = z && z[p[4]];
     return [p[0], p[1], x ? x[0] : p[2], p[3], y ? y[y.length - 1] : p[4]];
   }
-  /* Verses [[chapter, verse], ...] (English numbers) in the reader's own Bible: { id, lang, verses: [[chapter, verse, text], ...] }; in English when that Bible has no such book or verse. */
+  /* Verses [[chapter, verse], ...] (English numbers) in the reader's own Bible: { id, lang, verses: [[chapter, verse, text], ...] }; in English, with its name, when that Bible has no such book or verse. */
   function passage(b, list) {
     var T = mainText(), chs = list.map(function (x) { return x[0]; }).filter(function (c, n, a) { return a.indexOf(c) === n; });
     function read(id, places) {
       return Promise.all(chs.map(function (c) { return quiet(WS.getJSON('t/' + id + '/' + b + '/' + c + '.json')); })).then(function (d) {
         var by = {}; chs.forEach(function (c, i) { by[c] = d[i] && d[i].v || {}; });
-        return { id: id, lang: WS.textInfo(id).lang, verses: places.map(function (x) { return [x[0], x[1], plain(by[x[0]][x[1]])]; }) };
+        return { id: id, lang: WS.textInfo(id).lang, verses: places.map(function (x) {
+          var t = by[x[0]], v = x[1];
+          if (!t[v] && Object.keys(t).some(function (n) { return +n > v; })) while (v > 1 && !t[v]) v--;   /* printed together with the verse before it (2:26-27) */
+          return [x[0], v, plain(t[v])]; }) };
       });
     }
     if (!WS.covers(T, b)) return read('bsb', list);
     return ready(chs.map(function (c) { return [b, c, 1, c, 1]; })).then(function () {
       var own = [], gap = false;
       list.forEach(function (x) { var m = maps[key(b, x[0])]; if (!m) own.push(x); else if (m[x[1]]) m[x[1]].forEach(function (v) { own.push([x[0], v]); }); else gap = true; });
-      return gap ? read('bsb', list) : read(T, own);
+      return gap ? read('bsb', list) : read(T, own).then(function (t) { return t.verses.some(function (x) { return x[2]; }) ? t : read('bsb', list); });
     });
   }
   /* The number of the English Bibles for the verse in view. */
