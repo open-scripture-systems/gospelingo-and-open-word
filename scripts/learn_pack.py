@@ -691,6 +691,10 @@ def fill(s, page='app', verses=True, urdu=None):
                 helper = f.read()
         assert s.count('__PRONOUNCE__') == 1
         s = s.replace('__PRONOUNCE__', helper)
+    if '__PLAY__' in s:  # the app only: three more ways to practice a lesson
+        assert s.count('__PLAY__') == 1
+        with open(os.path.join(ROOT, 'frontends', 'learn', 'play.js'), encoding='utf8') as f:
+            s = s.replace('__PLAY__', f.read().replace('</', '<\\/'))
     assert s.count('__DATA__') == 1 and s.count('__COMMON__') == 1
     s = s.replace('__COMMON__', common.replace('</', '<\\/'))
     s = s.replace('__DATA__', json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
