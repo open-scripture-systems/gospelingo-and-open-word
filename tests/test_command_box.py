@@ -31,10 +31,10 @@ const code = src.slice(a, src.indexOf('\n  }\n', b) + 5);
   for (const [lang, typed] of input.typed) {
     const out = [];
     const env = {
-      manifest: { alias: input.names, books: { Jhn: { chapters: 21, verses: { 1: 51, 3: 36 } }, Jud: { chapters: 1, verses: { 1: 25 } } } },
+      manifest: { texts: { bsb: { lang: 'en' }, web: { lang: 'en' }, spa: { lang: 'es' }, cmn: { lang: 'zh' }, urd: { lang: 'ur' } }, alias: input.names, books: { Jhn: { chapters: 21, verses: { 1: 51, 3: 36 } }, Jud: { chapters: 1, verses: { 1: 25 } } } },
       OV: { es: { books: JSON.parse(fs.readFileSync(ws + '/ui-es.json', 'utf8')).books } }, state: { lang, book: 'Jhn', v: 1 },
       view: 'A', routeSet: 'A', use: (s, f) => f(), fail: e => out.push('fail ' + e.message),
-      lex: {}, lexAlign: null, dock: null, ITEM: {}, say: m => { if (m) out.push('say ' + m); }, t: k => k,
+      lex: {}, lexAlign: null, dock: null, readIn: () => input.view || '', passageInFront() {}, overlaid: () => ['es', 'zh', 'fr'].includes(lang), ITEM: {}, say: m => { if (m) out.push('say ' + m); }, t: k => k,
       go: (b, c, v) => { out.push('go ' + b + ' ' + c + ':' + v); }, selectWord() {}, setPanelSet() {}, J: () => 'kougo',
       own: () => ({ en: 'bsb', es: 'pdt', zh: 'ccb' })[lang] || '', api: { search: (q, text) => { out.push('search ' + q + (input.texts ? ' in ' + text : '')); } } };
     const command = new Function(...Object.keys(env), code + '; return command;')(...Object.values(env));
@@ -107,6 +107,12 @@ class CommandBox(unittest.TestCase):
                  (('zh', '永生'), 'ccb'), (('zh', 'living water'), 'bsb'), (('es', '永遠'), 'kougo'), (('en', 'いのち'), 'kougo')]
         got = node(COMMAND, {'names': names(), 'texts': True, 'typed': [c[0] for c in cases]})
         self.assertEqual(got, [['search %s in %s' % (c[0][1], c[1])] for c in cases])
+
+    def test_words_are_searched_in_the_bible_in_view(self):
+        for view, lang, words, want in (('web', 'en', 'living water', 'web'), ('spa', 'es', 'agua viva', 'spa'), ('cmn', 'zh', '永生', 'cmn'), ('urd', 'en', 'زندگی', 'urd'),
+                                        ('bsb', 'es', 'agua viva', 'pdt'), ('urd', 'en', 'living water', 'bsb'), ('web', 'ja', 'living water', 'web'), ('cmn', 'zh', 'living water', 'bsb')):
+            got = node(COMMAND, {'names': names(), 'texts': True, 'view': view, 'typed': [[lang, words]]})
+            self.assertEqual(got, [['search %s in %s' % (words, want)]], (view, lang))
 
     def test_the_last_thing_typed_wins(self):
         self.assertEqual(node(COMMAND, {'names': names(), 'typed': [['en', ['John 3:16', 'Jude 5']]]}), [['go Jud 1:5']])
