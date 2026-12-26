@@ -21,6 +21,7 @@
     });
     return {
       paint: function () { el.querySelectorAll('.hw').forEach(function (b) { b.classList.toggle('same', b.dataset.hs === WS.hsel); }); },
+      underWords: true,
       texts: function () { return ['hbo']; },
       render: function () {
         var head = '<h2>' + esc(L(H.title) + ' · ' + WS.bookName() + ' ' + state.ch) + '</h2>';
