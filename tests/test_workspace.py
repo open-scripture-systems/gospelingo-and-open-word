@@ -815,7 +815,7 @@ class Page(unittest.TestCase):
         self.assertEqual(self.errors, [])
         page.close()
         page = self.open(375, wait=".vs", layout=None)                     # phone: the same three, in two tiles
-        self.assertEqual(sorted(page.eval_on_selector_all(".dv-tab", "ns => ns.map(n => n.dataset.tabPanelId)")), sorted([ja, "greek", "word"]))
+        self.assertEqual(sorted(page.eval_on_selector_all(".dv-tab", "ns => ns.map(n => n.dataset.tabPanelId)")), sorted([ja, "greek", "pguide", "word"]))
         self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 375)
         self.assertLess(page.evaluate("document.querySelector('.top').getBoundingClientRect().height"), 160)
         self.assertEqual(self.errors, [])
@@ -878,7 +878,7 @@ class Page(unittest.TestCase):
         mine = '.pane:has(.vs[data-text="kjv"]) [data-version]'
         page.select_option(mine, "bsb")                                    # already open: brought to the front, picker goes back
         self.assertIn("BSB", page.inner_text("#status"))
-        self.assertEqual(page.locator(".dv-tab").count(), 4)
+        self.assertEqual(page.locator(".dv-tab").count(), 5)
         self.assertTrue(page.is_visible('.vs[data-text="bsb"]'))
         page.click('.dv-tab[data-tab-panel-id="kjv"]')
         self.assertEqual(page.input_value(mine), "kjv")

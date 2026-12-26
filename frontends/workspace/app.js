@@ -1319,13 +1319,7 @@ window.WS = (function () {
       });
     }).catch(fail);
   }
-  /* A book name alone, the name of a person or place, a Greek word, an English gloss, or words to search for. */
-  function look(q) {
-    var bookOnly = bookNames()[nameKey(q)], turn = asked;
-    if (bookOnly) return go(bookOnly, 1, 1);
-    if (!api.who || !api.who.has() || /^[a-z]{1,3}$/.test(q)) return lookWord(q);   /* "so" and "put" are words before they are names */
-    return api.who.exact(q).then(function (id) { if (turn !== asked) return; if (id) api.who.show(id); else lookWord(q); }, function () { lookWord(q); });
-  }
+  /* A Greek word, an English gloss, or words to search for. */
   function lookWord(q) {
     var nq = bare(q), hits = Object.keys(lex).filter(function (k) {
       var e = lex[k];
@@ -1341,6 +1335,13 @@ window.WS = (function () {
     }
     selectWord(state.v, null, hits[0]);
     if (hits.length > 1) say(hits.length + ' ' + t('found') + ' ' + lex[hits[0]].l + ' (' + hits.slice(0, 8).join(', ') + ')');
+  }
+  /* A book name alone, the name of a person or place, or else a word (lookWord). */
+  function look(q) {
+    var bookOnly = bookNames()[nameKey(q)], turn = asked;
+    if (bookOnly) return go(bookOnly, 1, 1);
+    if (!api.who || !api.who.has() || /^[a-z]{1,3}$/.test(q)) return lookWord(q);   /* "so" and "put" are words before they are names */
+    return api.who.exact(q).then(function (id) { if (turn !== asked) return; if (id) api.who.show(id); else lookWord(q); }, function () { lookWord(q); });
   }
 
   /* ---------- a link to a passage ----------

@@ -101,7 +101,7 @@ def parse(path):
             cur = {"id": m.group(3), "key": m.group(1) + "@" + m.group(2), "name": spaced(m.group(1)), "type": kind, "p": p, "forms": {}, "word": {}, "at": defaultdict(set)}
             ents.append(cur)
             continue
-        if cur is None or not line.startswith("– "):
+        if cur is None or not line.startswith("\u2013 "):
             continue
         p = line.rstrip("\n").split("\t")
         if p[0][2:].strip() not in NAME_ROWS or len(p) < 5:

@@ -662,8 +662,8 @@ html body { padding-bottom: 0 !important; }
 .bar2 .selbar { border-bottom: 0; }
 .bar2:has(.selbar[open]) { flex-wrap: wrap; }
 .bar2:has(.selbar[open]) #selwrap { flex-basis: 100%; }
-.quick { flex: 0 1 auto; min-width: 0; display: flex; gap: 2px; min-height: 45px; padding: 0 var(--sp-2); overflow-x: auto; }
-.quick button { flex: none; position: relative; border: 0; background: transparent; min-height: 44px; padding: 0 var(--sp-3); font-weight: 600; white-space: nowrap; border-radius: var(--r-sm); }
+.quick { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 2px; min-height: 45px; padding: 0 var(--sp-2); overflow-x: auto; }
+.quick button { flex: none; position: relative; border: 0; background: transparent; height: 40px; padding: 0 var(--sp-3); font-weight: 600; white-space: nowrap; border-radius: var(--r-sm); }
 @media (hover: hover) { .quick button:hover { background: var(--accent-soft); } }
 .quick button:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: -3px; }
 .quick button[aria-current]::after { content: ""; position: absolute; left: var(--sp-3); right: var(--sp-3); bottom: 0; height: 3px; background: var(--accent); }
@@ -674,12 +674,12 @@ html body { padding-bottom: 0 !important; }
 @media (max-width: 767px) {
   .bar2 { display: contents; }
   .bar2 #selwrap { border-bottom: 1px solid var(--line); background: var(--panel); flex: none; }
-  .quick { order: 9; flex: none; min-height: 56px; padding: 0 0 env(safe-area-inset-bottom, 0px); border-top: 1px solid var(--line); background: var(--panel); overflow: visible; gap: 0; }
-  .quick button { flex: 1 1 0; min-width: 0; min-height: 56px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 0; }
+  .quick { order: 9; flex: none; min-height: 48px; padding: 0 0 env(safe-area-inset-bottom, 0px); border-top: 1px solid var(--line); background: var(--panel); overflow: visible; gap: 0; }
+  .quick button { flex: 1 1 0; min-width: 0; height: 44px; padding: 2px; line-height: 1.2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 0; }
   .quick button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-xs, 12px); }
   .quick button[aria-current]::after { top: 0; bottom: auto; }
   @media (max-width: 359px) { .quick button span { font-size: 11px; } }
-  html:not(.ows-tier-landing) body .owsfb-btn { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  html:not(.ows-tier-landing) body .owsfb-btn { bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
 }
 html.owsbig .quick button span { font-size: calc(var(--fs-xs, 12px) * 1.12); }
 
