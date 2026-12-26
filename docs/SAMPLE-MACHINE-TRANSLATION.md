@@ -10,7 +10,7 @@ Greek (a role, not a person) then judged that change better. Nothing else in it 
 - Full report, with the standard text, back-translation and notes beside every verse:
   [`REPORT.md`](../mts/pilot/runs/Jhn.3.14-21.ja-nagoya/REPORT.md)
 - The same draft for West Mikawa: [`Jhn.3.14-21.ja-mikawa-west/REPORT.md`](../mts/pilot/runs/Jhn.3.14-21.ja-mikawa-west/REPORT.md)
-- How the run was made: [ARCHITECTURE.md, part 2](ARCHITECTURE.md#2-the-translation-system-mts)
+- How the run was made: [mts/HOW-IT-WORKS.md](../mts/HOW-IT-WORKS.md)
 
 ## What went in
 
