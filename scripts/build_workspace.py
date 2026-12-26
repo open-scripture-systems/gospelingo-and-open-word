@@ -50,6 +50,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import kougo_align_prep as prep  # noqa: E402  (reuse the TAGNT reader and the book table)
 import text_links  # noqa: E402
 import workspace_books  # noqa: E402
+import workspace_gram  # noqa: E402
 import workspace_people  # noqa: E402
 import workspace_resources as resources  # noqa: E402
 from ows.filters import parse_morph  # noqa: E402
@@ -1444,6 +1445,11 @@ def main():
                 "lexicons": lexicons, "commentaries": commentaries,
                 "alignment": {"status": "unverified", "present": with_draft, "default": "off"}}
     write(OUT / "manifest.json", manifest, indent=1)
+    macula = find("raw/macula/macula-greek-SBLGNT.tsv", "OWS_DATA", HOME_DATA)
+    if macula and WID:                # Find by grammar
+        stats["gram"] = workspace_gram.build(OUT, macula, WID, write)
+        manifest["gram"] = True
+        write(OUT / "manifest.json", manifest, indent=1)
     tipnr = find("raw/tipnr/tipnr.txt", "OWS_DATA", HOME_DATA)
     if tipnr:                         # People and places, and the names of a verse in the Passage guide
         stats["people"] = workspace_people.build(OUT, tipnr, write)
