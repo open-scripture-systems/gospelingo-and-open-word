@@ -261,12 +261,14 @@ window.owsLearn.ready('./', function () {
         /* a piece that says "not" beside words that do not would say the opposite, so it keeps none (learn_pairs.PIECE_NEGATION) */
         var says = function (code, x) { var n = (PAIRS.negation || {})[code]; return !!n && new RegExp(n, 'i').test(x); };
         var say = tv.say, sayAt = function (a, b) { return say ? say.slice(a, b).filter(Boolean).join(' ') : ''; }, from = 0;  /* pinyin, one syllable for each character of the verse */
+        var phrases = (((PAIRS.phrases || {})[t] || {})[ref] || {})[f] || [];  /* a whole phrase for each piece (data/meanings/pieces.tsv); the joined words above only where a pair has none */
         var pieces = tv.pieces.map(function (p, i) {
           var g = [], a0 = say ? tv.text.indexOf(p.text, from) : 0; from = a0 + p.text.length;
           WT.forEach(function (w) { if (w[2] === i) (own[w[0]] || []).forEach(function (x) { if (g.indexOf(x) < 0) g.push(x); }); });
-          return { id: 'piece:' + key + ':' + ref + ':' + (i + 1), text: p.text, alt: p.alt || null, reading: '', pronunciation: p.pronunciation || sayAt(a0, from), meaning: says(t, p.text) && !says(f, g.join(gj)) ? '' : g.join(gj), ruby: null, state: 'open' }; });
+          return { id: 'piece:' + key + ':' + ref + ':' + (i + 1), text: p.text, alt: p.alt || null, reading: '', pronunciation: p.pronunciation || sayAt(a0, from), meaning: phrases[i] || (says(t, p.text) && !says(f, g.join(gj)) ? '' : g.join(gj)), ruby: null, state: 'open' }; });
         var words = [{ id: key + ':' + ref, verse: true, text: tv.text, alt: tv.alt || null, reading: '', pronunciation: pieces.map(function (p) { return p.pronunciation; }).join(' ').trim(), meaning: fv.text,
                        parts: pieces.map(function (p) { return [p.text, p.pronunciation]; }), state: 'open' }];
+        var bare = function (x) { return f === 'en' ? bareEn(x) : x; };
         var hand = (PAIRS.hand || {})[t] || {}, first = PAIRS.key || [], cards = [];
         WT.forEach(function (w) {
           if (!own[w[0]]) return;
@@ -276,7 +278,7 @@ window.owsLearn.ready('./', function () {
           used[form.toLowerCase()] = used['=' + mean] = cards.length + 1;
           /* the card says "Dios" and the learner's own verse says "ʼElohim": the card shows that word too */
           var there = mean.split(' / ').some(function (x) { return fv.text.toLowerCase().indexOf(x.toLowerCase()) >= 0; });
-          cards.push({ sn: w[0], form: form, mean: mean, own: there ? null : own[w[0]].filter(function (x) { return fv.text.indexOf(x) >= 0; })[0] || null, n: cards.length, k: first.indexOf(w[0]) < 0 ? first.length : first.indexOf(w[0]) });
+          cards.push({ sn: w[0], form: form, mean: mean, own: there ? null : own[w[0]].filter(function (x) { return fv.text.indexOf(x) >= 0 && mean.toLowerCase().indexOf(bare(x).toLowerCase()) < 0; }).map(bare)[0] || null, n: cards.length, k: first.indexOf(w[0]) < 0 ? first.length : first.indexOf(w[0]) });
         });
         cards.slice().sort(function (a, b) { return a.k - b.k || a.n - b.n; }).slice(6).forEach(function (c) {  /* too many for one lesson: it may come in a later verse */
           cards.splice(cards.indexOf(c), 1); delete used[c.form.toLowerCase()]; delete used['=' + c.mean];
@@ -360,8 +362,8 @@ window.owsLearn.ready('./', function () {
     /* home */
     duo: ['Learning this language on another app? Keep that as your main course, and add a few minutes here after your lesson there.', 'ほかのアプリでこの言葉を学んでいますか？ そちらをいつもの学習にして、そのあと数分ここで学んでください。'],
     tracks: ['Three tracks', '三つのコース'], tracksNote: ['The numbers are a suggested order. All three are open from the first day.', '番号はおすすめの順番です。三つとも最初の日から開けます。'],
-    reading: ['Reading', '読む'], readingD: ['Scripture, verse by verse: the words, then the pieces, then the whole verse.', '聖書を一節ずつ。ことば、区切り、そして節全体へ。'],
-    speaking: ['Speaking', '話す'], speakingD: ['A first gospel conversation: phrases, then a conversation.', 'はじめての福音の会話。フレーズ、そして会話へ。'],
+    reading: ['Reading', '読む'], readingD: ['Scripture, verse by verse: its words, its pieces and the whole verse.', '聖書を一節ずつ。ことばと区切り、そして節全体を。'],
+    speaking: ['Speaking', '話す'], speakingD: ['A first gospel conversation, phrase by phrase.', 'はじめての福音の会話を、フレーズから。'],
     translating: ['Translating', '翻訳を手伝う'], translatingD: ['Open Bible translations: read a verse beside its meaning and suggest a better wording.', '公開されている聖書翻訳。節を意味と並べて読み、よりよい言い方を提案します。'],
     open: ['Open', '開く'], home: ['Home', 'ホーム'], unit1: ['Unit 1', '第1単元'],
     unitRead: ['The Gospel in four verses', '四つの聖句で知る福音'], unitSpeak: ['A first gospel conversation', 'はじめての福音の会話'],
@@ -449,7 +451,7 @@ window.owsLearn.ready('./', function () {
     notMeasuredYet: ['not measured yet', 'まだ計測していません'], urMeasure: ['No measurement has been run for this text.', 'この本文については、まだ計測を行っていません。'],
     urAbout: ['Free, with no account. Your choices and your progress are kept only in this browser on this device, unless you choose to sign in. A recording of your own voice stays in the page and is never uploaded.',
               '無料で、アカウントは不要です。選んだ設定と進み具合は、サインインを選ばないかぎり、この端末のこのブラウザにだけ保存されます。自分の声の録音はページの中だけにあり、どこにも送信されません。'],
-    meetScript: ['Meet the script', '文字に出会う'], scriptOpt: ['Optional when you read in Roman letters: you can go straight on.', 'ローマ字で読む場合は任意です。そのまま先へ進めます。'],
+    meetSounds: ['Letters and sounds', '文字と音'], meetScript: ['Meet the script', '文字に出会う'], scriptOpt: ['Optional when you read in Roman letters: you can go straight on.', 'ローマ字で読む場合は任意です。そのまま先へ進めます。'],
     letter: ['Letter', '文字'], lname: ['Name', '名前'], sound: ['Sound', '音'], asIn: ['as in', '例：'],
     gapSmall: ['Which small word is missing?', '抜けている小さなことばはどれですか？'],
     youCanWords: ['You can now read these words', 'これらのことばが読めるようになりました'],
@@ -485,7 +487,8 @@ window.owsLearn.ready('./', function () {
   var SX = {
     q1x: ['I want to learn', '学びたいことば'],
     mixMore: ['More units are coming for this pair.', 'この組み合わせの単元は、これから増えていきます。'],
-    mixRead: ['Read the verse', 'この節を読む'], ownWord: ['In this verse your Bible says:', 'この節で、あなたの聖書のことばは：'], closing: ['One of these two Bibles has closing words here that the other does not have.', 'この二つの聖書の一方には、もう一方にない結びのことばがあります。'], mixReadD: ['The verse in the language you are learning, with your own Bible under it. Listen, then read it.', '学んでいることばの節と、その下にあなたのことばの聖書です。聞いてから、読んでみましょう。'],
+    mixRead: ['Read the verse', 'この節を読む'], ownWord: ['In this verse your Bible says:', 'この節で、あなたの聖書のことばは：'], closing: ['The Bible in the language you are learning has closing words here that your own Bible does not have.', '学んでいることばの聖書には、あなたの聖書にない結びのことばがあります。'], closingOwn: ['Your own Bible has closing words here that the other Bible does not have.', 'あなたの聖書には、もう一方の聖書にない結びのことばがあります。'],
+    headOnly: ['The heading "A Psalm of David" stands in only one of these two Bibles.', '「ダビデの詩」という表題は、この二つの聖書の一方だけにあります。'], mixReadD: ['The verse in the language you are learning, with your own Bible under it. Listen, then read it.', '学んでいることばの節と、その下にあなたのことばの聖書です。聞いてから、読んでみましょう。'],
     mixPiecesD: ['The verse in pieces. Tap a piece to hear it.', '節を区切ったものです。区切りを押すと音声が聞けます。'],
     helpVerse: ['Your own Bible:', 'あなたのことばの聖書：'], helpCredit: ['Beside it', '並べて表示'],
     mixPray: ['Pray this verse to God in your own words.', 'この聖句を、自分のことばで神に祈りましょう。']
@@ -1133,14 +1136,18 @@ window.owsLearn.ready('./', function () {
     });
     return s;
   }
+  /* the kind of a word and its sense (data/meanings/choices.tsv): choices of one kind first, and never two words of one sense (救 and 拯救, both to save) */
+  function choiceOf(x) { return (((PAIRS && PAIRS.choice) || {})[CODE] || {})[x.x.text.toLowerCase()] || ['', '']; }
   /* The wrong choices for one question. verse: the text on the screen, whose words are never a choice (they would be crossed
      out by looking). only: take these first (the small words of a lesson). */
   function wrongFor(it, kind, verse, only, again) {
-    var pool = Object.keys(ITEMS).map(function (id) { return ITEMS[id]; }).filter(function (x) { return x.id !== it.id && !x.alone && !!x.word === !!it.word && (it.x.avoid || []).indexOf(x.id) < 0 && !(verse && times(verse, x.x.text)) && !(kind === 'gap' && alsoFits(verse, x.x.text)) &&
+    var mine = choiceOf(it);
+    var pool = Object.keys(ITEMS).map(function (id) { return ITEMS[id]; }).filter(function (x) { return x.id !== it.id && !x.alone && !!x.word === !!it.word && (it.x.avoid || []).indexOf(x.id) < 0 && !(mine[1] && choiceOf(x)[1] === mine[1]) && !(verse && times(verse, x.x.text)) && !(kind === 'gap' && alsoFits(verse, x.x.text)) &&
       !(MORE && it.word && enWords(x.en).some(function (w) { return enWords(it.en).indexOf(w) >= 0; })); });  /* hand-cut words and verse units together: "all" and "All" would both be right */
     var mode = script(), unit = UNITOF[it.group], ring = function (f) { return function () { return pool.filter(f).map(function (x) { return x.id; }); }; };
     var near = it.word ? [6, 4, 2].map(function (n) { return ring(function (x) { return met(x) && closeness(it, x, kind, mode) >= n; }); }) : [];
     var wide = [ring(function (x) { return met(x) && x.group === it.group; }), ring(function (x) { return met(x) && UNITOF[x.group] === unit; }), ring(met), ring(function (x) { return UNITOF[x.group] === unit; }), ring(function () { return true; })];
+    if (it.word && mine[0]) wide = [ring(function (x) { return met(x) && choiceOf(x)[0] === mine[0]; }), ring(function (x) { return met(x) && choiceOf(x)[0].split('-')[0] === mine[0].split('-')[0]; })].concat(wide);
     if (only) wide.unshift(ring(function (x) { return only.indexOf(x) >= 0; }));
     if (!QD) return shuffle(pool).slice(0, 3);  /* an old cached page without ./choices.js */
     var said = P.items[it.id] && P.items[it.id].f ? P.items[it.id].f.r : 0;  /* the same question has the same choices until it is answered; the next time it has others */
@@ -1438,9 +1445,10 @@ window.owsLearn.ready('./', function () {
   /* The whole verse in English. The pieces' meanings follow the Japanese order, so read in a row they are not English
      ("God heaven and earth created"); where the build has the Berean Standard Bible (public domain) that verse is shown. */
   /* Matthew 6:13: some Bibles print the closing words of the prayer, others do not. The learner is told, so that nobody looks for a word that is not there. */
+  function psalmHead(t) { return /^\P{L}*(?:A Psalm|Salmo de|ダビデの|大[卫衛])/u.test(t); }
   function endsAmen(t) { return /(?:am[e\u00e9]n|アーメン|阿[们們]|\u0622\u0645\u06cc\u0646)[^\p{L}]*$/iu.test(t); }
   function wholeEn(v) {
-    if (v.line) return '<p class="lr-en" lang="' + esc(v.line.lang) + '" dir="auto">' + esc(v.line.text) + ' <span class="lr-small">' + esc(B(v.line.credit)) + '</span></p>' + (endsAmen(v.text) !== endsAmen(v.line.text) ? '<p class="lr-small">' + T('closing') + '</p>' : '');  /* a card course: the verse in the learner's language */
+    if (v.line) return '<p class="lr-en" lang="' + esc(v.line.lang) + '" dir="auto">' + esc(v.line.text) + ' <span class="lr-small">' + esc(B(v.line.credit)) + '</span></p>' + (endsAmen(v.text) !== endsAmen(v.line.text) ? '<p class="lr-small">' + T(endsAmen(v.text) ? 'closing' : 'closingOwn') + '</p>' : '') + (psalmHead(v.text) !== psalmHead(v.line.text) ? '<p class="lr-small">' + T('headOnly') + '</p>' : '');  /* a card course: the verse in the learner's language */
     return v.english ? '<p class="lr-en" lang="en">' + esc(v.english) + ' <span class="lr-small">' + T('bsb') + '</span></p>'
                      : '<p class="lr-en" lang="' + ML + '">' + esc(v.pieces.map(function (p) { return p.meaning; }).join(' ')) + '</p>';
   }
@@ -1455,7 +1463,7 @@ window.owsLearn.ready('./', function () {
     words.forEach(function (it) { steps.push(meetStep(it)); });
     shuffle(words).forEach(function (it, i) { steps.push(question(it, i % 2 ? 'say' : 'meaning')); });
     steps.push(info({ html: function () {
-      return '<h2 class="lr-q">' + T('pieces') + '</h2><p>' + T('mixPiecesD') + '</p>' + label + '<ul class="lr-pieces lr-verse">' + v.pieces.map(function (p) {
+      return '<h2 class="lr-q">' + T('pieces') + '</h2><p>' + T(v.pieces.every(function (p) { return p.meaning; }) ? 'piecesD' : 'mixPiecesD') + '</p>' + label + '<ul class="lr-pieces lr-verse">' + v.pieces.map(function (p) {
         return '<li><button type="button" class="lr-piece" data-say="' + esc(p.text) + '"' + (vc.has() ? '' : ' disabled') + '>' + jp(p, 'md') + (p.meaning ? '<span lang="' + ML + '" dir="auto">' + noteHtml(p.meaning, ML) + '</span>' : '') + '</button></li>';
       }).join('') + '</ul>' + wholeEn(v);
     } }));
@@ -1517,7 +1525,7 @@ window.owsLearn.ready('./', function () {
      credit of the Bible text and its licence (run() adds creditLine). ---------- */
   function scriptCard(sc) {
     var cell = function (h, mark) { return '<td><span class="' + UC + ' lr-letter' + (mark ? ' lr-mark' : '') + '"' + UA + '>' + h + '</span></td>'; };
-    return '<h2 class="lr-q">' + T('meetScript') + '</h2>' + (script() === 'roman' ? '<p class="lr-muted">' + T('scriptOpt') + '</p>' : '') +
+    return '<h2 class="lr-q">' + T(CODE === 'es' ? 'meetSounds' : 'meetScript') + '</h2>' + (script() === 'roman' ? '<p class="lr-muted">' + T('scriptOpt') + '</p>' : '') +
       '<div class="lr-card"><ul class="lr-points">' + sc.points.map(function (p) { return '<li>' + noteHtml(B(p)) + '</li>'; }).join('') + '</ul>' +
       '<table class="lr-letters"><thead><tr><th scope="col">' + T('letter') + '</th><th scope="col">' + T('lname') + '</th><th scope="col">' + T('sound') + '</th></tr></thead><tbody>' +
       sc.letters.map(function (c) { return '<tr>' + cell(esc(script() === 'hant' && c.alt ? c.alt : c.letter)) + '<td>' + noteHtml(c.name) + '</td><td>' + noteHtml(B(c.sound)) + '</td></tr>'; }).join('') +

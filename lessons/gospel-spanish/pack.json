@@ -102,43 +102,49 @@
     "ja": "あいさつをして、自分がクリスチャンだと言い、神さまや聖書についてやさしく質問し、祈りを申し出る。"
    },
    "note": {
-    "en": "These phrases use usted, the polite \"you\", which is safe with someone you have just met; friends of the same age often switch to tú. In much of Latin America, \"cristiano\" can be heard as \"evangelical\" (not Catholic). A Catholic friend may answer \"Yo soy católico\". That is a good opening to talk about Jesus, not a reason to argue.",
-    "ja": "ここでは、初対面の人にも失礼にならない丁寧な「あなた」（usted）を使っています。同年代の友だちどうしでは、よく tú に変わります。中南米の多くの地域では、「cristiano」は（カトリックではない）福音派の人という意味に聞こえることがあります。カトリックの友だちは「Yo soy católico（わたしはカトリックです）」と答えるかもしれません。それは言い争う理由ではなく、イエスさまについて話すよいきっかけです。"
+    "en": "These phrases use usted, the polite \"you\", which is safe with someone you have just met; friends of the same age often switch to tú. In much of Latin America, \"cristiano\" can be heard as \"evangelical\" (not Catholic). A woman says \"Soy cristiana\". A Catholic friend may answer \"Yo soy católico\" or \"Yo soy católica\". That is a good opening to talk about Jesus, not a reason to argue.",
+    "ja": "ここでは、初対面の人にも失礼にならない丁寧な「あなた」（usted）を使っています。同年代の友だちどうしでは、よく tú に変わります。中南米の多くの地域では、「cristiano」は（カトリックではない）福音派の人という意味に聞こえることがあります。女性は「Soy cristiana」と言います。カトリックの友だちは「Yo soy católico」（女性なら「católica」。わたしはカトリックです）と答えるかもしれません。それは言い争う理由ではなく、イエスさまについて話すよいきっかけです。"
    },
    "phrases": [
     {
      "id": "hola-mucho-gusto",
      "text": "Hola, mucho gusto.",
+     "pronunciation": "OH-lah, MOO-choh GOOS-toh",
      "meaning": "Hello, nice to meet you.",
      "checked_by": ""
     },
     {
      "id": "soy-cristiano",
      "text": "Soy cristiano.",
-     "meaning": "I am a Christian. (a woman says: Soy cristiana.)",
+     "pronunciation": "soy krees-TYAH-noh",
+     "meaning": "I am a Christian. (a man speaking)",
      "checked_by": ""
     },
     {
      "id": "creo-en-jesucristo",
      "text": "Creo en Jesucristo.",
+     "pronunciation": "KREH-oh en heh-soo-KREES-toh",
      "meaning": "I believe in Jesus Christ.",
      "checked_by": ""
     },
     {
      "id": "que-piensa-de-dios",
      "text": "¿Qué piensa usted de Dios?",
+     "pronunciation": "KEH PYEHN-sah oos-TEHD deh DYOHS",
      "meaning": "What do you think about God?",
      "checked_by": ""
     },
     {
      "id": "ha-leido-la-biblia",
      "text": "¿Ha leído la Biblia alguna vez?",
+     "pronunciation": "ah leh-EE-doh lah BEE-blyah ahl-GOO-nah BEHS",
      "meaning": "Have you ever read the Bible?",
      "checked_by": ""
     },
     {
      "id": "puedo-orar",
      "text": "¿Puedo orar por usted?",
+     "pronunciation": "PWEH-doh oh-RAHR por oos-TEHD",
      "meaning": "May I pray for you?",
      "checked_by": ""
     }

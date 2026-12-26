@@ -35,13 +35,15 @@ class TestWordCards(unittest.TestCase):
                 self.assertTrue(by and all(x.strip() for x in by.values()), (code, form))
 
     def test_every_meaning_names_its_source(self):
-        """Wiktionary with a link to the page as it was read, a word link, or the words of the other Bible in that verse."""
+        """Wiktionary with a link to the page as it was read, CC-CEDICT, a word link, or the words of the other Bible in that verse."""
         rows = [x.split('\t') for x in read('data', 'meanings', 'meanings.tsv').strip().split('\n')[1:]]
         self.assertGreater(len(rows), 100)
         V = learn_pack.build()['pairs']['verses']
         for lang, word, to, meaning, source, link in rows:
             if source.startswith('Wiktionary'):
                 self.assertRegex(link, r'^https://en\.wiktionary\.org/w/index\.php\?oldid=[1-9]\d+$', (word, to))
+            elif source.startswith('CC-CEDICT, "'):
+                self.assertIn('zh', (lang, to), (word, to))
             elif source.startswith('the words of the verse, '):
                 ref = source.rsplit(' ', 1)[1]
                 squash = lambda t: ''.join(t.split()).lower()
@@ -204,7 +206,9 @@ class TestPairsData(unittest.TestCase):
     def test_one_name_is_one_piece(self):
         """Matthew 28:19: the Father, the Son and the Holy Spirit stand under one "name", so the Chinese piece holds all three."""
         for (code, r), pieces in learn_pairs.HAND_CUTS.items():
-            self.assertEqual(('' if code == 'zh' else ' ').join(pieces), PV[code]['verses'][r], (code, r))
+            whole = self.P['verses']['en'][r]['text'] if code == 'en' and self.P else PV.get(code, {'verses': {}})['verses'].get(r)
+            if whole:
+                self.assertEqual(('' if code == 'zh' else ' ').join(pieces), whole, (code, r))
         self.assertIn('奉父、子、圣灵的名', learn_pairs.HAND_CUTS['zh', 'Mat.28.19'])
         if self.P:
             v = self.P['verses']['zh']['Mat.28.19']

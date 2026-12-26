@@ -4,12 +4,23 @@
 one Greek word can land on a neighbouring English word). One row per word and language: the word as it stands in the verse, the
 language of the meaning, the meaning, where it comes from, and a link to that revision of the page.
 
-Three kinds of source, in this order:
+Four kinds of source:
 
 - **Wiktionary** (https://en.wiktionary.org, CC BY-SA 4.0), read on 2026-12-24: a sense on the word's own page, or the
   translation table of the English word. Simplified Chinese words are looked up in their traditional form.
+- **CC-CEDICT** (https://cc-cedict.org, by its contributors at MDBG, CC BY-SA 4.0), the edition of 2026-12-26: a sense of the word itself.
 - **word links**: the word of the other Bible that stands for the same Greek word (data/concordance).
 - **the words of the verse**: the other Bible's own words in the same verse, for a phrase no dictionary lists.
 
+The other files:
+
+- `pieces.tsv`: what each piece of a verse says, as a whole phrase, for Spanish and Chinese from English and back. ` / ` stands
+  between two pieces, in the order of the cut (HAND_CUTS in scripts/learn_pairs.py). The words of a phrase are the words of the
+  learner's own Bible in that verse, or a word of `meanings.tsv` or `piece-words.tsv`; a test compares them.
+- `piece-words.tsv`: the words of those phrases that the learner's own Bible does not have in the verse, each with its dictionary page.
+- `choices.tsv`: for each taught word its kind (noun, verb, for Spanish also gender and number) and, where two words mean the same,
+  a sense. Wrong choices are of the same kind where there are enough, and never of the same sense.
+- `cedict-words.tsv`: the pinyin CC-CEDICT gives for the words of the 21 Chinese verses, for the test of the pinyin line.
+
 A form is shown with its dictionary word in brackets. No meaning here comes from a language model. A native reader has still
-to read them. This folder is adapted from Wiktionary and is therefore CC BY-SA 4.0 itself, apart from the code of this repository.
+to read them. This folder is adapted from Wiktionary and CC-CEDICT and is therefore CC BY-SA 4.0 itself, apart from the code of this repository.
