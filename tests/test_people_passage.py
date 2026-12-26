@@ -114,7 +114,7 @@ class Data(unittest.TestCase):
         own = {"H0094": "アグル", "H0401": "ウカル", "H0005": "アバグタ", "H0903": "ビグタ", "H2262": "ハバツィンヤ", "H2359": "フリ", "H3386": "ヤロア",
                "H5910": "アッコ", "H2462": "ヘルバ", "H4313": "ヤルコン", "H7542": "ラコン", "H6837": "ツィフィオン", "H6547G": "ファラオ"}
         self.assertEqual({k: entity(k)["f"][0][1].get("ja") for k in own}, own)
-        for k, not_his in (("H3102", "プワ"), ("H2700", "アルモダド"), ("H1298", "ビルシャ"), ("H0911", "アビテ")):
+        for k, not_his in (("H5489", "ディザハブ"), ("H2700", "アルモダド"), ("H1298", "ビルシャ"), ("H0911", "アビテ")):
             self.assertNotEqual(entity(k)["f"][0][1].get("ja"), not_his, k)
 
     def test_the_sources_name_it(self):
