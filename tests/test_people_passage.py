@@ -84,6 +84,28 @@ class Data(unittest.TestCase):
                 for rel in e.get("fam", {}).values():
                     self.assertTrue({x[0] for x in rel} <= ids, i)
 
+    def test_nothing_is_said_that_the_verses_do_not_say(self):
+        """What an independent reader found on 2026-12-26."""
+        def entry(i):
+            return tw.load(f"who/e/{i[:3]}.json")[i]
+        for i in ("H1683G", "G2264I", "G0067", "G3138", "G2385I", "G2455I", "G4613H", "G2500G"):   # Rebekah's nurse, the Herods, Mark, the Lord's brothers
+            self.assertNotIn("role", entry(i), i)
+            self.assertNotIn("tribe", entry(i), i)
+        self.assertNotIn("tribe", entry("G2491G"))                       # John the Baptist: a priest's son
+        self.assertNotIn("siblings", entry("G0921G").get("fam", {}))      # Barnabas and Mark are cousins, Col 4:10
+        self.assertEqual(entry("G0921G")["role"], "Levite")              # Act 4:36 says it
+        self.assertEqual(entry("G2491H")["role"], "Apostle")
+        for old, parts in wp.SPLIT.items():                              # each name on a page of its own, no verse twice
+            seen = []
+            for i in [old] + [n for n, _ in parts]:
+                e = entry(i)
+                self.assertTrue(e["refs"], i)
+                seen += [(b, c, v, f[0]) for b, cs in e["refs"].items() for c, vs in cs.items() for v in vs for f in e["f"][:1]]
+            self.assertEqual(len(seen), len(set(seen)), old)
+        self.assertEqual([f[1]["en"] for f in entry("G0256")["f"]], ["Alphaeus"])
+        self.assertNotIn("Ramah", [f[1]["en"] for f in entry("H4709G")["f"]])
+        self.assertNotIn("Mat", entry("H2148w")["refs"])
+
     def test_the_sources_name_it(self):
         self.assertTrue({"tipnr", "naturalearth"} <= {s["id"] for s in tw.load("manifest.json")["sources"]})
 
@@ -132,6 +154,40 @@ class Page(tw.Page):
         page.wait_for_selector(".pp-name")
         self.assertEqual(page.inner_text(".pp-name"), "Belén")
         self.assertEqual(self.errors, [])
+
+    def test_a_name_with_two_owners_and_a_word_two_people_share(self):
+        page = self.open(1280, wait=".vs", layout=None, lang="en")
+        who = lambda q: page.evaluate("q => WS.who.exact(q)", q)
+        self.assertEqual(who("Rahab"), "H7343")
+        self.assertNotEqual(who("Ham"), who("Egypt"))
+        self.assertIsNone(page.evaluate("WS.who.named('Act', 1, 13, 'G2385')"))   # three men called James
+        self.assertEqual(page.evaluate("WS.who.named('Act', 1, 13, 'G4074').then(x => x.id)"), "G4074G")
+        page.close()
+
+    def test_back_leads_to_the_person_and_then_to_the_passage(self):
+        for width in (375, 1280):
+            page = self.open(width, wait=".vs", layout=None, lang="en")
+            page.evaluate("WS.go('Mat', 1, 16)")
+            page.evaluate("WS.who.show('G2501G')")
+            page.wait_for_selector(".pp-name")
+            page.click('.pp [data-goto="Mat.1.20"]')                    # the same chapter
+            page.wait_for_function("WS.state.v === 20")
+            page.wait_for_function("document.activeElement !== document.body && !document.activeElement.closest('.pp')")
+            page.go_back()
+            page.wait_for_function("WS.state.v === 16 && WS.who.now() === 'G2501G'")
+            page.go_back()
+            page.wait_for_function("WS.state.book === 'Mat' && !WS.who.now()")
+            self.assertTrue(page.evaluate("WS.dock.panels.some(p => WS.isBible(p.id) && p.api.isVisible)"))
+            page.evaluate("WS.who.show('G2501G')")
+            page.wait_for_selector(".pp-name")
+            page.eval_on_selector_all('.pp details', 'ds => ds.forEach(d => { d.open = true; })')
+            page.click('.pp [data-goto="Luk.2.4"]')
+            page.wait_for_function("WS.state.book === 'Luk'")
+            if width == 375:
+                page.click("#quick [data-quick=people]")                # one tap leads back to the same person
+                page.wait_for_function("WS.who.now() === 'G2501G'")
+            self.assertEqual(self.errors, [])
+            page.close()
 
     def test_the_bar_in_every_language_fits_a_small_phone(self):
         for code in ("en", "ja", "es", "zh", "fr"):

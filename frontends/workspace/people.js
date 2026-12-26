@@ -65,12 +65,14 @@
     });
     return out;
   }
-  /* Who the word with this Strong's number names in this verse, or null. */
+  /* Who the word with this Strong's number names in this verse, or null; null too when the verse names two of that name
+   * (the two called James in Acts 1:13): the word alone does not say which one was tapped. */
   function named(b, ch, v, strong) {
     return book(b).then(function (d) {
-      var hit = null;
-      ((d.v[ch] || {})[v] || []).forEach(function (x) { var e = d.e[x[0]], num = e[6][x[1]][0]; if (!hit && (num === strong || num.slice(0, 5) === String(strong).slice(0, 5))) hit = { id: e[0], names: e[6][x[1]][1] }; });
-      return hit;
+      var all = ((d.v[ch] || {})[v] || []).map(function (x) { var e = d.e[x[0]]; return { id: e[0], num: e[6][x[1]][0], names: e[6][x[1]][1] }; });
+      var hits = all.filter(function (x) { return x.num.slice(0, 5) === String(strong).slice(0, 5); }), same = hits.filter(function (x) { return x.num === strong; });
+      if (same.length === 1 && String(strong).length > 5) hits = same;
+      return hits.length && hits.every(function (x) { return x.id === hits[0].id; }) ? hits[0] : null;
     });
   }
   function factText(k, role, time) {
@@ -125,8 +127,12 @@
   /* ---------- the panel ---------- */
   var sel = null, index = null, redraws = [];
   function refText(r) { var p = String(r).split('.'); return WS.bookName(p[0], true) + ' ' + p[1] + ':' + p[2]; }
+  function front() { var p = WS.dock && WS.dock.getPanel('people'); return p && p.api.isVisible ? p : null; }
+  /* The name whose page is in view, for the browser's history. */
+  function now() { return sel && front() ? sel : null; }
   /* Open the page of one name. */
   function show(id, still) {
+    if (!still && now() !== id) WS.newSpot(null, id);
     sel = id;
     var p = WS.ensurePanel('people'); if (p) p.api.setActive();
     redraws.forEach(function (f) { f(!still); });
@@ -230,7 +236,11 @@
       if (b.dataset.who) { q = ''; show(b.dataset.who); }
       else if (b.dataset.ppback !== undefined) { sel = null; draw(true); }
       else if (b.dataset.ppall !== undefined) results(true);
-      else if (b.dataset.goto) { var p = b.dataset.goto.split('.'); WS.go(p[0], +p[1], +p[2]); WS.showBible(); }
+      else if (b.dataset.goto) {
+        var p = b.dataset.goto.split('.');
+        if (p[0] === state.book && +p[1] === state.ch) WS.newSpot([p[0], +p[1], +p[2]]);   /* another chapter is a step of its own */
+        WS.go(p[0], +p[1], +p[2]); WS.focusBible();
+      }
       else if (b.dataset.study) { WS.command(b.dataset.study); var w = WS.ensurePanel('word'); if (w) w.api.setActive(); }
       else if (b.dataset.pplink !== undefined) copyLink();
     });
@@ -257,21 +267,24 @@
     var url = location.origin + location.pathname + '?who=' + sel + '&lang=' + WS.siteLang(), ask = function () { window.prompt(L('link'), url); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { WS.say(L('linked')); }, ask); else ask();
   }
-  /* The id of the person, place or people a typed name names, the one named most often first; or null. */
+  /* The id of the person, place or people a typed name names: its own name before another name for it, then the one named most often; or null. */
   function exact(q) {
     var f = fold(q);
     return search(q).then(function (all) {
-      var r = all.filter(function (x) { return ['man', 'woman', 'place', 'group'].indexOf(x[1]) >= 0 && Object.keys(x[6]).some(function (l) { return x[6][l].some(function (n) { return fold(n) === f; }); }); })[0];
-      return r ? r[0] : null;
+      var hits = all.filter(function (x) { return ['man', 'woman', 'place', 'group'].indexOf(x[1]) >= 0 && Object.keys(x[6]).some(function (l) { return x[6][l].some(function (n) { return fold(n) === f; }); }); });
+      var own = hits.filter(function (x) { return Object.keys(x[6]).some(function (l) { return fold(x[6][l][0]) === f; }); });   /* Rahab is the woman before she is another name for Egypt */
+      return (own[0] || hits[0] || [null])[0];
     });
   }
   WS.who = { exact: exact, book: book, rows: rows, named: named, chips: chips, mapInto: mapInto, show: show, nm: nm, search: search, has: has,
     about: function (names) { return L('about').replace('{n}', nm(names).t); },
-    /* the list of this chapter's names, from the bar and the menu */
-    home: function () { sel = null; var p = WS.ensurePanel('people'); if (p) p.api.setActive(); redraws.forEach(function (f) { f(true); }); } };
+    /* from the bar: the page the reader left, or, when it is already in view, the list of this chapter's names */
+    now: now,
+    back: function (id) { if (id) show(id, true); else if (sel) { sel = null; redraws.forEach(function (f) { f(false); }); } },
+    home: function () { if (front()) sel = null; var p = WS.ensurePanel('people'); if (p) p.api.setActive(); redraws.forEach(function (f) { f(true); }); } };
   /* ?who=H1732 opens that page once the workspace stands */
   WS.ready.push(function () {
-    var m = /[?&]who=([GH]\d{4}[A-Z]?)(?:&|$)/.exec(location.search);
+    var m = /[?&]who=([GH]\d{4}[A-Za-z]?)(?:&|$)/.exec(location.search);
     if (m && has()) show(m[1], true);   /* the reader has just arrived: the keyboard starts at the top of the page, as on any page */
   });
   WS.panel({ id: 'people', component: 'people', title: P.title, group: 'study', build: panel });
