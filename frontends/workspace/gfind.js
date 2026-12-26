@@ -34,6 +34,8 @@
     { l: { en: 'Commands in this book', ja: 'この書の命令' }, how: 'imperative', where: 'book' },
     { l: { en: 'What is given or said to Peter', ja: 'ペテロに告げられたこと' }, w: 'G4074G', q: { en: ['Peter', ''], ja: ['ペテロ', ''], es: ['Pedro', ''], fr: ['Pierre', ''], zh: ['彼得', ''] }, role: 't' }];
   function L(k) { return WS.pick(F[k]); }
+  function colon() { return state.lang === 'en' ? ': ' : WS.colon(); }
+  function stop() { return code() === 'ja' || code() === 'zh' ? '。' : '. '; }
   function code() { return WS.enLike() ? state.lang : 'ja'; }
   function has() { return !!(WS.manifest && WS.manifest.gram); }
   function fold(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').trim(); }
@@ -91,16 +93,16 @@
     function lineOf(list, v) { return list.filter(function (x) { return x[0] === v; })[0]; }
     /* What is looked for, one line a condition, with the grammar term and its plain meaning. */
     function lines() {
-      var out = [], r = lineOf(ROLE, q.role), term = function (v) { var t = WS.grammarTerm && WS.grammarTerm(v); return WS.gram([v]) + (t ? WS.colon() + (WS.colon() === '：' && WS.enLike() ? ' ' : '') + t : ''); };
+      var out = [], r = lineOf(ROLE, q.role), term = function (v) { var t = WS.grammarTerm && WS.grammarTerm(v); return WS.gram([v]) + (t ? colon() + t : ''); };
       if (q.who) out.push(['who', WS.pick(r[2]).replace('{w}', q.who), WS.pick(r[3])]);
-      if (q.verb) out.push(['verb', WS.pick(F.verb) + WS.colon() + ' ' + q.verb, '']);
-      if (q.how) out.push(['how', L('how') + WS.colon() + ' ' + WS.pick(lineOf(HOW, q.how)[1]), term(q.how)]);
-      if (q.when) out.push(['when', L('when') + WS.colon() + ' ' + WS.pick(lineOf(WHEN, q.when)[1]), term(q.when)]);
+      if (q.verb) out.push(['verb', WS.pick(F.verb) + colon() + q.verb, '']);
+      if (q.how) out.push(['how', L('how') + colon() + WS.pick(lineOf(HOW, q.how)[1]), term(q.how)]);
+      if (q.when) out.push(['when', L('when') + colon() + WS.pick(lineOf(WHEN, q.when)[1]), term(q.when)]);
       if (q.side) out.push(['side', WS.pick(lineOf(SIDE, q.side)[1]), term(q.side)]);
       return out;
     }
     function chips(word, all, off, k) {
-      return all && all.length ? '<div class="gf-g"><p class="small">' + esc(L('greek').replace('{w}', word)) + '. ' + (all.length > 1 ? esc(L('pick')) : '') + '</p><div class="chips" role="group" aria-label="' + esc(L('greek').replace('{w}', word)) + '">' + all.map(function (s) {
+      return all && all.length ? '<div class="gf-g"><p class="small">' + esc(L('greek').replace('{w}', word) + stop()) + (all.length > 1 ? esc(L('pick')) : '') + '</p><div class="chips" role="group" aria-label="' + esc(L('greek').replace('{w}', word)) + '">' + all.map(function (s) {
         return '<button type="button" data-gk="' + k + '" data-s="' + s + '" aria-pressed="' + !off[s] + '"' + (all.length < 2 ? ' disabled' : '') + '><span lang="grc">' + esc(WS.lex[s].l.split(',')[0]) + '</span> <span class="small" lang="en">' + esc(WS.lex[s].g) + '</span></button>'; }).join('') + '</div></div>' : '';
     }
     function select(k, list) { return '<label><span>' + esc(L(k)) + '</span><select class="ows-select" data-q="' + k + '">' + (k === 'role' || k === 'where' ? '' : '<option value="">' + esc(L('any')) + '</option>') + list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === q[k] ? ' selected' : '') + '>' + esc(WS.pick(x[1])) + '</option>'; }).join('') + '</select></label>'; }

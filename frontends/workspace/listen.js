@@ -36,7 +36,7 @@
     var here = on, t = words(on.id, on.v);
     if (!t) return step(1);                       /* a number this Bible has no verse for */
     move(function () { WS.selectVerse(on.v); });
-    draw();
+    draw(); see();
     voice(on.id).speak(t, false, { rate: rate(), done: function () { if (on === here && !paused) step(1); } });
   }
   /* One verse on or back; past the end of the chapter the next one of the same book. */
@@ -52,11 +52,21 @@
     move(function () { WS.go(on.book, ch, to); });
     WS.load([id]).then(function () { if (on !== want) return; if (paused) show(); else say(); }, stop);
   }
-  function show() { move(function () { WS.selectVerse(on.v); }); draw(); }
+  function show() { move(function () { WS.selectVerse(on.v); }); draw(); see(); }
+  /* the verse being read stays in view: the button that starts it stands at the top of the chapter, and the bar takes a line of the page */
+  function see() {
+    var id = on.id, v = on.v;
+    requestAnimationFrame(function () {
+      var n = [].slice.call(document.querySelectorAll('.vs[data-text="' + id + '"][data-verse="' + v + '"]')).filter(function (x) { return x.offsetParent; })[0], p = n && n.closest('.pane'); if (!p) return;
+      var a = n.getBoundingClientRect(), r = p.getBoundingClientRect();
+      if (a.top < r.top || a.bottom > r.bottom) p.scrollTop += a.top - r.top - Math.max(0, (r.height - a.height) / 3);
+    });
+  }
   function start(id) {
     var vc = voice(id);
     if (!vc.has() && !navigator.webdriver) { WS.say(L('none')); return; }
     on = { id: id, book: state.book, ch: state.ch, v: state.v || 1 }; paused = false;
+    if (WS.dock.getPanel(id) && !WS.dock.getPanel(id).api.isVisible) WS.showBible();   /* started from the Passage guide on a phone */
     say();
     var b = bar.querySelector('[data-l="play"]'); if (b) b.focus({ preventScroll: true });
   }

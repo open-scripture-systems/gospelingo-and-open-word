@@ -92,7 +92,7 @@
         var body = WS.verseHTML(T, v) || esc(plain(text && text.v && text.v[v]));
         var h = '<h2 tabindex="-1">' + esc(L('title') + ' · ' + ref) + '</h2>' +
           '<blockquote class="pg-verse ' + WS.textClass(T) + '" lang="' + tInfo.lang + '">' + (body ? body.replace(/ data-(v|i|g|s|in|to|at)="[^"]*"/g, '').replace(/class="jl[^"]*"/g, '').replace(/ title="[^"]*"/g, '') : esc(WS.pick(WS.T.noVerse))) + '</blockquote>' +
-          '<p class="pg-under"><span class="small">' + esc(WS.textShort(T)) + '</span><button type="button" class="btn" data-pg="read">' + esc(L('read')) + '</button></p>';
+          '<p class="pg-under"><span class="small">' + esc(WS.textShort(T)) + '</span>' + (WS.listen && WS.dock.getPanel(T) ? WS.listen.button(T) : '') + '<button type="button" class="btn" data-pg="read">' + esc(L('read')) + '</button></p>';
         /* names */
         if (all.length) {
           h += '<section><h3>' + esc(L('named')) + '</h3>' + (names.length ? WS.who.chips(names) : '<p class="small">' + esc(L('nobody')) + '</p>') +
