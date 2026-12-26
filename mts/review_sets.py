@@ -4,7 +4,7 @@ the text of the website in a language that has a strings file.
 Both go on the verifier page (/learn/check/?set=ui, ?set=nagoya, ?set=mikawa, ?set=osaka, ?set=mikawaeast, ?set=nagoyamarkbook, ?set=nagoyamarkhome), one line per item, so that a reader can mark
 each one Natural, Understandable but stiff or Wrong and write what they would say. Nothing here makes new wording.
 
-  ui       Every two-language string of frontends/learn/index.html, check.html and common.js (the pairs written as
+  ui       Every two-language string of frontends/learn/index.html, check.html, common.js and play.js (the pairs written as
            name: ['English', 'Japanese']), with the English as the source. A machine wrote all of the Japanese and no person
            has checked it (frontends/learn/KNOWN-GAPS.md). Each string is run through the MTS checks that apply to plain text:
            the register of the reader profile (profiles/ja-seeker.json, です・ます) and the key terms (keyterms/ja.json, the
@@ -37,7 +37,7 @@ import hashlib, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 LEARN = os.path.join(ROOT, 'frontends', 'learn')
-UI_FILES = ('index.html', 'check.html', 'common.js')
+UI_FILES = ('index.html', 'check.html', 'common.js', 'play.js')
 PLAYER = os.path.join(ROOT, 'frontends', 'gospel-japanese', 'index.html')  # the lesson player: its pairs are named gj:
 I18N = os.path.join(ROOT, 'frontends', 'i18n')
 LANGS = ('es', 'zh', 'fr')  # the languages whose screen text is a file, ui-<code>.json
@@ -57,7 +57,7 @@ DASHES = (chr(0x2014), chr(0x2013))
 PARTS = {'onboarding': {'en': 'first setup', 'ja': 'はじめの設定'}, 'home': {'en': 'home', 'ja': 'ホーム'},
          'lesson': {'en': 'lessons', 'ja': 'レッスン'}, 'translating': {'en': 'translating', 'ja': '翻訳'},
          'index.html': {'en': 'the app', 'ja': 'アプリ'}, 'check.html': {'en': 'the review page', 'ja': '確認のページ'},
-         'common.js': {'en': 'shared buttons', 'ja': '共通のボタン'}, 'player': {'en': 'the lesson player', 'ja': 'レッスンプレーヤー'}}
+         'common.js': {'en': 'shared buttons', 'ja': '共通のボタン'}, 'play.js': {'en': 'more practice', 'ja': 'ほかの練習'}, 'player': {'en': 'the lesson player', 'ja': 'レッスンプレーヤー'}}
 
 # name: ['English', 'Japanese'] with plain quoted strings; a pair built from variables is not a fixed string and is skipped.
 STR = r"'((?:[^'\\]|\\.)*)'"
