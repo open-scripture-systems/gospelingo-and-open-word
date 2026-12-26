@@ -58,9 +58,9 @@
       var m = WS.manifest, list = '';
       if (!m.texts[S.text]) S.text = WS.own() || WS.ja();
       if (S.hits) {
-        list = '<p class="count" role="status">' + esc(quoted(S.q)) + ' ' + esc(WS.textShort(S.text)) + ' · ' + esc(S.where) + ' · ' +
+        list = '<p class="count" role="status"><bdi>' + esc(quoted(S.q)) + '</bdi> <bdi>' + esc(WS.textShort(S.text)) + '</bdi> · ' + esc(S.where) + ' · ' +
           (S.busy ? esc(t('s_busy')) + '… ' : '') + S.total + ' ' + esc(t('s_verses')) + '</p>' +
-          (!S.busy && !S.total ? '<p>' + esc(t('s_none')) + '</p>' : '') +
+          (!S.busy && !S.total ? '<p>' + esc(t('s_none')) + '</p>' + (S.scope === 'book' ? '<button class="btn" type="button" data-all>' + esc(t('s_nt')) + '</button>' : '') : '') +
           '<ol class="' + WS.textClass(S.text) + '">' + S.hits.map(function (h) {
             return '<li><button class="sres" data-to="' + h.b + '.' + h.c + '.' + h.v + '"><span class="ref">' + esc(WS.bookName(h.b, true) + ' ' + h.c + ':' + h.v) +
               '</span><span lang="' + WS.textInfo(S.text).lang + '">' + h.html + '</span></button></li>';
@@ -69,7 +69,7 @@
       var box = el.querySelector('input'), had = box && document.activeElement === box, typed = box ? box.value : S.q;
       el.innerHTML = '<h2>' + esc(t('search')) + '</h2><form role="search"><input type="search" autocomplete="off" aria-label="' + esc(t('s_word')) + '">' +
         '<select data-k="text" aria-label="' + esc(t('s_text')) + '">' + texts().map(function (id) {
-          return '<option value="' + id + '"' + (id === S.text ? ' selected' : '') + '>' + esc(WS.textShort(id)) + '</option>'; }).join('') + '</select>' +
+          return '<option value="' + id + '"' + (id === S.text ? ' selected' : '') + '>' + esc(WS.textName(id)) + '</option>'; }).join('') + '</select>' +
         '<select data-k="scope" aria-label="' + esc(t('s_scope')) + '"><option value="book"' + (S.scope === 'book' ? ' selected' : '') + '>' + esc(t('s_book')) +
         '</option><option value="nt"' + (S.scope === 'nt' ? ' selected' : '') + '>' + esc(t('s_nt')) + '</option></select>' +
         '<button type="submit">' + esc(t('s_go')) + '</button></form>' + (S.hits ? list : '<p class="small">' + esc(t(WS.textInfo(S.text).lang === 'ja' ? 's_hint' : 's_try')) + '</p>');
@@ -113,10 +113,11 @@
       if (S.q.trim()) run(); else draw();   /* the example is in the language of the Bible that is searched */
     });
     el.addEventListener('click', function (ev) {
+      if (ev.target.closest('[data-all]')) { S.scope = 'nt'; run(); return; }
       var b = ev.target.closest('.sres');
       if (!b) return;
       var p = b.dataset.to.split('.');
-      WS.go(p[0], +p[1], +p[2]);
+      WS.go(p[0], +p[1], +p[2]); WS.showBible();   /* on a phone the list lies over the Bible: the verse picked comes to the front */
     });
     return { render: draw };
   }
