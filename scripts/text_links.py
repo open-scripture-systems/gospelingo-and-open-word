@@ -155,10 +155,14 @@ def chapter(tid, book, ch, built=BUILT):
                  for w in x["w"] if w.get("i") or w.get("n")] for x in rows}
 
 
+NOTE = {"bsb": ("publisher", "The publisher's own translation tables.")}   # the other texts: links made by a program
+
+
 def write_chapters(tid, built, write):
     """links/<text>/<Book>/<n>.json for every chapter of the text, in the shape of the Kougo-yaku's align/ files. Returns
     (links written, verses whose text or original words changed since the links were made)."""
     data, other, n, stale = read(tid), elsewhere(tid), 0, 0
+    status, note = NOTE.get(tid, ("unverified", "Machine links. No person has checked them."))
     for path in sorted((built / "t" / tid).glob("*/*.json")):
         book, ch = path.parent.name, int(path.stem)
         _, text, words = chapter(tid, book, ch, built)
@@ -176,7 +180,7 @@ def write_chapters(tid, built, write):
             verses[str(v)] = [dict({"g": [i], "s": [strong[i]], "sp": sp}, **({"ov": at} if at else {})) for i, sp in got[1]]
             count += len(got[1])
         write(built / "links" / tid / book / f"{ch}.json",
-              {"status": "unverified", "note": "Machine links. No person has checked them.", "verses": verses, "count": {"m": count}})
+              {"status": status, "note": note, "verses": verses, "count": {"m": count}})
         n += count
     return n, stale
 

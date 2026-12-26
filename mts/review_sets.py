@@ -133,7 +133,7 @@ def data_lines(folder=LEARN):
     of the units, of the Bibles and of the scripts), the names of the languages taught and of who hears them (the unit
     files and the lesson pack), the scripts a pair of languages lets the learner choose from, the books of the unit verses, and
     the headings of the review set itself. Lesson content
-    (titles, goals and notes of a lesson pack, the notes of a unit file, the meanings) is not screen text and stays as it is."""
+    (goals and notes of a lesson pack, the notes of a unit file, the meanings) is not screen text and stays as it is."""
     out = []
     for name in DATA_SCRIPTS:
         with open(os.path.join(ROOT, 'scripts', name), encoding='utf8') as f:
@@ -143,8 +143,12 @@ def data_lines(folder=LEARN):
         pack = _load(path)
         lang = pack['language']
         out += [lang['name']['en'], lang['listener']['en']] + ([lang['pronunciation']['en']] if isinstance(lang.get('pronunciation'), dict) else [])
+        out += [pack['bible']['changes']['en']] if isinstance((pack.get('bible') or {}).get('changes'), dict) else [pack['changes']['en']] if isinstance(pack.get('changes'), dict) else []  # said beside the Bible's credit
         out += [s[k]['en'] for s in pack.get('scripts', []) if s['id'] != 'roman' for k in ('name', 'note')]  # a pair of languages offers these (learn_pairs.py)
-    out += list(BOOK_NAMES)
+        out += [L['title']['en'] for L in pack.get('lessons', []) if path.endswith('.json') and 'unit' in os.path.basename(path) and L.get('title')]  # the headings of the review list
+    for name in ('gospel-spanish', 'gospel-english-ja'):  # their speaking lessons
+        out += [L['title']['en'] for L in _load(os.path.join(ROOT, 'lessons', name, 'pack.json'))['lessons']]
+    out += list(BOOK_NAMES) + ['Reading', 'Speaking']  # the headings of the review list: "Spanish, Reading: John 3:16"
     out += ['Screen text, ' + p for p in dict.fromkeys(part for _, _, part in english(folder))]
     return list(dict.fromkeys(x for x in out if x.strip()))
 

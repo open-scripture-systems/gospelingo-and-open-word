@@ -1133,7 +1133,7 @@ class TestFreedomBible(unittest.TestCase):
         self.assertEqual(b[0]['note']['en'], 'Freedom Bible (フリーダム・バイブル): a modern Japanese translation in the public domain, still being revised by its translator.')
         self.assertTrue(b[0]['note']['ja'])
         self.assertFalse(b[1]['ready'])
-        self.assertEqual(b[1]['note'], {'en': '口語訳 (Kougo-yaku, 1955): coming back once its readings are checked against the printed edition.',
+        self.assertEqual(b[1]['note'], {'en': 'Kougo-yaku (1955): coming back once its readings are checked against the printed edition.',
                                         'ja': '口語訳（1955年）：読みがなを紙の版と照らし合わせたあとで、また使えるようにします。'})
         self.assertNotIn('jpnm', DATA)  # one Bible: nothing to switch between
         # the page starts a Japanese course with the Freedom Bible, and moves a saved Kougo-yaku choice that cannot be picked
@@ -1216,18 +1216,23 @@ class TestOpeningLine(unittest.TestCase):
 
 
 class TestLessonFirst(unittest.TestCase):
-    """A first visit opens on a lesson, not on questions (UX findings, 2026-12-16). In a browser: scripts/learn_walk.py, first_visit."""
+    """A first visit asks what to learn and nothing else (2026-12-25; from 2026-12-16 it opened on a Japanese lesson at once), and
+    one tap opens a lesson. In a browser: scripts/learn_walk.py, first_visit."""
 
     def route(self):
         r = APP[APP.index('  function route() {'):]
         return r[:r.index('\n  }\n')]
 
-    def test_a_first_visit_lands_on_the_first_lesson_with_no_setup_screen(self):
+    def test_a_first_visit_asks_only_what_to_learn(self):
         r = self.route()
         self.assertIn("if (h === 'start') return onboard();", r)  # the setup screens open only where they are asked for
         self.assertEqual(r.count('onboard()'), 1)
         self.assertNotIn('!P.setup.minutes || h ===', r)  # nothing saved no longer means the setup screens
         first = r[r.index('if (!P.setup || !P.setup.minutes) {'):r.index("if (h === 'first')")]
+        self.assertIn('if (!h && PAIRS) return chooseFirst();', first)  # an address that names a screen or a pair asks nothing
+        choose = APP[APP.index('  function chooseFirst() {'):APP.index('  function firstVisit() {')]
+        self.assertIn("BY_SPEAKERS = ['en', 'zh', 'es', 'fr', 'ur', 'ja']", choose)  # by the number of speakers, no favourite
+        self.assertIn('if (!ch.keep(true))', choose)
         self.assertIn('if (firstVisit()) return;', first)  # the defaults are saved; true: the page loads again for another course
         self.assertIn("if (!h) h = 'first';", first)
         self.assertIn("if (h === 'first') return go(DATA.reading.concat(DATA.speaking).some(function (x) { return P.done[x.id]; }) ? '#home' : '#lesson/' + FIRST);", r)
@@ -1259,7 +1264,7 @@ class TestLessonFirst(unittest.TestCase):
 
     def test_one_change_link_in_the_lesson_bar_and_on_the_home(self):
         self.assertIn("function changeLink() { return '<a class=\"lr-link\" href=\"#start\">' + T('change') + '</a>'; }", APP)
-        self.assertEqual(APP.count('changeLink()'), 3)  # written once, used in the lesson bar and on the home
+        self.assertEqual(APP.count('changeLink()'), 4)  # written once, used in the lesson bar, on the home and under the first question
         self.assertIn("T('leave') + '</a>' + scriptControl() + changeLink() + '</div>'", APP)
         self.assertIn("continueBlock() + '<p>' + changeLink() + '</p>'", APP)
         self.assertEqual(APP.count('href="#start"'), 1)

@@ -140,7 +140,7 @@ html.lr-wait .wrap { visibility: hidden; }
   <p class="lr-chrome ows-lede ows-en" data-ui="index:html.lede">Free Bible and gospel lessons to go with the language app or class you already use. A few minutes a day: read Scripture in the language you are learning, and practice talking about Jesus with a friend in it.</p>
   <p class="lr-chrome ows-lede ows-ja" lang="ja">いま使っている語学アプリや教室に足して使う、聖書と福音の無料レッスンです。一日数分、学んでいるほかの国の言葉で聖書を読み、その言葉を話す友だちとイエスについて話す練習をします。</p>
   <p class="lr-muted" id="lr-voice-note" role="status"></p>
-  <noscript><p>This page needs JavaScript to run the lessons. このページのレッスンには JavaScript が必要です。</p></noscript>
+  <noscript><p>This page needs JavaScript to run the lessons.</p></noscript>
   <div id="lr-app" data-app="__NAME__"></div>
 
   <!-- the purpose is said once, in the lines at the top; the rest waits behind this, closed (#about opens it) -->
@@ -679,10 +679,10 @@ window.owsLearn.ready('./', function () {
     var SRC = PAIRS ? PAIRS.langs.map(function (l) { return { code: l.language.code, name: l.language.name }; }) :  /* mix and match: every language with a Bible here */
       [BASE.for].concat(CL.map(function (c) { return c.for || BASE.for; })).filter(function (x, i, a) { return a.map(function (y) { return y.code; }).indexOf(x.code) === i; });
     var fromSaved = null; try { fromSaved = sessionStorage.getItem('ows-learn-from'); } catch (e) {}
-    var from0 = fromSaved || (P.setup && P.setup.from) || (UR && CUR.for ? CUR.for.code : C.FILED.indexOf(C.LANG) >= 0 ? C.LANG : 'en');  /* a first visit in Spanish or Chinese starts from that language */
+    var from0 = fromSaved || (P.setup && P.setup.from) || (UR && CUR.for ? CUR.for.code : C.LANG);  /* a first visit starts from the language of the screens, where a Bible in it is here */
     if (!SRC.some(function (x) { return x.code === from0; })) from0 = 'en';
     function forOf(lang) { var c = COURSES[lang]; return lang === 'ja' ? 'en' : (c && c.for ? c.for.code : 'en'); }
-    var pick = { from: from0, to: (P.setup && P.setup.to) || (UR ? CODE : 'ja'), lang: MX ? 'mx' : CODE, script: script(), bible: UR ? CUR.bibles[0].id : DATA.bible ? DATA.bible.id : JDEF, minutes: P.setup && P.setup.minutes || 10 };
+    var pick = { from: from0, to: (P.setup && P.setup.to) || (UR ? CODE : from0 === 'en' ? 'ja' : 'en'), lang: MX ? 'mx' : CODE, script: script(), bible: UR ? CUR.bibles[0].id : DATA.bible ? DATA.bible.id : JDEF, minutes: P.setup && P.setup.minutes || 10 };
     function pickCourse() { return pick.lang === 'mx' ? mixCourse(pick.from, pick.to) : COURSES[pick.lang] || null; }
     function pickKey() { return pick.lang === 'mx' ? 'mx:' + pick.from + '>' + pick.to : pick.lang; }
     function fitTo() {  /* the course picked (a pair's own where it has one, else the verse units): its first script unless the one picked is its own, and its first Bible */
@@ -717,7 +717,26 @@ window.owsLearn.ready('./', function () {
     fitLang();
     return { CL: CL, SRC: SRC, from0: from0, pick: pick, course: pickCourse, forOf: forOf, fitTo: fitTo, fitLang: fitLang, keep: keep };
   }
-  /* A first visit asks nothing: I speak the language of the screens, the course that fits it, that course's first script
+  /* A first visit asks one thing: what to learn. Every language stands beside the others in the same size, in the order of
+     how many people in the world speak it (2026-12-25: many languages, no favourite). One tap opens the first lesson; the rest is firstVisit(). */
+  function chooseFirst() {
+    var ch = choices(), pick = ch.pick, BY_SPEAKERS = ['en', 'zh', 'es', 'fr', 'ur', 'ja'];
+    function rank(l) { var n = BY_SPEAKERS.indexOf(l.language.code); return n < 0 ? 99 : n; }
+    root.classList.remove('lr-in');
+    var all = PAIRS.langs.filter(function (l) { return l.language.code !== pick.from; }).sort(function (a, b) { return rank(a) - rank(b); });
+    app.innerHTML = '<h2 class="lr-q">' + T('q1x') + '</h2><div class="ows-choices" id="lr-courses" role="group" aria-label="' + T('q1x') + '">' + all.map(function (l) {
+      var c = COURSES[laneOf(pick.from, l.language.code)];
+      return '<button type="button" class="ows-choice" data-v="' + esc(l.language.code) + '"><span>' + langName(l.language.code, l.language.name, c && c.state === 'draft' ? ' ' + C.stateLabel('draft') : '') + '</span></button>';
+    }).join('') + '</div><p class="lr-muted">' + changeLink() + '</p>';
+    [].forEach.call(app.querySelectorAll('.ows-choice'), function (b) {
+      b.addEventListener('click', function () {
+        pick.to = b.getAttribute('data-v'); pick.lang = laneOf(pick.from, pick.to); pick.script = ''; pick.minutes = 5;
+        ch.fitTo();
+        if (!ch.keep(true)) go('#lesson/' + FIRST);
+      });
+    });
+  }
+  /* A visit whose address names a screen asks nothing: I speak the language of the screens, the course that fits it, that course's first script
      and Bible, five minutes a day. The lesson comes first; "Change my choices" (#start) is in the lesson bar and on the
      home, and minutes a day is asked once, at the end of the first lesson (askMinutes). */
   function firstVisit() {
@@ -846,8 +865,8 @@ window.owsLearn.ready('./', function () {
     return null;
   }
   function continueBlock() {
-    var to = Object.keys(P.done).length ? nextLesson() : null;
-    return to ? '<div class="lr-say"><a class="ows-btn ows-btn-main" id="lr-continue" href="' + to.href + '">' + T('goOn') + ': ' + esc(to.name) + '</a></div>' : '';
+    var to = nextLesson(), any = Object.keys(P.done).length;   /* before the first lesson is finished it leads back to that one */
+    return to ? '<div class="lr-say"><a class="ows-btn ows-btn-main" id="lr-continue" href="' + to.href + '">' + (any ? T('goOn') + ': ' : T('begin') + ': ') + esc(to.name) + '</a></div>' : '';
   }
   /* This app goes alongside the course a learner already uses (Kentaro, 2026-12-21: a supplement, not a whole course). No
      other app is named or linked here (tests: no outside address, no other app's name), so one plain line on the home screen. */
@@ -1525,6 +1544,7 @@ window.owsLearn.ready('./', function () {
     if (window.speechSynthesis) try { window.speechSynthesis.cancel(); } catch (e) {}
     if (h === 'start') return onboard();
     if (!P.setup || !P.setup.minutes) {  /* a first visit: the defaults, and the lesson first (an address that names a screen still opens that screen) */
+      if (!h && PAIRS) return chooseFirst();
       if (firstVisit()) return;
       if (!h) h = 'first';
     }
