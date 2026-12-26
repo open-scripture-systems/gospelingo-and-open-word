@@ -1,5 +1,7 @@
 # Word links of the English, Chinese, Spanish, French and Urdu Bibles
 
+The same links sorted by word, as ready files for another project: [docs/CONCORDANCE.md](../../docs/CONCORDANCE.md).
+
 `bsb.tsv`, the English Berean Standard Bible, is of another kind: its 377,121 links come from the publisher's own translation
 tables (bsb_tables.xlsx, public domain since 2023-04-30), not from a program. `scripts/bsb_links.py` says how they are read and
 what is left out. An English page starts with them on. All the rest of this page is about the other files.

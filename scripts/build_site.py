@@ -14,6 +14,7 @@ import home_wall  # the wall of language on the home page
 import export_screen_guide
 import lesson_pack
 import learn_pack  # the learning app (/learn/) and its verifier page (/learn/check/)
+import word_pages  # the Open Concordance (/words/): its data and one address per word
 import mts_preview  # one MTS passage on the Translation System page; off unless mts_preview.SHOW
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -434,6 +435,7 @@ OTHER_PAGES = (('design/gallery.html', 'design'), ('frontends/gospel-japanese/in
                ('frontends/home/revival.html', 'revival'), ('frontends/home/why.html', 'why'), ('frontends/home/languages.html', 'languages'),
                ('frontends/home/lessons.html', 'lessons'), ('frontends/home/read.html', 'read'), ('frontends/home/tract.html', 'tract'), ('frontends/home/tools.html', 'tools'), ('frontends/home/projects.html', 'projects'),
                ('frontends/home/screen-guide.html', 'screen-guide'),  # a tool (2026-12-14): its scenes are data, written by export_screen_guide.build() below
+               ('frontends/home/words.html', 'words'),  # a tool (2026-12-26): its data and its /words/G26 addresses come from word_pages.build() below
                ('frontends/home/signin.html', 'signin'),  # what the optional sign-in saves, shown before a reader goes to YouVersion
                ('frontends/home/auth.html', 'auth'),  # the return address of the optional Sign in with YouVersion (frontends/yv/sync.js)
                ('frontends/learn/index.html', 'learn'), ('frontends/learn/check.html', 'learn/check')) + tuple((None, f) for f in dialect_pages.PAGES)  # made from the runs' hand-over files
@@ -451,6 +453,7 @@ DESCRIBE = {  # folder -> what the page says when the link is shared
     'tract': 'A free card to give a new friend: the good news of Jesus with Bible verses on the front, a type matchup chart for a mobile creature-battle game on the back. Japanese and English, business card and postcard sizes. Not for sale.',
     'tools': 'The simple, easy to use multilingual tools of Open Scripture Systems on one page, grouped by what you want to do: read and compare, study a word, study a passage, share the Gospel. Free, no account.',
     'screen-guide': 'A scene by scene guide to The Chosen and Testament for viewers: what comes from the Bible, what history supports and what was invented, with the Bible passage and sources for each scene. Not affiliated with the makers of either series.',
+    'words': 'An open concordance in many languages: every verse with a Greek or Hebrew word of the Bible, and how English, Japanese, Spanish, Chinese, French and Urdu Bibles say it. Free to use, and the data is free to reuse.',
     'projects': 'The in-depth work of Open Scripture Systems that is still in progress: the Translation System, the Translation Benchmark, the Freedom Bible Review, local languages and dialects, and a Japanese Strong\'s concordance.',
     'lessons': 'How to write short gospel lessons in your language for English speakers: what to write, where Bible verses come from, who checks them, and how to propose them. No programming.',
     'languages/nagoya': 'A first draft of John 3:14-21 in the Nagoya dialect of Japanese. It is not Scripture. Please tell us what is wrong.',
@@ -625,6 +628,8 @@ def main():
                 "(function () { var k = '__OWS_YVP_APP_KEY__'; if (window.YV && k.indexOf('__OWS') !== 0) window.YV.provider = function () { return { key: k }; }; })();\n")
     # The group's pages: the home page at the site root and Join us. Plain HTML, the same head and footer as the tools.
     for plain, folder in (('group', ''), ('join', 'join')) + LAB + OTHER_PAGES:
+        if folder == 'words' and not with_ws:
+            continue  # it reads the workspace's chapters and word links
         s = dialect_pages.page(folder) if folder in dialect_pages.PAGES else open(os.path.join(ROOT, plain) if plain.endswith('.html') else os.path.join(F, 'home', plain + '.html'), encoding='utf8').read()
         if folder == 'gospel-japanese':
             s = s.replace('__TITLE__', lesson_pack.load(lesson_pack.JAPANESE)['title']['en'])  # the head is made from the title below
@@ -644,6 +649,10 @@ def main():
                 s = s.replace(mark, '<template id="ows-urdu-fonts">' + site_parts.urdu_fonts('../' * (folder.count('/') + 1)) + '</template>\n' + mark)
         elif folder in ('join', 'revival', 'why', 'languages', 'lessons', 'tract', 'tools', 'projects', 'screen-guide', 'auth', 'signin') or folder in dialect_pages.PAGES:  # plain text with links to its sources; nothing to fill in
             pass
+        elif folder == 'words':  # Greek and Hebrew words spelled in Latin letters: the same rules as Word Study, kept in one place
+            study = open(os.path.join(F, 'study', 'template.html'), encoding='utf8').read()
+            assert s.count('/*LATIN*/') == 1
+            s = s.replace('/*LATIN*/', study[study.index('// LATIN-SEARCH-START'):study.index('// LATIN-SEARCH-END')].strip())
         elif folder.startswith('lab'):  # the Lab: beta projects, each page marked "under construction" (tests check it)
             assert 'Under construction, beta' in s, plain
             if folder == 'lab/translation-benchmark':  # draft numbers for open texts, off until Kentaro says yes (bench_section.SHOW_BENCH_RESULTS)
@@ -760,6 +769,7 @@ def main():
     # The Study Workspace: the same site, one navigation. --draft puts the machine alignment in, labelled as a draft.
     if with_ws:
         site_parts.build_workspace(SITE, draft, preview, ja)
+        word_pages.build(SITE, SITE_URL + 'words/', site_parts.og_image_tags('words'))
     # Visit counts: the Cloudflare beacon on every page a person reads, once the site token exists (site_parts.add_beacon).
     # Before the service worker, so its hash covers the pages as served.
     site_parts.add_beacon(SITE)

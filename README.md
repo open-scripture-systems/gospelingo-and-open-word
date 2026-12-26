@@ -37,6 +37,7 @@ not a replacement for paid tools such as Logos, and it does not try to copy them
 - [docs/CODE-TOUR.md](docs/CODE-TOUR.md): which module does what, and where to start reading
 - [docs/SAMPLE-MACHINE-TRANSLATION.md](docs/SAMPLE-MACHINE-TRANSLATION.md): one machine draft, John 3:14-21 in Nagoya speech, labelled as a draft
 - [docs/RESEARCH.md](docs/RESEARCH.md): what was researched for MTS and BB, with links, and what is still open
+- [docs/CONCORDANCE.md](docs/CONCORDANCE.md): the open concordance in many languages as data: format, licence, how to add a language
 
 ## Run it
 

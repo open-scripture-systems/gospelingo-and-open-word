@@ -52,6 +52,8 @@
   "In Korea, one scholar also points to the trauma of war, relief aid, poverty and fast urban growth.": "Pour la Corée, un chercheur évoque aussi <1>le traumatisme de la guerre, l'aide humanitaire, la pauvreté et une urbanisation rapide</1>.",
   "Charles Allen Clark, who wrote about the mission methods used in Korea, said that “many social factors must be recognized”.": "Charles Allen Clark, qui a écrit sur les méthodes missionnaires employées en Corée, a dit que <1>« de nombreux facteurs sociaux doivent être reconnus »</1>.",
   "In China, Bays says the preaching was to a large extent Pentecostal, with prophecies and healings.": "Pour la Chine, Bays dit que la prédication était en grande partie pentecôtiste, <1>avec des prophéties et des guérisons</1>.",
+  "The words, verses and links are open for other concordances and Bible apps, one small file for every ten words. The format, the licences, and how to add a language": "Les mots, les versets et les liens sont ouverts aux autres concordances et applications bibliques : un petit fichier pour dix mots. <1>Le format, les licences et comment ajouter une langue (en anglais)</1>",
+  "The Open Concordance lists the same links by word.": "La <1>Concordance ouverte</1> présente les mêmes liens par mot.",
   "Growth can stop. From 1995 to 2005 the number of Protestants in South Korea fell by 1.6%, while the number of Catholics grew by 74.4%.": "La croissance peut s'arrêter. De 1995 à 2005, le nombre de protestants en Corée du Sud <1>a baissé de 1,6 %, tandis que le nombre de catholiques a augmenté de 74,4 %</1>.",
   "Speed has risks. One mission agency warns that some fast-growing methods leave out teaching by a mature leader.": "La vitesse comporte des risques. Une agence missionnaire avertit que certaines méthodes de croissance rapide <1>laissent de côté l'enseignement par un responsable mûr</1>.",
   "In 1601 a Jesuit report counted about 300,000 Christians in Japan. Bans and persecution followed.": "En 1601, un rapport jésuite comptait <1>environ 300 000 chrétiens au Japon</1>. Des interdictions et la persécution ont suivi.",
@@ -587,6 +589,35 @@
   "In the Study Workspace's Greek interlinear, a new switch shows the parts of each sentence under the words: subject, verb, object, indirect object and predicate, from MACULA Greek (CC BY 4.0).": "Dans l'interlinéaire grec de l'Espace d'étude, un nouvel interrupteur affiche les éléments de chaque phrase sous les mots : sujet, verbe, objet, objet indirect et attribut, d'après MACULA Greek (CC BY 4.0).",
   "New panel in the Study Workspace: Word details. Rest the mouse on a Greek word (or move the keyboard focus to it) and the panel shows its lemma, parsing, gloss, New Testament count, the books that use it most, its part in the sentence and the start of the lexicon entry, without a click. A button keeps one word in view.": "Nouveau panneau dans l'Espace d'étude : Détails du mot. Placez la souris sur un mot grec (ou amenez-y le focus du clavier) et le panneau affiche son lemme, son analyse, sa glose, son nombre d'occurrences dans le Nouveau Testament, les livres qui l'emploient le plus, son rôle dans la phrase et le début de l'entrée du lexique, sans clic. Un bouton garde un mot à l'écran.",
   "Link sets in the Study Workspace: a Bible text or the Greek panel can now follow set B or C instead of A, so two or three passages stay open side by side. Click the letter on a panel's tab to change its set, or type \"set B\" in the command box. The top bar moves the set of the panel used last. Word Study, notes and the other study panels stay with set A.": "Jeux de liens dans l'Espace d'étude : un texte biblique ou le panneau grec peut maintenant suivre le jeu B ou C au lieu de A, de sorte que deux ou trois passages restent ouverts côte à côte. Cliquez sur la lettre de l'onglet d'un panneau pour changer son jeu, ou tapez « set B » dans la zone de commande. La barre du haut déplace le jeu du dernier panneau utilisé. L'Étude de mots, les notes et les autres panneaux d'étude restent avec le jeu A.",
+  "Open Concordance": "Concordance ouverte",
+  "Look up one word of the Bible. See every verse where it stands, and how Bibles in other languages say it.": "Cherchez un mot de la Bible. Voyez tous les versets où il se trouve et comment les Bibles d'autres langues le disent.",
+  "A word in any of these languages, a Greek or Hebrew word, or a Strong's number": "Un mot dans l'une de ces langues, un mot grec ou hébreu, ou un numéro Strong",
+  "Words found": "Mots trouvés",
+  "Words to try": "Mots à essayer",
+  "Copy the link to this word": "Copier le lien vers ce mot",
+  "Forms and lexicon in Word Study": "Formes et lexique dans l'Étude de mots",
+  "Its words in each language": "Ses mots dans chaque langue",
+  "The number is how often. Press a word to see its verses.": "Le nombre indique combien de fois. Appuyez sur un mot pour voir ses versets.",
+  "One verse, side by side": "Un verset, côte à côte",
+  "Every verse": "Tous les versets",
+  "Bible": "Bible",
+  "All books": "Tous les livres",
+  "Show all its words": "Montrer toutes ses traductions",
+  "Show more verses": "Montrer plus de versets",
+  "In the other languages": "Dans les autres langues",
+  "Could not load this verse.": "Impossible de charger ce verset.",
+  "Could not load this word. Check your connection.": "Impossible de charger ce mot. Vérifiez votre connexion.",
+  "Try again": "Réessayer",
+  "This Bible does not have this verse under the same number.": "Cette Bible n'a pas ce verset sous le même numéro.",
+  "No links to this word yet.": "Pas encore de liens vers ce mot.",
+  "Linked in the New Testament only.": "Liens dans le Nouveau Testament seulement.",
+  "Nothing found. Try another form of the word, or a Strong's number such as G26.": "Rien trouvé. Essayez une autre forme du mot, ou un numéro Strong comme G26.",
+  "The search could not load. Check your connection and type again.": "La recherche n'a pas pu se charger. Vérifiez votre connexion et tapez de nouveau.",
+  "Use this data": "Utiliser ces données",
+  "Look up a word in your own language. See the Greek or Hebrew behind it, every verse where it stands, and how Bibles in other languages say it.": "Cherchez un mot dans votre langue. Voyez le grec ou l'hébreu qu'il traduit, tous les versets où il se trouve et comment les Bibles d'autres langues le disent.",
+  "The Open Concordance is here: type an ordinary word, a Greek or Hebrew word or a Strong's number, and see every verse where it stands and how Bibles in English, Japanese, Spanish, Chinese, French and Urdu say it. Each word has its own address to share, such as /words/G26, and the data is open for other projects.": "La Concordance ouverte est là : tapez un mot courant, un mot grec ou hébreu ou un numéro Strong, et voyez tous les versets où il se trouve et comment les Bibles anglaise, japonaise, espagnole, chinoise, française et ourdoue le disent. Chaque mot a sa propre adresse à partager, comme /words/G26, et les données sont ouvertes aux autres projets.",
+  "Link copied.": "Lien copié.",
+  "One word found. Press Enter to open it.": "Un mot trouvé. Appuyez sur Entrée pour l’ouvrir.",
   "No account is needed, and there are no ads. We count page visits with Cloudflare Web Analytics, which uses no cookies or local storage and does not track you across sites. Reader pages, which can show Bibles licensed through YouVersion, are not counted. Your browser remembers the last word or passage you opened, your display choices, and whether you turned on Larger text, on your device only, unless you choose to sign in with YouVersion; the Sign in page lists what is saved then. The fonts come from this site itself, so no other company sees your visit. The Feedback button sends your note to a Google Form, so Google receives it; the note carries the page name and its language, and an email address only if you write one. Notes are read privately and are not published. The volunteer review of the draft Kougo-yaku links sends its answers the same way when the reviewer presses Send: the name they typed and their answers go to that Google Form. The volunteer application on Join us sends its answers to the same Google Form; they are read privately by the project lead and are not published.": "Aucun compte n'est nécessaire et il n'y a pas de publicité. Nous comptons les visites des pages avec Cloudflare Web Analytics, qui n'utilise ni cookies ni stockage local et ne vous suit pas d'un site à l'autre. Les pages du Lecteur, qui peuvent afficher des Bibles sous licence par YouVersion, ne sont pas comptées. Votre navigateur retient le dernier mot ou passage que vous avez ouvert, vos choix d'affichage, et si vous avez activé Texte plus grand, sur votre appareil uniquement, sauf si vous choisissez de vous connecter avec YouVersion ; la page de connexion indique ce qui est alors enregistré. Les polices viennent de ce site lui-même : aucune autre société ne voit donc votre visite. Le bouton Commentaires envoie votre note à un Google Form, Google la reçoit donc ; la note contient le nom de la page et sa langue, et une adresse e-mail seulement si vous en écrivez une. Les notes sont lues en privé et ne sont pas publiées. La relecture bénévole du brouillon des liens de la Kougo-yaku envoie ses réponses de la même façon lorsque le relecteur appuie sur Envoyer : le nom qu'il a saisi et ses réponses vont à ce Google Form. La candidature de bénévole de la page Rejoignez-nous envoie ses réponses au même Google Form ; le responsable du projet les lit en privé et elles ne sont pas publiées.",
   "How the count works: a small script from Cloudflare, Inc. reports which page was opened (without anything after a question mark) and how fast it loaded, and Cloudflare shows us totals such as visits, pages, the sites that linked here and countries. It sets no cookie and stores nothing on your device. Cloudflare keeps the full data for 7 days and shows totals for six months. We use the totals to see which tools people use, so we can improve them.": "Comment le comptage fonctionne : un petit script de Cloudflare, Inc. indique quelle page a été ouverte (sans ce qui suit un point d'interrogation) et la vitesse de chargement, et Cloudflare nous montre des totaux comme les visites, les pages, les sites qui renvoient ici et les pays. Il ne dépose aucun cookie et n'enregistre rien sur votre appareil. Cloudflare conserve les données complètes pendant 7 jours et affiche les totaux pendant six mois. Nous utilisons ces totaux pour voir quels outils sont utilisés, afin de les améliorer.",
   "The volunteer review of the draft Kougo-yaku links now has a Send button at the end: the answers reach the site's private Google Form directly, so nobody has to copy and paste them into an email.": "La relecture bénévole du brouillon des liens de la Kougo-yaku a maintenant un bouton Envoyer à la fin : les réponses arrivent directement au Google Form privé du site, et personne n'a plus à les copier et les coller dans un e-mail.",
@@ -1474,6 +1505,42 @@
  },
  "patterns": [
   [
+   "^Stands once in the New Testament\\.$",
+   "Se trouve une fois dans le Nouveau Testament."
+  ],
+  [
+   "^Stands (\\d+) times in the New Testament\\. Verses: (\\d+)\\.$",
+   "Se trouve $1 fois dans le Nouveau Testament, dans $2 versets."
+  ],
+  [
+   "^Stands once in the Old Testament\\.$",
+   "Se trouve une fois dans l'Ancien Testament."
+  ],
+  [
+   "^Stands (\\d+) times in the Old Testament\\. Verses: (\\d+)\\.$",
+   "Se trouve $1 fois dans l'Ancien Testament, dans $2 versets."
+  ],
+  [
+   "^linked in (\\d+) of (\\d+) verses$",
+   "lié dans $1 versets sur $2"
+  ],
+  [
+   "^Showing (\\d+) of (\\d+) verses$",
+   "$1 versets affichés sur $2"
+  ],
+  [
+   "^(\\d+) more$",
+   "$1 de plus"
+  ],
+  [
+   "^(\\d+) words found\\. Choose one with the arrow keys and Enter\\.$",
+   "$1 mots trouvés. Choisissez-en un avec les flèches et Entrée."
+  ],
+  [
+   "^No word with this number stands in the Bible text: ([GH]\\d+)$",
+   "Aucun mot avec ce numéro dans le texte biblique : $1"
+  ],
+  [
    "^Strong's ([GH]\\d+[A-Za-z]?)\\.$",
    "Numéro Strong $1."
   ],
@@ -2043,6 +2110,7 @@
    "jpnm-review": "Révision de la Freedom Bible",
    "lab": "Labo",
    "lab/translation-benchmark": "Banc d'essai des traductions",
+   "words": "Concordance ouverte",
    "lab/translation-system": "Système de traduction",
    "languages": "Langues locales et dialectes",
    "languages/mikawa": "Brouillon dans le dialecte de Mikawa occidental",
@@ -2078,6 +2146,7 @@
    "lab": "Labo (bêta) | Open Scripture Systems",
    "lab/translation-benchmark": "Banc d'essai des traductions (bêta) | Open Scripture Systems",
    "lab/translation-system": "Système de traduction (bêta) | Open Scripture Systems",
+   "words": "Concordance ouverte : un mot de la Bible en plusieurs langues | Open Scripture Systems",
    "languages": "Langues locales et dialectes | Open Scripture Systems",
    "languages/mikawa": "Brouillon dans le dialecte de Mikawa occidental : Jean 3:14-21 | Open Scripture Systems",
    "languages/nagoya": "Brouillon dans le dialecte de Nagoya : Jean 3:14-21 | Open Scripture Systems",
@@ -2109,6 +2178,7 @@
    "jpnm-review": "Des corrections suggérées pour la Freedom Bible japonaise (jpnm) dans Marc 1, vérifiées par rapport au grec byzantin, avec le grec mot à mot.",
    "lab": "Les projets à l'état de brouillon d'Open Scripture Systems figurent avec ses autres projets sur la page d'accueil, marqués comme brouillons.",
    "lab/translation-benchmark": "En construction : une proposition de méthode publique et vérifiable pour évaluer les traductions de la Bible (BB-Text) et les adaptations au cinéma et à la télévision (BB-Screen) selon la lisibilité, le contexte, la fidélité et la doctrine, pour que l'on voie leurs compromis.",
+   "words": "Une concordance ouverte en plusieurs langues : tous les versets contenant un mot grec ou hébreu de la Bible, et comment les Bibles anglaise, japonaise, espagnole, chinoise, française et ourdoue le disent. Libre d'utilisation, données comprises.",
    "lab/translation-system": "En construction : une proposition pour traduire la Bible dans la langue et la culture d'un lecteur, qui garde l'histoire, rend le contexte visible et laisse les décisions à des personnes.",
    "languages": "Les Écritures dans les mots que les gens parlent à la maison : langues locales et dialectes, où en est chacun, comment un texte est réalisé et vérifié, et comment en proposer un. Un début : des premiers brouillons d'un passage dans deux dialectes.",
    "languages/mikawa": "Un premier brouillon de Jean 3:14-21 dans le dialecte japonais de Mikawa occidental. Ce ne sont pas les Écritures. Merci de nous dire ce qui ne va pas.",
