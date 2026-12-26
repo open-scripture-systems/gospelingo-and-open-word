@@ -1494,6 +1494,18 @@ window.WS = (function () {
     var id = [own(), J(), JJ()].filter(function (x) { return x && manifest.texts[x] && linked(x); })[0];
     if (id) beside(id);
   }
+  /* An address that asks for the words (#kougo-draft or links=1) opened with Word Study at the right before the Passage guide came
+   * (2026-12-26), and such addresses are in a film and in letters: it stands in front of the guide there. Not on a phone, where the
+   * Bible has the one tile. The reader's saved layout stays as it was. */
+  function wordInFront() {
+    if (phone() || !(location.hash === '#kougo-draft' || linksAsked())) return;
+    var w = dock.getPanel('word'), g = dock.getPanel('pguide'), was = dock.activePanel;
+    if (!w || !g || w.group !== g.group || !g.api.isVisible) return;
+    applying = true;
+    w.api.setActive();
+    if (was && was !== g) was.api.setActive();
+    setTimeout(function () { applying = false; }, 0);
+  }
   /* the Bible in view, when the address would open another one without its name (links=1 opens the Kougo-yaku by itself where it has links) */
   function bibleInUrl() { var id = readIn(); return !id || id === (state.align === true && !own() && linked(J()) ? J() : JD()) ? '' : '&bible=' + id; }
   function verseUrl(v) { return location.origin + location.pathname + '?ref=' + state.book + '.' + state.ch + '.' + v + '&lang=' + siteLang() + (state.align === true && !jaOn ? '&links=1' : '') + bibleInUrl(); }
@@ -1623,6 +1635,7 @@ window.WS = (function () {
     if (state.align) countLinks();
     if (linksAsked()) linksInFront();
     if (bibleAsked()) beside(bibleAsked());
+    wordInFront();
     keepSpot();
     window.addEventListener('popstate', stepBack);
     firstWord();

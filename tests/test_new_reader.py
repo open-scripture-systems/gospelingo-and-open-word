@@ -66,6 +66,23 @@ class NewReader(unittest.TestCase):
             page.wait_for_timeout(500)
             self.assertIn("fra:16", self.reads(page), tool)
 
+    def test_an_address_that_asks_for_the_words_opens_word_study(self):
+        """As before the Passage guide came: such addresses are in a film and in letters. Every other address opens on the guide."""
+        front = "['word', 'pguide'].filter(k => { const p = WS.dock.getPanel(k); return p && p.api.isVisible; })"
+        for address, want in (("ref=Jhn.3.16&lang=en&links=1#kougo-draft", "word"), ("ref=Jhn.3.16&lang=en#kougo-draft", "word"), ("ref=Jhn.3.16&lang=ja&links=1", "word"),
+                              ("ref=Jhn.3.16&lang=en", "pguide"), ("ref=Jhn.3.16&lang=ja", "pguide")):
+            with self.subTest(address=address):
+                page = self.open(WIDE, address)
+                self.assertEqual(page.evaluate(front), [want])
+                self.assertTrue(self.reads(page))                        # the Bible stays in view beside it
+                page.evaluate("history.replaceState(null, '', '?ref=Jhn.3.16&lang=en')")
+                page.reload()
+                page.wait_for_function("window.WS && WS.dock && WS.dock.panels.length")
+                page.wait_for_timeout(600)
+                self.assertEqual(page.evaluate(front), ["pguide"])       # nothing was saved: a plain address opens on the guide
+        page = self.open(PHONE, "ref=Jhn.3.16&lang=en&links=1#kougo-draft")
+        self.assertEqual(self.reads(page), ["bsb:16"])
+
     def test_hebrew_word_study_gets_its_own_tile_when_word_study_was_closed(self):
         for lang, text in (("fr", "fra"), ("es", "pdt"), ("zh", "ccb"), ("en", "bsb")):
             with self.subTest(lang=lang):
