@@ -995,9 +995,9 @@ window.WS = (function () {
   /* The rail's four menus. A reader meets the study tools first (open), then the texts, the original languages and
    * the rest; a panel that is not placed here by name goes under "More tools", so a new panel is never lost. */
   var MENUS = ['study', 'texts', 'original', 'more'];
-  var MENU_OF = { pguide: 'study', people: 'study', readplan: 'study', word: 'study', lexicon: 'study', xrefs: 'study', parallel: 'study', search: 'study', notes: 'study', copyverses: 'study', guide: 'study', vcard: 'study',
+  var MENU_OF = { pguide: 'study', people: 'study', gfind: 'study', readplan: 'study', word: 'study', lexicon: 'study', xrefs: 'study', parallel: 'study', search: 'study', notes: 'study', copyverses: 'study', guide: 'study', vcard: 'study',
     greek: 'original', hebrew: 'original', sblgnt: 'original', hover: 'original', wordtable: 'original' };
-  var MENU_ORDER = ['pguide', 'people', 'word', 'lexicon', 'xrefs', 'parallel', 'search', 'notes', 'readplan', 'copyverses', 'guide', 'vcard', 'greek', 'hebrew', 'sblgnt', 'hover', 'wordtable'];
+  var MENU_ORDER = ['pguide', 'people', 'word', 'lexicon', 'xrefs', 'parallel', 'search', 'gfind', 'notes', 'readplan', 'copyverses', 'guide', 'vcard', 'greek', 'hebrew', 'sblgnt', 'hover', 'wordtable'];
   function menuOf(d) { return MENU_OF[d.id] || (d.component === 'bible' && d.text ? 'texts' : 'more'); }
   var railOpen = store.get('ws.rail', { study: true });
   /* ---------- the selection bar: every choice that decides what the reader sees, in one row ----------

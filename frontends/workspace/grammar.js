@@ -118,5 +118,7 @@
     }
     return { texts: function () { return ['grc']; }, render: function () { draw(false); } };
   }
+  /* the plain explanation of one label, for the panels that name it (gfind.js) */
+  WS.grammarTerm = function (v) { var hit = ''; GROUPS.forEach(function (g) { g.terms.forEach(function (t) { if (t[0] === v) hit = L(t[1]); }); }); return hit; };
   WS.panel({ id: 'grammar', component: 'grammar', title: { en: 'Grammar terms', ja: '文法用語' }, group: 'original', build: grammar });
 })();

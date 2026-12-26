@@ -119,7 +119,7 @@
         }
         var own = WS.vnote(b, ch, v);
         h += '<section><h3>' + esc(L('mine')) + '</h3>' + (own && own.text ? '<p class="pg-mine">' + esc(own.text) + '</p>' : '') + '<button type="button" class="btn" data-pg="notes">' + esc(L(own && own.text ? 'edit' : 'write')) + '</button></section>' +
-          '<section><h3>' + esc(L('next')) + '</h3><p class="pg-next">' + ['parallel', nt ? 'greek' : 'hebrew', 'search', 'copyverses', 'guide'].filter(WS.item).map(function (id) {
+          '<section><h3>' + esc(L('next')) + '</h3><p class="pg-next">' + ['parallel', nt ? 'greek' : 'hebrew', 'search', 'gfind', 'copyverses', 'guide'].filter(WS.item).map(function (id) {
             return '<button type="button" class="btn" data-pg="' + id + '">' + esc(WS.itemName(id)) + '</button>'; }).join('') + '</p></section>' +
           '<p class="small">' + esc(L('src')) + '</p>';
         el.innerHTML = h;
