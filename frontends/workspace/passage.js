@@ -21,7 +21,7 @@
   };
   function L(k) { return WS.pick(G[k]); }
   function quiet(p) { return p.then(function (d) { return d; }, function () { return null; }); }
-  function mainText() { return WS.own() || (WS.manifest.texts.jpnm ? 'jpnm' : WS.ja()); }
+  function mainText() { return WS.readIn() || WS.own() || (WS.manifest.texts.jpnm ? 'jpnm' : WS.ja()); }
   function plain(x) { return x == null ? '' : typeof x === 'string' ? x : Array.isArray(x) ? x.map(function (s) { return s[0]; }).join('') : ''; }
   function chapterOf(id, b, c) { return WS.covers(id, b) ? quiet(WS.getJSON('t/' + id + '/' + b + '/' + c + '.json')) : Promise.resolve(null); }
   var byOsis = null;
@@ -155,6 +155,7 @@
       else if (b.dataset.pg) { var q = WS.ensurePanel(b.dataset.pg); if (q) q.api.setActive(); }
     });
     return {
+      underWords: true,   /* another Bible came to the front: its verse and its words */
       texts: function () { return [mainText()].filter(function (id) { return WS.covers(id); }); },
       render: function () { draw(true); },
       paint: function () { draw(); },

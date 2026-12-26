@@ -126,10 +126,36 @@ class NewReader(unittest.TestCase):
         for bad in ("grc", "hbo", "nosuch", "constructor"):
             self.assertEqual(self.reads(self.open(PHONE, f"ref=Jhn.3.16&lang=en&bible={bad}")), ["bsb:16"])
 
+    def test_the_greek_and_hebrew_show_the_words_of_the_bible_in_view(self):
+        under = "([tile, n]) => [...document.querySelectorAll(tile + ' [data-s=\"' + n + '\"] .j, ' + tile + ' [data-hs=\"' + n + '\"] .j')].map(e => e.textContent)"
+        for lang, ref, tile, n, before, pick, after in (
+                ("zh", "Jhn.3.16", '.il[data-verse="16"]', "G2316", "上帝", "cmn", "神"), ("en", "Jhn.3.16", '.il[data-verse="16"]', "G2889", "world", "urd", "دُنیا"),
+                ("zh", "Gen.1.1", '.hb-v[data-verse="1"]', "H0430G", "上帝", "cmn", "神"), ("es", "Psa.23.1", '.hb-v[data-verse="1"]', "H3068G", "Yavé", "spa", "JEHOVÁ"),
+                ("en", "Jhn.3.16", '.il[data-verse="16"]', "G2889", "world", "web", "world")):       # the WEB has no links: the BSB, English too
+            with self.subTest(ref=ref, pick=pick):
+                page = self.open(WIDE, f"ref={ref}&lang={lang}&links=1")
+                self.assertEqual(page.evaluate(under, [tile, n])[:1], [before])
+                page.locator("[data-version]").first.select_option(pick)
+                page.wait_for_timeout(1200)
+                self.assertEqual(page.evaluate(under, [tile, n])[:1], [after])
+                if n[0] == "G" and pick == "urd":
+                    page.locator(f'{tile} .iw[data-s="{n}"]').first.click()
+                    page.wait_for_timeout(700)
+                    self.assertEqual(page.inner_text(".here .jl"), after)
+                    page.locator('.vs[data-verse="17"] .vn').first.click()
+                    page.evaluate("WS.go('Jhn', 4, 10)")                      # and it stays so in the next chapter
+                    page.wait_for_timeout(900)
+                    self.assertIn("یِسوعؔ", page.evaluate("[...document.querySelectorAll('.il[data-verse=\"10\"] .j')].map(e => e.textContent)"))
+
     def test_the_count_is_of_the_bible_in_view(self):
         page = self.open(PHONE, "ref=Jhn.3.16&lang=en")
         self.assertRegex(page.inner_text("#alignLegend"), r"linked \d{3}")
         page.locator("[data-version]").first.select_option("web")            # no word links: "linked 509" stood over it
+        page.wait_for_timeout(700)
+        self.assertFalse(page.is_visible("#alignLegend"))
+        page = self.open(PHONE, "ref=Jhn.18.38&lang=zh&links=1")
+        self.assertTrue(page.is_visible("#alignLegend"))
+        page.locator("[data-version]").first.select_option("cmn")            # one of its two chapters without links: "linked 0" stood there
         page.wait_for_timeout(700)
         self.assertFalse(page.is_visible("#alignLegend"))
 
