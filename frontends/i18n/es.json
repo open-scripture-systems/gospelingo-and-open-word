@@ -1500,7 +1500,8 @@
   "Use this data": "Usar estos datos",
   "Look up a word in your own language. See the Greek or Hebrew behind it, every verse where it stands, and how Bibles in other languages say it.": "Busca una palabra en tu idioma. Mira el griego o el hebreo que hay detrás, todos los versículos donde aparece y cómo la dicen las Biblias en otros idiomas.",
   "The Open Concordance is here: type an ordinary word, a Greek or Hebrew word or a Strong's number, and see every verse where it stands and how Bibles in English, Japanese, Spanish, Chinese, French and Urdu say it. Each word has its own address to share, such as /words/G26, and the data is open for other projects.": "Ya está aquí la Concordancia abierta: escribe una palabra corriente, una palabra griega o hebrea o un número de Strong, y verás todos los versículos donde aparece y cómo la dicen las Biblias en inglés, japonés, español, chino, francés y urdu. Cada palabra tiene su propia dirección para compartir, como /words/G26, y los datos están abiertos para otros proyectos.",
-  "Link copied.": "Enlace copiado."
+  "Link copied.": "Enlace copiado.",
+  "One word found. Press Enter to open it.": "Se encontró una palabra. Pulsa Enter para abrirla."
  },
  "patterns": [
   [

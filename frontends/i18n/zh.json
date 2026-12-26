@@ -1500,7 +1500,8 @@
   "Use this data": "使用这些数据",
   "Look up a word in your own language. See the Greek or Hebrew behind it, every verse where it stands, and how Bibles in other languages say it.": "用自己的语言查一个词，看它背后的希腊文或希伯来文、它出现的每一节经文，以及其他语言的圣经怎样翻译它。",
   "The Open Concordance is here: type an ordinary word, a Greek or Hebrew word or a Strong's number, and see every verse where it stands and how Bibles in English, Japanese, Spanish, Chinese, French and Urdu say it. Each word has its own address to share, such as /words/G26, and the data is open for other projects.": "开放经文汇编上线了：输入一个普通的词、希腊文或希伯来文的词，或斯特朗编号，就能看到它出现的每一节经文，以及英文、日文、西班牙文、中文、法文和乌尔都文圣经怎样翻译它。每个词都有可以分享的地址，例如 /words/G26，数据也开放给其他项目使用。",
-  "Link copied.": "链接已复制。"
+  "Link copied.": "链接已复制。",
+  "One word found. Press Enter to open it.": "找到一个词。按回车键打开。"
  },
  "patterns": [
   [

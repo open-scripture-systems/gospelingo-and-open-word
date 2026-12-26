@@ -166,7 +166,7 @@ class Page(unittest.TestCase):
         self.page.goto(self.at)
         self.see('G26')
         for typed, number in (('G5485', 'G5485'), ('χάριτος', 'G5485'), ('חסד', 'H2617'), ('agape', 'G26'), ('hesed', 'H2617'),
-                              ('grace', 'G5485'), ('愛', 'G26'), ('paz', 'G1515'), ('h2617a', 'H2617')):
+                              ('grace', 'G5485'), ('愛', 'G26'), ('paz', 'G1515'), ('h2617a', 'H2617'), ('grace of God', 'G5485')):
             with self.subTest(typed=typed):
                 self.page.fill('#q', typed)
                 self.page.wait_for_function("n => [...document.querySelectorAll('#hits li')].some(l => l.dataset.w === n)", arg=number)
@@ -215,6 +215,11 @@ class Page(unittest.TestCase):
             self.page.wait_for_function("n => document.querySelector('.wrap h1').textContent === n", arg=name)
             self.assertIn('lang=' + code, self.page.get_attribute('#oneref a', 'href'))
             self.assertLessEqual(self.page.evaluate('document.documentElement.scrollWidth'), 375, code)
+        self.page.set_viewport_size({'width': 320, 'height': 700})
+        self.page.goto(self.at + 'G26?lang=en&text=large')
+        self.see('G26')
+        self.page.wait_for_selector('#list mark')
+        self.assertLessEqual(self.page.evaluate('document.documentElement.scrollWidth'), 320, 'larger text')
 
 
 if __name__ == '__main__':

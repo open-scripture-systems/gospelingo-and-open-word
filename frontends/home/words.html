@@ -9,7 +9,7 @@
 * { box-sizing: border-box; }
 .oc-find { position: relative; max-width: 620px; margin-top: var(--sp-4); }
 .oc-find label { font: 650 var(--fs-sm)/1.3 var(--font-ui), var(--ja-sans); color: var(--ink-2); }
-.oc-find .ows-input { margin-top: var(--sp-1); font-size: 16px; }
+.oc-find .ows-input { margin-top: var(--sp-1); height: 34px; min-height: 0; padding-block: 0; font-size: 16px; }
 .oc-hits { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: var(--sp-1); list-style: none; max-height: min(420px, 60vh); overflow: auto;
   background: var(--sheet); border: 1px solid var(--field-line); border-radius: var(--r-ctl); box-shadow: 0 6px 20px var(--ows-shadow); }
 .oc-hits li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-3); align-items: baseline; min-height: var(--tap); padding: 6px var(--sp-2); border-radius: var(--r-ctl); cursor: pointer; }
@@ -59,8 +59,8 @@
 .oc-text mark { background: var(--mark-same); color: inherit; font-weight: 650; padding: 0 1px; border-radius: 2px; }
 .oc-all { margin-top: var(--sp-7); }
 .oc-all .ows-row { margin: 0 0 var(--sp-3); align-items: end; gap: var(--sp-3); }
-.oc-all .ows-row label { display: grid; gap: var(--sp-1); max-width: 100%; font: 650 var(--fs-sm)/1.3 var(--font-ui), var(--ja-sans); color: var(--ink-2); }
-.oc-all .ows-select { max-width: 100%; }
+.oc-all .ows-row label { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: var(--sp-1); max-width: 100%; font: 650 var(--fs-sm)/1.3 var(--font-ui), var(--ja-sans); color: var(--ink-2); }
+.wrap .oc-all .ows-select { min-width: 0; max-width: 100%; }
 .oc-list > li { padding: var(--sp-3) 0; border-bottom: 1px solid var(--rule); }
 .oc-list .oc-text { margin: 2px 0 0; max-width: 78ch; }
 .oc-list .ows-more { margin-top: var(--sp-1); }
@@ -192,11 +192,11 @@
     LANGS.forEach(function (l) {
       var li = ul.appendChild(el('li')), h = li.appendChild(el('h3')), t = W.in[l.code];
       tongue(h.appendChild(el('span', null, l.name)), l.code).setAttribute('translate', 'no');
-      var b = h.appendChild(el('small', null, l.bible)); b.setAttribute('translate', 'no');
+      var b = h.appendChild(el('small', null, l.bible)); b.setAttribute('translate', 'no'); if (l.code !== 'ur') b.lang = HTML[l.code] || l.code;
       if (!t) { li.appendChild(el('p', 'oc-none', l.nt_only && !greek(W.id) ? 'Linked in the New Testament only.' : 'No links to this word yet.')); return; }
       var seen = {}; t.places.forEach(function (p) { seen[p[0]] = 1; });
       h.appendChild(el('small', null, 'linked in ' + Object.keys(seen).length + ' of ' + W.verses.length + ' verses'));
-      var box = li.appendChild(el('div', 'oc-says')); box.setAttribute('role', 'group'); box.setAttribute('aria-label', l.name);
+      var box = li.appendChild(el('div', 'oc-says')); box.setAttribute('role', 'group'); h.firstChild.id = 'l-' + l.code; box.setAttribute('aria-labelledby', 'l-' + l.code);
       function add(i) {
         var w = t.words[i], b = el('button'); b.type = 'button'; b.setAttribute('translate', 'no');
         b.appendChild(tongue(el('span', null, w[0]), l.code)); b.appendChild(document.createTextNode(' ')); b.appendChild(el('span', 'oc-num', w[1]));
@@ -327,14 +327,16 @@
   function index() { return data('index').then(function (rows) { var o = {}; rows.forEach(function (r) { o[r[0]] = r; }); return o; }); }
   function ordinary(c, words) {  /* the numbers an ordinary word of language c renders, best first */
     return data('find-' + c).then(function (F) {
-      var spaced = c !== 'ja' && c !== 'zh', total = null;
+      var spaced = c !== 'ja' && c !== 'zh', total = null, any = {};
       words.forEach(function (w) {
         var got = {};
         function take(k, part) { for (var id in F[k]) got[id] = (got[id] || 0) + F[k][id] * part; }
         if (F[w] && F.hasOwnProperty(w)) take(w, 1);
         if (w.length >= (spaced ? 3 : 1)) for (var k in F) if (k !== w && (spaced ? k.indexOf(w) === 0 : k.indexOf(w) >= 0)) take(k, spaced ? 0.5 : 0.8);
+        for (var a in got) any[a] = Math.max(any[a] || 0, w.length > 2 ? got[a] : 0);
         if (total) { for (var id in total) if (got[id]) total[id] = Math.min(total[id], got[id]); else delete total[id]; } else total = got;
       });
+      if (total && !Object.keys(total).length) { total = any; for (var z in total) if (!total[z]) delete total[z]; }  /* no word is said with all of them: offer the words for each */
       return Object.keys(total || {}).map(function (id) { return { id: id, n: total[id], c: c }; });
     });
   }
@@ -398,7 +400,7 @@
       });
       if (then && rows.length) { go(rows[0].row[0]); return; }
       box.hidden = !rows.length; q.setAttribute('aria-expanded', String(!!rows.length)); sel = -1; q.removeAttribute('aria-activedescendant');
-      $('found').textContent = rows.length ? rows.length + ' words found. Choose one with the arrow keys and Enter.' : 'Nothing found. Try another form of the word, or a Strong\'s number such as G26.';
+      $('found').textContent = rows.length === 1 ? 'One word found. Press Enter to open it.' : rows.length ? rows.length + ' words found. Choose one with the arrow keys and Enter.' : "Nothing found. Try another form of the word, or a Strong's number such as G26.";
     }, function () { if (mine === asked) { shut(); $('found').textContent = 'The search could not load. Check your connection and type again.'; } });
   }
   q.addEventListener('focus', function () { index().catch(function () {}); }, { once: true });
