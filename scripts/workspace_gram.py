@@ -10,6 +10,7 @@ Writes
   gram/<Book>.json    { s: [Strong's numbers], m: [morphology codes], v: { chapter: { verse: [[word, s, m, subject, object, to], ...] } } }
                       subject, object, to: [[s, word number when it stands in the verse, else 0], ...]
   gram/words.<language>.json   { word: [[Strong's number, times], ...] }
+  gram/names.json     { Strong's number of a person: [the numbers of the other names of that person] }   Peter: Simon and Cephas
 
   python3 scripts/workspace_gram.py     adds these files to workspace data that is already built
 """
@@ -25,7 +26,11 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import workspace_people as people  # noqa: E402
 
 TEXT_OF = {"en": "bsb", "es": "pdt", "fr": "fra", "zh": "ccb"}
-PRONOUNS = {"personal", "relative", "demonstrative", "reflexive", "possessive"}
+# "Jesus answered", "the disciples feared": passive in form, and the subject acts. MACULA gives such a subject the place of the one it is
+# done to (A1), so where TAGNT calls the form a deponent and nobody else acts, the subject is put with those who act. Not these three,
+# whose subject does have it done to it: to be counted, to be promised, to be seen.
+DEPONENT = re.compile(r"^V-2?[A-Z]([ODN])")
+DONE_TO = {"G3049", "G1861", "G3700"}
 
 
 def fold(s):
@@ -82,6 +87,9 @@ def verbs(path, wid, greek):
             name, _, ids = arg.partition(":")
             frame.setdefault(name, []).extend(ids.split(";"))
         w = greek[me]
+        if not frame.get("A0") and DEPONENT.match(w["m"]) and w["s"][:5] not in DONE_TO:
+            acts = [i for i in frame.get("A1", []) if i in r[col["subjref"]].split() or by_id.get(i, r)[col["case"]] == "nominative"]
+            frame["A0"], frame["A1"] = acts, [i for i in frame.get("A1", []) if i not in acts]
         out[me[0]][me[1]][me[2]].append([me[3], w["s"], w["m"], part(frame.get("A0", []), me[:3]), part(frame.get("A1", []), me[:3]), part(frame.get("A2", []) + frame.get("AA2", []), me[:3])])
         n += 1
     return out, n
@@ -134,6 +142,13 @@ def build(out, macula, wid, write):
         no = lambda d, k: d.setdefault(k, len(d))  # noqa: E731
         v = {c: {vs: [[r[0], no(s, r[1]), no(m, r[2])] + [[[no(s, a), b] for a, b in p] for p in r[3:]] for r in rows] for vs, rows in x.items()} for c, x in sorted(got.get(book, {}).items())}
         write(out / "gram" / f"{book}.json", {"s": list(s), "m": list(m), "v": v})
+    names = {}
+    for path in sorted((out / "who" / "e").glob("G*.json")):
+        for s, e in json.loads(path.read_text(encoding="utf8")).items():
+            other = [n for n, _ in e["f"] if n != s and n[0] == "G"]
+            if e["k"] in ("man", "woman") and other:
+                names[s] = other
+    write(out / "gram" / "names.json", names)
     known = {}
     for lang in ("en", "es", "fr", "zh", "ja"):
         if lang != "ja" and not (out / "links" / TEXT_OF[lang]).exists():

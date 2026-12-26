@@ -25,7 +25,7 @@
     ['o', { en: 'has it done to them', ja: 'される側' }, { en: 'something is done to {w}', ja: '{w}が、される側' }, { en: 'The object, or the subject of a passive verb.', ja: '目的語、または受動態の主語。' }],
     ['t', { en: 'is given it or told it', ja: '与えられる・告げられる側' }, { en: 'something is given or said to {w}', ja: '{w}に、与えるか告げる' }, { en: 'The indirect object: the one it is done to or for.', ja: '間接目的語：動作が向けられる相手。' }]];
   var HOW = [['indicative', { en: 'a statement or a question', ja: '述べる・問う' }], ['imperative', { en: 'a command or a request', ja: '命令・願い' }], ['subjunctive', { en: 'something that may happen', ja: '起こりうること' }],
-    ['optative', { en: 'a wish', ja: '祈願' }], ['participle', { en: 'a describing form (“doing”)', ja: '様子を表す形（〜している）' }], ['infinitive', { en: 'the form “to do”', ja: '「〜すること」の形' }]];
+    ['optative', { en: 'a wish, or a “might”', ja: '願い、または「〜だろうか」' }], ['participle', { en: 'a describing form (“doing”)', ja: '様子を表す形（〜している）' }], ['infinitive', { en: 'the form “to do”', ja: '「〜すること」の形' }]];
   var WHEN = [['present', { en: 'going on', ja: '続いている' }], ['aorist', { en: 'seen as one whole, mostly past', ja: 'ひとまとまり、多くは過去' }], ['imperfect', { en: 'going on in the past', ja: '過去に続いていた' }],
     ['perfect', { en: 'done, and the result remains', ja: '終わって、結果が残っている' }], ['future', { en: 'still to come', ja: 'これから' }]];
   var SIDE = [['active', { en: 'the subject does it', ja: '主語がする' }], ['passive', { en: 'it is done to the subject', ja: '主語がされる' }]];
@@ -43,7 +43,10 @@
   function verbal(s) { var f = (WS.lex[s] || {}).f || [], m = f[0] && (WS.morph[f[0]] || {}); return !!m && m.pos === 'verb'; }
 
   /* ---------- from the reader's word to Greek words ---------- */
-  var known = {};
+  var known = {}, names = null;
+  function nameList() { return names ? Promise.resolve(names) : WS.getJSON('gram/names.json').then(function (d) { return (names = d); }, function () { return (names = {}); }); }
+  /* the ends a verb takes, so that "loves" finds "loved"; each language has its own */
+  var ENDS = { en: /(ed|es|s|e|ing)$/, es: /(ar|er|ir|es|s|e|r)$/, fr: /(ent|er|ir|re|es|s|e|r)$/ };
   function wordList() { var c = code(); return known[c] ? Promise.resolve(known[c]) : WS.getJSON('gram/words.' + c + '.json').then(function (d) { return (known[c] = d); }, function () { return (known[c] = {}); }); }
   /* The Greek words behind one typed word, most used first; wants verbs only for the second line. A Greek word or a number is taken as it is. */
   function greekOf(q, verb) {
@@ -53,13 +56,16 @@
     if (num) { var want = 'G' + ('0000' + num[1]).slice(-4); return Promise.resolve(Object.keys(WS.lex).filter(function (s) { return s.indexOf(want + num[2].toUpperCase()) === 0; })); }
     if (/[Ͱ-Ͽἀ-῿]/.test(q)) return Promise.resolve(Object.keys(WS.lex).filter(function (s) { return WS.lex[s].l.split(/[,\s]+/).some(function (x) { return plainGreek(x) === plainGreek(q); }); }));
     return wordList().then(function (d) {
-      var n = {}, cjk = /[぀-鿿]/.test(f), stem = verb && !cjk ? f.replace(/(ed|es|s|e|ing|r|er|ar|ir|re|ent)$/, '') : f;
+      var n = {}, cjk = /[぀-鿿]/.test(f), stem = verb && !cjk && ENDS[code()] ? f.replace(ENDS[code()], '') : f;
       Object.keys(d).forEach(function (w) {
         var near = w === f ? 1 : cjk ? (f.length > 1 || w.length < 5) && w.indexOf(f) === 0 ? 0.5 : 0 : verb && stem.length > 2 && w.indexOf(stem) === 0 && w.length - stem.length <= 4 ? 0.5 : 0;
         if (near) d[w].forEach(function (x) { if (fits(x[0])) n[x[0]] = (n[x[0]] || 0) + x[1] * near; });
       });
       var all = Object.keys(n).sort(function (a, b) { return n[b] - n[a]; }), top = n[all[0]] || 0;
-      return all.filter(function (s) { return n[s] >= Math.max(top * 0.06, Math.min(2, top)); }).filter(function (s, i, l) { var p = (WS.morph[((WS.lex[s] || {}).f || [])[0]] || {}).pos; return verb || p === 'noun' || p === 'adjective' || (l.length === 1); }).slice(0, 8);
+      /* "to be" stands behind many words by accident ("was called"): only a word that mostly means it brings it */
+      return all.filter(function (s) { return (s.indexOf('G1510') || s === all[0]) && n[s] >= Math.max(top * (verb ? 0.06 : 0.15), Math.min(2, top)); }).filter(function (s, i, l) { var p = (WS.morph[((WS.lex[s] || {}).f || [])[0]] || {}).pos; return verb || p === 'noun' || p === 'adjective' || (l.length === 1); }).slice(0, 8);
+    }).then(function (all) {   /* a person has the other names the Greek uses too: Peter is Simon and Cephas */
+      return verb ? all : nameList().then(function (d) { all.slice().forEach(function (s) { (d[s] || []).forEach(function (o) { if (WS.lex[o] && all.indexOf(o) < 0) all.push(o); }); }); return all; });
     });
   }
 
@@ -103,7 +109,7 @@
     }
     function chips(word, all, off, k) {
       return all && all.length ? '<div class="gf-g"><p class="small">' + esc(L('greek').replace('{w}', word) + stop()) + (all.length > 1 ? esc(L('pick')) : '') + '</p><div class="chips" role="group" aria-label="' + esc(L('greek').replace('{w}', word)) + '">' + all.map(function (s) {
-        return '<button type="button" data-gk="' + k + '" data-s="' + s + '" aria-pressed="' + !off[s] + '"' + (all.length < 2 ? ' disabled' : '') + '><span lang="grc">' + esc(WS.lex[s].l.split(',')[0]) + '</span> <span class="small" lang="en">' + esc(WS.lex[s].g) + '</span></button>'; }).join('') + '</div></div>' : '';
+        return '<button type="button" data-gk="' + k + '" data-s="' + s + '" aria-pressed="' + !off[s] + '"' + (all.length < 2 ? ' disabled' : '') + '><span lang="grc">' + esc(WS.lex[s].l.split(',')[0]) + '</span> <span class="small" lang="en">' + esc(WS.lex[s].g + (all.filter(function (o) { return WS.lex[o].l === WS.lex[s].l; }).length > 1 ? ' ' + s : '')) + '</span></button>'; }).join('') + '</div></div>' : '';
     }
     function select(k, list) { return '<label><span>' + esc(L(k)) + '</span><select class="ows-select" data-q="' + k + '">' + (k === 'role' || k === 'where' ? '' : '<option value="">' + esc(L('any')) + '</option>') + list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === q[k] ? ' selected' : '') + '>' + esc(WS.pick(x[1])) + '</option>'; }).join('') + '</select></label>'; }
     function input(k) { return '<label><span>' + esc(L(k)) + '</span><input data-q="' + k + '" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + esc(q[k]) + '"></label>'; }
@@ -116,16 +122,15 @@
         '<section class="gf-out" tabindex="-1" aria-label="' + esc(L('looks')) + '">' + (note ? '<p role="status">' + esc(note) + '</p>' : '') + (res ? '<h3>' + esc(L('looks')) + '</h3><ul class="gf-l">' + ls.map(function (l) { return '<li><b>' + esc(l[1]) + '</b>' + (l[2] ? '<br><span class="small">' + esc(l[2]) + '</span>' : '') + '</li>'; }).join('') + '</ul>' +
           chips(q.who, allW, offW, 'w') + chips(q.verb, allV, offV, 'v') +
           '<p class="count" role="status"><b>' + esc(res.hits.length === 1 ? L('found1') : L('found').replace('{n}', res.hits.length)) + '</b></p>' +
-          (res.hits.length ? '' : '<p>' + esc(L('none')) + '</p><ul class="gf-l">' + ls.filter(function (l) { return l[0] in res.drop; }).map(function (l) { return '<li><button type="button" class="btn" data-drop="' + l[0] + '">' + esc(L('drop').replace('{c}', l[1]).replace('{n}', res.drop[l[0]])) + '</button></li>'; }).join('') + '</ul>') +
+          (res.hits.length ? '' : '<p>' + esc(L('none')) + '</p><ul class="gf-l">' + ls.filter(function (l) { return res.drop[l[0]] > 0; }).map(function (l) { return '<li><button type="button" class="btn" data-drop="' + l[0] + '">' + esc(L('drop').replace('{c}', l[1]).replace('{n}', res.drop[l[0]])) + '</button></li>'; }).join('') + '</ul>') +
           '<ol class="gf-r"></ol><p class="gf-more" hidden><button type="button" class="btn" data-more>' + esc(L('more')) + '</button></p>' : '') + '</section><p class="small">' + esc(L('src')) + '</p>';
       if (res) { shown = 0; page(); }
       if (focus) { var o = el.querySelector('.gf-out'); o.focus({ preventScroll: true }); o.scrollIntoView({ block: 'start' }); }
     }
     /* Twenty more verses, in the reader's own Bible with the words found marked, and the Greek form under each. */
-    function page() {
+    function page(onward) {
       var mine = turn, part = res.hits.slice(shown, shown + 20), list = el.querySelector('.gf-r'), id = WS.LT(), info = WS.manifest.texts[id];
       shown += part.length;
-      el.querySelector('.gf-more').hidden = shown >= res.hits.length;
       part.forEach(function (h) {
         var li = document.createElement('li'); li.innerHTML = '<button type="button" class="pg-ref" data-to="' + h.b + '.' + h.c + '.' + h.v + '"><b>' + esc(WS.bookName(h.b, true) + ' ' + h.c + ':' + h.v) + '</b><span class="gf-t" lang="' + info.lang + '"></span><span class="small gf-f"></span></button>';
         list.appendChild(li);
@@ -145,9 +150,11 @@
           }).join('<br>');
         });
       });
+      if (onward && part.length) list.children[shown - part.length].firstChild.focus();   /* before the button that was pressed goes away */
+      el.querySelector('.gf-more').hidden = shown >= res.hits.length;
     }
     function read() { [].forEach.call(el.querySelectorAll('[data-q]'), function (n) { q[n.dataset.q] = n.value.trim(); }); }
-    function search(keep) {
+    function search(keep, back) {
       var mine = ++turn; note = '';
       if (!q.who && !q.verb && !q.how && !q.when && !q.side) { res = null; note = L('empty'); return draw(); }
       var ask = keep ? Promise.resolve([allW, allV]) : Promise.all([greekOf(q.who, false), greekOf(q.verb, true)]);
@@ -158,15 +165,15 @@
         if (bad) { res = null; note = L('unknown').replace('{w}', bad); return draw(); }
         var st = el.querySelector('.gf-out'); if (st) st.innerHTML = '<p role="status">' + esc(L('busy')) + '</p>';
         var use = function (a, off) { return a && a.filter(function (s) { return !off[s]; }); };
-        return run({ gw: q.who ? use(allW, offW) : null, gv: q.verb ? use(allV, offV) : null, role: q.role, how: q.how, when: q.when, side: q.side, where: q.where }).then(function (r) { if (mine === turn) { res = r; draw(!keep); } });
+        return run({ gw: q.who ? use(allW, offW) : null, gv: q.verb ? use(allV, offV) : null, role: q.role, how: q.how, when: q.when, side: q.side, where: q.where }).then(function (r) { if (mine === turn) { res = r; draw(!keep); var b = back && el.querySelector(back); if (b) b.focus({ preventScroll: true }); } });
       }).catch(function () { note = L('off'); res = null; draw(); });
     }
     el.addEventListener('submit', function (ev) { ev.preventDefault(); read(); search(); });
     el.addEventListener('click', function (ev) {
       var b = ev.target.closest('button'); if (!b) return;
       if (b.dataset.to) { ev.stopPropagation(); var p = b.dataset.to.split('.'); WS.go(p[0], +p[1], +p[2]); if (WS.phone()) WS.showBible(); }
-      else if (b.dataset.more !== undefined) page();
-      else if (b.dataset.gk) { ev.stopPropagation(); var off = b.dataset.gk === 'w' ? offW : offV, all = b.dataset.gk === 'w' ? allW : allV, s = b.dataset.s; off[s] = !off[s]; if (all.every(function (x) { return off[x]; })) off[s] = false; search(true); }
+      else if (b.dataset.more !== undefined) page(true);
+      else if (b.dataset.gk) { ev.stopPropagation(); var off = b.dataset.gk === 'w' ? offW : offV, all = b.dataset.gk === 'w' ? allW : allV, s = b.dataset.s; off[s] = !off[s]; if (all.every(function (x) { return off[x]; })) off[s] = false; search(true, '[data-gk="' + b.dataset.gk + '"][data-s="' + s + '"]'); }
       else if (b.dataset.drop) { q[b.dataset.drop] = ''; search(); }
       else if (b.dataset.clear !== undefined) { q = { who: '', role: 's', verb: '', how: '', when: '', side: '', where: 'nt' }; res = null; note = ''; turn++; draw(); el.querySelector('[data-q]').focus(); }
       else if (b.dataset.try) { var t = SAMPLE[+b.dataset.try], w = t.q ? t.q[code()] || t.q.en : ['', '']; q = { who: w[0], role: t.role || 's', verb: w[1], how: t.how || '', when: t.when || '', side: '', where: t.where || 'nt' }; search(); }
