@@ -25,14 +25,14 @@ window.owsVoice = (function () {
       if (synth.addEventListener) synth.addEventListener('voiceschanged', pick);
       setTimeout(function () { if (!v) { pick(); told = true; tell(); } }, 1500);
     } else { told = true; setTimeout(tell, 0); }
-    /* say: { rate: 1.2, done: function called when the text has been said to its end, not when it was stopped } */
+    /* say: { rate: 1.2, done: called when the text has been said to its end, not when it was stopped; fail: called when the device cannot say it } */
     function speak(text, slow, say) {
-      var mineTurn = ++turn, done = function () { if (say && say.done && mineTurn === turn) say.done(); };
+      var mineTurn = ++turn, done = function () { if (say && say.done && mineTurn === turn) say.done(); }, fail = function () { if (say && say.fail && mineTurn === turn) say.fail(); };
       if (navigator.webdriver) { (window.__spoken = window.__spoken || []).push({ text: text, lang: speech, done: done }); return; }  /* a browser driven by a test never speaks; a person's browser is not affected */
-      if (!synth || !v) return;
+      if (!synth || !v) return fail();
       synth.cancel();
       var u = new SpeechSynthesisUtterance(text); u.lang = speech; u.voice = v; u.rate = say && say.rate || (slow ? 0.6 : 0.9);
-      u.onend = done; keep = u;   /* kept, or Chrome may drop it and never say that it has ended */
+      u.onend = done; u.onerror = fail; keep = u;   /* kept, or Chrome may drop it and never say that it has ended */
       synth.speak(u);
     }
     function stop() { turn++; if (synth && !navigator.webdriver) synth.cancel(); }

@@ -64,6 +64,52 @@ class Page(tw.Page):
         self.assertFalse(page.is_visible("#listen"))
         self.assertEqual(self.errors, [])
 
+    def listening(self, ref, width=1280):
+        page = self.open(width, wait=".vs", layout=None, lang="en")
+        page.evaluate("r => WS.go(r[0], r[1], r[2])", ref)
+        page.wait_for_function("v => WS.state.v === v", arg=ref[2])
+        page.wait_for_selector('.vs[data-text="bsb"][data-verse="%d"]' % ref[2])
+        page.click('[data-listen="bsb"]')
+        page.wait_for_selector("#listen button")
+        return page
+
+    def test_the_voice_stops_with_the_bible_it_reads(self):
+        for what in ("WS.dock.getPanel('bsb').api.close()", "WS.swapText('bsb', 'web')"):
+            page = self.listening(["Jhn", 3, 16])
+            page.evaluate(what)
+            page.wait_for_selector("#listen", state="hidden")
+            self.assertEqual(self.errors, [], what)
+            page.close()
+        page = self.listening(["Jhn", 3, 16])                  # another layout puts the same Bible up again: it goes on
+        page.select_option("#layoutPick", "passage")
+        page.wait_for_timeout(400)
+        self.assertTrue(page.is_visible("#listen"))
+        page.close()
+
+    def test_a_number_without_a_verse_is_passed_in_the_way_the_reader_goes(self):
+        page = self.listening(["Jhn", 5, 5])                    # the BSB has no John 5:4
+        page.click('#listen [data-l="back"]')
+        self.assertIn("5:3", page.inner_text("#listen"))
+        page.click('#listen [data-l="play"]')
+        page.click('#listen [data-l="next"]')                   # and the same while it is paused
+        self.assertIn("5:5", page.inner_text("#listen"))
+        self.assertEqual(self.errors, [])
+        page.close()
+
+    def test_a_voice_that_fails_says_so(self):
+        page = self.open(1280, wait=".vs", layout=None, lang="en")
+        page.add_init_script("""Object.defineProperty(navigator, 'webdriver', { get: () => false });
+            Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [{ lang: 'en-US', localService: true }], cancel: () => {},
+                speak: u => setTimeout(() => u.onerror({ error: 'synthesis-failed' }), 50) } });
+            window.SpeechSynthesisUtterance = function (t) { this.text = t; };""")
+        page.reload()
+        page.wait_for_selector('[data-listen="bsb"]')
+        page.click('[data-listen="bsb"]')
+        page.wait_for_function("document.body.innerText.includes('Press Listen to try again')")
+        self.assertFalse(page.is_visible("#listen"))
+        self.assertEqual(self.errors, [])
+        page.close()
+
     def test_furigana_is_what_is_said_and_each_bible_has_its_own_voice(self):
         page = self.open(1280, wait=".vs", layout="nichiei", lang="ja")
         page.evaluate("WS.ensurePanel('kougo').api.setActive()")
