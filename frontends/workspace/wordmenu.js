@@ -30,7 +30,8 @@
   }
   WS.reading = reading;
   function close() { if (card) { card.remove(); card = null; back = null; } }
-  function closeBack() { var b = back; close(); if (b) b(); }
+  var keyed = null;  /* the word whose card was opened from the keyboard: Escape and the close button lead back to it */
+  function closeBack() { var b = back, k = keyed; keyed = null; close(); if (b) b(); if (k && k.isConnected) k.focus({ preventScroll: true }); }
   function open(el) { var s = (el.closest('.pane[data-set]') || { dataset: {} }).dataset.set || 'A'; WS.use(s, function () { openIn(el, s); }); }
   function openIn(el, set) {
     close();
@@ -101,7 +102,13 @@
   // after the workspace's own click handler has selected the word
   document.addEventListener('click', function (ev) {
     if (card && !card.contains(ev.target)) close();
-    var el = word(ev.target); if (el) setTimeout(function () { open(el); }, 0);
+    var el = word(ev.target); if (el) {
+      var keys = ev.detail === 0 && document.activeElement === el;   /* a click made by Enter or Space */
+      setTimeout(function () { open(el); keyed = keys && card ? el : null; if (keyed) card.querySelector('.wm-a button').focus({ preventScroll: true }); }, 0);
+    }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('.jl[role="button"]')) { ev.preventDefault(); ev.target.click(); }
   });
   document.addEventListener('contextmenu', function (ev) { var el = word(ev.target); if (el) { ev.preventDefault(); open(el); } });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeBack(); });
