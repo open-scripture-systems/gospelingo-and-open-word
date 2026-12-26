@@ -28,7 +28,7 @@ for (const [f, t, lang, id, script, unit] of [['en', 'ja', 'en', 'read-Jhn.1.1',
   const go = async h => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(700); };
   const look = async n => {
     const w = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); if (w[0] > w[1] + 1) note(tag, `sideways scroll at ${n}: ${w}`);
-    await p.waitForTimeout(250); await p.screenshot({ path: `${out}/${tag}-${n}.png` });
+    await p.waitForTimeout(900); await p.screenshot({ path: `${out}/${tag}-${n}.png` });
   };
   await go('pairs/' + id);
   const ks = await p.$$eval('.lr-pairs [data-side=w]', e => e.map(x => x.dataset.k)), cell = (s, k) => p.tap(`.lr-pairs [data-side="${s}"][data-k="${k}"]`);
@@ -67,7 +67,8 @@ for (const [f, t, lang, id, script, unit] of [['en', 'ja', 'en', 'read-Jhn.1.1',
     await p.evaluate(() => { const q = JSON.parse(localStorage.getItem('ows-learn')), d = Object.keys(q.done).filter(k => /^read-/.test(k)).slice(0, 2); q.done = {}; d.forEach(k => { q.done[k] = true; }); localStorage.setItem('ows-learn', JSON.stringify(q)); });
     await go('home'); await p.reload(); await p.waitForSelector('a[href="#next"]'); await p.tap('a[href="#next"]'); await p.waitForSelector('#lp-next'); await look('next');
     const first = p.locator('#lp-next a').nth(1); await first.tap(); await p.waitForSelector('#lr-go'); await p.waitForTimeout(600);
-    for (let i = 0; i < 12 && !await p.$('#lp-ear'); i++) { await p.waitForTimeout(500); if (await p.locator('#lr-go').isDisabled()) break; await p.tap('#lr-go'); }
+    for (let i = 0; i < 12 && !await p.$('#lp-ear'); i++) { await p.waitForTimeout(700); if (await p.locator('#lr-go').isDisabled()) break; await p.tap('#lr-go'); }
+    await p.waitForTimeout(700);  /* tapped while the new step still moves in, Playwright scrolls the page by itself; a finger does not */
     if (await p.$('#lp-ear')) { await p.tap('#lp-ear'); await look('ear'); await p.tap('#lr-go'); if (await p.locator('.lp-cover:visible').count()) note(tag, 'the covered word did not show'); }
     else note(tag, 'no switch to hear a new word first');
   }
