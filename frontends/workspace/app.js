@@ -281,6 +281,7 @@ window.WS = (function () {
   function startAlign() { return own() === 'bsb' && linked('bsb') && store.get('ws.links', true) ? 'bsb' : false; }
   function linksOf(id) { return shows(id) && linked(id) ? cache[linkPath(id)] : null; }
   function flagName() { return t(LT() === J() && !openIds().some(function (id) { return id !== J() && manifest.texts[id].links; }) ? 'flag' : 'flagAny'); }
+  function openIds() { return dock ? ITEMS.filter(function (i) { return i.component === 'bible' && i.text && manifest.texts[i.text] && dock.getPanel(i.id); }).map(function (i) { return i.text; }) : []; }
   /* A Bible a reader reads in (not the Greek or the Hebrew), and the way back to it from a tool that covers it on a phone. */
   function isBible(id) { var d = ITEM[id], x = d && d.component === 'bible' && d.text && manifest.texts[d.text]; return !!x && x.lang !== 'grc' && x.lang !== 'hbo'; }
   function bibles() { return dock ? dock.panels.filter(function (p) { return isBible(p.id) && setOf(p.id) === 'A'; }) : []; }
