@@ -245,13 +245,14 @@ class TestPages(unittest.TestCase):
         """The one function that speaks, here and in the older lesson player, records the call and returns when the browser is
         driven by automation (navigator.webdriver). The tools' own stub is scripts/quiet_browser.js."""
         guard = 'if (navigator.webdriver) { (window.__spoken = window.__spoken || []).push({ text: text, lang: '
-        for name, src in (('common.js', COMMON), ('gospel-japanese', read('frontends', 'gospel-japanese', 'index.html'))):
+        for name, src in (('voice.js', read('frontends', 'learn', 'voice.js')), ('gospel-japanese', read('frontends', 'gospel-japanese', 'index.html'))):
             self.assertEqual(src.count('new SpeechSynthesisUtterance('), 1, name)  # one place speaks
-            fn = src[src.index('function speak(text, slow) {'):src.index('new SpeechSynthesisUtterance(')]
+            fn = src[src.index('function speak(text, slow'):src.index('new SpeechSynthesisUtterance(')]
             self.assertIn(guard, fn, name)
             self.assertLess(fn.index(guard), fn.index('synth.cancel()'), name)
             self.assertEqual(src.count('.speak('), 1, name)  # and nothing else calls the speech service
         self.assertNotIn('.play()', APP + CHECK + COMMON)
+        self.assertNotIn('speechSynthesis.speak', APP + CHECK + COMMON)
         quiet = read('scripts', 'quiet_browser.js')
         for needle in ('speechSynthesis.speak = say', 'HTMLMediaElement.prototype.play', '__spoken'):
             self.assertIn(needle, quiet)

@@ -681,8 +681,10 @@ def fill(s, page='app', verses=True, urdu=None):
         # after every course: the review sets, each shown only on its own address (?set=ui, ?set=nagoya, ?set=mikawa)
         set_items, data['sets'] = review_sets.sets()
         data['items'] = data['items'] + set_items
-    with open(os.path.join(ROOT, 'frontends', 'learn', 'common.js'), encoding='utf8') as f:
-        common = f.read()
+    common = ''
+    for name in ('voice.js', 'common.js'):  # common.js takes the voice of the device from voice.js
+        with open(os.path.join(ROOT, 'frontends', 'learn', name), encoding='utf8') as f:
+            common += f.read()
     helper = ''
     if '__PRONOUNCE__' in s:
         pack = lesson_pack.load(lesson_pack.JAPANESE)

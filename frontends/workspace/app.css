@@ -732,3 +732,14 @@ html.owsbig .quick button span { font-size: calc(var(--fs-xs, 12px) * 1.12); }
 .pp-map circle { fill: var(--panel); stroke: var(--ink); stroke-width: 1.6; } .pp-map circle.me { fill: var(--accent); stroke: var(--panel); }
 .pp-map text { font: 600 13px var(--sans); fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
 @media (max-width: 420px) { .pp-fam { grid-template-columns: 1fr; gap: 2px; } .pg-word { grid-template-columns: 1fr; gap: 0; } }
+
+/* ---------- read aloud (listen.js): the button in a Bible's head, and the bar while it reads ---------- */
+.lis-b { gap: 6px; flex: none; } .lis svg, .lis-b svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.lis { order: 8; flex: none; display: flex; align-items: center; justify-content: center; gap: var(--sp-2); padding: 4px var(--sp-3); border-top: 2px solid var(--accent); background: var(--panel); }
+.lis[hidden] { display: none; }
+.lis .icon { display: inline-flex; align-items: center; justify-content: center; }
+.lis-r { min-width: 6.5em; text-align: center; font-variant-numeric: tabular-nums; }
+.lis-s { display: inline-flex; align-items: center; gap: var(--sp-2); }
+@media (max-width: 767px) { .lis { justify-content: space-between; padding: 4px 8px; gap: 4px; } .lis-s span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .lis-r { min-width: 0; }
+  .phead .lis-b { padding: 4px 10px; } body:has(#listen:not([hidden])) .owsfb-btn { visibility: hidden; } }
+@container (max-width: 380px) { .lis-b span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }

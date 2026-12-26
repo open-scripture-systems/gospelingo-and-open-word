@@ -627,7 +627,16 @@
   "Main tools": "主要工具",
   "Guide": "指南",
   "All tools": "全部工具",
-  "Find": "搜索"
+  "Find": "搜索",
+  "Listen": "收听",
+  "Reading aloud": "朗读",
+  "Pause": "暂停",
+  "Go on": "继续",
+  "Previous verse": "上一节",
+  "Next verse": "下一节",
+  "Stop reading aloud": "停止朗读",
+  "Speed": "语速",
+  "This device has no voice for this language. You can add one in the settings of the device, under speech.": "此设备没有这种语言的语音。可以在设备设置的语音部分添加。"
  },
  "grammar": {
   "noun": "名词",

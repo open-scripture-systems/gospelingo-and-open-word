@@ -35,7 +35,7 @@
   function verseNumbers() { var out = []; for (var v = 1; v <= WS.lastVerse(); v++) out.push(v); return out; }
   function heading(extra) { return '<h2>' + esc((extra ? extra + ' · ' : '') + WS.bookName() + ' ' + state.ch) + '</h2>'; }
   /* The head of a text tile: the version picker (which text this tile shows) and the place. */
-  function textHead(self) { return '<div class="phead">' + WS.versionPicker(self.id) + '<h2>' + esc(WS.bookName() + ' ' + state.ch) + '</h2></div>'; }
+  function textHead(self) { return '<div class="phead">' + WS.versionPicker(self.id) + (WS.listen ? WS.listen.button(self.id) : '') + '<h2>' + esc(WS.bookName() + ' ' + state.ch) + '</h2></div>'; }
 
   /* The one-line note of a text (the Freedom Bible: a draft; the Kougo-yaku: readings not yet checked against the printed
      edition), with its close button, or '' when the text has none. The same note, open or closed, wherever it is shown. */
