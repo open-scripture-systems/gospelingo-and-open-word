@@ -1453,16 +1453,16 @@ def main():
                 "lexicons": lexicons, "commentaries": commentaries,
                 "alignment": {"status": "unverified", "present": with_draft, "default": "off"}}
     write(OUT / "manifest.json", manifest, indent=1)
-    macula = find("raw/macula/macula-greek-SBLGNT.tsv", "OWS_DATA", HOME_DATA)
-    if macula and WID:                # Find by grammar
-        stats["gram"] = workspace_gram.build(OUT, macula, WID, write)
-        manifest["gram"] = True
-        write(OUT / "manifest.json", manifest, indent=1)
     tipnr = find("raw/tipnr/tipnr.txt", "OWS_DATA", HOME_DATA)
     if tipnr:                         # People and places, and the names of a verse in the Passage guide
         stats["people"] = workspace_people.build(OUT, tipnr, write)
         manifest["who"] = True
         workspace_people.add_sources(manifest)
+        write(OUT / "manifest.json", manifest, indent=1)
+    macula = find("raw/macula/macula-greek-SBLGNT.tsv", "OWS_DATA", HOME_DATA)
+    if macula and WID:                # Find by grammar: after the people, whose other names it takes
+        stats["gram"] = workspace_gram.build(OUT, macula, WID, write)
+        manifest["gram"] = True
         write(OUT / "manifest.json", manifest, indent=1)
     print(json.dumps({k: v for k, v in stats.items() if k != "books"}))
     low = {c: f"{b['matched']}/{b['tokens']}" for c, b in stats["books"].items() if b["matched"] < 0.995 * b["tokens"]}
