@@ -353,7 +353,7 @@
   "common:kept": ["Copied. Nothing was sent. Your text is also in the box below.", "Copié. Rien n'a été envoyé. Votre texte se trouve aussi dans la case ci-dessous.", "shared buttons"],
   "common:notKept": ["Nothing was sent. Your text is in the box below; copy it from there.", "Rien n'a été envoyé. Votre texte se trouve dans la case ci-dessous ; copiez-le à partir de là.", "shared buttons"],
   "play:more": ["Practice it another way", "S'exercer autrement", "more practice"],
-  "play:moreD": ["Choose a way. All of them use only what the lesson taught.", "Choisissez une façon. Toutes reprennent seulement ce que la leçon a enseigné.", "more practice"],
+  "play:moreD": ["Choose a way. All of them use only what you have learned.", "Choisissez une façon. Toutes reprennent seulement ce que vous avez appris.", "more practice"],
   "play:list": ["Practice what you know", "Revoir ce que vous savez", "more practice"],
   "play:listD": ["Choose a lesson you have done.", "Choisissez une leçon déjà faite.", "more practice"],
   "play:listNone": ["Do one lesson first. Then it waits for you here.", "Faites d'abord une leçon. Elle vous attendra ensuite ici.", "more practice"],

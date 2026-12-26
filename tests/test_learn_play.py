@@ -72,7 +72,7 @@ class Play(unittest.TestCase):
         self.addCleanup(ctx.close)
         page = ctx.new_page()
         self.errors = []
-        page.on('pageerror', lambda e: self.errors.append(str(e)))
+        page.on('pageerror', lambda e: 'Transition was skipped' in str(e) or self.errors.append(str(e)))  # a test changes screens faster than their cross-fade: both screens are still drawn
         self.url = '%s?lang=%s&from=%s&to=%s' % (self.base, lang or (f if f != 'ur' else 'en'), f, t)
         page.goto(self.url + '#reading'); page.wait_for_selector('.ows-steps')
         self.ids = page.eval_on_selector_all('a.ows-step', "els => els.map(a => decodeURIComponent(a.getAttribute('href').replace('#lesson/', '')))")
@@ -290,6 +290,7 @@ class Play(unittest.TestCase):
     def test_a_conversation_and_a_change_of_parts(self):
         page = self.open('en', 'ja')
         self.to(page, 'friend/hello')
+        self.assertEqual(page.locator('[data-credit]').count(), 0)  # phrases are not Bible text
         self.shot(page, 'friend-start-375')
         self.assertEqual(self.play_friend(page, 'hello'), 9)  # four turns, the change of parts, four turns
 

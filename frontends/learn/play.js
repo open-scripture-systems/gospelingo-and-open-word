@@ -9,7 +9,7 @@
 
    Why these: pairs is recall with an answer at once. From memory takes the help away step by step (Fiechter and Benjamin 2018,
    "Diminishing-cues retrieval practice"); hiding one half and then the other is the "Alternating" blanks of Verse Mastery
-   (src/blanks.js, MIT, Acts 2 Network - Berkeley), here with the parts of a verse in place of words, because Japanese and
+   (src/blanks.js, MIT), here with the parts of a verse in place of words, because Japanese and
    Chinese have no spaces. With a friend is speaking to a person, who is not a machine.
 
    Nothing is counted against anybody: no time, no points, no winner. The words of a verse are shown as its Bible has
@@ -17,9 +17,9 @@
    "memory:<lesson>", so it can be offered again another day. A sound comes only from a tap. */
 window.owsLearnPlay = function (A) {
   'use strict';
-  var C = A.C, esc = C.esc, B = C.B, app = A.app, P = A.P, MAX = 5;
+  var C = A.C, esc = C.esc, B = C.B, app = A.app, P = A.P, MAX = 5, credit = '';  /* credit: the line of the Bible text, for a screen that holds it (the phrases of a speaking lesson are not Bible text) */
   var S = {
-    more: ['Practice it another way', '別の練習をする'], moreD: ['Choose a way. All of them use only what the lesson taught.', '練習を選びましょう。どれもレッスンで学んだことだけを使います。'],
+    more: ['Practice it another way', '別の練習をする'], moreD: ['Choose a way. All of them use only what you have learned.', '練習を選びましょう。どれも学んだことだけを使います。'],
     list: ['Practice what you know', '学んだことを練習する'], listD: ['Choose a lesson you have done.', '終えたレッスンを選んでください。'],
     listNone: ['Do one lesson first. Then it waits for you here.', 'まず一つレッスンをしましょう。終えたレッスンがここに並びます。'],
     pairs: ['Find the pairs', '組み合わせ'], pairsD: ['Tap a word, then what it means.', 'ことばを押して、次にその意味を押します。'],
@@ -85,7 +85,7 @@ window.owsLearnPlay = function (A) {
   /* ---------- the screen around each of them ---------- */
   function page(back, h, act, script, less) {  /* act: the button that stays in reach on a phone; less: the one that waits under it */
     app.innerHTML = '<div class="lr-bar"><a class="ows-btn" href="' + back[0] + '">' + back[1] + '</a></div>' + h + (act ? '<div class="lr-act lr-go">' + act + '</div>' : '') + (less ? '<div class="lr-say">' + less + '</div>' : '') +
-      (script ? '<div class="lr-bar">' + A.scriptControl() + '</div>' : '') + A.creditLine();
+      (script ? '<div class="lr-bar">' + A.scriptControl() + '</div>' : '') + credit;
     A.focusTop();
     if (window.innerWidth <= 600) app.scrollIntoView({ block: 'start' });  /* on a phone the game, not the page's title, is on the screen */
   }
@@ -265,6 +265,7 @@ window.owsLearnPlay = function (A) {
     route: function (h) {  /* true when the address is one of these screens; a lesson that is not in this course leads to the list */
       var m = /^(practice|pairs|memory|friend)(?:\/(.+))?$/.exec(h), x = m && m[2] ? lesson(m[2]) : null;
       if (!m) return false;
+      credit = A.UR || !(x && x.L) ? A.creditLine() : '';
       if (x && ways(x).length) SCREENS[m[1]](x); else list();
       return true;
     },

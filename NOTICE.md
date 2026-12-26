@@ -76,7 +76,7 @@ checked_by. Romaji for the pieces of a verse is written by hand
 in lessons.json (a draft); romaji for its single words is made in the browser by WanaKana 5.3.1 (https://github.com/WaniKani/WanaKana,
 MIT, copyright 2013 WaniKani Community Github), copied unchanged to frontends/workspace/vendor/wanakana with its licence. The Study Workspace uses the same file for its optional romaji over the reading (rail, Display, off by default). The
 review gaps follow the interval ladder of Verse Mastery (MIT). Hiding one half of a verse and then the other
-(`frontends/learn/play.js`) follows its "Alternating" blanks (`src/blanks.js`, MIT, Acts 2 Network - Berkeley); no code was copied. Speech is the reader's own device voice (Web Speech API);
+(`frontends/learn/play.js`) follows its "Alternating" blanks (`src/blanks.js`); no code was copied. Speech is the reader's own device voice (Web Speech API);
 no audio is shipped.
 
 ## Code from other projects

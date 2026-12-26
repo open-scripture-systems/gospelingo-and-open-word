@@ -353,7 +353,7 @@
   "common:kept": ["Copied. Nothing was sent. Your text is also in the box below.", "已复制。没有发送任何内容。你的文字也在下面的框里。", "shared buttons"],
   "common:notKept": ["Nothing was sent. Your text is in the box below; copy it from there.", "没有发送任何内容。你的文字在下面的框里；请从那里复制。", "shared buttons"],
   "play:more": ["Practice it another way", "换一种方式练习", "more practice"],
-  "play:moreD": ["Choose a way. All of them use only what the lesson taught.", "选一种方式。都只用这一课教过的内容。", "more practice"],
+  "play:moreD": ["Choose a way. All of them use only what you have learned.", "选一种方式。都只用你学过的内容。", "more practice"],
   "play:list": ["Practice what you know", "练习学过的内容", "more practice"],
   "play:listD": ["Choose a lesson you have done.", "选一课你已经学完的。", "more practice"],
   "play:listNone": ["Do one lesson first. Then it waits for you here.", "先学一课，学完后会出现在这里。", "more practice"],
