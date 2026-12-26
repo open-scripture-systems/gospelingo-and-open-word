@@ -15,8 +15,10 @@ const problems = [], note = (t, m) => { problems.push(t + ': ' + m); console.log
 const b = await webkit.launch();
 console.log('WebKit', b.version());
 for (const [f, t, lang, id, script, unit] of [['en', 'ja', 'en', 'read-Jhn.1.1', 'kanji', 3], ['en', 'ur', 'en', 'ur-r6', 'urdu', 0], ['es', 'zh', 'es', 'read-mx-es-zh-Psa.23.1', '', 4]]) {
+  /* a made-up voice list: WebKit without a window names no voices, and the screens for the ear need one */
+  const voices = "speechSynthesis.getVoices = () => ['en-US', 'es-MX', 'ja-JP', 'zh-CN'].map(l => ({ lang: l, name: l, localService: true, voiceURI: l, default: false })); speechSynthesis.speak = () => {};";
   const tag = f + '-' + t, c = await b.newContext({ viewport: { width: 375, height: 667 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }), p = await c.newPage();
-  p.setDefaultTimeout(15000);
+  p.setDefaultTimeout(15000); await p.addInitScript(voices);
   await p.route(u => !u.href.startsWith(base), r => r.abort());
   p.on('pageerror', e => /Transition/.test(String(e)) || note(tag, 'page error ' + e));
   const u = `${base}/learn/?lang=${lang}&from=${f}&to=${t}`;
@@ -26,7 +28,7 @@ for (const [f, t, lang, id, script, unit] of [['en', 'ja', 'en', 'read-Jhn.1.1',
   const go = async h => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(700); };
   const look = async n => {
     const w = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); if (w[0] > w[1] + 1) note(tag, `sideways scroll at ${n}: ${w}`);
-    await p.waitForTimeout(250); await p.screenshot({ path: `${out}/${tag}-${n}.png` });
+    await p.waitForTimeout(900); await p.screenshot({ path: `${out}/${tag}-${n}.png` });
   };
   await go('pairs/' + id);
   const ks = await p.$$eval('.lr-pairs [data-side=w]', e => e.map(x => x.dataset.k)), cell = (s, k) => p.tap(`.lr-pairs [data-side="${s}"][data-k="${k}"]`);
@@ -43,6 +45,9 @@ for (const [f, t, lang, id, script, unit] of [['en', 'ja', 'en', 'read-Jhn.1.1',
   await go('say/' + id); await p.tap('#lp-go'); await look('say');
   for (let i = 0; i < 80 && !await p.$('#lp-again'); i++) { await p.tap('#lp-go'); await p.waitForTimeout(40); }
   if (!await p.$('#lp-again')) note(tag, 'say did not end');
+  await go('listen/' + id); await look('listen');
+  for (let i = 0; i < 80 && !await p.$('#lp-again'); i++) { await p.tap('#lp-go'); await p.waitForTimeout(40); }
+  if (!await p.$('#lp-again')) note(tag, 'hear it first did not end');
   if (unit) {
     await go('story/' + unit); await look('story'); await p.tap('#lp-go'); await p.waitForTimeout(80);
     const n = await p.locator('#lr-pool .ows-tile').count();
@@ -57,6 +62,15 @@ for (const [f, t, lang, id, script, unit] of [['en', 'ja', 'en', 'read-Jhn.1.1',
     for (let i = 0; i < n; i++) await p.locator('#lr-pool .ows-tile').first().tap();
     await p.tap('#lr-go'); await look('order');
     if (await p.$('#lp-show')) { await p.tap('#lp-show'); if (!await p.$('.ows-result')) note(tag, 'the answer did not show'); }
+  }
+  if (unit) {  /* two verses learned: the next one is chosen by the learner */
+    await p.evaluate(() => { const q = JSON.parse(localStorage.getItem('ows-learn')), d = Object.keys(q.done).filter(k => /^read-/.test(k)).slice(0, 2); q.done = {}; d.forEach(k => { q.done[k] = true; }); localStorage.setItem('ows-learn', JSON.stringify(q)); });
+    await go('home'); await p.reload(); await p.waitForSelector('a[href="#next"]'); await p.tap('a[href="#next"]'); await p.waitForSelector('#lp-next'); await look('next');
+    const first = p.locator('#lp-next a').nth(1); await first.tap(); await p.waitForSelector('#lr-go'); await p.waitForTimeout(600);
+    for (let i = 0; i < 12 && !await p.$('#lp-ear'); i++) { await p.waitForTimeout(700); if (await p.locator('#lr-go').isDisabled()) break; await p.tap('#lr-go'); }
+    await p.waitForTimeout(700);  /* tapped while the new step still moves in, Playwright scrolls the page by itself; a finger does not */
+    if (await p.$('#lp-ear')) { await p.tap('#lp-ear'); await look('ear'); await p.tap('#lr-go'); if (await p.locator('.lp-cover:visible').count()) note(tag, 'the covered word did not show'); }
+    else note(tag, 'no switch to hear a new word first');
   }
   await go('home'); await look('home'); await c.close();
 }

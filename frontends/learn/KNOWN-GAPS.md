@@ -222,3 +222,6 @@ audio, and more units. More units come only after a native speaker has checked u
   only where the lesson has one (Japanese lessons 1 and 3, English lessons 1 and 3). "Straight through" exists for the units whose
   verses follow one another in the Bible (units 2 to 5) and appears once all of those verses are learned; unit 1 takes its verses
   from different books, and which order tells its story is a question of teaching that nobody has answered.
+- **"Hear it first" and "Choose the next verse" (`play.js`, 2026-12-26)**: their lines in Japanese, Spanish, Chinese and French have
+  not been read by a speaker. The words "you have met" are counted by their written form, so a word in another form counts as
+  new, and a single Chinese or Japanese character is counted only when the lesson of the verse teaches it.

@@ -1,5 +1,5 @@
 """The ways to practice a lesson (frontends/learn/play.js), used in a browser the way a learner uses them: find the pairs, say
-it after the voice, the verse from memory, with a friend, a unit straight through; and the parts put in order of every lesson. Runs on the built site; without it, or without Playwright, only the text of the
+it after the voice, hear it first, the verse from memory, with a friend, a unit straight through; the next verse chosen by the learner; and the parts put in order of every lesson. Runs on the built site; without it, or without Playwright, only the text of the
 file is read. Silent: scripts/quiet_browser.py.
 
     python3 -m unittest tests.test_learn_play
@@ -98,7 +98,6 @@ class Play(unittest.TestCase):
 
     def to(self, page, hash_):
         page.evaluate('h => { location.hash = h; }', hash_)
-        page.wait_for_function("h => decodeURIComponent(location.hash) === '#' + h", arg=hash_)
         page.wait_for_timeout(120)
 
     def fits(self, page, where):
@@ -177,6 +176,22 @@ class Play(unittest.TestCase):
             page.click('#lp-go'); page.wait_for_timeout(20)
         return n
 
+    VOICES = "speechSynthesis.getVoices = () => ['en-US', 'es-MX', 'ja-JP', 'zh-CN', 'ur-PK'].map(l => ({ lang: l, name: l, localService: true, voiceURI: l, default: false }));"
+    MUTE = "speechSynthesis.getVoices = () => [];"
+
+    def play_listen(self, page, lesson):
+        """Every part twice: first what is heard (or, without a voice, read), then all of it. Returns what the first looks held."""
+        first = []
+        while not page.query_selector('#lp-again'):
+            self.assertLess(len(first), 40)
+            self.assertEqual(page.locator('#lp-card .lp-cover').count(), 1)
+            self.assertEqual(page.locator('#lp-card .lr-en').count(), 0, 'the meaning is on the screen before it is asked for')
+            first.append(page.locator('#lp-card .lr-jp').count()); self.fits(page, 'listen ' + lesson)
+            page.click('#lp-go'); page.wait_for_timeout(20)
+            self.assertEqual(page.locator('#lp-card .lp-cover').count(), 0); self.assertEqual(page.locator('#lp-card .lr-jp').count(), 1); self.fits(page, 'listen, shown ' + lesson)
+            page.click('#lp-go'); page.wait_for_timeout(20)
+        return first
+
     def play_say(self, page, lesson):
         n = 0
         while not page.query_selector('#lp-again'):
@@ -223,6 +238,7 @@ class Play(unittest.TestCase):
                 self.to(page, 'memory/' + i); self.play_memory(page, i)
                 self.to(page, 'friend/' + i); self.play_friend(page, i)
                 self.to(page, 'say/' + i); self.play_say(page, i)
+                self.to(page, 'listen/' + i); self.play_listen(page, i)
                 self.to(page, 'practice')
                 story = page.eval_on_selector_all('a[href^="#story/"]', "els => els.map(a => a.getAttribute('href').slice(1))")
                 self.assertGreaterEqual(len(story), 0 if (f, t) == ('en', 'ur') else 3, 'the units whose verses follow one another')  # Urdu for English speakers is John 3:16-17 only
@@ -327,7 +343,8 @@ class Play(unittest.TestCase):
                 continue
             page.wait_for_timeout(20 if page.query_selector('.ows-result') else 480)
             page.click('#lr-go'); page.wait_for_timeout(40)
-        self.assertEqual(page.eval_on_selector_all('#lp-offer a', "els => els.map(a => a.getAttribute('href').split('/')[0])"), ['#pairs', '#say', '#memory', '#friend'])
+        self.assertEqual(page.eval_on_selector_all('#lp-offer a', "els => els.map(a => a.getAttribute('href').split('/')[0])"), ['#pairs', '#listen', '#say', '#memory', '#friend'])
+        self.assertEqual(page.locator('#lr-next-lesson + a[href="#next"]').count(), 1)  # the next verse in order, and beside it the choice
         self.assertTrue(page.evaluate("() => !!(document.getElementById('lp-offer').compareDocumentPosition(document.getElementById('lr-next-lesson')) & 4)"))
         self.shot(page, 'offer-es-375')
         self.to(page, 'home'); self.assertEqual(page.get_attribute('#lp-home', 'href'), '#practice')
@@ -564,6 +581,97 @@ class Play(unittest.TestCase):
         self.to(page, 'practice/read-Jhn.1.2'); self.assertEqual(page.locator('a[href="#story/3"]').count(), 1)
         self.to(page, 'story/1'); self.assertTrue(page.query_selector('.ows-step'))  # verses of different books are not one story
         self.to(page, 'story/x'); self.assertTrue(page.query_selector('.ows-step')); self.assertEqual(self.errors, [])
+
+
+    def test_hear_it_first_with_a_voice(self):
+        page = self.open('en', 'ja', init=self.VOICES)
+        self.to(page, 'listen/read-Gen.1.1'); page.evaluate('() => { window.__spoken.length = 0; }' if not self.other else '() => { window.__spoken = []; }')
+        self.assertEqual(page.locator('#lp-card .lr-jp').count(), 0)
+        self.assertEqual(page.evaluate('() => window.__spoken.length'), 0)  # nothing is heard until the learner taps
+        want = page.get_attribute('#lp-card [data-say]', 'data-say'); page.click('#lp-card [data-say]')
+        self.assertEqual(page.evaluate('() => window.__spoken[0].text'), want)
+        self.assertNotIn(want, page.inner_text('#lr-app'))  # heard, not seen
+        self.shot(page, 'listen-375')
+        self.assertEqual(set(self.play_listen(page, 'with a voice')), {0})
+
+    def test_hear_it_first_without_sound(self):
+        """A device with no voice, and a learner who has the sound off now: the same parts, the same end, nothing asked of the ear."""
+        page = self.open('en', 'ja', init=self.MUTE); page.wait_for_timeout(1700)
+        self.to(page, 'listen/read-Gen.1.1'); self.assertEqual(page.locator('#lp-quiet').count(), 0); self.assertEqual(page.locator('#lp-card [data-say]').count(), 0)
+        none = self.play_listen(page, 'without a voice'); self.assertEqual(set(none), {1})
+        page = self.open('en', 'ja', init=self.VOICES)
+        self.to(page, 'listen/read-Gen.1.1'); page.click('#lp-quiet')
+        self.assertEqual(page.locator('#lp-card [data-say]').count(), 0); self.assertEqual(page.locator('#lp-card .lr-jp').count(), 1)
+        self.assertEqual(self.play_listen(page, 'sound off'), none)
+        self.to(page, 'listen/read-Rom.6.23'); self.assertEqual(page.locator('#lp-card [data-say]').count(), 0)  # it stays off in the next lesson
+        page.click('#lp-quiet'); self.assertGreater(page.locator('#lp-card [data-say]').count(), 0)
+
+    def word(self, page):
+        self.reach(page, '#lp-ear')
+        return page.evaluate("() => { const j = document.querySelector('#lr-body .lr-card .lr-jp'); return [getComputedStyle(j).display !== 'none', document.querySelector('#lr-go').textContent, document.querySelector('#lp-ear').getAttribute('aria-pressed')]; }")
+
+    def test_new_words_are_heard_first_only_when_asked_for(self):
+        page = self.open('en', 'ja', init=self.VOICES)
+        self.to(page, 'lesson/read-Gen.1.1')
+        seen, label, on = self.word(page)
+        self.assertEqual((seen, on), (True, 'false'))  # off until the learner turns it on
+        page.click('#lp-ear'); seen, show, on = self.word(page)
+        self.assertEqual((seen, on), (False, 'true')); self.assertNotEqual(show, label)
+        self.assertEqual(page.locator('.lp-cover:visible').count(), 1); self.assertTrue(page.locator('#lr-body [data-say]').first.is_visible()); self.fits(page, 'a covered word')
+        self.shot(page, 'ear-375')
+        step = page.inner_text('.lr-step')
+        page.dblclick('#lr-go')  # two quick taps show the word and stay on it
+        self.assertEqual(page.inner_text('.lr-step'), step); self.assertEqual(self.word(page)[:2], [True, label])
+        page.wait_for_timeout(500); page.click('#lr-go'); page.wait_for_timeout(60)
+        self.assertNotEqual(page.inner_text('.lr-step'), step); self.assertEqual(self.word(page)[0], False)  # the next word waits too
+        page.reload(); page.wait_for_selector('#lr-go'); self.assertEqual(self.word(page)[0], False)  # and the choice is kept
+        page.click('#lp-ear'); self.assertEqual(self.word(page), [True, label, 'false'])
+        mute = self.open('en', 'ja', init=self.MUTE); mute.wait_for_timeout(1700)
+        mute.evaluate("() => { const p = JSON.parse(localStorage.getItem('ows-learn')); p.setup.ear = true; localStorage.setItem('ows-learn', JSON.stringify(p)); }"); mute.reload(); mute.wait_for_timeout(1700)
+        self.to(mute, 'lesson/read-Gen.1.1'); mute.wait_for_timeout(300)
+        self.assertEqual(mute.locator('#lp-ear').count(), 0); self.assertEqual(mute.locator('.lp-cover').count(), 0)  # no voice: no word stays behind a cover
+
+    def done(self, page, ids):
+        page.evaluate("ids => { const p = JSON.parse(localStorage.getItem('ows-learn')); p.done = {}; ids.forEach(i => p.done[i] = true); localStorage.setItem('ows-learn', JSON.stringify(p)); }", ids)
+        page.reload(); page.wait_for_selector('.ows-steps, .ows-tracks')
+
+    def test_the_learner_chooses_the_next_verse(self):
+        page = self.open('en', 'ja', done=False)
+        self.to(page, 'home'); self.assertEqual(page.locator('a[href="#next"]').count(), 0)  # nothing learned yet: the first lesson, no choice
+        self.done(page, ['read-Gen.1.1', 'read-Rom.6.23'])
+        self.to(page, 'home'); self.assertEqual(page.locator('#lr-continue + a[href="#next"]').count(), 1)
+        first = page.get_attribute('#lr-continue', 'href')
+        page.click('a[href="#next"]'); page.wait_for_selector('#lp-next')
+        hrefs = page.eval_on_selector_all('#lp-next a', "els => els.map(a => a.getAttribute('href'))")
+        self.assertEqual(len(hrefs), 3); self.assertEqual(len(set(hrefs)), 3); self.assertEqual(hrefs[0], first)  # the one next in order stands first
+        self.assertFalse({'#lesson/read-Gen.1.1', '#lesson/read-Rom.6.23'} & set(hrefs))
+        self.assertEqual(page.evaluate('() => document.querySelectorAll("#lp-next [disabled], #lp-next [aria-disabled]").length'), 0)
+        self.fits(page, 'choose the next verse'); self.shot(page, 'next-375')
+        page.click('#lp-next a >> nth=1'); page.wait_for_selector('#lr-go'); self.assertIn(hrefs[1][1:], page.url)
+
+    def test_the_choice_fits_what_the_learner_knows(self):
+        """Three verses with few new words each, in every course; hand-cut lessons keep their order, and so does a passage."""
+        for f, t in PAIRS:
+            if (f, t) == ('en', 'ur'):
+                continue
+            with self.subTest(pair=f + '>' + t):
+                page = self.open(f, t, done=False)
+                hand = [i for i in self.ids if re.match(r'(es|zh|ur)-r\d$', i)]
+                self.done(page, hand[:3] if hand else self.ids[:3]); self.to(page, 'next')
+                if hand:  # lessons that build on one another are not chosen out of order
+                    self.assertEqual(page.locator('#lp-next').count(), 0); self.done(page, hand); self.to(page, 'next')
+                new = [int(re.findall(r'\d+', x)[-2]) for x in page.eval_on_selector_all('#lp-next .ows-step-text span', "els => els.map(e => e.innerText.split('\\n')[1])")]
+                self.assertEqual(len(new), 3, new); self.assertTrue(all(0 <= n <= 7 for n in new), new); self.fits(page, 'next %s>%s' % (f, t))
+        page = self.open('en', 'ja', done=False)  # a passage keeps its order: of each one, only its next verse
+        self.done(page, ['read-Gen.1.1', 'read-Jhn.1.1']); self.to(page, 'next')
+        offered = page.eval_on_selector_all('#lp-next a', "els => els.map(a => a.getAttribute('href').slice(13))")
+        self.assertLessEqual(set(offered), {'Rom.6.23', 'Mat.6.10', 'Jhn.1.2', 'Psa.23.1', 'Mat.28.18'}, offered)
+        self.done(page, [i for i in self.ids if i not in ('read-Psa.23.4', 'read-Mat.28.20')]); self.to(page, 'next'); self.assertEqual(page.locator('#lp-next a').count(), 2)
+        # verses of one passage only, or a single verse: no choice, the list of lessons
+        for left in (2, 1):
+            self.done(page, self.ids[:-left]); self.to(page, 'home')
+            page.evaluate("() => { location.hash = 'next'; }"); page.wait_for_function("() => location.hash === '#reading'"); page.wait_for_timeout(100)
+            page.go_back(); page.wait_for_timeout(200); self.assertIn('#home', page.url)  # Back leads out, not round
 
 
 if __name__ == '__main__':

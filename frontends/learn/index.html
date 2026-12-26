@@ -125,6 +125,9 @@ li.lr-piece { cursor: default; }
 .ows-tile.lr-hid.is-open { border-style: solid; background: var(--sheet); }
 .lr-hid:not(.is-open) .lr-hid-in { visibility: hidden; }
 .lr-who { font: 700 var(--fs-md)/1.3 var(--font-ui), var(--ja-sans); }
+/* hear it first: what stands behind the cover is hidden for everybody, also for a screen reader */
+.lp-cover { margin: 0; padding: var(--sp-4); border: 2px dashed var(--field-line); border-radius: var(--r-md); background: var(--accent-soft); }
+.lp-ear { margin: var(--sp-3) 0 0; }
 /* parts put in order: a part that is right stays, with a mark; an empty place waits for another one */
 .ows-tile.is-kept { position: relative; border-color: var(--ok); cursor: default; }
 .ows-tile.is-kept::after { content: "\2713"; font: 700 var(--fs-sm)/1.2 var(--font-ui); color: var(--ok); }
@@ -968,7 +971,7 @@ window.owsLearn.ready('./', function () {
   }
   function continueBlock() {
     var to = nextLesson(), any = Object.keys(P.done).length;   /* before the first lesson is finished it leads back to that one */
-    return to ? '<div class="lr-say"><a class="ows-btn ows-btn-main" id="lr-continue" href="' + to.href + '">' + (any ? T('goOn') + ': ' : T('begin') + ': ') + esc(to.name) + '</a></div>' : '';
+    return to ? '<div class="lr-say"><a class="ows-btn ows-btn-main" id="lr-continue" href="' + to.href + '">' + (any ? T('goOn') + ': ' : T('begin') + ': ') + esc(to.name) + '</a>' + PL.pick() + '</div>' : '';
   }
   /* This app goes alongside the course a learner already uses (Kentaro, 2026-12-21: a supplement, not a whole course). No
      other app is named or linked here (tests: no outside address, no other app's name), so one plain line on the home screen. */
@@ -1341,8 +1344,8 @@ window.owsLearn.ready('./', function () {
       var body = document.getElementById('lr-body'), btn = document.getElementById('lr-go');
       if (st.info) {
         body.innerHTML = st.html();
-        if (st.after) st.after(body);
         btn.textContent = st.btn || T('cont');
+        if (st.after) st.after(body, btn);
         /* a second tap that comes with the first one would pass over the next card before it is seen (found by a reader, 2026-12-24) */
         var shown = performance.now();
         btn.addEventListener('click', function (ev) { if (!ev.isTrusted || performance.now() - shown > 450) next(); });
@@ -1396,7 +1399,7 @@ window.owsLearn.ready('./', function () {
     return info({ check: it.check, html: function () {
       SEEN[it.id] = 1;
       return '<h2 class="lr-q">' + T('meet') + '</h2><div class="lr-card">' + jp(it.x, 'xl') + '<p class="lr-en" lang="' + ML + '">' + noteHtml(it.en, ML) + '</p>' + (it.x.own ? '<p class="lr-small">' + T('ownWord') + ' <span lang="' + ML + '" dir="auto">' + esc(it.x.own) + '</span></p>' : '') + C.sayButtons(vc, it.x.text) + '</div>';
-    } });
+    }, after: function (el, go) { PL.ear(el, go); } });  /* hear it before you see it, when the learner has asked for that (play.js) */
   }
   function piecesStep(v, ps, ck) {
     return info({ check: ck, html: function () {
@@ -1728,7 +1731,7 @@ window.owsLearn.ready('./', function () {
 
   /* ---------- more ways to practice a lesson, and the parts put in order (play.js) ---------- */
   var PL = window.owsLearnPlay({ C: C, T: T, app: app, DATA: DATA, VERSES: VERSES, ITEMS: ITEMS, PHRASE: PHRASE, P: P, N: N, UR: UR, ML: ML, vc: vc, shuffle: shuffle, jp: jp, dir: function () { return (rtl() ? ' dir="rtl"' : ''); },
-    verseLabel: verseLabel, wholeEn: wholeEn, unitTitle: function (n) { return T(UNITS.filter(function (u) { return u[0] === n; })[0][2]); }, creditLine: creditLine, scriptControl: scriptControl, focusTop: focusTop, tick: tick, dayKey: dayKey, mark: mark, save: save,
+    verseLabel: verseLabel, wholeEn: wholeEn, unitTitle: function (n) { return T(UNITS.filter(function (u) { return u[0] === n; })[0][2]); }, creditLine: creditLine, scriptControl: scriptControl, focusTop: focusTop, tick: tick, dayKey: dayKey, mark: mark, save: save, met: met, nextLesson: nextLesson,
     go: function (h) { go(h); }, onScript: function (f) { onScript = f; } });
 
   /* ---------- which screen: the part of the address after # ---------- */
