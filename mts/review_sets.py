@@ -4,7 +4,7 @@ the text of the website in a language that has a strings file.
 Both go on the verifier page (/learn/check/?set=ui, ?set=nagoya, ?set=mikawa, ?set=osaka, ?set=mikawaeast, ?set=nagoyamarkbook, ?set=nagoyamarkhome), one line per item, so that a reader can mark
 each one Natural, Understandable but stiff or Wrong and write what they would say. Nothing here makes new wording.
 
-  ui       Every two-language string of frontends/learn/index.html, check.html and common.js (the pairs written as
+  ui       Every two-language string of frontends/learn/index.html, check.html, common.js and play.js (the pairs written as
            name: ['English', 'Japanese']), with the English as the source. A machine wrote all of the Japanese and no person
            has checked it (frontends/learn/KNOWN-GAPS.md). Each string is run through the MTS checks that apply to plain text:
            the register of the reader profile (profiles/ja-seeker.json, です・ます) and the key terms (keyterms/ja.json, the
@@ -37,7 +37,7 @@ import hashlib, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 LEARN = os.path.join(ROOT, 'frontends', 'learn')
-UI_FILES = ('index.html', 'check.html', 'common.js')
+UI_FILES = ('index.html', 'check.html', 'common.js', 'play.js')
 PLAYER = os.path.join(ROOT, 'frontends', 'gospel-japanese', 'index.html')  # the lesson player: its pairs are named gj:
 I18N = os.path.join(ROOT, 'frontends', 'i18n')
 LANGS = ('es', 'zh', 'fr')  # the languages whose screen text is a file, ui-<code>.json
@@ -57,7 +57,7 @@ DASHES = (chr(0x2014), chr(0x2013))
 PARTS = {'onboarding': {'en': 'first setup', 'ja': 'はじめの設定'}, 'home': {'en': 'home', 'ja': 'ホーム'},
          'lesson': {'en': 'lessons', 'ja': 'レッスン'}, 'translating': {'en': 'translating', 'ja': '翻訳'},
          'index.html': {'en': 'the app', 'ja': 'アプリ'}, 'check.html': {'en': 'the review page', 'ja': '確認のページ'},
-         'common.js': {'en': 'shared buttons', 'ja': '共通のボタン'}, 'player': {'en': 'the lesson player', 'ja': 'レッスンプレーヤー'}}
+         'common.js': {'en': 'shared buttons', 'ja': '共通のボタン'}, 'play.js': {'en': 'more practice', 'ja': 'ほかの練習'}, 'player': {'en': 'the lesson player', 'ja': 'レッスンプレーヤー'}}
 
 # name: ['English', 'Japanese'] with plain quoted strings; a pair built from variables is not a fixed string and is skipped.
 STR = r"'((?:[^'\\]|\\.)*)'"
@@ -134,7 +134,7 @@ def data_lines(folder=LEARN):
     of the units, of the Bibles and of the scripts), the names of the languages taught and of who hears them (the unit
     files and the lesson pack), the scripts a pair of languages lets the learner choose from, the books of the unit verses, and
     the headings of the review set itself. Lesson content
-    (titles, goals and notes of a lesson pack, the notes of a unit file, the meanings) is not screen text and stays as it is."""
+    (goals and notes of a lesson pack, the notes of a unit file, the meanings) is not screen text and stays as it is."""
     out = []
     for name in DATA_SCRIPTS:
         with open(os.path.join(ROOT, 'scripts', name), encoding='utf8') as f:
@@ -144,12 +144,16 @@ def data_lines(folder=LEARN):
         pack = _load(path)
         lang = pack['language']
         out += [lang['name']['en'], lang['listener']['en']] + ([lang['pronunciation']['en']] if isinstance(lang.get('pronunciation'), dict) else [])
+        out += [pack['bible']['changes']['en']] if isinstance((pack.get('bible') or {}).get('changes'), dict) else [pack['changes']['en']] if isinstance(pack.get('changes'), dict) else []  # said beside the Bible's credit
         out += [s[k]['en'] for s in pack.get('scripts', []) if s['id'] != 'roman' for k in ('name', 'note')]  # a pair of languages offers these (learn_pairs.py)
+        out += [L['title']['en'] for L in pack.get('lessons', []) if path.endswith('.json') and 'unit' in os.path.basename(path) and L.get('title')]  # the headings of the review list
     with open(os.path.join(folder, 'index.html'), encoding='utf8') as f:  # a unit title the page itself gives a pair of languages
         out += re.findall(r"titles\[\d+\] = \{ en: '([^']+)', ja: '", f.read())
     for x in _load(TURNED)['lessons']:  # the speaking pack that is turned round for Spanish speakers: its title and goal are shown in their language
         out += [x['title']['en'], x['goal']['en']]
-    out += list(BOOK_NAMES)
+    for name in ('gospel-spanish', 'gospel-english-ja'):  # their speaking lessons
+        out += [L['title']['en'] for L in _load(os.path.join(ROOT, 'lessons', name, 'pack.json'))['lessons']]
+    out += list(BOOK_NAMES) + ['Reading', 'Speaking']  # the headings of the review list: "Spanish, Reading: John 3:16"
     out += ['Screen text, ' + p for p in dict.fromkeys(part for _, _, part in english(folder))]
     return list(dict.fromkeys(x for x in out if x.strip()))
 

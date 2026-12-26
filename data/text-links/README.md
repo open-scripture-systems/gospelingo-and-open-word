@@ -1,7 +1,11 @@
-# Word links of the Chinese, Spanish, French and Urdu Bibles
+# Word links of the English, Chinese, Spanish, French and Urdu Bibles
+
+`bsb.tsv`, the English Berean Standard Bible, is of another kind: its 377,121 links come from the publisher's own translation
+tables (bsb_tables.xlsx, public domain since 2023-04-30), not from a program. `scripts/bsb_links.py` says how they are read and
+what is left out. An English page starts with them on. All the rest of this page is about the other files.
 
 A reader of the Study Workspace taps a word of one of these Bibles and sees the Greek or Hebrew word behind it. **These are
-machine links. No person has checked them.** The readings below were made by an AI model, not by a person who reads Greek, Hebrew,
+machine links (all but `bsb.tsv`). No person has checked them.** The readings below were made by an AI model, not by a person who reads Greek, Hebrew,
 Chinese and Spanish. French and Urdu have a section of their own below; a drawn sample of them was read on 2026-12-24.
 
 | File | `ccb.tsv` | `pdt.tsv` | `cmn.tsv` | `spa.tsv` |

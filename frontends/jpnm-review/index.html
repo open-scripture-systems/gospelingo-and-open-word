@@ -193,7 +193,7 @@ textarea.jp{font-size:1rem}
     </section>
     <section>
       <h2>Why most rows mention two Greek texts</h2>
-      <p>Greek New Testament manuscripts differ by a few words in many verses. The <b>Byzantine text</b> follows the majority of later manuscripts; eBible.org says the Freedom Bible follows it. The <b>critical text</b> (Nestle-Aland, NA28) follows a smaller group of older manuscripts; 口語訳, 新改訳 and most modern Bibles follow it. Many rows here are places where the Japanese reads like the critical text instead of the Byzantine. The cards mark words found only in one text: a dashed green box is Byzantine only, a struck-through red box is critical text only. That marking comes from STEPBible's tagged Greek (TAGNT).</p>
+      <p>Greek New Testament manuscripts differ by a few words in many verses. The <b>Byzantine text</b> follows the majority of later manuscripts; eBible.org says the Freedom Bible follows it. The <b>critical text</b> (Nestle-Aland, NA28) follows a smaller group of older manuscripts; the Kougo-yaku, the Shinkaiyaku and most modern Bibles follow it. Many rows here are places where the Japanese reads like the critical text instead of the Byzantine. The cards mark words found only in one text: a dashed green box is Byzantine only, a struck-through red box is critical text only. That marking comes from STEPBible's tagged Greek (TAGNT).</p>
     </section>
     <section>
       <h2>The alphabet with Japanese sounds</h2>
@@ -307,7 +307,7 @@ function steps(r){
   // 4. other translations
   ol.appendChild(el("li",null,[el("div",null,[el("h3",{text:"Compare with other translations"}),
     el("p",null,[el("span",{cls:"muted",text:"WEB (eBible's English, mostly Byzantine): "}),el("span",{lang:"en",text:r.web||"none"})]),
-    el("p",{cls:"jp"},[el("span",{cls:"muted",text:"口語訳 (critical text): "}),r.kougo||"none"]),
+    el("p",{cls:"jp"},[el("span",{cls:"muted",text:"Kougo-yaku (critical text): "}),r.kougo||"none"]),
     el("p",{cls:"muted",text:"If the WEB reads like the current Japanese, send the row as a question instead of a correction."})])]));
   // 5. your call
   ol.appendChild(el("li",null,[el("div",null,[el("h3",{text:"Make the Japanese call"}),

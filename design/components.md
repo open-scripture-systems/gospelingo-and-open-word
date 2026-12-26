@@ -31,7 +31,7 @@ The build adds the header to every page; never copy it by hand. Markup (`site_pa
 ```html
 <div class="owsctl" data-ows-controls role="group" aria-label="Language and text size">
   <div class="owslang" data-ows-control="lang" translate="no">
-    <button type="button" class="owsglobe" aria-expanded="false" aria-controls="owslang-menu" aria-label="EN (English), Language / 言語">
+    <button type="button" class="owsglobe" aria-expanded="false" aria-controls="owslang-menu" aria-label="EN (English), Language">
       <svg class="owsglobe-ic" aria-hidden="true">...</svg><span class="owsglobe-cur">EN</span></button>
     <ul class="owslang-menu" id="owslang-menu" hidden>
       <li><button type="button" class="owslang-btn" data-lang="en" lang="en" aria-pressed="true">English</button></li>

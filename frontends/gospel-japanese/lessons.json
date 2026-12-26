@@ -15,13 +15,13 @@
  "licence": "MIT",
  "review": {
   "status": "draft",
-  "note": {"en": "The phrases, romaji and notes were reviewed by the maintainer, and we are always open to correction and feedback. The Bible verses are from the 口語訳 (Kougo-yaku, 1954/1955), with the wording unchanged.", "ja": "フレーズ、ローマ字、説明は運営者が確認しました。訂正とご意見をいつでも歓迎します。聖句は口語訳（1954/1955年）で、言葉は変えていません。"}
+  "note": {"en": "The phrases, romaji and notes were reviewed by the maintainer, and we are always open to correction and feedback. The Bible verses are from the Kougo-yaku (1954/1955), with the wording unchanged.", "ja": "フレーズ、ローマ字、説明は運営者が確認しました。訂正とご意見をいつでも歓迎します。聖句は口語訳（1954/1955年）で、言葉は変えていません。"}
  },
  "bible": {
   "version": "口語訳",
   "licence": "Public domain in Japan since 2006-01-01; the evidence is in SOURCES.md, Kougo-yaku row",
   "source": "SOURCES.md",
-  "credit": {"en": "口語訳 (Kougo-yaku)", "ja": "口語訳"}
+  "credit": {"en": "Kougo-yaku", "ja": "口語訳"}
  },
  "pronounce": "romaji.html",
  "verse_cards": "frontends/workspace/cards.json",
