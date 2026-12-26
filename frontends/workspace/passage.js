@@ -92,7 +92,7 @@
         var body = WS.verseHTML(T, v) || esc(plain(text && text.v && text.v[v]));
         var h = '<h2 tabindex="-1">' + esc(L('title') + ' · ' + ref) + '</h2>' +
           '<blockquote class="pg-verse ' + WS.textClass(T) + '" lang="' + tInfo.lang + '">' + (body ? body.replace(/ data-(v|i|g|s|in|to|at)="[^"]*"/g, '').replace(/class="jl[^"]*"/g, '').replace(/ title="[^"]*"/g, '') : esc(WS.pick(WS.T.noVerse))) + '</blockquote>' +
-          '<p class="pg-under"><span class="small">' + esc(WS.textShort(T)) + '</span><button type="button" class="btn" data-pg="read">' + esc(L('read')) + '</button></p>';
+          '<p class="pg-under"><span class="small">' + esc(WS.textShort(T)) + '</span>' + (WS.listen && WS.dock.getPanel(T) ? WS.listen.button(T) : '') + '<button type="button" class="btn" data-pg="read">' + esc(L('read')) + '</button></p>';
         /* names */
         if (all.length) {
           h += '<section><h3>' + esc(L('named')) + '</h3>' + (names.length ? WS.who.chips(names) : '<p class="small">' + esc(L('nobody')) + '</p>') +
@@ -119,7 +119,7 @@
         }
         var own = WS.vnote(b, ch, v);
         h += '<section><h3>' + esc(L('mine')) + '</h3>' + (own && own.text ? '<p class="pg-mine">' + esc(own.text) + '</p>' : '') + '<button type="button" class="btn" data-pg="notes">' + esc(L(own && own.text ? 'edit' : 'write')) + '</button></section>' +
-          '<section><h3>' + esc(L('next')) + '</h3><p class="pg-next">' + ['parallel', nt ? 'greek' : 'hebrew', 'search', 'copyverses', 'guide'].filter(WS.item).map(function (id) {
+          '<section><h3>' + esc(L('next')) + '</h3><p class="pg-next">' + ['parallel', nt ? 'greek' : 'hebrew', 'search', 'gfind', 'copyverses', 'guide'].filter(WS.item).map(function (id) {
             return '<button type="button" class="btn" data-pg="' + id + '">' + esc(WS.itemName(id)) + '</button>'; }).join('') + '</p></section>' +
           '<p class="small">' + esc(L('src')) + '</p>';
         el.innerHTML = h;

@@ -733,3 +733,31 @@ html.owsbig .quick button span { font-size: calc(var(--fs-xs, 12px) * 1.12); }
 .pp-map circle { fill: var(--panel); stroke: var(--ink); stroke-width: 1.6; } .pp-map circle.me { fill: var(--accent); stroke: var(--panel); }
 .pp-map text { font: 600 13px var(--sans); fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
 @media (max-width: 420px) { .pp-fam { grid-template-columns: 1fr; gap: 2px; } .pg-word { grid-template-columns: 1fr; gap: 0; } }
+
+/* ---------- read aloud (listen.js): the button in a Bible's head, and the bar while it reads ---------- */
+.lis-b { gap: 6px; flex: none; } .lis svg, .lis-b svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.lis { order: 8; flex: none; display: flex; align-items: center; justify-content: center; gap: var(--sp-2); padding: 4px var(--sp-3); border-top: 2px solid var(--accent); background: var(--panel); }
+.lis[hidden] { display: none; }
+.pg-under .lis-b { margin-left: auto; }
+.lis .icon { display: inline-flex; align-items: center; justify-content: center; }
+.lis-r { min-width: 6.5em; text-align: center; font-variant-numeric: tabular-nums; }
+.lis-s { display: inline-flex; align-items: center; gap: var(--sp-2); }
+@media (max-width: 767px) { .lis { justify-content: space-between; padding: 4px 8px; gap: 4px; } .lis-s span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .lis-r { min-width: 0; }
+  .phead .lis-b { padding: 4px 10px; } body:has(#listen:not([hidden])) .owsfb-btn { visibility: hidden; } }
+@media (max-width: 359px) { .lis-b span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+
+/* ---------- find by grammar (gfind.js) ---------- */
+.gf-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr)); gap: var(--sp-2) var(--sp-3); }
+.gf-form label { display: grid; gap: 2px; font-weight: 600; min-width: 0; }
+.gf-form input, .gf-form .ows-select { width: 100%; min-height: 44px; font-weight: 400; }
+.gf-form input { padding: 0 var(--sp-3); border: 1px solid var(--field-line); border-radius: var(--r-sm); background: var(--panel); font-size: var(--fs-base); }
+.gf-b { grid-column: 1 / -1; display: flex; gap: var(--sp-2); margin: var(--sp-1) 0; }
+.gf-b .btn[type="submit"] { background: var(--ink); color: var(--panel); border-color: var(--ink); font-weight: 600; }
+.gf-try { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.gf-out:focus { outline: none; } .gf-out:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: 4px; }
+.gf h3 { margin: var(--sp-3) 0 var(--sp-1); font: 700 var(--fs-base)/1.3 var(--sans); }
+.gf-l { margin: 0 0 var(--sp-2); padding-left: 1.2em; } .gf-l li { margin-bottom: 4px; }
+.gf-g p { margin: var(--sp-2) 0 4px; } .gf .chips button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.gf-r { list-style: none; margin: 0; padding: 0; } .gf-r li { border-top: 1px solid var(--line); }
+.gf-r mark { background: var(--same); color: inherit; }
+.gf-f span[lang] { font-family: var(--greek); font-size: var(--fs-base); }
