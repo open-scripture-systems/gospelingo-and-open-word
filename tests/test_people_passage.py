@@ -88,9 +88,12 @@ class Data(unittest.TestCase):
         """What an independent reader found on 2026-12-26."""
         def entry(i):
             return tw.load(f"who/e/{i[:3]}.json")[i]
-        for i in ("H1683G", "G2264I", "G0067", "G3138", "G2385I", "G2455I", "G4613H", "G2500G"):   # Rebekah's nurse, the Herods, Mark, the Lord's brothers
+        for i in ("H1683G", "G3138", "G2385I", "G2455I", "G4613H", "G2500G"):   # Rebekah's nurse, Mark, the Lord's brothers
             self.assertNotIn("role", entry(i), i)
             self.assertNotIn("tribe", entry(i), i)
+        for i in ("G2264I", "G0067"):                                    # "King Herod", "King Agrippa": Act 12:1; 25:13
+            self.assertEqual(entry(i)["role"], "King")
+        self.assertNotIn("Berechiah", [f[1]["en"] for f in entry("H3077H")["f"]])
         self.assertNotIn("tribe", entry("G2491G"))                       # John the Baptist: a priest's son
         self.assertNotIn("siblings", entry("G0921G").get("fam", {}))      # Barnabas and Mark are cousins, Col 4:10
         self.assertEqual(entry("G0921G")["role"], "Levite")              # Act 4:36 says it

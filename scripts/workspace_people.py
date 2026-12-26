@@ -73,6 +73,7 @@ SPLIT = {
     "G2385H": [("G2385Z", {("Mat", 27, 56), ("Mrk", 15, 40), ("Mrk", 16, 1), ("Luk", 24, 10)})],
     "G3137K": [("G3137Z", {("Jhn", 19, 25)})],
     "H2148w": [("G2197Z", {("Mat", 23, 35), ("Luk", 11, 51)})],
+    "H3077H": [("G0914", {"G0914"})],   # Berechiah, the father of that Zechariah in Matthew
     "H4709G": [("H7414J", {"H7414J", "H7436"}), ("G0707", {"G0707"})],
 }
 # A role or a tribe is shown only when one of the verses of that name has the word itself (Berean Standard Bible)
@@ -191,7 +192,9 @@ def backed(e, words):
     """Only what the verses of the name say: words is the text of all of them."""
     twelve = e["role"] == "Apostle" and {("Mat", 10, 2), ("Mat", 10, 3), ("Mat", 10, 4)} & set(e["at"])   # "the names of the twelve apostles"
     if e["role"] and not twelve and not re.search(r"\b(" + SAID.get(e["role"], e["role"] + "s?") + r")\b", words, re.I):
-        e["role"] = ""
+        names = "|".join(re.escape(f) for f in set(e["forms"].values()))
+        king = e["role"] in ("Emperor", "Tetrarch") and re.search(rf"\bKing ({names})\b|\b({names}),? (the )?king\b", words)
+        e["role"] = "King" if king else ""
     if e["tribe"] and e["kind"] != "place" and not re.search(r"\b" + e["tribe"] + r"\b", words):
         e["tribe"] = ""
     if e["time"] != "nt" and all(r[0] in NT for r in e["at"]):   # a name of the genealogies: no verse says when he lived
