@@ -1,5 +1,6 @@
 """The Bible read aloud in Open Word (frontends/workspace/listen.js, frontends/learn/voice.js). A browser driven by a test never speaks:
 voice.js writes down what it would say, with the function that is called when the verse has been said."""
+import os
 import unittest
 from pathlib import Path
 
@@ -15,6 +16,21 @@ class Voice(unittest.TestCase):
         self.assertTrue(b.is_symlink())
         self.assertEqual(a.read_text(encoding="utf8"), b.read_text(encoding="utf8"))
         self.assertIn("var voice = window.owsVoice;", (ROOT / "frontends" / "learn" / "common.js").read_text(encoding="utf8"))
+
+
+class Held(unittest.TestCase):
+    def test_the_site_has_all_of_listen_or_none_of_it(self):
+        """Held until a person has heard it on a real phone: only a build with OWS_WITH=listen has it."""
+        out = tw.ROOT / "site" / "workspace"
+        if not (out / "index.html").exists():
+            self.skipTest("no built site")
+        page = (out / "index.html").read_text(encoding="utf8")
+        for f in ("voice.js", "listen.js"):
+            self.assertEqual('src="%s' % f in page, (out / f).exists(), f)
+        self.assertEqual((out / "voice.js").exists(), (out / "listen.js").exists())
+        held = "listen" not in os.environ.get("OWS_WITH", "").split(",")
+        if held:
+            self.assertFalse((out / "listen.js").exists())
 
 
 @unittest.skipUnless((tw.DATA / "manifest.json").exists(), "no workspace data")

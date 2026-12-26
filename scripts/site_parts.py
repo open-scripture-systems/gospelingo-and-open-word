@@ -539,6 +539,9 @@ def copy_fonts(site):
     shutil.copytree(os.path.join(F, 'fonts'), out)
 HELD_VCARD = ['vcard.js', 'cards.json']  # the verse card for learners: not on the public site until approved (--with vcard)
 HELD_TEXTS = []  # 電網聖書 approved by Kentaro on 2026-11-18 (card k20-1118-bible-23: 入れる). To hold the Freedom Bible back: ['jpnm']
+# Listen (the Bible read aloud by the device's voice) is held until a person has heard it on a real phone: OWS_WITH=listen, or
+# build_site.py --with listen, puts it in. The workspace works without these two files.
+LISTEN = ['voice.js', 'listen.js']
 WITH = [a for i, a in enumerate(__import__('sys').argv) if i and __import__('sys').argv[i - 1] == '--with']
 WS_DESCRIBE = ''  # set by variant(): what the workspace holds depends on the build
 
@@ -590,7 +593,8 @@ def build_workspace(site, draft, preview=False, ja='kougo'):
     if os.path.exists(out):
         shutil.rmtree(out)
     os.makedirs(os.path.join(out, 'vendor'))
-    for f in WS_CODE:
+    ws_files = [f for f in WS_CODE if f not in LISTEN or 'listen' in WITH]
+    for f in ws_files:
         shutil.copy(os.path.join(WS, f), os.path.join(out, f))
     shutil.copytree(os.path.join(WS, 'vendor', 'dockview'), os.path.join(out, 'vendor', 'dockview'))
     shutil.copytree(os.path.join(WS, 'vendor', 'wanakana'), os.path.join(out, 'vendor', 'wanakana'))  # romaji over the reading (MIT)
@@ -671,9 +675,11 @@ def build_workspace(site, draft, preview=False, ja='kougo'):
     rep('<div role="region" id="notices"', WS_LANG.replace('__TOOLS__', json.dumps(TOOLS, ensure_ascii=False)).replace('__HOUSE__', json.dumps(HOUSE)) + '<div role="region" id="notices"')
     if draft:
         rep('<div class="body">', early_draft_notice(m) + '<div class="body">')
+    for f in LISTEN if 'listen' not in WITH else []:
+        rep('<script src="%s"></script>\n' % f, '')
     rep('</body>', feedback('workspace', preview) + updates_banner('../') + '</body>')
     open(os.path.join(out, 'index.html'), 'w', encoding='utf8').write(page)
-    blob = page + ''.join(open(os.path.join(out, f), encoding='utf8').read() for f in WS_CODE)
+    blob = page + ''.join(open(os.path.join(out, f), encoding='utf8').read() for f in ws_files)
     assert 'claude.ai' not in blob
     for root_, _, files in os.walk(os.path.join(out, 'data')):
         assert os.sep + 'c' + os.sep not in root_ + os.sep, root_
