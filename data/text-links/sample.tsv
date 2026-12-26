@@ -2515,14 +2515,14 @@ jpnm	first draw, New Testament	Rom.3.13	ἰὸς	毒	yes	right
 jpnm	first draw, New Testament	Act.26.32	ἐπεκέκλητο	上訴していなけれ	yes	partly
 jpnm	first draw, New Testament	Luk.9.16	ἄρτους	パン	yes	right
 jpnm	first draw, New Testament	Rev.2.8	Σμύρνῃ	スミルナ	yes	right
-jpnm	first draw, New Testament	Mrk.3.14	ἵνα	ため	yes	wrong
+jpnm	first draw, New Testament	Mrk.3.14	ἵνα	ため	no	wrong
 jpnm	first draw, New Testament	Jhn.14.27	δειλιάτω.	恐れ	yes	right
 jpnm	first draw, New Testament	Act.2.26	καρδία	心	yes	right
 jpnm	first draw, New Testament	1Co.6.16	δύο	二人	yes	right
 jpnm	first draw, New Testament	Gal.1.15	κοιλίας	胎内	yes	right
 jpnm	first draw, New Testament	Rev.1.7	πᾶσαι	すべて	yes	right
 jpnm	first draw, New Testament	Mat.19.30	πολλοὶ	多く	yes	right
-jpnm	first draw, New Testament	Col.1.9	τοῦτο	この	yes	wrong
+jpnm	first draw, New Testament	Col.1.9	τοῦτο	この	no	wrong
 jpnm	first draw, New Testament	Act.10.48	Χριστοῦ	キリスト	yes	right
 jpnm	first draw, New Testament	Php.1.11	δόξαν	栄光	yes	right
 jpnm	first draw, New Testament	Rom.8.27	τί	何	yes	right
@@ -2580,7 +2580,7 @@ jpnm	second draw, New Testament	Mrk.12.24	πλανᾶσθε	思い違い	yes	rig
 jpnm	second draw, Old Testament	Psa.104.18	לַיְּעֵלִ֑ים	野やぎ	yes	right
 jpnm	second draw, Old Testament	1Sa.23.10	שָׁא֖וּל	サウル	yes	right
 jpnm	second draw, New Testament	1Jn.2.4	ψεύστης	偽り者	yes	right
-jpnm	repaired	1Sa.14.39	מ֣וֹת	死ななければ	yes	wrong
+jpnm	repaired	1Sa.14.39	מ֣וֹת	死ななければ	no	wrong
 jpnm	second draw, Old Testament	Deu.33.4	קְהִלַּ֥ת	集会	yes	right
 jpnm	repaired	Jdg.6.31	יוּמַ֖ת	死ななければ	yes	right
 jpnm	repaired	1Ki.1.20	יִשְׂרָאֵ֖ל	イスラエル	yes	right

@@ -169,11 +169,11 @@ chapters 448 French and 289 Urdu links were added and 22 and 202 left out by the
 
 ## Japanese: the Freedom Bible (since 2026-12-26)
 
-`jpnm.tsv` holds 221,077 links in 30,855 verses of the Freedom Bible (フリーダム・バイブル, eBible.org jpnm, public domain): 172,863 in all 929 chapters
-of the Old Testament and 48,214 in 256 chapters of the New. No person has checked them. The numbers below come from an AI model.
+`jpnm.tsv` holds 221,065 links in 30,855 verses of the Freedom Bible (フリーダム・バイブル, eBible.org jpnm, public domain): 172,858 in all 929 chapters
+of the Old Testament and 48,207 in 256 chapters of the New. No person has checked them. The numbers below come from an AI model.
 
 **Where they come from.** Two programs linked the words: the dataset above (edition `jpnm`) and [eflomal](https://github.com/robertostling/eflomal), run on whole
-Japanese words. Rules then took away the links that only one of them made, and the weak ones. That work, 221,451 links in 63 books, was finished on 2026-12-26 outside
+Japanese words. Rules then took away the links that only one of them made, and the weak ones. That work, 221,432 links in 63 books, was finished on 2026-12-26 outside
 this repository. `scripts/jpnm_links.py` brings it into this file format. It needs the folder of that work (`--from`), so it cannot be run from this repository alone.
 
 **What the step to the page left out**
@@ -182,12 +182,15 @@ this repository. `scripts/jpnm_links.py` brings it into this file format. It nee
 |---|---|
 | 325 | the word of the linked text is not found in the SBLGNT or TAHOT verse |
 | 42 | another word, with another number, stands there |
-| 7 | この or これら on the τοῦτο of διὰ τοῦτο |
 
 2 Corinthians 13:12 to 14 are numbered in another way in the linked file; they are found by their text.
 
 **Chapters without links**: Mark 1 (its text changed after the dataset was made, so only one program saw it), Philemon, 2 John and 3 John (not part of the
 63 books). There the page takes the links of the Kougo-yaku.
+
+**Which Japanese Bible comes first** has not changed. The page opens on the Freedom Bible (since 2026-11-25). Switching the links on, or `links=1` in the address, brings
+the Kougo-yaku to the front in the New Testament, as before; the Freedom Bible shows its links on its own tab, or with `bible=jpnm`. In the Old Testament, where the Kougo-yaku
+has no links, the Freedom Bible stays in front and now shows its own.
 
 **Reading.** Links that no one had read before, drawn from all books, each read in its verse. "Partly": the stretch cuts a word or takes in its neighbour.
 
@@ -201,10 +204,10 @@ this repository. `scripts/jpnm_links.py` brings it into this file format. It nee
 
 The first draw was read by two readers of two AI models; the table has the stricter one. It showed three kinds of fault, and `neat()` in `scripts/jpnm_links.py` repairs each
 of them everywhere, 652 links: 全 of 全イスラエル belongs to the word "all" beside it; a word was cut before its last letter (らく|だ, なけれ|ば);
-この is not the τοῦτο of διὰ τοῦτο. The second draw was made after the repair and read by a third reader. No rule was changed after it. Both draws are in `sample.tsv`.
+この is not the τοῦτο of διὰ τοῦτο. The same repair now stands in the source work too, so the script finds nothing left to do. The second draw was made after the repair and read by a third reader. No rule was changed after it; 12 links that this or an earlier reading judged wrong were then taken out one by one. Both draws are in `sample.tsv`.
 
 **Weak**: about half of the main words have no link. A verb carries its Japanese negation with it (通らなかった on "pass"), because the two cannot be cut
-apart. Where a word stands twice in a verse, a link can sit on the other one (1Sa 14:39).
+apart. Where a word stands twice in a verse, a link can sit on the other one.
 
 ## The Chinese compound rule, for reuse
 
