@@ -1,4 +1,9 @@
-"""Fetch public-domain commentaries for the study workspace, New Testament only, one JSON file a chapter.
+"""Fetch the commentaries of the study workspace.
+
+study-notes: the English Aquifer Open Study Notes, whole Bible, one JSON file a book (CC BY-SA 4.0, https://github.com/BibleAquifer/
+AquiferOpenStudyNotes, at the revision below). Only when named:  python3 scripts/fetch_commentary.py study-notes
+
+The others are public-domain works, New Testament only, one JSON file a chapter.
 
 Source: the Free Use Bible API (https://bible.helloao.org, code MIT), which serves each of these under the
 Creative Commons Public Domain Mark 1.0. The works themselves are out of copyright by age:
@@ -20,6 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "raw" / "commentary"
 API = "https://bible.helloao.org/api/c"
+NOTES = "https://raw.githubusercontent.com/BibleAquifer/AquiferOpenStudyNotes/ca9c0ae60caf923e1ff403b837bd9565c470f19d/eng/json/%02d.content.json"
 WORKS = ("jamieson-fausset-brown", "adam-clarke")
 # USFM book ids as the API names them, with the number of chapters
 NT = [("MAT", 28), ("MRK", 16), ("LUK", 24), ("JHN", 21), ("ACT", 28), ("ROM", 16), ("1CO", 16), ("2CO", 13),
@@ -34,7 +40,19 @@ def get(url):
         return r.read()
 
 
+def study_notes():
+    (OUT / "study-notes").mkdir(parents=True, exist_ok=True)
+    for n in range(1, 67):
+        path = OUT / "study-notes" / ("%02d.content.json" % n)
+        if not path.exists():
+            path.write_bytes(get(NOTES % n))
+            time.sleep(0.1)
+    print("study-notes fetched, 66 books")
+
+
 def main():
+    if sys.argv[1:] == ["study-notes"]:
+        return study_notes()
     works = sys.argv[1:] or WORKS
     for work in works:
         got = missing = 0

@@ -344,7 +344,7 @@ class DataLayer(unittest.TestCase):
         self.assertNotIn("<script", entry)
         self.assertNotIn('data-ref="Gen.', json.dumps(load("lx/G00.json")))   # only books that are built are linked
         self.assertIn("as", load("lx/G24.json")["G2424G"])       # an extended number finds its base entry
-        self.assertEqual(sorted(m["commentaries"]), ["adam-clarke", "jamieson-fausset-brown"])
+        self.assertEqual(sorted(set(m["commentaries"]) - {"study-notes"}), ["adam-clarke", "jamieson-fausset-brown"])
         jfb = load("c/jamieson-fausset-brown/Jhn/3.json")
         verses = dict((n, " ".join(p)) for n, p in jfb["v"])
         self.assertIn("God so loved", verses[16])
@@ -930,7 +930,8 @@ class Page(unittest.TestCase):
         self.assertEqual(page.eval_on_selector_all("#rail details[data-menu]", "ns => ns.map(n => n.dataset.menu + ':' + n.open)"),
                          ["study:true", "texts:false", "original:false", "more:false"])
         shown = page.eval_on_selector_all("#rail [data-open]", "ns => ns.filter(n => n.checkVisibility()).map(n => n.dataset.open)")
-        self.assertEqual(shown, ["word", "lexicon", "xrefs", "parallel", "search", "notes", "copyverses", "guide", "vcard"])
+        notes = ["commentary"] if page.evaluate("Object.keys(WS.manifest.commentaries || {}).length") else []  # a build with notes shows them here, one without leaves them under More
+        self.assertEqual(shown, ["word"] + notes + ["lexicon", "xrefs", "parallel", "search", "notes", "copyverses", "guide", "vcard"])
         every = page.eval_on_selector_all("#rail [data-open]", "ns => ns.map(n => n.dataset.open)")
         for panel in ("kougo", "bsb", "sblgnt", "greek", "hebrew", "grammar", "readplan", "sources", "commentary", "gsearch", "struct"):
             self.assertIn(panel, every)                                    # nothing a reader could open is gone
@@ -1059,6 +1060,7 @@ class Page(unittest.TestCase):
         self.assertEqual(page.evaluate("WS.state.book"), "Rev")
         page.select_option("#layoutPick", "passage")             # Passage study: Bible, commentary, details
         page.wait_for_selector(".comm .cm")
+        page.click('.comm [data-work="jamieson-fausset-brown"]')
         page.fill("#cmdBox", "John 3:16")
         page.press("#cmdBox", "Enter")
         page.wait_for_selector('.comm .cm.cur[data-verse="16"]')
@@ -1073,6 +1075,32 @@ class Page(unittest.TestCase):
         page.press("#cmdBox", "Enter")
         page.wait_for_selector('.comm:has-text("has nothing on this chapter")')
         self.assertEqual(self.errors, [])
+
+    @unittest.skipUnless((DATA / "c" / "study-notes").exists(), "no study notes here: scripts/fetch_commentary.py study-notes, then scripts/export_study_notes.py")
+    def test_study_notes_stand_beside_the_verse(self):
+        for width in (1440, 375):
+            page = self.open(width, wait=".vs, .il .iw", layout=None)
+            page.evaluate("WS.go('Jhn', 3, 16)")
+            page.evaluate("WS.ensurePanel('commentary').api.setActive()")
+            page.wait_for_selector(".comm .cm.cur")
+            on = "ns => ns.map(n => n.querySelector('h3').textContent.replace(/^\\D+/, ''))"
+            self.assertEqual(page.eval_on_selector_all(".comm .cm.cur", on), ["3:16-21", "3:16"])
+            page.evaluate("WS.selectVerse(20)")                      # every note on the verse in view, not only one that starts there
+            page.wait_for_function("document.querySelectorAll('.comm .cm.cur').length === 2 && [...document.querySelectorAll('.comm .cm.cur h3')].some(h => h.textContent.includes('3:19-20'))")
+            self.assertRegex(page.evaluate("document.querySelector('#rail details[data-menu=study]').textContent"), 'Commentary|注解')  # found where a reader looks first
+            self.assertIn("© 2026 Mission Mutual", page.inner_text(".comm"))      # the credit and the licence stand under the notes
+            self.assertIn("CC BY-SA 4.0", page.inner_text(".comm"))
+            page.click('.comm .lx-ref[data-ref="1Jn.4.9"]')          # a verse named in a note is followed, and stays the verse in view
+            page.wait_for_function("WS.state.book === '1Jn'")
+            page.wait_for_timeout(300)
+            self.assertEqual(page.evaluate("[WS.state.ch, WS.state.v]"), [4, 9])
+            page.go_back()
+            page.wait_for_function("WS.state.book === 'Jhn' && WS.state.ch === 3")
+            page.evaluate("WS.go('Gen', 1, 1)")                      # the Old Testament too
+            page.wait_for_selector(".comm .cm.cur")
+            self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+            self.assertEqual(self.errors, [])
+            page.close()
 
     def test_the_bsb_words_of_the_greek_word_are_marked(self):
         page = self.open()

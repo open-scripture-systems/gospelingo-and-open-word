@@ -985,8 +985,11 @@ window.WS = (function () {
   var MENUS = ['study', 'texts', 'original', 'more'];
   var MENU_OF = { word: 'study', lexicon: 'study', xrefs: 'study', parallel: 'study', search: 'study', notes: 'study', copyverses: 'study', guide: 'study', vcard: 'study',
     greek: 'original', hebrew: 'original', sblgnt: 'original', hover: 'original', wordtable: 'original' };
-  var MENU_ORDER = ['word', 'lexicon', 'xrefs', 'parallel', 'search', 'notes', 'copyverses', 'guide', 'vcard', 'greek', 'hebrew', 'sblgnt', 'hover', 'wordtable'];
-  function menuOf(d) { return MENU_OF[d.id] || (d.component === 'bible' && d.text ? 'texts' : 'more'); }
+  var MENU_ORDER = ['word', 'commentary', 'lexicon', 'xrefs', 'parallel', 'search', 'notes', 'copyverses', 'guide', 'vcard', 'greek', 'hebrew', 'sblgnt', 'hover', 'wordtable'];
+  function menuOf(d) {
+    if (d.id === 'commentary' && manifest && Object.keys(manifest.commentaries || {}).length) return 'study';  /* a build that has notes shows them where a reader looks first */
+    return MENU_OF[d.id] || (d.component === 'bible' && d.text ? 'texts' : 'more');
+  }
   var railOpen = store.get('ws.rail', { study: true });
   /* ---------- the selection bar: every choice that decides what the reader sees, in one row ----------
    * The Japanese and English text of the tiles that are open, and the display switches (furigana, romaji, the draft

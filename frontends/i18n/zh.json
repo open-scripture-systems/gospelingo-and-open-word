@@ -6,7 +6,7 @@
  },
  "note": "用来比较的译本（BSB、ULT、UST 等）、释义、翻译注释、小标题，以及人名和地名的介绍都是英文。",
  "blocks": {
-  "2026-12-28 The English Bible now has word links: tap an English word to see the Greek or Hebrew word it stands for, in all 66 books.": "<1>2026-12-28</1> 英文圣经现在有词语链接：点一个英文词，就能看到它所译的希腊文或希伯来文词，66 卷都有。",
+  "2026-12-26 The English Bible now has word links: tap an English word to see the Greek or Hebrew word it stands for, in all 66 books.": "<1>2026-12-26</1> 英文圣经现在有词语链接：点一个英文词，就能看到它所译的希腊文或希伯来文词，66 卷都有。",
   "Since 2026-12-15 each piece of a verse in such a pair also shows the learner's own Bible's words for it, word for word, and Old Testament verses have words too. These links come from bcv-commons part-alignments (CC BY 4.0), made by anaf, which links every one of these Bibles to the same Greek and Hebrew words of MACULA Greek and MACULA Hebrew (Clear Bible, CC BY 4.0); two Bibles linked to one original word are linked to each other through it. Only the published links are used, not anaf's code. Where our concordance has a word, it is shown first; the bcv-commons links fill the rest. No word of any Bible is changed. How the links are read and checked.": "自 2026-12-15 起，在这类语言组合中，经文的每个片段也会逐词显示学习者自己的圣经中对应的词语，旧约经文也有了词语。这些对应来自 <1>bcv-commons part-alignments</1>（<2>CC BY 4.0</2>），由 <3>anaf</3> 制作；它把这些圣经中的每一本都连到 <4>MACULA Greek</4> 和 <5>MACULA Hebrew</5>（Clear Bible，<6>CC BY 4.0</6>）中相同的希腊文和希伯来文词语；连到同一个原文词语的两本圣经，就通过这个词彼此相连。我们只使用公开的对应数据，不使用 anaf 的代码。本站的对照表有词语时，先显示它；其余由 bcv-commons 的对应补上。任何圣经的文字都没有改动。<7>对应如何读取和检查</7>。",
   "A volunteer group, not a company. Not affiliated with any Bible publisher or Bible software company. Sources and licences.": "我们是志愿者团体，不是公司。与任何圣经出版机构或圣经软件公司都没有隶属关系。<1>来源与许可</1>。",
   "We work beside groups like FaithTech and Un-dark.": "我们与 <1>FaithTech</1>、<2>Un-dark</2> 等团体并肩同工。",
@@ -342,6 +342,9 @@
   "Decides when a word or phrase comes back for review (the FSRS method). Used in the learning app.": "决定一个词或短语何时再次出现供复习（FSRS 方法）。用于学习应用。",
   "Cross references ranked by reader votes. Used in Passage Companion.": "按读者投票排序的串珠经文。用于经文伴读。",
   "English renderings aligned to the Greek. Used in Word Study, Word Wheel, Passage Workbench and Compare Translations.": "与希腊文对齐的英文译法。用于字词研究、字词轮、经文工作台和译本比较。",
+  "Aquifer Open Study Notes (English)": "Aquifer Open Study Notes（英文注释）",
+  "Short notes on the verses of the whole Bible, in English. Used in the Commentary panel of Open Word.": "全本圣经的简短经节注释（英文）。用于 Open Word 的注释面板。",
+  "Aquifer Open Study Notes, © 2026 Mission Mutual, is an adaptation of Tyndale Open Study Notes, © 2023 Tyndale House Publishers. Changed here: each note stands under the chapter it starts in, verse references are links, pointers to articles that are not here are taken out, and some notes are left out: one that the source has not reviewed, and those that take one side where churches teach differently. The files made from them are under the same licence.": "Aquifer Open Study Notes（© 2026 Mission Mutual）改编自 Tyndale Open Study Notes（© 2023 Tyndale House Publishers）。本站的改动：每条注释放在它开始的那一章，经文出处做成链接，去掉指向本站没有的文章的提示，并略去部分注释：一条来源尚未审阅的，以及在各教会教导不同之处只取一方立场的。由此制作的文件使用同一许可证。",
   "Notes on hard phrases, written to help translators. Used in Passage Companion.": "为帮助译者而写的难解短语注释。用于经文伴读。",
   "English text and renderings aligned to the Greek and Hebrew. Used in every tool that shows English Scripture. The Interlinear Reader is built from these tables alone, with their Nestle base Greek and Westminster Leningrad Codex Hebrew.": "与希腊文和希伯来文对齐的英文经文和译法。用于每一个显示英文圣经的工具。逐词对照阅读器完全由这些表格构建，采用其中的 Nestle 底本希腊文和 Westminster Leningrad Codex 希伯来文。",
   "The Greek text the Freedom Bible follows, with Strong's numbers and parsing. Used in Freedom Bible Review.": "Freedom Bible 所依据的希腊文文本，附斯特朗编号和词形分析。用于 Freedom Bible 校阅。",

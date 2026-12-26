@@ -379,6 +379,8 @@ table.occ tr.here td { background: var(--verse); }
 .cm.cur { background: var(--verse); }
 .cm h3 { font: 600 var(--fs-sm) var(--sans); color: var(--accent); margin: 4px 0 2px; }
 .cm p, .cintro p { font: 15px/1.6 var(--body); margin: 0 0 8px; }
+.cm .nb { white-space: nowrap; }
+.cm ul, .cm ol { margin: 0 0 8px; padding-left: 1.3em; } .cm li p { margin-bottom: 4px; }
 .cintro { margin: 4px 0 8px; } .cintro summary { font-size: var(--fs-sm); color: var(--mute); cursor: pointer; }
 mark.enhit { background: var(--hit); color: inherit; border-radius: 3px; }
 
