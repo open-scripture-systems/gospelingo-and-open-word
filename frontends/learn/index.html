@@ -125,6 +125,12 @@ li.lr-piece { cursor: default; }
 .ows-tile.lr-hid.is-open { border-style: solid; background: var(--sheet); }
 .lr-hid:not(.is-open) .lr-hid-in { visibility: hidden; }
 .lr-who { font: 700 var(--fs-md)/1.3 var(--font-ui), var(--ja-sans); }
+/* parts put in order: a part that is right stays, with a mark; an empty place waits for another one */
+.ows-tile.is-kept { position: relative; border-color: var(--ok); cursor: default; }
+.ows-tile.is-kept::after { content: "\2713"; font: 700 var(--fs-sm)/1.2 var(--font-ui); color: var(--ok); }
+.lp-gap { display: inline-block; box-sizing: border-box; min-width: 64px; min-height: var(--tap); border: 2px dashed var(--accent); border-radius: var(--r-md); background: var(--accent-soft); }
+.lp-wide .ows-tile, .lp-wide .lp-gap { width: 100%; }
+.lp-off { display: none; }
 /* translating: a piece, its meaning, and a box to write in */
 .lr-tr { list-style: none; padding: 0; margin: var(--sp-4) 0 0; display: grid; gap: var(--sp-3); }
 .lr-tr li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2) var(--sp-4); padding: var(--sp-4); background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-md); }
@@ -666,6 +672,7 @@ window.owsLearn.ready('./', function () {
   document.addEventListener('change', function (e) {
     if (e.target.id !== 'lr-script') return;
     P.setup = P.setup || {}; P.setup.script = e.target.value; save();
+    C.hush();  /* the screen is drawn again: a recording ends with the old one */
     if (onScript) onScript();
     var s = document.getElementById('lr-script'); if (s) s.focus();
   });
@@ -1180,26 +1187,13 @@ window.owsLearn.ready('./', function () {
     } };
   }
   function order(o) {  /* o: prompt, hint, tiles [{h, t}], item, answer, speak, check; right when the texts read in order. In Urdu script the rows run right to left. */
-    return { key: o.key, item: o.item, answer: o.answer, speak: o.speak, check: o.check, render: function (el, ctl) {
-      var want = o.tiles.map(function (t) { return t.t; }), mixed = shuffle(o.tiles);
-      if (mixed.length > 1 && mixed.every(function (t, i) { return t.t === want[i]; })) mixed.reverse();
-      el.innerHTML = '<h2 class="lr-q">' + o.prompt + '</h2>' + (o.hint ? (o.hintLabel ? '<p class="lr-step">' + o.hintLabel + '</p>' : '') + '<p class="lr-en" lang="' + ML + '" dir="auto">' + esc(o.hint) + '</p>' : '') +
-        '<div class="ows-tiles ows-tiles-answer" id="lr-ans" role="group" aria-label="' + T('yourAnswer') + '"' + (rtl() ? ' dir="rtl"' : '') + '></div><div class="ows-tiles" id="lr-pool" role="group" aria-label="' + T('pool') + '"' + (rtl() ? ' dir="rtl"' : '') + '>' +
-        mixed.map(function (t) { return '<button type="button" class="ows-tile" data-t="' + esc(t.t) + '">' + (typeof t.h === 'function' ? t.h() : t.h) + '</button>'; }).join('') + '</div>';
-      var ans = el.querySelector('#lr-ans'), pool = el.querySelector('#lr-pool');
-      var move = function (e) {
-        var t = e.target.closest && e.target.closest('.ows-tile');
-        if (!t || ctl.done()) return;
-        (t.parentNode === pool ? ans : pool).appendChild(t);
-        ctl.ready(pool.children.length === 0);
-        t.focus();
-      };
-      ans.addEventListener('click', move); pool.addEventListener('click', move);
-      return function () {
-        var got = [].map.call(ans.querySelectorAll('.ows-tile'), function (b) { return b.getAttribute('data-t'); });
-        return got.length === want.length && got.every(function (v, i) { return v === want[i]; });
-      };
+    var me = { key: o.key, item: o.item, answer: o.answer, speak: o.speak, check: o.check, render: function (el, ctl) {
+      el.innerHTML = '<h2 class="lr-q">' + o.prompt + '</h2>' + (o.hint ? (o.hintLabel ? '<p class="lr-step">' + o.hintLabel + '</p>' : '') + '<p class="lr-en" lang="' + ML + '" dir="auto">' + esc(o.hint) + '</p>' : '');
+      var s = PL.sorter(el, ctl, o.tiles, 'lr-go');  /* the two rows of tiles; a wrong order keeps the parts that are right (play.js) */
+      me.fix = s.fix;
+      return s.check;
     } };
+    return me;
   }
   /* Type the answer (Hao Chen, Vine 2026-12-17: "typing and listening exercises"), Japanese course, single words only.
      At kana and kanji levels the box turns romaji into kana as it is typed (WanaKana, MIT, the copy the site already
@@ -1342,6 +1336,8 @@ window.owsLearn.ready('./', function () {
       var bar = app.querySelector('.ows-progress span');
       setTimeout(function () { bar.style.width = pct + '%'; }, 30);
       prevPct = pct;
+      C.hush();  /* a recording ends with its screen */
+      if (st.again) PL.out(function () { queue = queue.filter(function (q) { return q.key !== st.key; }); next(); });  /* a question that comes back can be left */
       var body = document.getElementById('lr-body'), btn = document.getElementById('lr-go');
       if (st.info) {
         body.innerHTML = st.html();
@@ -1355,6 +1351,10 @@ window.owsLearn.ready('./', function () {
         checker = st.render(body, { done: function () { return done; }, ready: function (r) { if (!done) btn.disabled = !r; }, again: !!st.again });
         btn.addEventListener('click', function () {
           if (done) return next();
+          if (st.fix && st.fix()) {  /* a wrong order: the learner puts it right here, so it does not come back; the first try is counted as missed */
+            if (!asked[st.key]) { asked[st.key] = 1; if (st.item) mark(st.item, false); save(); }
+            return;
+          }
           var ok = !!checker();
           if (st.self) { mark(st.item, ok); save(); return next(); }  /* the learner's own answer: no right or wrong is shown */
           done = true;
@@ -1726,9 +1726,9 @@ window.owsLearn.ready('./', function () {
     focusTop();
   }
 
-  /* ---------- three more ways to practice a lesson: find the pairs, from memory, with a friend (play.js) ---------- */
-  var PL = window.owsLearnPlay({ C: C, T: T, app: app, DATA: DATA, VERSES: VERSES, ITEMS: ITEMS, PHRASE: PHRASE, P: P, N: N, UR: UR, ML: ML, vc: vc, shuffle: shuffle, jp: jp, rtl: rtl,
-    verseLabel: verseLabel, wholeEn: wholeEn, creditLine: creditLine, scriptControl: scriptControl, focusTop: focusTop, tick: tick, dayKey: dayKey, mark: mark, save: save,
+  /* ---------- more ways to practice a lesson, and the parts put in order (play.js) ---------- */
+  var PL = window.owsLearnPlay({ C: C, T: T, app: app, DATA: DATA, VERSES: VERSES, ITEMS: ITEMS, PHRASE: PHRASE, P: P, N: N, UR: UR, ML: ML, vc: vc, shuffle: shuffle, jp: jp, dir: function () { return (rtl() ? ' dir="rtl"' : ''); },
+    verseLabel: verseLabel, wholeEn: wholeEn, unitTitle: function (n) { return T(UNITS.filter(function (u) { return u[0] === n; })[0][2]); }, creditLine: creditLine, scriptControl: scriptControl, focusTop: focusTop, tick: tick, dayKey: dayKey, mark: mark, save: save,
     go: function (h) { go(h); }, onScript: function (f) { onScript = f; } });
 
   /* ---------- which screen: the part of the address after # ---------- */

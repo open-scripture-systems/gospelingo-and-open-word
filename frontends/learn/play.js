@@ -1,4 +1,4 @@
-/* Three more ways to practice what a lesson taught, for the learning app (index.html). scripts/learn_pack.py puts this
+/* More ways to practice what a lesson taught, for the learning app (index.html). scripts/learn_pack.py puts this
    file into the page, so it works offline with it and asks nothing of any server.
 
      #practice            the lessons done, to choose from
@@ -6,6 +6,9 @@
      #pairs/<lesson>      find the pairs: a word and its meaning, checked the moment both are tapped
      #memory/<lesson>     from memory: the verse with half its parts hidden, then the other half, then all of them
      #friend/<lesson>     with a friend: two people and one screen; one reads, the other answers from memory
+     #say/<lesson>        say each part after the voice, and hear yourself if you like
+     #story/<unit>        the verses of a unit that follow one another, read as one, then put in order
+   It also holds the parts put in order of every lesson (sorter) and the way out of a question that comes back (out).
 
    Why these: pairs is recall with an answer at once. From memory takes the help away step by step (Fiechter and Benjamin 2018,
    "Diminishing-cues retrieval practice"); hiding one half and then the other is the "Alternating" blanks of Verse Mastery
@@ -14,7 +17,8 @@
 
    Nothing is counted against anybody: no time, no points, no winner. The words of a verse are shown as its Bible has
    them; hiding a part never changes it. Only a verse said from memory is kept, on the review ladder of the app, under
-   "memory:<lesson>", so it can be offered again another day. A sound comes only from a tap. */
+   "memory:<lesson>", so it can be offered again another day. A sound comes only from a tap. The microphone is asked for only
+   when "Record yourself" is tapped; a recording stays in this page, is never sent, and is dropped when the learner leaves. */
 window.owsLearnPlay = function (A) {
   'use strict';
   var C = A.C, esc = C.esc, B = C.B, app = A.app, P = A.P, MAX = 5, credit = '';  /* credit: the line of the Bible text, for a screen that holds it (the phrases of a speaking lesson are not Bible text) */
@@ -25,6 +29,8 @@ window.owsLearnPlay = function (A) {
     pairs: ['Find the pairs', '組み合わせ'], pairsD: ['Tap a word, then what it means.', 'ことばを押して、次にその意味を押します。'],
     memory: ['From memory', '暗唱する'], memoryD: ['The verse, with more and more of it hidden.', '聖句を少しずつ隠しながら覚えます。'],
     friend: ['With a friend', '二人で'], friendD: ['Two people, one screen. One reads, the other answers.', '二人で一つの画面を見ます。一人が読み、もう一人が答えます。'],
+    say: ['Say it after the voice', '声のあとに言う'], sayD: ['Part by part, then all of it. Hear yourself if you like.', '少しずつ、最後に全体を。自分の声も聞けます。'],
+    story: ['Straight through', '通して読む'], storyD: ['Read the verses one after another, then put them in order.', '聖句を続けて読み、そのあと正しい順に並べます。'],
     back: ['Other ways to practice', 'ほかの練習'], next: ['Continue', '続ける'], once: ['Once more', 'もう一度'],
     words: ['Words', 'ことば'], meanings: ['Meanings', '意味'], pair: ['Pair', '組'], not: ['Not a pair', '違う組'],
     found: ['A pair. {n} of {all} found.', '合っています。{all}組のうち{n}組。'], tryIt: ['These two are not a pair. Try another.', 'この二つは組ではありません。ほかを試しましょう。'],
@@ -42,7 +48,13 @@ window.owsLearnPlay = function (A) {
     start: ['Start', '始める'], p1: ['Person 1', '1人目'], p2: ['Person 2', '2人目'],
     readIt: ['Read this aloud.', '声に出して読んでください。'], sayIt: ['Say this in {N}.', '{N}で言ってください。'], means: ['Say what it means.', '意味を言ってください。'], answerIt: ['Answer in {N}. Say this:', '{N}で答えてください。言うこと：'],
     show: ['Show the answer', '答えを見る'], swap: ['Now change parts', '役を交代しましょう'], swapD: ['Person 2 begins this time.', '今度は2人目から始めます。'],
-    together: ['Now read the verse together', '最後に、聖句を一緒に読みましょう'], fEnd: ['You did it together', '二人でできました'], turn: ['Turn {n} of {all}', '{all}回のうち{n}回目']
+    together: ['Now read the verse together', '最後に、聖句を一緒に読みましょう'], fEnd: ['You did it together', '二人でできました'], turn: ['Turn {n} of {all}', '{all}回のうち{n}回目'],
+    keep: ['The marked parts are right and stay. Put the others in the empty places.', '印のついた部分は合っています。残りを空いたところに入れましょう。'], place: ['Empty place {n}', '空いたところ{n}'],
+    out: ['Skip this one for now', '今はこれをとばす'],
+    s0: ['Say it once, as well as you can', 'まず一度、言ってみましょう'], sPart: ['Listen, then say it: {n} of {all}', '聞いてから言いましょう：{all}のうち{n}'], sPartNo: ['Say it aloud: {n} of {all}', '声に出して言いましょう：{all}のうち{n}'],
+    s9: ['Now say all of it again', 'もう一度、全体を言いましょう'], sEnd: ['You went through every part', '全部の部分を練習しました'], sFirst: ['Your first recording', '最初の録音'], sNow: ['Your last recording', '今の録音'],
+    t0: ['Read it straight through', '通して読む'], t0d: ['These verses follow one another in the Bible.', 'この聖句は、聖書の中で続いています。'], t1: ['Put the verses in order', '聖句を正しい順に並べる'], toOrder: ['Put them in order', '並べてみる'],
+    check: ['Check', '確かめる'], t2: ['All of it. Read it aloud.', '全体です。声に出して読みましょう。'], seeMean: ['Show the meaning', '意味を見る'], noMean: ['Hide the meaning', '意味を隠す']
   };
   var T = C.table('play', S, { N: B(A.N) });
   var mean = 'lang="' + A.ML + '" dir="auto"';
@@ -76,13 +88,28 @@ window.owsLearnPlay = function (A) {
     var ps = whole(x) ? x.v.pieces.filter(function (p) { return p.meaning; }).map(function (p) { return { x: p, en: p.meaning }; }) : [];
     return ps.length > 1 ? ps : items(x).map(function (it) { return { x: it.x, en: it.en }; });
   }
+  function passage(n) {  /* the verses of a unit that follow one another in one chapter: the longest row of them, three at least (unit 1 takes its verses from different books) */
+    var best = [], row = [], last = null;
+    A.DATA.reading.forEach(function (r) {
+      if (r.unit !== n) return;
+      var p = r.ref.split('.'), next = last && last[0] === p[0] && last[1] === p[1] && +p[2] === +last[2] + 1;
+      row = next ? row.concat([r]) : [r]; last = p;
+      if (row.length > best.length) best = row;
+    });
+    return best.length > 2 ? best : [];
+  }
+  function toldBy(n) { var p = passage(n); return p.length > 0 && p.every(function (r) { return P.done[r.id]; }); }  /* every verse of it has been learned */
+  function storyOf(x) { return x.r && x.r.unit && toldBy(x.r.unit) && passage(x.r.unit).some(function (r) { return r.id === x.id; }) ? x.r.unit : 0; }
   function talks(x) { return x.L ? A.DATA.conversations.filter(function (c) { return c.lesson === x.L.id; }) : []; }
   function ways(x) {
-    return [pairSet(x).length > 2 ? 'pairs' : '', whole(x) ? 'memory' : '', cards(x).length > 1 ? 'friend' : ''].filter(Boolean);
+    return [pairSet(x).length > 2 ? 'pairs' : '', 'say', whole(x) ? 'memory' : '', cards(x).length > 1 ? 'friend' : ''].filter(Boolean);
   }
   function memoryDue(id) { var s = P.items['memory:' + id]; return !!s && s.due <= Date.now(); }
 
   /* ---------- the screen around each of them ---------- */
+  var tapes = [], turnOf = 0;  /* the recordings of the screen "say": dropped when it is left */
+  function drop() { turnOf++; C.hush(); tapes.forEach(function (u) { URL.revokeObjectURL(u); }); tapes = []; }
+  window.addEventListener('hashchange', drop);
   function page(back, h, act, script, less) {  /* act: the button that stays in reach on a phone; less: the one that waits under it */
     app.innerHTML = '<div class="lr-bar"><a class="ows-btn" href="' + back[0] + '">' + back[1] + '</a></div>' + h + (act ? '<div class="lr-act lr-go">' + act + '</div>' : '') + (less ? '<div class="lr-say">' + less + '</div>' : '') +
       (script ? '<div class="lr-bar">' + A.scriptControl() + '</div>' : '') + credit;
@@ -108,13 +135,14 @@ window.owsLearnPlay = function (A) {
     page(['#practice', T('list')], '<h2>' + T('more') + ': ' + esc(name(x)) + '</h2><p>' + T('moreD') + '</p><ul class="ows-steps">' + ways(x).map(function (w) {
       var due = w === 'memory' && memoryDue(x.id);
       return row('#' + w + '/' + esc(x.id), T(w), T(w + 'D'), due ? T('again') : w === 'memory' && P.items['memory:' + x.id] ? T('bySelf') : '', due);
-    }).join('') + '</ul>');
+    }).join('') + (storyOf(x) ? row('#story/' + storyOf(x), T('story') + ': ' + A.unitTitle(storyOf(x)), T('storyD'), '', false) : '') + '</ul>');
   }
+  function stories() { var out = []; A.DATA.reading.forEach(function (r) { if (r.unit && out.indexOf(r.unit) < 0 && toldBy(r.unit)) out.push(r.unit); }); return out; }
   function list() {
     A.onScript(null);
     var done = A.DATA.reading.concat(A.DATA.speaking).filter(function (o) { return P.done[o.id]; }).map(function (o) { return lesson(o.id); }).filter(function (x) { return ways(x).length; });
     done.sort(function (a, b) { return memoryDue(b.id) - memoryDue(a.id); });  /* a verse whose day has come stands first */
-    page(['#home', A.T('home')], '<h2>' + T('list') + '</h2><p>' + T(done.length ? 'listD' : 'listNone') + '</p>' + (done.length ? '<ul class="ows-steps">' + done.map(function (x) {
+    page(['#home', A.T('home')], '<h2>' + T('list') + '</h2><p>' + T(done.length ? 'listD' : 'listNone') + '</p>' + (done.length ? '<ul class="ows-steps">' + stories().map(function (n) { return row('#story/' + n, T('story') + ': ' + A.unitTitle(n), T('storyD'), '', false); }).join('') + done.map(function (x) {
       var due = memoryDue(x.id);
       return row('#practice/' + esc(x.id), esc(name(x)), ways(x).map(function (w) { return T(w); }).join(', '), due ? T('again') : P.items['memory:' + x.id] ? T('bySelf') : '', due);
     }).join('') + '</ul>' : ''));
@@ -185,7 +213,7 @@ window.owsLearnPlay = function (A) {
     function gone(i) { return level === 3 || (level === 1 && i % 2 === 1) || (level === 2 && i % 2 === 0); }
     function draw() {
       page(up(x), '<h2 class="lr-q">' + T('h' + level) + '</h2><p class="lr-step">' + T(level ? 'peek' : 'h0d') + '</p>' +
-        '<div class="lr-card lr-verse">' + A.verseLabel(v) + '<div class="lr-memory" role="group" aria-label="' + T('verse') + '"' + (A.rtl() ? ' dir="rtl"' : '') + '>' + v.pieces.map(function (p, i) {
+        '<div class="lr-card lr-verse">' + A.verseLabel(v) + '<div class="lr-memory" role="group" aria-label="' + T('verse') + '"' + A.dir() + '>' + v.pieces.map(function (p, i) {
           return gone(i) ? '<button type="button" class="ows-tile lr-hid" data-i="' + i + '" aria-label="' + T('hidden', { n: i + 1 }) + '"><span class="lr-hid-in">' + A.jp(p, 'md') + '</span></button>' : '<span class="lr-shown">' + A.jp(p, 'md') + '</span>';
         }).join('') + '</div>' + (level ? '' : C.sayButtons(A.vc, v.text)) + A.wholeEn(v) + '</div>',
         btn('lp-go', T(['hide', 'other', 'hideAll', 'said'][level]), true), true, level ? btn('lp-less', T('less')) : '');
@@ -260,20 +288,137 @@ window.owsLearnPlay = function (A) {
     draw();
   }
 
-  var SCREENS = { practice: choose, pairs: pairs, memory: memory, friend: friend };
+  /* ---------- parts put in order, in every lesson and in the story. A wrong order does not start again: the parts that stand
+     right to one another stay, each in its own place, and the others go back beside the empty places. "Show the answer" ends it. */
+  function rightOnes(want, got) {  /* the longest row of parts that are in the right order: for each part of the answer, which of the learner's parts it is, or -1 */
+    var n = want.length, m = got.length, d = [], i, j, out = want.map(function () { return -1; });
+    for (i = n; i >= 0; i--) { d[i] = []; for (j = m; j >= 0; j--) d[i][j] = i === n || j === m ? 0 : want[i] === got[j] ? d[i + 1][j + 1] + 1 : Math.max(d[i + 1][j], d[i][j + 1]); }
+    for (i = 0, j = 0; i < n && j < m;) { if (want[i] === got[j]) out[i++] = j++; else if (d[i + 1][j] >= d[i][j + 1]) i++; else j++; }
+    return out;
+  }
+  function sorter(el, ctl, tiles, go, wide) {
+    var want = tiles.map(function (t) { return t.t; }), mixed = A.shuffle(tiles), fixing = false, shown = false, dir = A.dir(), box = document.createElement('div');
+    if (mixed.length > 1 && mixed.every(function (t, i) { return t.t === want[i]; })) mixed.reverse();
+    if (wide) box.className = 'lp-wide';
+    box.innerHTML = '<div class="ows-tiles ows-tiles-answer" id="lr-ans" role="group" aria-label="' + A.T('yourAnswer') + '"' + dir + '></div><p class="lr-pairs-say" id="lp-keep" role="status"></p><div class="lr-say" id="lp-answer"></div><div class="ows-tiles" id="lr-pool" role="group" aria-label="' + A.T('pool') + '"' + dir + '>' +
+      mixed.map(function (t) { return '<button type="button" class="ows-tile" data-t="' + esc(t.t) + '">' + (typeof t.h === 'function' ? t.h() : t.h) + '</button>'; }).join('') + '</div>';
+    el.appendChild(box);
+    var ans = box.querySelector('#lr-ans'), pool = box.querySelector('#lr-pool');
+    function gap() { var g = document.createElement('span'); g.className = 'lp-gap'; g.setAttribute('role', 'img'); return g; }
+    function count() { [].forEach.call(ans.children, function (c, i) { if (c.className === 'lp-gap') c.setAttribute('aria-label', T('place', { n: i + 1 })); }); ctl.ready(pool.children.length === 0); }
+    function got() { return [].slice.call(ans.querySelectorAll('.ows-tile')); }
+    function text(b) { return b.getAttribute('data-t'); }
+    function right() { var g = got().map(text); return g.length === want.length && g.every(function (v, i) { return v === want[i]; }); }
+    box.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('.ows-tile'), free;
+      if (!t || ctl.done() || t.classList.contains('is-kept')) return;
+      if (t.parentNode === pool) { free = ans.querySelector('.lp-gap'); if (free) ans.replaceChild(t, free); else ans.appendChild(t); }
+      else { if (fixing) ans.insertBefore(gap(), t); pool.appendChild(t); }
+      count(); t.focus();
+    });
+    return {
+      check: function () { return !shown && right(); },
+      fix: function () {  /* true when it was wrong and the learner goes on with it */
+        if (shown || right()) return false;
+        var mine = got(), at = fixing ? want.map(function (w, i) { return text(mine[i]) === w ? i : -1; }) : rightOnes(want, mine.map(text));
+        fixing = true; ans.textContent = '';
+        at.forEach(function (j) { if (j < 0) return ans.appendChild(gap()); mine[j].classList.add('is-kept'); mine[j].setAttribute('aria-disabled', 'true'); ans.appendChild(mine[j]); });
+        A.shuffle(mine.filter(function (b, j) { return at.indexOf(j) < 0; })).forEach(function (b) { pool.appendChild(b); });
+        box.querySelector('#lp-keep').textContent = T('keep');
+        if (!document.getElementById('lp-show')) {
+          box.querySelector('#lp-answer').innerHTML = btn('lp-show', T('show'));
+          on('lp-show', function () { shown = true; ctl.ready(true); document.getElementById(go).click(); box.querySelector('#lp-answer').textContent = ''; });
+        }
+        count(); pool.firstChild.focus({ preventScroll: true }); box.scrollIntoView({ block: 'nearest' });
+        return true;
+      }
+    };
+  }
+
+  /* ---------- say each part after the voice ---------- */
+  function say(x) {
+    var v = whole(x) ? x.v : null, parts = v ? v.pieces.map(function (p) { return { x: p, en: p.meaning }; }) : items(x).map(function (it) { return { x: it.x, en: it.en }; }), k = v ? -1 : 0, tape = {};
+    drop(); A.tick(true);
+    function record(as) {  /* the recorder of the lessons (common.js); nothing where the browser has none */
+      var mine = turnOf;
+      var r = C.recorder({ onRecorded: function () {
+        var u = r.querySelector('audio').src;
+        if (mine !== turnOf) return URL.revokeObjectURL(u);  /* the learner has left */
+        tapes.push(u); if (as) { tape[as] = u; voices(); }
+      } });
+      if (r) document.getElementById('lp-rec').appendChild(r);
+    }
+    function voices() {  /* the first time and now, one over the other; the last recording can arrive after its screen is gone */
+      var box = document.getElementById('lp-voices');
+      if (box) box.innerHTML = tape.first && tape.now ? ['first', 'now'].map(function (w) { var t = T(w === 'first' ? 'sFirst' : 'sNow'); return '<p class="lr-rec"><span class="lr-small">' + t + '</span><audio controls aria-label="' + t + '" src="' + esc(tape[w]) + '"></audio></p>'; }).join('') : '';
+    }
+    function draw() {
+      var all = k < 0 || k === parts.length, p = parts[k], has = A.vc.has();
+      page(up(x), all ? '<h2 class="lr-q">' + T(k < 0 ? 's0' : 's9') + '</h2><div class="lr-card lr-verse">' + A.verseLabel(v) + A.jp(v.whole, 'lg') + C.sayButtons(A.vc, v.text) + A.wholeEn(v) + '</div><div id="lp-rec"></div>'
+        : '<h2 class="lr-q">' + T(has ? 'sPart' : 'sPartNo', { n: k + 1, all: parts.length }) + '</h2><div class="lr-card' + (v ? ' lr-verse' : '') + '">' + A.jp(p.x, 'xl') + (p.en ? '<p class="lr-en" ' + mean + '>' + esc(p.en) + '</p>' : '') + C.sayButtons(A.vc, p.x.text) + '</div><div id="lp-rec"></div>',
+        btn('lp-go', T('next'), true), true);
+      record(all ? (k < 0 ? 'first' : 'now') : '');
+      on('lp-go', function () { C.hush(); A.tick(); k++; if (k < parts.length || (v && k === parts.length)) draw(); else end(); });
+    }
+    function end() {
+      kept(); A.onScript(null);
+      page(up(x), '<h2>' + T('sEnd') + '</h2>' + (v ? '<div class="lr-card lr-verse">' + A.verseLabel(v) + A.jp(v.whole, 'lg') + C.sayButtons(A.vc, v.text) + A.wholeEn(v) + '</div>' : '') + '<div id="lp-voices"></div><div class="lr-act lr-say">' + btn('lp-again', T('once')) + '</div>' + others(x, 'say'));
+      voices();
+      on('lp-again', function () { say(x); });
+    }
+    A.onScript(draw);
+    draw();
+  }
+
+  /* ---------- a unit read straight through, then put in order ---------- */
+  function story(n) {
+    var vs = passage(n).map(function (r) { return A.VERSES[r.ref]; }), k = 0, open = false;
+    if (!vs.length) return list();
+    A.tick(true);
+    function english(v) { return '<div class="lp-mean' + (open ? '' : ' lp-off') + '">' + A.wholeEn(v) + '</div>'; }
+    function told() { return vs.map(function (v) { return '<div class="lr-card lr-verse">' + A.verseLabel(v) + A.jp(v.whole, 'lg') + C.sayButtons(A.vc, v.text) + english(v) + '</div>'; }).join(''); }
+    function draw() {
+      var s = null, title = '<h2 class="lr-q">' + (k === 1 ? T('t1') : k ? T('t2') : T('t0') + ': ' + A.unitTitle(n)) + '</h2>', back = ['#practice', T('list')];
+      page(back, title + (k ? '' : '<p class="lr-step">' + T('t0d') + '</p>') + '<div id="lp-body">' + (k === 1 ? '' : told()) + '</div>' +
+        (k < 2 ? '' : '<div class="lr-act lr-say">' + btn('lp-again', T('once')) + '<a class="ows-btn" href="#reading">' + A.T('backTo') + '</a></div>'), k < 2 ? btn('lp-go', T(k ? 'check' : 'toOrder'), true) : '', true, btn('lp-mean', T(open ? 'noMean' : 'seeMean')));
+      if (k === 1) {
+        document.getElementById('lp-go').disabled = true;
+        s = sorter(document.getElementById('lp-body'), { done: function () { return false; }, ready: function (r) { document.getElementById('lp-go').disabled = !r; } }, vs.map(function (v) { return { t: v.text, h: '<span>' + A.jp(v.whole, 'md') + english(v) + '</span>' }; }), 'lp-go', true);
+      }
+      document.getElementById('lp-mean').setAttribute('aria-pressed', String(open));
+      on('lp-mean', function () {
+        open = !open; this.textContent = T(open ? 'noMean' : 'seeMean'); this.setAttribute('aria-pressed', String(open));
+        [].forEach.call(app.querySelectorAll('.lp-mean'), function (e) { e.classList.toggle('lp-off', !open); });
+      });
+      on('lp-go', function () { if (s && s.fix()) return; A.tick(); k++; if (k === 2) { kept(); open = true; } draw(); });
+      on('lp-again', function () { story(n); });
+    }
+    A.onScript(draw);
+    draw();
+  }
+
+  var SCREENS = { practice: choose, pairs: pairs, say: say, memory: memory, friend: friend };
   return {
+    sorter: sorter,
+    out: function (leave) {  /* under a question that comes back: nobody has to answer it before they may go on */
+      var act = app.querySelector('.lr-go'), box = document.createElement('div');
+      box.className = 'lr-say'; box.innerHTML = btn('lp-out', T('out'));
+      act.parentNode.insertBefore(box, act.nextSibling);
+      on('lp-out', leave);
+    },
     route: function (h) {  /* true when the address is one of these screens; a lesson that is not in this course leads to the list */
-      var m = /^(practice|pairs|memory|friend)(?:\/(.+))?$/.exec(h), x = m && m[2] ? lesson(m[2]) : null;
+      var m = /^(practice|pairs|say|memory|friend|story)(?:\/(.+))?$/.exec(h), x = m && m[2] ? lesson(m[2]) : null;
       if (!m) return false;
       credit = A.UR || !(x && x.L) ? A.creditLine() : '';
-      if (x && ways(x).length) SCREENS[m[1]](x); else list();
+      if (m[1] === 'story') story(+m[2]); else if (x && ways(x).length) SCREENS[m[1]](x); else list();
       return true;
     },
     offer: function (id) {  /* at the end of a lesson, above its last row of buttons */
       var x = lesson(id), w = x ? ways(x) : [], acts = app.querySelectorAll('.lr-act'), last = acts[acts.length - 1], box = document.createElement('div');
+      C.hush();
       if (!w.length || !last) return;
       box.id = 'lp-offer';
-      box.innerHTML = '<h3>' + T('more') + '</h3><div class="lr-say">' + w.map(function (k) { return '<a class="ows-btn" href="#' + k + '/' + esc(id) + '">' + T(k) + '</a>'; }).join('') + '</div>';
+      box.innerHTML = '<h3>' + T('more') + '</h3><div class="lr-say">' + w.map(function (k) { return '<a class="ows-btn" href="#' + k + '/' + esc(id) + '">' + T(k) + '</a>'; }).join('') + (storyOf(x) ? '<a class="ows-btn" href="#story/' + storyOf(x) + '">' + T('story') + '</a>' : '') + '</div>';
       last.parentNode.insertBefore(box, last);
     },
     home: function () {  /* on the home, once a lesson is done */
