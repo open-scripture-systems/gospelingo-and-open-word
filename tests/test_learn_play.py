@@ -215,7 +215,7 @@ class Play(unittest.TestCase):
                 self.to(page, 'say/' + i); self.play_say(page, i)
                 self.to(page, 'practice')
                 story = page.eval_on_selector_all('a[href^="#story/"]', "els => els.map(a => a.getAttribute('href').slice(1))")
-                self.assertGreaterEqual(len(story), 3, 'the units whose verses follow one another')
+                self.assertGreaterEqual(len(story), 0 if (f, t) == ('en', 'ur') else 3, 'the units whose verses follow one another')  # Urdu for English speakers is John 3:16-17 only
                 for w in story if ALL else story[:1]:
                     self.to(page, w); self.play_story(page, w)
                 self.to(page, 'pairs/' + i); self.fits(page, 'pairs'); self.play_pairs(page); self.fits(page, 'pairs, end')
