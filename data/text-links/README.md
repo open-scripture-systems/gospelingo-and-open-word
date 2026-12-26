@@ -25,7 +25,7 @@ The links are [bcv-commons part-alignments](https://huggingface.co/datasets/bcv-
 
 `scripts/text_links.py` makes the files and explains the format. In short:
 
-1. **Same text only.** Each chapter's text fingerprint must be the dataset's. Chapters that differ have no links. Contemporary Bible: Gen 2, 2Ki 24,
+1. **Same text only** (French and Urdu: see their section). Each chapter's text fingerprint must be the dataset's. Chapters that differ have no links. Contemporary Bible: Gen 2, 2Ki 24,
    1Ch 9, Sng 1 and 5 to 8, Lam 1, Oba, Luk 9, 2Co 13. Palabra de Dios para ti: Gen 2, Lev 1, Num 22, Sng 2 and 4 to 8, Luk 9, Act 18, 2Co 13. Union Version: 1Sa 25,
    2Sa 12 and 19, 2Ch 24, Sng 2 and 5 to 8, Isa 9 and 59, Dan 11, Oba, Mic 5, Luk 9, Jhn 12, 16 and 18, Act 9 and 14, 1Co 12,
    2Co 13, 1Ti 6. Reina-Valera: Deu 31, Psa 22, Jhn 11, 2Co 13. (2 Corinthians 13 is left out because the workspace files its last verses
@@ -99,15 +99,19 @@ with these numbers in view, so they are not a held-out result; the reading above
 |---|---|---|
 | Text | Louis Segond 1910 (eBible.org fraLSG), public domain | Open Urdu Contemporary Version, Biblica (eBible.org urdoucv), CC BY-SA 4.0 |
 | Same edition in the dataset | `fra_lsg` | `urd_oucv` |
-| Chapters with the same text, linked | 1,156 of 1,189 | 1,164 of 1,189 |
-| Links | 193,659 in 29,626 verses | 143,795 in 29,786 verses |
-| Kept, of the dataset's links of content words | 70% | 51% |
+| Chapters with the same text | 1,149 of 1,189 | 1,164 of 1,189 |
+| Chapters with the same text but for some words, linked since 2026-12-26 | 40 | 25 |
+| Links | 201,541 in 30,874 verses | 147,401 in 30,525 verses |
+| Kept, of the dataset's links of content words | 70% | 52% |
 
 Steps 1, 2, 3 and 5 above hold here too. What is different:
 
-- **One capital letter.** Seven French chapters differ from the dataset's text only in the case of one first letter (John 3:19, Et and et). They are
-  linked: with that letter changed, the fingerprint of the whole chapter is the dataset's. The fingerprint has five hex digits, so the chance
-  that one of all these tries fits by accident is about 3%.
+- **A chapter that differs in a few words keeps its links.** In 40 French and 25 Urdu chapters the text on the page is not the one that was linked: a
+  joined word is set right (Acts 9:11, Saulde and Saul de), a heading or a speaker's name that stood inside a verse is not shown, or a
+  first letter changed (John 3:19). The text that was linked is read from the [Free Use Bible API](https://bible.helloao.org/), which has both
+  editions under the dataset's own ids, and the dataset's fingerprint proves it for all 65 chapters. A link stays when every word of it
+  stands in both texts, at its place in the verse on the page. The words that differ have no link. No Bible text is changed.
+- **2 Corinthians 13.** The page has the last verses in another division than the dataset; a word that stands in another verse has no link.
 - **Verse numbers.** Louis Segond counts the title of a Psalm as a verse. The dataset's verse tables (made from STEPBible's TVTMS) say which Hebrew
   verse belongs to which French one; the file then holds both numbers (`Psa.51.3>1`), and the page opens Hebrew verse 1 while the
   reader stays on 51:3. 1,317 verses have another number. A verse with no certain partner has no links: a Psalm's title, a verse that holds two
@@ -140,6 +144,11 @@ reader a language read each link in its verse, with the English glosses of the G
 
 The Urdu faults are mostly a word that stands twice in the verse, or one of two words with nearly the same sense (قوت and طاقت in Est 10:2). Every reading is in
 `sample.tsv` (sets `drawn` and `near-not`).
+
+**Reading of the chapters brought back (2026-12-26, seed 20261226).** 120 links a language, drawn only from the 33 French and 25 Urdu chapters that had
+none before (7,456 and 3,519 links), read in their verse by an AI model in the same way: French 116 right, 4 partly, 0 wrong; Urdu 118 right, 1 partly, 1 wrong
+(John 19:29, the sponge for "having put"). Set `brought back` in `sample.tsv`. The new chapters also raise the pair counts, so in the other
+chapters 448 French and 289 Urdu links were added and 22 and 202 left out by the same rules.
 
 ## The Chinese compound rule, for reuse
 

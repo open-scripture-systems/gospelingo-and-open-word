@@ -439,7 +439,7 @@ class Page(unittest.TestCase):
             for code in ("ja", "es", "zh", "fr", "both", "en"):
                 self.globe(page, code)
                 self.assertEqual(page.evaluate(self.FRONT), [self.FIRST[code]], (width, code))
-                self.assertEqual(page.evaluate("WS.dock.panels.length"), 3)
+                self.assertEqual(page.evaluate("WS.dock.panels.length"), 4)
             page.wait_for_timeout(800)
             page.reload()
             page.wait_for_selector('.vs[data-text="bsb"]')

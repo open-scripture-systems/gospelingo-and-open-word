@@ -126,6 +126,34 @@ class NoAiLabelsInScriptsTests(unittest.TestCase):
                 self.assertFalse(lines(note), (tid, lang))
 
 
+ZERO = re.compile(r"(?:\bchecked|確認済み|revisad[oa]s?|vérifiée?s?|已(?:审阅|核对))\s*[:：]?\s*0(?!\d)")
+
+
+class NoCountOfZeroTests(unittest.TestCase):
+    """"checked 0" stood in the line over the Japanese text: a script puts it together, so no file holds the words (2026-12-24)."""
+
+    def test_what_is_caught(self):
+        for was in ("checked 0", "確認済み 0", "vérifié 0", "已核对 0"):
+            self.assertTrue(ZERO.search(was), was)
+        for ok in ("checked 12", "linked 0", "確認済み 3", "unchecked"):
+            self.assertFalse(ZERO.search(ok), ok)
+
+    def test_the_line_over_the_chapter(self):
+        sys.path.insert(0, os.path.join(ROOT, 'tests'))
+        import test_text_links as links
+        if not (links.DATA / 'align').is_dir():
+            self.skipTest('the Japanese word links are not built')
+        links.Page.setUpClass()
+        self.addCleanup(links.Page.doClassCleanups)
+        for lang in ('ja', 'both'):
+            page = links.Page.browser.new_page(viewport={'width': 1280, 'height': 800})
+            page.goto('http://127.0.0.1:%d/?ref=Jhn.3.16&lang=%s&links=1' % (links.Page.server.server_port, lang))
+            page.locator('#alignLegend .lg').first.wait_for(timeout=60000)
+            line = page.inner_text('#alignLegend')
+            self.assertRegex(line, r'\d')
+            self.assertIsNone(ZERO.search(line), line)
+
+
 class NoAiLabelsStringsTests(unittest.TestCase):
     @unittest.skipUnless(os.path.exists(os.path.join(SITE, 'index.html')), 'site/ not built')
     def test_the_japanese_strings_of_these_pages_say_nothing_of_it_either(self):
