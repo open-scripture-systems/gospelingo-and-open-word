@@ -101,7 +101,7 @@ READING2 = [
      {'en': 'Thank God for what He gave you today, and ask for tomorrow\'s needs.', 'ja': '今日与えられたものを神に感謝し、明日に必要なものを求めましょう。'}),
     ('Mat.6.12', {'en': 'Forgiven and forgiving.', 'ja': '赦され、赦す。'},
      {'en': 'Bring to God someone you need to forgive.', 'ja': '赦す必要のある人のことを神の前に持って行きましょう。'}),
-    ('Mat.6.13', {'en': 'Kept from evil.', 'ja': '悪から守られる。'},
+    ('Mat.6.13', {'en': 'Kept from the evil one.', 'ja': '悪い者から守られる。'},
      {'en': 'Pray the whole Lord\'s Prayer in Japanese, slowly.', 'ja': '主の祈りの全体を、日本語でゆっくり祈りましょう。'}),
 ]
 # Reading, unit 3: John 1:1 to 5, the Word (Freedom Bible only).

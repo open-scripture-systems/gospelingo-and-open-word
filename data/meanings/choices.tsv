@@ -1,0 +1,272 @@
+lang	word	kind	sense
+es	Dios	name	god
+es	ʼElohim	name	god
+es	Jesús	name	
+es	Cristo	name	
+es	Yavé	name	god
+es	Señor	name	god
+es	mundo	noun-ms	
+es	Hijo	noun-ms	
+es	Unigénito	noun-ms	
+es	principio	noun-ms	
+es	pecado	noun-ms	
+es	regalo	noun-ms	
+es	Padre	noun-ms	
+es	Nombre	noun-ms	
+es	reino	noun-ms	
+es	cielo	noun-ms	heaven
+es	pan	noun-ms	
+es	Verbo	noun-ms	
+es	malo	noun-ms	evil
+es	Pastor	noun-ms	
+es	reposo	noun-ms	rest
+es	valle	noun-ms	
+es	mal	noun-ms	evil
+es	fin	noun-ms	
+es	Santo	noun-ms	holy
+es	Espíritu	noun-ms	
+es	vida	noun-fs	
+es	tierra	noun-fs	
+es	muerte	noun-fs	
+es	voluntad	noun-fs	
+es	prueba	noun-fs	
+es	Luz	noun-fs	
+es	oscuridad	noun-fs	
+es	justicia	noun-fs	
+es	vara	noun-fs	
+es	potestad	noun-fs	
+es	consecuencia	noun-fs	
+es	mi alma	noun-fs	
+es	cielos	noun-mp	heaven
+es	deudores	noun-mp	
+es	hombres	noun-mp	
+es	prados	noun-mp	
+es	deudas	noun-fp	
+es	aguas	noun-fp	
+es	sendas	noun-fp	
+es	gentes	noun-fp	
+es	amó	verb-past	love
+es	dio	verb-past	give
+es	creó	verb-past	
+es	envió	verb-past	send
+es	habló	verb-past	
+es	apagó	verb-past	
+es	me hace descansar	verb-present	rest
+es	cree	verb-present	
+es	resplandece	verb-present	
+es	conduce	verb-present	lead
+es	guía	verb-present	lead
+es	Restaura	verb-present	
+es	ande	verb-present	
+es	estoy	verb-present	be
+es	sea salvo	verb-present	
+es	Venga	verb-present	
+es	se haga	verb-present	
+es	perezca	verb-present	
+es	metas	verb-present	
+es	era	verb-past2	be
+es	estaba	verb-past2	be
+es	fueron hechas	verb-past2	be
+es	juzgar	verb-inf	
+es	guardar	verb-inf	
+es	hablen con Dios	verb-inf	
+es	faltará	verb-future	
+es	temeré	verb-future	
+es	líbranos	verb-us	
+es	Perdónanos	verb-us	
+es	dánoslo	verb-us	give
+es	Enséñenles	verb-us	
+es	bautícenlas	verb-us	
+es	Vayan	verb-command	
+es	discipulen	verb-command	
+es	dada	part	give
+es	santificado	part	holy
+es	eterna	adj	
+es	de cada día	adj	daily
+es	que	small-link	that
+es	para que	small-link	that
+es	sino	small-link	
+es	no	small	no
+es	sin	small	no
+es	en	small	
+es	conmigo	small	
+es	hoy	small	
+es	Él	small	he
+es	Todas	all	all
+es	Toda	all	all
+es	nada	all	no
+zh	上帝	name	god
+zh	耶稣	name	
+zh	耶和华	name	god
+zh	基督	name	
+zh	祂	name	he
+zh	世人	noun	world
+zh	儿子	noun	son
+zh	子	noun	son
+zh	永生	noun	life
+zh	生命	noun	life
+zh	罪	noun	
+zh	太初	noun	
+zh	代价	noun	
+zh	死亡	noun	
+zh	天上	noun	heaven
+zh	父	noun	
+zh	国度	noun	
+zh	旨意	noun	
+zh	地上	noun	earth
+zh	诱惑	noun	evil
+zh	那恶者	noun	evil
+zh	道	noun	way
+zh	正路	noun	way
+zh	光	noun	
+zh	溪水	noun	
+zh	牧者	noun	
+zh	主	noun	god
+zh	草地	noun	
+zh	竿	noun	rod
+zh	心灵	noun	
+zh	名	noun	
+zh	幽谷	noun	
+zh	杖	noun	rod
+zh	权柄	noun	
+zh	万民	noun	
+zh	门徒	noun	
+zh	圣灵	noun	
+zh	今天	noun	
+zh	礼物	noun	
+zh	黑暗	noun	
+zh	饮食	noun	
+zh	尊崇	verb	
+zh	造	verb	make
+zh	苏醒	verb	
+zh	说	verb	
+zh	得罪我们的人	verb	
+zh	信	verb	
+zh	爱	verb	
+zh	赐	verb	give
+zh	赐给	verb	give
+zh	交给	verb	give
+zh	给	verb	give
+zh	灭亡	verb	die
+zh	差	verb	
+zh	拯救	verb	save
+zh	救	verb	save
+zh	创造	verb	make
+zh	祷告	verb	
+zh	降临	verb	come
+zh	上前	verb	come
+zh	去	verb	
+zh	饶恕	verb	
+zh	吞灭	verb	
+zh	缺	verb	
+zh	领	verb	lead
+zh	引导	verb	lead
+zh	走	verb	
+zh	怕	verb	
+zh	安慰	verb	
+zh	施洗	verb	
+zh	教导	verb	
+zh	遵守	verb	
+zh	吩咐	verb	
+zh	照	verb	
+zh	一切	all	all
+zh	所有	all	all
+zh	万物	all	all
+zh	独一	adj	
+zh	日用	adj	
+zh	的	small	
+zh	不	small	
+zh	叫	small	give
+en	God	name	god
+en	Jesus	name	
+en	Christ	name	
+en	LORD	name	god
+en	beginning	noun	
+en	sin	noun	evil
+en	death	noun	
+en	gift	noun	
+en	life	noun	life
+en	eternal life	noun	life
+en	world	noun	earth
+en	Son	noun	
+en	Father	noun	
+en	name	noun	name
+en	kingdom	noun	
+en	heaven	noun	heaven
+en	will	noun	
+en	debts	noun	
+en	debtors	noun	
+en	temptation	noun	evil
+en	evil one	noun	evil
+en	Word	noun	
+en	light	noun	
+en	darkness	noun	
+en	shepherd	noun	
+en	my soul	noun	
+en	righteousness	noun	
+en	valley	noun	
+en	evil	noun	evil
+en	rod	noun	rod
+en	staff	noun	rod
+en	authority	noun	
+en	Spirit	noun	
+en	Lord	noun	god
+en	end	noun	
+en	wages	noun	
+en	earth	noun	earth
+en	bread	noun	
+en	nations	noun	nations
+en	this day	noun	
+en	paths	noun	
+en	waters	noun	
+en	men	noun	nations
+en	heavens	noun	heaven
+en	pastures	noun	
+en	created	verb-ed	
+en	loved	verb-ed	love
+en	gave	verb-ed	give
+en	given	verb-ed	give
+en	said	verb-ed	
+en	hallowed be	verb-ed	holy
+en	have commanded	verb-ed	
+en	believes	verb-s	
+en	leads	verb-s	lead
+en	guides	verb-s	lead
+en	shines	verb-s	
+en	restores	verb-s	
+en	am	verb-s	be
+en	was	verb-s	be
+en	were made	verb-s	be
+en	are with me	verb-s	be
+en	be done	verb-s	be
+en	makes me lie down	verb	
+en	perish	verb	
+en	send	verb	go
+en	condemn	verb	
+en	save	verb	save
+en	deliver	verb	save
+en	come	verb	come
+en	came to	verb	come
+en	lead	verb	lead
+en	want	verb	
+en	walk	verb	go
+en	fear	verb	
+en	go	verb	go
+en	make disciples	verb	
+en	to obey	verb	
+en	forgive	verb	
+en	Give	verb	give
+en	pray	verb	
+en	overcome	verb	
+en	comfort	verb	
+en	baptizing	verb-ing	
+en	teaching	verb-ing	
+en	eternal	adj	life
+en	Holy	adj	holy
+en	daily	adj	
+en	quiet	adj	
+en	without	small	no
+en	nothing	small	no
+en	All	all	all
+en	all things	all	all
+en	everyone	all	all
