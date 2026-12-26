@@ -303,6 +303,17 @@ window.WS = (function () {
     var all = bibles(), p = all.filter(function (x) { return x.api.isVisible; })[0] || all[0] || ensurePanel(JD());
     if (p) p.api.setActive();
   }
+  /* The Bible in front, and the keyboard and the screen reader with it, at the verse. */
+  function focusBible() {
+    showBible();
+    setTimeout(function () {
+      var p = bibles().filter(function (x) { return x.api.isVisible; })[0], el = p && p.view && p.view.content && p.view.content.element;
+      var root = el && (el.matches('.pane') ? el : el.querySelector('.pane') || el), n = root && (root.querySelector('[data-verse="' + state.v + '"]') || root);
+      if (!n) return;
+      if (n.tabIndex < 0 && !n.hasAttribute('tabindex')) n.setAttribute('tabindex', '-1');
+      n.focus({ preventScroll: true }); reveal(root);
+    }, 120);
+  }
   /* A passage was asked for by name: on a phone, Word Study, the notes or the search in front would hide that it opened. */
   function passageInFront() {
     var follows = ['pguide', 'parallel', 'greek', 'hebrew', 'sblgnt', 'hover', 'wordtable', 'commentary', 'xrefs'];
@@ -383,7 +394,13 @@ window.WS = (function () {
    * from, at the verse that was in view, instead of leaving the site; the browser's own list of pages names each passage. Only
    * link set A is followed. STEP Bible keeps its passages in the browser's history in the same way. */
   var stepping = false, pageTitle = document.title;
-  function spot() { return { ows: [state.book, state.ch, state.v] }; }
+  function spot() { return { ows: [state.book, state.ch, state.v], who: api.who && api.who.now ? api.who.now() : null, front: dock && dock.activePanel ? dock.activePanel.id : null }; }
+  /* One more step for something that is not a new chapter: a person's page, or a verse opened from it. */
+  function newSpot(at, who) {
+    if (stepping || view !== 'A') return;
+    keepSpot();
+    try { history.pushState({ ows: at || spot().ows, who: who || null }, ''); } catch (e) { /* file: page */ }
+  }
   function keepSpot() { try { history.replaceState(spot(), ''); } catch (e) { /* file: page */ } }
   function newStep(book, ch, v) {
     if (stepping || view !== 'A') return;
@@ -395,7 +412,12 @@ window.WS = (function () {
     var a = ev.state && ev.state.ows;
     if (!a || !manifest.books[a[0]]) return;
     stepping = true;
-    try { use('A', function () { goIn(a[0], a[1], a[2]); }); } finally { stepping = false; }
+    try {
+      use('A', function () { goIn(a[0], a[1], a[2]); });
+      if (api.who && api.who.back) api.who.back(ev.state.who || null);
+      var f = !ev.state.who && ev.state.front && dock.getPanel(ev.state.front);
+      if (f) f.api.setActive();
+    } finally { stepping = false; }
     document.title = bookName(a[0]) + ' ' + a[1] + ' | ' + pageTitle;
   }
   function go() { return route(goIn, arguments); }
@@ -1581,7 +1603,7 @@ window.WS = (function () {
     window.addEventListener('popstate', stepBack);
     firstWord();
     openFromAddress();
-    api.ready.forEach(function (fn) { fn(); });
+    api.ready.forEach(function (fn) { try { fn(); } catch (e) { fail(e); } });   /* one tool that fails does not take the next with it */
   }
   /* A link from another page can open one word: workspace/?word=G746 opens Word Study on it, and #kougo-draft then
    * brings the Kougo-yaku renderings (a draft, labelled) into view once they are drawn. Nothing is saved. */
@@ -1647,7 +1669,7 @@ window.WS = (function () {
     covers: covers, use: use, setOf: setOf, setPanelSet: setPanelSet, links: links, plainJa: plainJa, jaFor: jaFor, linkFor: linkFor, stateText: stateText, refs: refs, lexAlign: function () { return lexAlign; },
     bookName: bookName, textName: textName, textShort: textShort, textInfo: textInfo, textClass: textClass, verseHTML: verseHTML, notSbl: notSbl,
     go: go, goWord: goWord, selectVerse: selectVerse, selectWord: selectWord, selectHebrew: selectHebrew, LT: LT, phone: phone, setAlign: setAlign, command: command, readRef: readRef, verseUrl: verseUrl,
-    panel: panel, ensurePanel: ensurePanel, isBible: isBible, readIn: readIn, showBible: showBible, item: function (id) { return !!ITEM[id]; }, ready: [], noteHTML: noteHTML, itemName: itemName, versionPicker: versionPicker, swapText: swapText, layouts: LAYOUTS, say: say, start: start, gram: gram
+    panel: panel, ensurePanel: ensurePanel, isBible: isBible, readIn: readIn, showBible: showBible, newSpot: newSpot, focusBible: focusBible, item: function (id) { return !!ITEM[id]; }, ready: [], noteHTML: noteHTML, itemName: itemName, versionPicker: versionPicker, swapText: swapText, layouts: LAYOUTS, say: say, start: start, gram: gram
   };
   window.workspace = api;  /* for tests and the console */
   return api;
