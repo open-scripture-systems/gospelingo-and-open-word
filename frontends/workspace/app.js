@@ -284,8 +284,12 @@ window.WS = (function () {
   /* A Bible a reader reads in (not the Greek or the Hebrew), and the way back to it from a tool that covers it on a phone. */
   function isBible(id) { var d = ITEM[id], x = d && d.component === 'bible' && d.text && manifest.texts[d.text]; return !!x && x.lang !== 'grc' && x.lang !== 'hbo'; }
   function bibles() { return dock ? dock.panels.filter(function (p) { return isBible(p.id) && setOf(p.id) === 'A'; }) : []; }
-  /* the Bible in view, or the one behind the tool in view */
-  function readIn() { var all = bibles(), p = all.filter(function (x) { return x.api.isVisible; })[0] || all[0]; return p ? ITEM[p.id].text : ''; }
+  /* the Bible in view (with two side by side, the one of the page's language), or the one behind the tool in view */
+  function readIn() {
+    var all = bibles(), seen = all.filter(function (x) { return x.api.isVisible; }), mine = own();
+    var p = seen.filter(function (x) { return ITEM[x.id].text === mine; })[0] || seen[0] || all[0];
+    return p ? ITEM[p.id].text : '';
+  }
   function showBible() {
     var all = bibles(), p = all.filter(function (x) { return x.api.isVisible; })[0] || all[0] || ensurePanel(JD());
     if (p) p.api.setActive();
@@ -1432,7 +1436,9 @@ window.WS = (function () {
     var id = [own(), J()].filter(function (x) { return x && manifest.texts[x] && linked(x); })[0];
     if (id) beside(id);
   }
-  function verseUrl(v) { return location.origin + location.pathname + '?ref=' + state.book + '.' + state.ch + '.' + v + '&lang=' + siteLang() + (state.align === true ? '&links=1' : '') + (readIn() && readIn() !== JD() ? '&bible=' + readIn() : ''); }
+  /* the Bible in view, when the address would open another one without its name (links=1 opens the linked Japanese text by itself) */
+  function bibleInUrl() { var id = readIn(); return !id || id === JD() || (state.align === true && !own() && id === J()) ? '' : '&bible=' + id; }
+  function verseUrl(v) { return location.origin + location.pathname + '?ref=' + state.book + '.' + state.ch + '.' + v + '&lang=' + siteLang() + (state.align === true ? '&links=1' : '') + bibleInUrl(); }
   function copyRef() {
     var url = verseUrl(state.v);
     var shown = function () { window.prompt(t('copyRef'), url); };
