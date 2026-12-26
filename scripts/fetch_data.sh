@@ -28,6 +28,7 @@ curl -sfL -o data/raw/lexicon/ubs-hebrew-en.json "$U/hebrew/JSON/UBSHebrewDic-v0
 # Abbott-Smith definitions (STEPBible TBESG, CC BY 4.0) for the Greek Word Study; only excerpts are published, not this file
 mkdir -p data/raw/tbesg
 curl -sfL -o data/raw/tbesg/tbesg.txt "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/master/Lexicons/TBESG%20-%20Translators%20Brief%20lexicon%20of%20Extended%20Strongs%20for%20Greek%20-%20STEPBible.org%20CC%20BY.txt"
+python3 scripts/workspace_quotes.py --fetch   # UBS Parallel Passages (CC BY-SA 4.0): the Old Testament in the New
 mkdir -p data/raw/tipnr
 curl -sfL -o data/raw/tipnr/tipnr.txt "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/master/Proper%20Nouns/TIPNR%20-%20Translators%20Individualised%20Proper%20Names%20with%20all%20References%20-%20STEPBible.org%20CC%20BY.txt"
 python3 -I scripts/bsb_xlsx_to_tsv.py data/raw/bsb_tables.xlsx data/raw/bsb.tsv

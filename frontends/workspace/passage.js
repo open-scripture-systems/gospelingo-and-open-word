@@ -12,6 +12,7 @@
     nobody: { en: 'No name in this verse.', ja: 'この節に名前は出てきません。' },
     links: { en: 'Related passages', ja: '関連する箇所' }, allLinks: { en: 'All related passages', ja: '関連する箇所をすべて見る' },
     noLinks: { en: 'No related passages for this verse.', ja: 'この節に関連する箇所はありません。' },
+    sides: { en: 'Read them side by side', ja: '並べて読む' },
     words: { en: 'Key words', ja: '大切な語' }, wordsHow: { en: 'Tap a word to study it.', ja: '語を押すと、語句研究が開きます。' }, times: { en: '{n} in the New Testament', ja: '新約に{n}回' },
     explain: { en: 'Explanation', ja: '注解' }, allNotes: { en: 'Read the commentary', ja: '注解を読む' },
     mine: { en: 'Your note', ja: '自分のメモ' }, write: { en: 'Write a note', ja: 'メモを書く' }, edit: { en: 'Change the note', ja: 'メモを直す' },
@@ -84,7 +85,7 @@
       Promise.all([chapterOf(T, b, ch), linkFile, lt === T ? null : chapterOf(lt, b, ch), chapterOf(O, b, ch), quiet(WS.who.book(b)),
         window.WS_SITE ? quiet(fetch('../companion/data/' + b + '.' + ch + '.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })) : null,
         nt || !WS.who.has() ? null : quiet(WS.getJSON('who/hcommon.json')), WS.who.has() ? quiet(WS.getJSON('who/numbers.json')) : null,
-        com ? quiet(WS.getJSON('c/' + com + '/' + b + '/' + ch + '.json')) : null]).then(function (r) {
+        com ? quiet(WS.getJSON('c/' + com + '/' + b + '/' + ch + '.json')) : null, WS.quotes ? WS.quotes.at() : []]).then(function (r) {
         if (mine !== turn) return;
         var text = r[0], links = r[1], ltText = lt === T ? text : r[2], orig = r[3], who = r[4] || { e: [], v: {} }, xr = r[5], numbers = r[7] || {}, note = r[8];
         var ev = lt === T ? numbered(links, v) : v, ref = WS.bookName() + ' ' + ch + ':' + v, tInfo = WS.textInfo(T);
@@ -104,6 +105,8 @@
         if (xr) h += '<section><h3>' + esc(L('links')) + '</h3>' + (xs.length ? '<ul class="pg-refs">' + xs.slice(0, 4).map(function (x, n) {
           return '<li><button type="button" class="pg-ref" data-pggo="' + x.p.b + '.' + x.p.c + '.' + x.p.v + '"><b>' + esc(refName(x.p)) + '</b><span lang="en" data-x="' + n + '">' + esc(x.text || '') + '</span></button></li>'; }).join('') + '</ul>' +
           (xs.length > 4 ? '<button type="button" class="btn" data-pg="xrefs">' + esc(L('allLinks')) + ' (' + xs.length + ')</button>' : '') : '<p class="small">' + esc(L('noLinks')) + '</p>') + '</section>';
+        /* the Old Testament in the New, both ways */
+        if (r[9].length) h += '<section><h3>' + esc(WS.itemName('quotes')) + '</h3><ul class="qt-ls">' + r[9].slice(0, 4).map(WS.quotes.line).join('') + '</ul><button type="button" class="btn" data-pg="quotes">' + esc(L('sides')) + (r[9].length > 4 ? ' (' + r[9].length + ')' : '') + '</button></section>';
         /* words */
         var kw = keyWords(orig, ev, r[6] || [], all);
         if (kw.length) h += '<section><h3>' + esc(L('words')) + '</h3><p class="small">' + esc(L('wordsHow')) + '</p><ul class="pg-words">' + kw.map(function (w) {
