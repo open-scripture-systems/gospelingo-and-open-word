@@ -1,9 +1,10 @@
-"""Three more ways to practice a lesson (frontends/learn/play.js), used in a browser the way a learner uses them: find the
-pairs, the verse from memory, and with a friend. Runs on the built site; without it, or without Playwright, only the text of the
+"""The ways to practice a lesson (frontends/learn/play.js), used in a browser the way a learner uses them: find the pairs, say
+it after the voice, the verse from memory, with a friend, a unit straight through; and the parts put in order of every lesson. Runs on the built site; without it, or without Playwright, only the text of the
 file is read. Silent: scripts/quiet_browser.py.
 
     python3 -m unittest tests.test_learn_play
     LEARN_PLAY_ALL=1 python3 -m unittest tests.test_learn_play           every pair of languages and every lesson
+    LEARN_PLAY_BROWSER=firefox python3 -m unittest tests.test_learn_play  the same in Firefox (WebKit: scripts/learn_play_webkit.mjs)
     LEARN_PLAY_SHOTS=folder python3 -m unittest tests.test_learn_play    also saves pictures
 """
 import functools, http.server, json, os, re, sys, threading, unittest
@@ -70,16 +71,19 @@ class Play(unittest.TestCase):
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
         cls.base = 'http://127.0.0.1:%d/learn/' % cls.srv.server_address[1]
         cls.pw = sync_playwright().start()
-        cls.browser = quiet_browser.launch(cls.pw)
+        cls.other = os.environ.get('LEARN_PLAY_BROWSER', '')
+        cls.browser = getattr(cls.pw, cls.other).launch() if cls.other else quiet_browser.launch(cls.pw, ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
 
     @classmethod
     def tearDownClass(cls):
         cls.browser.close(); cls.pw.stop(); cls.srv.shutdown(); cls.srv.server_close()
 
-    def open(self, f, t, width=375, lang=None, done=True, motion='no-preference', script=None):
+    def open(self, f, t, width=375, lang=None, done=True, motion='no-preference', script=None, init=None, mic=False):
         """A page of the pair, with every lesson of its course done (done=True) as a learner's saved progress would say."""
-        ctx = quiet_browser.quiet(self.browser.new_context(viewport={'width': width, 'height': 667 if width < 600 else 800}, reduced_motion=motion))
+        ctx = quiet_browser.quiet(self.browser.new_context(viewport={'width': width, 'height': 667 if width < 600 else 800}, reduced_motion=motion, permissions=['microphone'] if mic else None))
         self.addCleanup(ctx.close)
+        if init:
+            ctx.add_init_script(init)
         page = ctx.new_page()
         self.errors = []
         page.on('pageerror', lambda e: 'Transition was skipped' in str(e) or self.errors.append(str(e)))  # a test changes screens faster than their cross-fade: both screens are still drawn
@@ -173,7 +177,44 @@ class Play(unittest.TestCase):
             page.click('#lp-go'); page.wait_for_timeout(20)
         return n
 
-    def test_the_pairs_of_languages_can_play_all_three(self):
+    def play_say(self, page, lesson):
+        n = 0
+        while not page.query_selector('#lp-again'):
+            n += 1; self.assertLess(n, 60); self.fits(page, 'say ' + lesson)
+            page.click('#lp-go'); page.wait_for_timeout(20)
+        self.assertEqual(page.locator('audio').count(), 0)  # nothing recorded, nothing offered to play
+        return n
+
+    def order(self, page):
+        """The parts of the screen as the tiles name them, in the right order (read from the course)."""
+        return page.evaluate("""() => { const t = [...document.querySelectorAll('#lr-pool .ows-tile, #lr-ans .ows-tile')].map(b => b.dataset.t), D = JSON.parse(document.getElementById('lr-data').textContent), key = a => a.slice().sort().join('|');
+            const c = []; D.verses.concat(D.jpnm ? D.jpnm.verses : [], ...Object.values(D.courses || {}).map(x => x.verses), ...Object.values(D.pairs.verses).map(v => Object.values(v))).forEach(v => { const p = v.pieces.map(q => q.text); for (let i = 0; i + t.length <= p.length; i++) c.push(p.slice(i, i + t.length)); });
+            D.speaking.concat(...Object.values(D.courses || {}).map(x => x.speaking || [])).forEach(L => L.phrases.forEach(q => q.parts && c.push(q.parts.map(x => x[0]))));
+            return c.find(x => key(x) === key(t)) || null; }""")
+
+    def put(self, page, texts):
+        for t in texts:
+            page.evaluate("t => [...document.querySelectorAll('#lr-pool .ows-tile')].find(b => b.dataset.t === t).click()", t)
+
+    def play_story(self, page, unit):
+        verses = page.evaluate("() => [...document.querySelectorAll('#lp-body .lr-verse')].map(e => e.innerText)")
+        self.assertGreaterEqual(len(verses), 3)
+        self.assertEqual(page.locator('.lp-mean:visible').count(), 0)
+        page.click('#lp-mean'); self.assertEqual(page.locator('.lp-mean:visible').count(), len(verses)); self.fits(page, unit)
+        page.click('#lp-go')
+        refs = page.evaluate("""() => { const D = JSON.parse(document.getElementById('lr-data').textContent), at = {};
+            D.verses.concat(D.jpnm ? D.jpnm.verses : [], ...Object.values(D.courses || {}).map(x => x.verses)).forEach(v => { at[v.text] = v.ref; });
+            Object.values(D.pairs.verses).forEach(v => Object.keys(v).forEach(r => { at[v[r].text] = r; }));
+            return [...document.querySelectorAll('#lr-pool .ows-tile')].map(b => [+at[b.dataset.t].split('.')[2], b.dataset.t]); }""")
+        right = [t for _, t in sorted(refs)]
+        self.assertNotEqual([t for _, t in refs], right, 'it is not given in order')
+        self.assertTrue(page.locator('#lp-go').is_disabled())
+        self.put(page, right[1:] + right[:1]); page.click('#lp-go')  # the first verse last: all the others stay
+        self.assertEqual(page.locator('.is-kept').count(), len(right) - 1); self.fits(page, unit + ', one to put right')
+        self.put(page, right[:1]); page.click('#lp-go'); page.wait_for_selector('#lp-again')
+        self.assertEqual(page.locator('#lp-body .lr-verse').count(), len(right)); self.fits(page, unit + ', end')
+
+    def test_the_pairs_of_languages_can_play_all_of_them(self):
         for f, t in PAIRS:
             with self.subTest(pair=f + '>' + t):
                 page = self.open(f, t)
@@ -181,6 +222,12 @@ class Play(unittest.TestCase):
                 self.fits(page, 'practice')
                 self.to(page, 'memory/' + i); self.play_memory(page, i)
                 self.to(page, 'friend/' + i); self.play_friend(page, i)
+                self.to(page, 'say/' + i); self.play_say(page, i)
+                self.to(page, 'practice')
+                story = page.eval_on_selector_all('a[href^="#story/"]', "els => els.map(a => a.getAttribute('href').slice(1))")
+                self.assertGreaterEqual(len(story), 0 if (f, t) == ('en', 'ur') else 3, 'the units whose verses follow one another')  # Urdu for English speakers is John 3:16-17 only
+                for w in story if ALL else story[:1]:
+                    self.to(page, w); self.play_story(page, w)
                 self.to(page, 'pairs/' + i); self.fits(page, 'pairs'); self.play_pairs(page); self.fits(page, 'pairs, end')
                 self.assertTrue(page.locator('[data-credit]').count(), 'the credit of the Bible text')
 
@@ -280,7 +327,7 @@ class Play(unittest.TestCase):
                 continue
             page.wait_for_timeout(20 if page.query_selector('.ows-result') else 480)
             page.click('#lr-go'); page.wait_for_timeout(40)
-        self.assertEqual(page.locator('#lp-offer a').count(), 3)
+        self.assertEqual(page.eval_on_selector_all('#lp-offer a', "els => els.map(a => a.getAttribute('href').split('/')[0])"), ['#pairs', '#say', '#memory', '#friend'])
         self.assertTrue(page.evaluate("() => !!(document.getElementById('lp-offer').compareDocumentPosition(document.getElementById('lr-next-lesson')) & 4)"))
         self.shot(page, 'offer-es-375')
         self.to(page, 'home'); self.assertEqual(page.get_attribute('#lp-home', 'href'), '#practice')
@@ -348,7 +395,7 @@ class Play(unittest.TestCase):
     def test_no_sound_without_a_tap(self):
         page = self.open('en', 'ja')
         page.evaluate('() => { window.__spoken.length = 0; }')
-        for w in ('pairs/', 'memory/', 'friend/'):
+        for w in ('pairs/', 'say/', 'memory/', 'friend/'):
             self.to(page, w + self.ids[0]); page.wait_for_timeout(400)
         self.assertEqual(page.evaluate('() => window.__spoken.length'), 0)
 
@@ -356,7 +403,7 @@ class Play(unittest.TestCase):
         page = self.open('en', 'es')
         i = self.whole_verse(page)
         page.context.set_offline(True)
-        for w in ('pairs/', 'memory/', 'friend/'):
+        for w in ('pairs/', 'say/', 'memory/', 'friend/'):
             self.to(page, w + i); self.assertTrue(page.query_selector('.lr-pairs, #lp-go'), w)
         self.to(page, 'memory/not-a-lesson'); self.assertTrue(page.query_selector('.ows-steps'))
         self.assertEqual(self.errors, [])
@@ -372,6 +419,121 @@ class Play(unittest.TestCase):
             page.click('[data-ows-control="big"]'); page.wait_for_timeout(100)
             for w in ('pairs/', 'memory/', 'friend/'):
                 self.to(page, w + i); self.fits(page, '320, larger text %s %s>%s' % (w, f, t))
+
+
+    def reach(self, page, what, steps=60):
+        """Go through a lesson, right where it can be known, to the first screen that holds what."""
+        for _ in range(steps):
+            page.wait_for_selector('#lr-go')
+            if page.query_selector(what):
+                return
+            b = page.locator('#lr-go')
+            if page.query_selector('#lr-body .ows-choice'):
+                page.locator('#lr-body .ows-choice').first.click(); b.click()
+            elif page.query_selector('#lr-type'):
+                page.fill('#lr-type', 'x'); b.click()
+            elif not b.is_enabled():
+                page.locator('#lr-body button:not([data-say]):not([data-rec])').first.click(); continue
+            page.wait_for_timeout(20 if page.query_selector('.ows-result') else 480); page.click('#lr-go'); page.wait_for_timeout(30)
+        self.fail('not reached: ' + what)
+
+    def test_a_wrong_order_keeps_what_is_right(self):
+        for f, t, i in (('en', 'ja', 'read-Gen.1.1'), ('en', 'ur', 'ur-r6')):
+            page = self.open(f, t)
+            self.to(page, 'lesson/' + i); self.reach(page, '#lr-pool')
+            right = self.order(page); n = len(right); self.assertGreater(n, 3)
+            self.put(page, right[1:] + right[:1]); page.click('#lr-go')  # one part in the wrong place moves every other one: they still count as right
+            self.assertEqual(page.locator('.is-kept').count(), n - 1); self.assertEqual(page.locator('.lp-gap').count(), 1); self.assertEqual(page.locator('.ows-result').count(), 0)
+            self.assertTrue(page.inner_text('#lp-keep')); self.assertTrue(page.locator('.lp-gap').get_attribute('aria-label')); self.assertTrue(page.locator('#lr-go').is_disabled())
+            self.assertEqual(page.evaluate('() => document.activeElement.dataset.t'), right[0])
+            self.fits(page, 'a wrong order'); self.shot(page, 'order-keep-%s-375' % t)
+            page.locator('.is-kept').first.click(force=True); self.assertEqual(page.locator('.is-kept').count(), n - 1)  # a part that is right does not move
+            self.put(page, right[:1])
+            page.click('#lr-go'); self.assertEqual(page.locator('.ows-result.is-right').count(), 1)
+            self.assertEqual(page.eval_on_selector_all('#lr-ans .ows-tile', 'els => els.map(e => e.dataset.t)'), right)
+
+    def test_a_wrong_order_twice_and_the_answer(self):
+        page = self.open('en', 'ja')
+        self.to(page, 'lesson/read-Gen.1.1'); self.reach(page, '#lr-pool')
+        right = self.order(page)
+        self.put(page, right[::-1]); page.click('#lr-go')
+        self.assertEqual(page.locator('.is-kept').count(), 1)
+        left = page.eval_on_selector_all('#lr-pool .ows-tile', 'els => els.map(e => e.dataset.t)'); want = [t for t in right if t in left]
+        self.put(page, want[1:] + want[:1]); page.click('#lr-go')
+        self.assertEqual(page.locator('.is-kept').count(), 1); self.assertEqual(page.locator('.lp-gap').count(), len(want))
+        self.put(page, want[:2]); page.locator('#lr-ans .ows-tile:not(.is-kept)').first.click()  # taken back: its place is empty again
+        self.assertEqual(page.locator('.lp-gap').count(), len(want) - 1)
+        page.click('#lp-show'); self.assertEqual(page.locator('.ows-result.is-wrong').count(), 1); self.assertEqual(page.locator('#lp-show').count(), 0)
+
+    def test_a_question_that_comes_back_can_be_left(self):
+        page = self.open('en', 'es')
+        self.to(page, 'lesson/es-r1')
+        self.assertEqual(page.locator('#lp-out').count(), 0)
+        self.reach(page, '#lp-out', 90)
+        again = 0
+        while page.query_selector('#lr-go'):
+            again += 1; self.assertLess(again, 20)
+            if page.query_selector('#lp-out'):
+                self.fits(page, 'a question that comes back'); page.click('#lp-out')
+            else:
+                self.reach(page, '#lp-out')
+            page.wait_for_timeout(40)
+        self.assertTrue(page.evaluate("() => JSON.parse(localStorage.getItem('ows-learn')).done['es-r1']"))
+
+    MIC = """window.__mic = 0; window.__live = []; (() => { const m = navigator.mediaDevices, g = m.getUserMedia.bind(m);
+        m.getUserMedia = async c => { window.__mic++; const s = await g(c); window.__live.push(...s.getTracks()); return s; }; })();"""
+
+    def test_hear_yourself_the_first_time_and_now(self):
+        if self.other:
+            self.skipTest('the made-up microphone is Chromium')
+        page = self.open('en', 'ja', init=self.MIC, mic=True)
+        live = "() => window.__live.filter(t => t.readyState === 'live').length"
+        self.to(page, 'say/read-Gen.1.1'); page.wait_for_timeout(300)
+        self.assertEqual(page.evaluate('() => window.__mic'), 0)  # the microphone is asked for only on a tap
+        n = 0
+        while not page.query_selector('#lp-again'):
+            if not page.query_selector('.lr-card .lr-en[dir]') or n == 0:
+                page.click('[data-rec]'); page.wait_for_selector('[data-rec][aria-pressed="true"]'); page.wait_for_timeout(300)
+                self.assertEqual(page.evaluate(live), 1)
+            page.click('#lp-go'); page.wait_for_timeout(250); n += 1  # going on ends the recording
+            self.assertEqual(page.evaluate(live), 0, 'the microphone stays on behind a screen that is gone')
+        page.wait_for_selector('#lp-voices audio')
+        self.assertEqual(page.locator('#lp-voices audio').count(), 2)
+        self.assertGreater(page.evaluate("async () => (await (await fetch(document.querySelector('#lp-voices audio').src)).blob()).size"), 0)
+        self.shot(page, 'say-end-375'); self.fits(page, 'say, end')
+        src = page.get_attribute('#lp-voices audio', 'src')
+        self.to(page, 'home')
+        self.assertFalse(page.evaluate('async u => { try { await fetch(u); return true; } catch (e) { return false; } }', src))  # and is gone when the learner leaves
+        self.assertNotIn('blob:', page.evaluate("() => JSON.stringify(localStorage)"))
+
+    def test_a_recording_ends_with_the_lesson_screen_too(self):
+        if self.other:
+            self.skipTest('the made-up microphone is Chromium')
+        page = self.open('en', 'es', init=self.MIC, mic=True)
+        self.to(page, 'lesson/es-r8'); self.reach(page, '[data-rec]')
+        page.click('[data-rec]'); page.wait_for_selector('[data-rec][aria-pressed="true"]')
+        page.wait_for_timeout(500); page.click('#lr-go'); page.wait_for_timeout(200)
+        self.assertEqual(page.evaluate("() => window.__live.filter(t => t.readyState === 'live').length"), 0)
+
+    def test_without_a_microphone_or_when_it_is_refused(self):
+        page = self.open('en', 'ja', init="Object.defineProperty(navigator, 'mediaDevices', { value: undefined })")
+        self.to(page, 'say/read-Gen.1.1'); self.assertEqual(page.locator('[data-rec]').count(), 0)
+        self.play_say(page, 'Gen.1.1')
+        page = self.open('en', 'ja', init="if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error('no'))")
+        self.to(page, 'say/read-Gen.1.1')
+        if page.query_selector('[data-rec]'):
+            page.click('[data-rec]'); page.wait_for_timeout(100)
+        self.play_say(page, 'Gen.1.1')
+
+    def test_a_story_waits_until_its_verses_are_learned(self):
+        page = self.open('en', 'ja', done=False)
+        self.to(page, 'practice'); self.assertEqual(page.locator('a[href^="#story/"]').count(), 0)
+        page.evaluate("() => { const p = JSON.parse(localStorage.getItem('ows-learn')); [1,2,3,4,5].forEach(n => p.done['read-Jhn.1.' + n] = true); localStorage.setItem('ows-learn', JSON.stringify(p)); }")
+        page.reload(); page.wait_for_selector('.ows-step')
+        self.assertEqual(page.eval_on_selector_all('a[href^="#story/"]', "els => els.map(a => a.getAttribute('href'))"), ['#story/3'])
+        self.to(page, 'practice/read-Jhn.1.2'); self.assertEqual(page.locator('a[href="#story/3"]').count(), 1)
+        self.to(page, 'story/1'); self.assertTrue(page.query_selector('.ows-step'))  # verses of different books are not one story
+        self.to(page, 'story/x'); self.assertTrue(page.query_selector('.ows-step')); self.assertEqual(self.errors, [])
 
 
 if __name__ == '__main__':

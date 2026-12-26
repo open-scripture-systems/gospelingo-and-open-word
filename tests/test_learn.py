@@ -1367,8 +1367,9 @@ class TestLessonFirst(unittest.TestCase):
 
     def test_a_build_the_verse_answer_is_read_from_the_tiles(self):
         # the tiles carry data-t; read from another attribute, every order question was judged wrong and no lesson could end
-        self.assertIn("var got = [].map.call(ans.querySelectorAll('.ows-tile'), function (b) { return b.getAttribute('data-t'); });", APP)
-        self.assertIn('class="ows-tile" data-t="', APP)
+        play = read('frontends', 'learn', 'play.js')  # the parts put in order; used in a browser: tests/test_learn_play.py
+        self.assertIn("function text(b) { return b.getAttribute('data-t'); }", play)
+        self.assertIn('class="ows-tile" data-t="', play)
 
 
 class TestSupplement(unittest.TestCase):

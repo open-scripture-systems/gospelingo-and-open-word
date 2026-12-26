@@ -133,6 +133,8 @@ window.owsLearn = (function () {
   }
 
   /* ---------- record yourself and play it back (MediaRecorder). In memory only; null where the browser cannot ---------- */
+  var live = null;  /* the recording that runs now; hush() ends it, so the microphone is never left on behind a screen that is gone */
+  function hush() { if (live && live.state === 'recording') live.stop(); live = null; }
   function canRecord() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
   function recorder(opts) {
     opts = opts || {};
@@ -148,8 +150,9 @@ window.owsLearn = (function () {
     btn.addEventListener('click', function () {
       if (rec && rec.state === 'recording') { rec.stop(); return; }
       navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        if (!box.isConnected) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }  /* the learner went on before the browser had asked */
         chunks = [];
-        rec = new MediaRecorder(stream);
+        rec = live = new MediaRecorder(stream);
         rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
         rec.onstop = function () {
           stream.getTracks().forEach(function (t) { t.stop(); });
@@ -206,5 +209,5 @@ window.owsLearn = (function () {
     return q.length ? form + (form.indexOf('?') < 0 ? '?' : '&') + 'usp=pp_url&' + q.join('&') : form;
   }
 
-  return { JA: JA, LANG: LANG, FILED: FILED, T: T, B: B, said: said, table: table, strings: strings, ready: ready, own: function () { return U; }, esc: esc, stateLabel: stateLabel, voice: voice, sayButtons: sayButtons, canRecord: canRecord, recorder: recorder, send: send, copy: copy, formHref: formHref };
+  return { JA: JA, LANG: LANG, FILED: FILED, T: T, B: B, said: said, table: table, strings: strings, ready: ready, own: function () { return U; }, esc: esc, stateLabel: stateLabel, voice: voice, sayButtons: sayButtons, canRecord: canRecord, recorder: recorder, hush: hush, send: send, copy: copy, formHref: formHref };
 })();
