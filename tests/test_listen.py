@@ -30,7 +30,8 @@ class Page(tw.Page):
             page.click('[data-listen="bsb"]')
             self.assertTrue(page.evaluate(SAID)[-1].startswith("For God so loved the world"))
             self.assertIn("3:16", page.inner_text("#listen"))
-            page.wait_for_function("(() => { const n = document.querySelector('.vs[data-text=\\"bsb\\"][data-verse=\\"16\\"]'), a = n.getBoundingClientRect(), r = n.closest('.pane').getBoundingClientRect(); return a.top >= r.top && a.top < r.bottom; })()")
+            page.wait_for_function('''(() => { const n = document.querySelector('.vs[data-text="bsb"][data-verse="16"]'), a = n.getBoundingClientRect(),
+                r = n.closest('.pane').getBoundingClientRect(); return a.top >= r.top && a.top < r.bottom; })()''')   # and the verse is in view
             self.end(page)
             self.assertEqual(page.evaluate("WS.state.v"), 17)                      # the page follows the voice
             page.click('.vs[data-text="bsb"][data-verse="19"] .vn')                # a tap goes on from there
