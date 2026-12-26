@@ -120,6 +120,19 @@ class Page(tw.Page):
             self.assertEqual(self.errors, [])
             page.close()
 
+    def test_a_verse_the_readers_bible_prints_elsewhere(self):
+        """The 1909 Reina-Valera has no Jonah 1:17 (it is 2:1 there): the English is shown and named. The Chinese Bible joins Revelation 2:26-27: the joined verse is shown."""
+        page = self.show(1280, "zh", "Rev.2.27")
+        page.wait_for_selector(self.CARD)
+        self.assertRegex(page.inner_text(".qt-c .qt-s:nth-child(2) .qt-t"), "[\u4e00-\u9fff]{8}")
+        page.close()
+        page = self.show(1280, "fr", "Mat.12.40")
+        page.wait_for_selector(".qt-c .qt-s:nth-child(1) .qt-t p")
+        self.assertIn("Jonah", page.inner_text(".qt-c .qt-s:nth-child(1) .qt-t"))
+        self.assertIn("BSB", page.inner_text(".qt-c .qt-s:nth-child(1) .qt-t"))
+        self.assertEqual(self.errors, [])
+        page.close()
+
     def test_a_verse_with_nothing_and_a_book_of_the_list(self):
         page = self.show(1280, "en", "Rut.1.1")
         page.wait_for_function("/name nothing/.test(document.querySelector('.qt').textContent)")

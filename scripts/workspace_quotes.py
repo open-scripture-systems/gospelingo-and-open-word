@@ -9,7 +9,7 @@
 
 What a pair of verses is called follows from what they say, by one rule, and the page shows who says it:
   q  quotation        the BSB's note names the place, and UBS lists the pair or the note stands where the BSB closes a quotation mark
-  w  shared wording   only one of the two names it, and the words are not marked as a quotation
+  w  similar wording  only one of the two names it, and the words are not marked as a quotation
   c  compare          the BSB's note says "See": it can be an allusion, an event, or a word that is explained there
 Nothing is added by this script and no pair is guessed.
 
