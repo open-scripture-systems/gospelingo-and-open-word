@@ -6,6 +6,7 @@ Open Logos (みことば工房), by Open Scripture Systems, formerly Open Word S
 |---|---|---|
 | STEPBible TAGNT, Tyndale House Cambridge, https://github.com/STEPBible/STEPBible-Data | Greek words, lemma, Strong's, morphology, glosses | CC BY 4.0 |
 | STEPBible TIPNR, Tyndale House Cambridge, https://github.com/STEPBible/STEPBible-Data | People, places and things, with every name and reference | CC BY 4.0 |
+| Natural Earth 1:10m, https://www.naturalearthdata.com/ | Land, lakes and rivers of the maps in People and places, the Passage guide and the Factbook. Changes: cut to the region and simplified | Public domain |
 | OpenBible.info cross references, https://www.openbible.info/labs/cross-references/ | Cross references ranked by reader votes | CC BY 4.0 |
 | unfoldingWord Translation Notes, https://git.door43.org/unfoldingWord/en_tn | Notes on hard phrases; MTS stage (b) context notes | CC BY-SA 4.0 |
 | unfoldingWord Translation Words, https://git.door43.org/unfoldingWord/en_tw | MTS stage (b) context notes: definitions of key terms, names and other terms | CC BY-SA 4.0 |
@@ -34,7 +35,8 @@ Open Logos (みことば工房), by Open Scripture Systems, formerly Open Word S
 | Chinese Union Version of 1919 (和合本, 神 edition), text from Chinese Wikisource, https://zh.wikisource.org/wiki/聖經_(和合本) | Fallback since 2026-12-10, with its own unit chinese-unit1-cuv1919.json and not shown unless OPEN_FALLBACK in scripts/learn_pack.py is turned on: John 3:16-17 for the Mandarin Chinese unit of the learning app (frontends/learn/text-cmn.json: the two verses as on Wikisource in traditional characters, and the simplified form shown, made with OpenCC with the 1919 comma mark written as today's comma, no word changed, footnote left out; the unit is a machine draft that no Chinese reader has checked, labelled as one on every screen), cut into pieces and shown with a pinyin line | Public domain (Wikisource marks the work public domain worldwide: published before 1931, translators dead over 100 years; page revision 1338105, read 2026-12-09). Until 2026-12-09 the unit used eBible.org cmn-cu89s, the 1988 edition with new punctuation, whose public-domain status is disputed; it is no longer used. |
 | OpenCC (opencc-python-reimplemented 0.1.7), https://github.com/yichen0831/opencc-python | Changed the two verses of the fallback Chinese Union Version from traditional to simplified characters (t2s); not shipped with the site | Apache 2.0 |
 | pypinyin 0.55.0, mozillazg and contributors, https://github.com/mozillazg/python-pinyin | Made the first draft of the pinyin line of the fallback Chinese unit on the Chinese Union Version (then four readings were changed by hand); and used to check the pinyin line of the Open Chinese Contemporary Bible unit (it agrees except where the tones of 一 and 不 in the sentence and the reading chāi of 差 were chosen by hand); since 2026-12-23 made the pinyin of the other 19 Chinese unit verses for English speakers (frontends/learn/pinyin-ccb.json, scripts/learn_pinyin.py, with three readings set by hand); the program is not shipped with the site | MIT |
-| CC-CEDICT, MDBG, https://www.mdbg.net/chinese/dictionary?page=cc-cedict | Looked up to choose the reading of characters with more than one (no text copied into the unit) | CC BY-SA 4.0 |
+| CC-CEDICT, MDBG, https://www.mdbg.net/chinese/dictionary?page=cc-cedict | Looked up to choose the reading of characters with more than one; short meanings and pinyin of some words, in their own folder (data/meanings/) | CC BY-SA 4.0 |
+| English Wiktionary, https://en.wiktionary.org, by its contributors | Meanings of some words on the cards of the learning app, in their own folder with a link to each page as it was read (data/meanings/) | CC BY-SA 4.0 |
 | Freedom Bible (フリーダム・バイブル, eBible.org jpnm), https://ebible.org/details.php?id=jpnm | Japanese text in the Study Workspace (all 66 books, a draft translation, no word alignment) and in Freedom Bible Review | Public domain (https://ebible.org/jpnm/copyright.htm, read 2026-11-25) |
 | 新标点和合本 Chinese Union Version, simplified (eBible.org cmn-cu89s), https://ebible.org/details.php?id=cmn-cu89s | Chinese text in the Study Workspace (all 66 books), a second choice | Public domain (https://ebible.org/cmn-cu89s/copyright.htm, read 2026-12-17) |
 | Reina-Valera 1909 (eBible.org spaRV1909), https://ebible.org/details.php?id=spaRV1909, whole text since 2026-12-23 | Spanish text in the Study Workspace (all 66 books), a second choice | Public domain (https://ebible.org/spaRV1909/copyright.htm, read 2026-12-09) |
@@ -75,7 +77,8 @@ notes are written by Open Scripture Systems (MIT, like the code) and are a draft
 checked_by. Romaji for the pieces of a verse is written by hand
 in lessons.json (a draft); romaji for its single words is made in the browser by WanaKana 5.3.1 (https://github.com/WaniKani/WanaKana,
 MIT, copyright 2013 WaniKani Community Github), copied unchanged to frontends/workspace/vendor/wanakana with its licence. The Study Workspace uses the same file for its optional romaji over the reading (rail, Display, off by default). The
-review gaps follow the interval ladder of Verse Mastery (MIT). Speech is the reader's own device voice (Web Speech API);
+review gaps follow the interval ladder of Verse Mastery (MIT). Hiding one half of a verse and then the other
+(`frontends/learn/play.js`) follows its "Alternating" blanks (`src/blanks.js`); no code was copied. Speech is the reader's own device voice (Web Speech API);
 no audio is shipped.
 
 ## Code from other projects

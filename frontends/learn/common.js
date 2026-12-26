@@ -133,11 +133,14 @@ window.owsLearn = (function () {
   }
 
   /* ---------- record yourself and play it back (MediaRecorder). In memory only; null where the browser cannot ---------- */
+  var live = null;  /* the recording that runs now; hush() ends it, so the microphone is never left on behind a screen that is gone */
+  var turn = 0;  /* counts up when a screen ends: a microphone that is allowed only after that is put off at once */
+  function hush() { turn++; if (live && live.state === 'recording') live.stop(); live = null; }
   function canRecord() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
   function recorder(opts) {
     opts = opts || {};
     if (!canRecord()) return null;
-    var box = document.createElement('div'), rec = null, chunks = [], url = '';
+    var box = document.createElement('div'), rec = null, chunks = [], url = '', asking = false;
     box.className = 'lr-rec';
     box.innerHTML = '<div class="lr-say"><button type="button" class="ows-btn" data-rec aria-pressed="false">' + T('rec') + '</button></div>' +
       '<p class="lr-small" data-rec-status role="status">' + T('recKept') + '</p>' +
@@ -147,9 +150,14 @@ window.owsLearn = (function () {
         audio = box.querySelector('audio'), save = box.querySelector('[data-rec-save]');
     btn.addEventListener('click', function () {
       if (rec && rec.state === 'recording') { rec.stop(); return; }
+      if (asking) return;  /* a second tap while the browser still asks would open a second microphone that nothing puts off */
+      hush(); asking = true;
+      var mine = turn;
       navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        asking = false;
+        if (mine !== turn || !box.isConnected) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }  /* the learner went on before the browser had asked */
         chunks = [];
-        rec = new MediaRecorder(stream);
+        try { rec = live = new MediaRecorder(stream); } catch (e) { stream.getTracks().forEach(function (t) { t.stop(); }); status.textContent = T('recNo'); return; }
         rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
         rec.onstop = function () {
           stream.getTracks().forEach(function (t) { t.stop(); });
@@ -167,7 +175,7 @@ window.owsLearn = (function () {
         };
         rec.start();
         btn.textContent = T('stop'); btn.setAttribute('aria-pressed', 'true'); status.textContent = T('recording');
-      }, function () { status.textContent = T('recNo'); });
+      }, function () { asking = false; status.textContent = T('recNo'); });
     });
     return box;
   }
@@ -206,5 +214,5 @@ window.owsLearn = (function () {
     return q.length ? form + (form.indexOf('?') < 0 ? '?' : '&') + 'usp=pp_url&' + q.join('&') : form;
   }
 
-  return { JA: JA, LANG: LANG, FILED: FILED, T: T, B: B, said: said, table: table, strings: strings, ready: ready, own: function () { return U; }, esc: esc, stateLabel: stateLabel, voice: voice, sayButtons: sayButtons, canRecord: canRecord, recorder: recorder, send: send, copy: copy, formHref: formHref };
+  return { JA: JA, LANG: LANG, FILED: FILED, T: T, B: B, said: said, table: table, strings: strings, ready: ready, own: function () { return U; }, esc: esc, stateLabel: stateLabel, voice: voice, sayButtons: sayButtons, canRecord: canRecord, recorder: recorder, hush: hush, send: send, copy: copy, formHref: formHref };
 })();

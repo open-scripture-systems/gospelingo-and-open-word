@@ -109,7 +109,8 @@
    "title": {"en": "God and the world", "ja": "神と世"},
    "why": {"en": "Two words of the verse, three characters, and the first two tones.", "ja": "この節の二つのことば、三つの漢字、そして最初の二つの声調。"},
    "words": ["shen", "shiren"],
-   "do": ["script", "meet", "meaning", "say", "listen"],
+   "do": ["pieces", "script", "meet", "meaning", "say", "listen"],
+   "pieces": [1, 2, 3, 4, 5, 6, 7],
    "script": {
     "points": [
      {"en": "Chinese has no alphabet. One character is one syllable, and most characters carry a meaning of their own.", "ja": "中国語にはアルファベットがありません。一つの漢字が一つの音節で、ほとんどの漢字はそれだけで意味を持ちます。"},
@@ -132,7 +133,8 @@
    "title": {"en": "The Son", "ja": "御子"},
    "why": {"en": "Two words for son that share one character, and the other two tones.", "ja": "同じ漢字を持つ「子」の二つのことばと、残りの二つの声調。"},
    "words": ["dushengzi", "erzi", "ta"],
-   "do": ["script", "meet", "meaning", "say", "listen"],
+   "do": ["pieces", "script", "meet", "meaning", "say", "listen"],
+   "pieces": [1, 2, 3, 4, 5, 6, 7],
    "script": {
     "points": [
      {"en": "Words are built from characters. 独 (only, alone; 獨 in traditional characters), 生 (born) and 子 (son) together make \"only Son\".", "ja": "ことばは漢字を組み合わせて作ります。独（繁体字では獨。ただ一つ）、生（生まれる）、子（子）を合わせると「ひとり子」になります。"},
@@ -155,7 +157,8 @@
    "title": {"en": "The little words that hold it together", "ja": "文をつなぐ小さなことば"},
    "why": {"en": "Four small words of one character each. Chinese words never change their form, so these do much of the work.", "ja": "一字ずつの小さなことばが四つ。中国語のことばは形が変わらないので、こうしたことばが大事な働きをします。"},
    "words": ["de", "bu", "shi", "jiao"],
-   "do": ["script", "meet", "gapwords", "listen"],
+   "do": ["pieces", "script", "meet", "gapwords", "listen"],
+   "pieces": [1, 2, 3, 4, 5, 6, 7],
    "script": {
     "points": [
      {"en": "One idea of grammar: a Chinese word has one form. There are no endings for past, plural or person. Small words and word order show who did what.", "ja": "文法のポイントを一つ：中国語のことばの形は一つです。過去・複数・人称を表す語尾はありません。小さなことばと語順が「だれが何をしたか」を示します。"},

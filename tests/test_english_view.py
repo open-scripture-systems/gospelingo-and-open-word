@@ -50,10 +50,14 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 128  # the workspace fetches many files at once (see tests/test_workspace.py)
+
+
 @unittest.skipUnless((SITE / "index.html").is_file() and sync_playwright, "the site or Playwright is not here")
 class EnglishView(unittest.TestCase):
     def test_no_japanese_in_the_english_pages(self):
-        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(SITE)))
+        srv = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=str(SITE)))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.addCleanup(srv.server_close)
         self.addCleanup(srv.shutdown)

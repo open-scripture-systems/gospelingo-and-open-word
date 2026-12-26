@@ -109,6 +109,28 @@ html.owsja .lr-q, html.owsja .lr-step, html.owsja .lr-bar label { font-family: v
 .lr-type.is-right { border-color: var(--ok); border-width: 2px; }
 .lr-type.is-wrong { border-color: var(--conflict); border-style: dashed; border-width: 2px; }
 .ows-choice[aria-disabled="true"] { cursor: not-allowed; opacity: .7; border-style: dashed; }
+/* play.js. Find the pairs: two columns of choices. From memory: a hidden part keeps its place and its size, so nothing jumps.
+   With a friend: one card for each person. */
+.lr-pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2) var(--sp-3); margin: var(--sp-4) 0 0; }
+.lr-pairs > div { display: grid; gap: var(--sp-2); align-content: start; }
+.lr-pairs .ows-choice { flex-wrap: wrap; gap: 0 var(--sp-2); padding: var(--sp-2) var(--sp-3); }
+.lr-pairs .ows-choice > :first-child { flex: 1 1 5em; }
+.lr-pairs .ows-choice.is-right { border-style: solid; opacity: 1; cursor: default; }  /* a pair that is found stays easy to read */
+li.lr-piece { cursor: default; }
+.lr-pairs-say { min-height: 1.6em; font-weight: 600; }
+.lr-pairs + .lr-pairs-say:empty::before { content: "\00a0"; }
+.lr-memory { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--sp-2); margin: var(--sp-3) 0 0; }
+.lr-shown { display: inline-flex; align-items: center; min-height: var(--tap); padding: var(--sp-2) var(--sp-1); border: 2px solid transparent; max-width: 100%; }
+.ows-tile.lr-hid { border-style: dashed; background: var(--accent-soft); }
+.ows-tile.lr-hid.is-open { border-style: solid; background: var(--sheet); }
+.lr-hid:not(.is-open) .lr-hid-in { visibility: hidden; }
+.lr-who { font: 700 var(--fs-md)/1.3 var(--font-ui), var(--ja-sans); }
+/* parts put in order: a part that is right stays, with a mark; an empty place waits for another one */
+.ows-tile.is-kept { position: relative; border-color: var(--ok); cursor: default; }
+.ows-tile.is-kept::after { content: "\2713"; font: 700 var(--fs-sm)/1.2 var(--font-ui); color: var(--ok); }
+.lp-gap { display: inline-block; box-sizing: border-box; min-width: 64px; min-height: var(--tap); border: 2px dashed var(--accent); border-radius: var(--r-md); background: var(--accent-soft); }
+.lp-wide .ows-tile, .lp-wide .lp-gap { width: 100%; }
+.lp-off { display: none; }
 /* translating: a piece, its meaning, and a box to write in */
 .lr-tr { list-style: none; padding: 0; margin: var(--sp-4) 0 0; display: grid; gap: var(--sp-3); }
 .lr-tr li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2) var(--sp-4); padding: var(--sp-4); background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-md); }
@@ -160,8 +182,12 @@ html.lr-wait .wrap { visibility: hidden; }
 
 <script id="lr-data" type="application/json">__DATA__</script>
 <script src="./fsrs.js"></script>
+<script src="./choices.js"></script>
 __PRONOUNCE__<script>
 __COMMON__
+</script>
+<script>
+__PLAY__
 </script>
 <script>
 window.owsLearn.ready('./', function () {
@@ -184,7 +210,7 @@ window.owsLearn.ready('./', function () {
     if (!f || !t || f === t || !pairLang(f) || !pairLang(t)) return;
     try {
       var s = JSON.parse(localStorage.getItem('ows-learn') || 'null') || { v: 1, setup: null, done: {}, items: {}, days: {}, time: { d: '', ms: 0 }, notes: {} };
-      var su = s.setup || { minutes: 10 }, lane = laneOf(f, t);
+      var su = s.setup || { minutes: 5, auto: true }, lane = laneOf(f, t);
       if (su.from === f && su.to === t && su.lang === lane) return;
       su.from = f; su.to = t; su.lang = lane; delete su.script; delete su.bible; su.minutes = su.minutes || 10; s.setup = su;
       localStorage.setItem('ows-learn', JSON.stringify(s));
@@ -193,6 +219,15 @@ window.owsLearn.ready('./', function () {
   function wordIn(text, w, sep) {  /* a word of the concordance stands in the verse as a word, not inside another */
     if (!sep) return text.indexOf(w) >= 0;
     try { return new RegExp('(^|[^\\p{L}])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^\\p{L}])', 'u').test(text); } catch (e) { return false; }
+  }
+  /* The Berean Standard Bible's words come with their little words ("is death", "of sin", "in the paths"): right in the
+     verse, wrong on a word card, where muerte would be taught as "is death". They are taken off when a word of its own is left. */
+  var SMALL = /^(?:a|an|the|of|in|on|to|through|is|are|be|has|been|he|his|i|will|should|your|and|for)$/i;
+  function bareEn(x) {
+    var a = x.split(' '), b = a.slice();
+    while (b.length > 1 && SMALL.test(b[0])) b.shift();
+    if (b.length > 1 && /^me$/i.test(b[b.length - 1])) b.pop();
+    return b.length && !SMALL.test(b[0]) && !/^(?:with|me|this|come|done|obey|want|my|was|were|not)$/i.test(b[0]) || b.length === a.length ? b.join(' ') : x;
   }
   /* The verse units of a pair, in the shape of a card course: the verses both Bibles have, each with its pieces, the whole verse
      as one item on the review ladder (its meaning: the learner's own Bible), and the words of the verse where both languages
@@ -207,28 +242,50 @@ window.owsLearn.ready('./', function () {
     if (base) { base.verses.forEach(function (v) { have[v.ref] = 1; }); base.words.forEach(function (w) { used[w.text.toLowerCase()] = used['=' + w.meaning] = 1; }); }
     PAIRS.units.forEach(function (u) {
       titles[u[0]] = u[1];
+      /* the Japanese pairs have four of the five verses of the first unit (no John 3:17 yet): the title counts what is there */
+      if (u[0] === 1 && u[2].filter(function (ref) { return VF[ref] && VT[ref]; }).length === 4) titles[1] = { en: 'The Gospel in four verses', ja: '四つの聖句で知る福音' };
       u[2].forEach(function (ref) {
         var tv = VT[ref], fv = VF[ref];
         if (!tv || !fv || have[ref]) return;  /* a verse one of the two Bibles does not have is left out, never filled */
         /* word for word (PAIRS.wfw, scripts/learn_pairs.py): the words of each piece, and the learner's own Bible's words for the
            same Greek or Hebrew words, joined through their Strong's numbers. A piece with no linked word keeps no meaning. */
         var WT = (PAIRS.wfw && PAIRS.wfw[ref] && PAIRS.wfw[ref][t]) || [], WF = (PAIRS.wfw && PAIRS.wfw[ref] && PAIRS.wfw[ref][f]) || [], own = {};
+        if (f === 'zh' || t === 'zh') Object.keys(PAIRS.joined || {}).forEach(function (sn) {  /* 永生: one card for "eternal life" */
+          var j = PAIRS.joined[sn], one = sn.split('+'), at = -1, rest = function (w) { return one.indexOf(w[0]) < 0; };
+          if (tv.text.indexOf(j[t]) < 0 || fv.text.indexOf(j[f]) < 0) return;
+          tv.pieces.forEach(function (p, i) { if (p.text.indexOf(j[t]) >= 0) at = i; });
+          WT = WT.filter(rest).concat([[sn, j[t], at, 't']]); WF = WF.filter(rest).concat([[sn, j[f], 0, 't']]);
+        });
         WF.forEach(function (w) { (own[w[0]] = own[w[0]] || []).indexOf(w[1]) < 0 && own[w[0]].push(w[1]); });
-        var gj = F.join ? ' ' : '・';
+        var gj = F.join ? ' ' : f === 'zh' ? '、' : '・';
         /* a piece that says "not" beside words that do not would say the opposite, so it keeps none (learn_pairs.PIECE_NEGATION) */
         var says = function (code, x) { var n = (PAIRS.negation || {})[code]; return !!n && new RegExp(n, 'i').test(x); };
-        var say = base && tv.say, sayAt = function (a, b) { return say ? say.slice(a, b).filter(Boolean).join(' ') : ''; }, from = 0;  /* pinyin, one syllable for each character of the verse */
+        var say = tv.say, sayAt = function (a, b) { return say ? say.slice(a, b).filter(Boolean).join(' ') : ''; }, from = 0;  /* pinyin, one syllable for each character of the verse */
+        var phrases = (((PAIRS.phrases || {})[t] || {})[ref] || {})[f] || [];  /* a whole phrase for each piece (data/meanings/pieces.tsv); the joined words above only where a pair has none */
         var pieces = tv.pieces.map(function (p, i) {
           var g = [], a0 = say ? tv.text.indexOf(p.text, from) : 0; from = a0 + p.text.length;
           WT.forEach(function (w) { if (w[2] === i) (own[w[0]] || []).forEach(function (x) { if (g.indexOf(x) < 0) g.push(x); }); });
-          return { id: 'piece:' + key + ':' + ref + ':' + (i + 1), text: p.text, alt: p.alt || null, reading: '', pronunciation: p.pronunciation || sayAt(a0, from), meaning: says(t, p.text) && !says(f, g.join(gj)) ? '' : g.join(gj), ruby: null, state: 'open' }; });
+          return { id: 'piece:' + key + ':' + ref + ':' + (i + 1), text: p.text, alt: p.alt || null, reading: '', pronunciation: p.pronunciation || sayAt(a0, from), meaning: phrases[i] || (says(t, p.text) && !says(f, g.join(gj)) ? '' : g.join(gj)), ruby: null, state: 'open' }; });
         var words = [{ id: key + ':' + ref, verse: true, text: tv.text, alt: tv.alt || null, reading: '', pronunciation: pieces.map(function (p) { return p.pronunciation; }).join(' ').trim(), meaning: fv.text,
                        parts: pieces.map(function (p) { return [p.text, p.pronunciation]; }), state: 'open' }];
+        var bare = function (x) { return f === 'en' ? bareEn(x) : x; };
+        var hand = (PAIRS.hand || {})[t] || {}, first = PAIRS.key || [], cards = [];
         WT.forEach(function (w) {
-          if (!own[w[0]] || words.length > 6 || used[w[1].toLowerCase()] || used['=' + own[w[0]].join(' / ')]) return;
-          used[w[1].toLowerCase()] = used['=' + own[w[0]].join(' / ')] = 1;
-          var at = tv.alt || say ? tv.text.indexOf(w[1]) : -1;  /* the word in traditional characters: the same place in the other edition */
-          words.push({ id: key + ':' + ref + ':' + w[0], text: w[1], alt: at >= 0 && tv.alt ? tv.alt.substr(at, w[1].length) : null, reading: '', pronunciation: at >= 0 ? sayAt(at, at + w[1].length) : '', meaning: own[w[0]].join(' / '), strong: w[0], state: 'open' });
+          if (!own[w[0]]) return;
+          var form = t === 'en' ? bareEn(w[1]) : w[1];
+          var mean = (hand[w[1]] || hand[form] || {})[f] || own[w[0]].map(function (x) { return f === 'en' && form.indexOf(' ') < 0 ? bareEn(x) : x; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(' / ');
+          if (mean === form || used[form.toLowerCase()] || used['=' + mean]) return;  /* 罪 = 罪 for a reader of Chinese teaches nothing */
+          used[form.toLowerCase()] = used['=' + mean] = cards.length + 1;
+          /* the card says "Dios" and the learner's own verse says "ʼElohim": the card shows that word too */
+          var there = mean.split(' / ').some(function (x) { return fv.text.toLowerCase().indexOf(x.toLowerCase()) >= 0; });
+          cards.push({ sn: w[0], form: form, mean: mean, own: there ? null : own[w[0]].filter(function (x) { return fv.text.indexOf(x) >= 0 && mean.toLowerCase().indexOf(bare(x).toLowerCase()) < 0; }).map(bare)[0] || null, n: cards.length, k: first.indexOf(w[0]) < 0 ? first.length : first.indexOf(w[0]) });
+        });
+        cards.slice().sort(function (a, b) { return a.k - b.k || a.n - b.n; }).slice(6).forEach(function (c) {  /* too many for one lesson: it may come in a later verse */
+          cards.splice(cards.indexOf(c), 1); delete used[c.form.toLowerCase()]; delete used['=' + c.mean];
+        });
+        cards.forEach(function (c) {
+          var at = tv.alt || say ? tv.text.indexOf(c.form) : -1;  /* the word in traditional characters: the same place in the other edition */
+          words.push({ id: key + ':' + ref + ':' + c.sn, text: c.form, alt: at >= 0 && tv.alt ? tv.alt.substr(at, c.form.length) : null, reading: '', pronunciation: at >= 0 ? sayAt(at, at + c.form.length) : '', meaning: c.mean, own: c.own, strong: c.sn, state: 'open' });
         });
         if (!WT.length) (PAIRS.strongs[ref] || []).forEach(function (e) {  /* no word-for-word file in this build: the concordance alone */
           var a = e[1][t], b = e[1][f], form;
@@ -305,8 +362,8 @@ window.owsLearn.ready('./', function () {
     /* home */
     duo: ['Learning this language on another app? Keep that as your main course, and add a few minutes here after your lesson there.', 'ほかのアプリでこの言葉を学んでいますか？ そちらをいつもの学習にして、そのあと数分ここで学んでください。'],
     tracks: ['Three tracks', '三つのコース'], tracksNote: ['The numbers are a suggested order. All three are open from the first day.', '番号はおすすめの順番です。三つとも最初の日から開けます。'],
-    reading: ['Reading', '読む'], readingD: ['Scripture, verse by verse: the words, then the pieces, then the whole verse.', '聖書を一節ずつ。ことば、区切り、そして節全体へ。'],
-    speaking: ['Speaking', '話す'], speakingD: ['A first gospel conversation: phrases, then a conversation.', 'はじめての福音の会話。フレーズ、そして会話へ。'],
+    reading: ['Reading', '読む'], readingD: ['Scripture, verse by verse: its words, its pieces and the whole verse.', '聖書を一節ずつ。ことばと区切り、そして節全体を。'],
+    speaking: ['Speaking', '話す'], speakingD: ['A first gospel conversation, phrase by phrase.', 'はじめての福音の会話を、フレーズから。'],
     translating: ['Translating', '翻訳を手伝う'], translatingD: ['Open Bible translations: read a verse beside its meaning and suggest a better wording.', '公開されている聖書翻訳。節を意味と並べて読み、よりよい言い方を提案します。'],
     open: ['Open', '開く'], home: ['Home', 'ホーム'], unit1: ['Unit 1', '第1単元'],
     unitRead: ['The Gospel in four verses', '四つの聖句で知る福音'], unitSpeak: ['A first gospel conversation', 'はじめての福音の会話'],
@@ -357,6 +414,8 @@ window.owsLearn.ready('./', function () {
     gap: ['Which word is missing?', '抜けていることばはどれですか？'], mixed: ['What the pieces mean, in mixed order:', '区切りの意味（順番はばらばらです）：'], blank: ['blank', '空欄'],
     aloud: ['Read it aloud', '声に出して読む'], aloudD: ['The whole verse. Listen, then read it aloud yourself.', '節の全体です。聞いてから、自分で声に出して読みましょう。'],
     hearTitle: ['What {listener} hears', '{listener}にはどう聞こえるか'],
+    aloneQ: ['What does this verse say?', 'この聖句は何と言っていますか？'], aloneD: ['Say it in your own words. Then look.', '自分の言葉で言ってから、意味を見ましょう。'],
+    aloneShow: ['Show the meaning', '意味を見る'], aloneYes: ['I knew it', '言えました'], aloneNo: ['Not yet', 'まだです'],
     youCanRead: ['You can now read this verse', 'この聖句が読めるようになりました'], youCanSay: ['You can now say', '言えるようになったフレーズ'],
     pray: ['Pray', '祈り'], studyVerse: ['Study this verse in Open Word', 'この聖句をみんなのみことばで学ぶ'], backTo: ['Back to the lessons', 'レッスン一覧へ'],
     firstTime: ['right the first time', '問を一度で正解'], goal: ['Goal', '目標'], note: ['Good to know', '知っておきたいこと'],
@@ -392,7 +451,7 @@ window.owsLearn.ready('./', function () {
     notMeasuredYet: ['not measured yet', 'まだ計測していません'], urMeasure: ['No measurement has been run for this text.', 'この本文については、まだ計測を行っていません。'],
     urAbout: ['Free, with no account. Your choices and your progress are kept only in this browser on this device, unless you choose to sign in. A recording of your own voice stays in the page and is never uploaded.',
               '無料で、アカウントは不要です。選んだ設定と進み具合は、サインインを選ばないかぎり、この端末のこのブラウザにだけ保存されます。自分の声の録音はページの中だけにあり、どこにも送信されません。'],
-    meetScript: ['Meet the script', '文字に出会う'], scriptOpt: ['Optional when you read in Roman letters: you can go straight on.', 'ローマ字で読む場合は任意です。そのまま先へ進めます。'],
+    meetSounds: ['Letters and sounds', '文字と音'], meetScript: ['Meet the script', '文字に出会う'], scriptOpt: ['Optional when you read in Roman letters: you can go straight on.', 'ローマ字で読む場合は任意です。そのまま先へ進めます。'],
     letter: ['Letter', '文字'], lname: ['Name', '名前'], sound: ['Sound', '音'], asIn: ['as in', '例：'],
     gapSmall: ['Which small word is missing?', '抜けている小さなことばはどれですか？'],
     youCanWords: ['You can now read these words', 'これらのことばが読めるようになりました'],
@@ -428,7 +487,8 @@ window.owsLearn.ready('./', function () {
   var SX = {
     q1x: ['I want to learn', '学びたいことば'],
     mixMore: ['More units are coming for this pair.', 'この組み合わせの単元は、これから増えていきます。'],
-    mixRead: ['Read the verse', 'この節を読む'], mixReadD: ['The verse in the language you are learning, with your own Bible under it. Listen, then read it.', '学んでいることばの節と、その下にあなたのことばの聖書です。聞いてから、読んでみましょう。'],
+    mixRead: ['Read the verse', 'この節を読む'], ownWord: ['In this verse your Bible says:', 'この節で、あなたの聖書のことばは：'], closing: ['The Bible in the language you are learning has closing words here that your own Bible does not have.', '学んでいることばの聖書には、あなたの聖書にない結びのことばがあります。'], closingOwn: ['Your own Bible has closing words here that the other Bible does not have.', 'あなたの聖書には、もう一方の聖書にない結びのことばがあります。'],
+    headOnly: ['The heading "A Psalm of David" stands in only one of these two Bibles.', '「ダビデの詩」という表題は、この二つの聖書の一方だけにあります。'], mixReadD: ['The verse in the language you are learning, with your own Bible under it. Listen, then read it.', '学んでいることばの節と、その下にあなたのことばの聖書です。聞いてから、読んでみましょう。'],
     mixPiecesD: ['The verse in pieces. Tap a piece to hear it.', '節を区切ったものです。区切りを押すと音声が聞けます。'],
     helpVerse: ['Your own Bible:', 'あなたのことばの聖書：'], helpCredit: ['Beside it', '並べて表示'],
     mixPray: ['Pray this verse to God in your own words.', 'この聖句を、自分のことばで神に祈りましょう。']
@@ -464,9 +524,10 @@ window.owsLearn.ready('./', function () {
     v.pieces.forEach(function (p) { rb = rb.concat(p.ruby || [[p.text, '']]); });
     v.whole = { text: v.text, alt: v.alt, reading: v.pieces.map(function (p) { return p.reading; }).join(' '), pronunciation: v.pieces.map(function (p) { return p.pronunciation; }).join(' '), ruby: rb };
     (v.words || []).forEach(function (w) { ITEMS[w.id] = { id: w.id, x: w, en: w.meaning, parts: null, group: v.ref, word: true, check: { id: 'word:' + w.id, state: w.state } }; });
+    if (!v.mix) ITEMS['alone:' + v.id] = { id: 'alone:' + v.id, x: v.whole, en: '', group: 'alone', alone: v, check: { id: v.id, state: v.state } };  /* the whole verse, for the last step of its lesson and for review */
     if (v.mix) v.words.forEach(function (w) {  /* a pair's whole verse: asked against the other verses, and built from its pieces; no verifier item */
       var it = ITEMS[w.id]; it.check = null;
-      if (w.verse) { it.word = false; it.parts = w.parts; it.group = 'verse'; }
+      if (w.verse) { it.word = false; it.whole = v; it.parts = w.parts; it.group = 'verse'; }
     });
   });
   DATA.speaking.forEach(function (L) {
@@ -575,12 +636,13 @@ window.owsLearn.ready('./', function () {
   function script() { var m = P.setup && P.setup.script; return MODES.indexOf(m) >= 0 ? m : MODES[0]; }
   /* Urdu: the Urdu line (right to left) and the Roman line (left to right); the script the learner chose is the large one.
      u and r are HTML already. */
-  var UC = RTL ? 'lr-ur' : 'lr-co', UA = UR ? ' lang="' + CODE + '" dir="' + (RTL ? 'rtl' : 'ltr') + '"' : '';  /* the class and the language of a line in the course's own writing */
+  var UC = RTL ? 'lr-ur' : 'lr-co', UA = UR ? ' lang="' + CODE + '" translate="no" dir="' + (RTL ? 'rtl' : 'ltr') + '"' : '';  /* the class and the language of a line in the course's own writing; translate="no": the site's own translator (build_site.py) turned the English piece "In the beginning" into Japanese */
+  var RL = ' lang="' + CODE + '-Latn" translate="no"';  /* the line in our letters is still the language it spells (BCP 47: zh-Latn, ur-Latn, ja-Latn) */
   function urLines(u, r, size) {
-    var U = function (c) { return '<span class="' + UC + ' ' + c + '"' + UA + '>' + u + '</span>'; }, R = function (c) { return r ? '<span class="' + c + ' lr-roman" dir="ltr">' + r + '</span>' : ''; };
+    var U = function (c) { return '<span class="' + UC + ' ' + c + '"' + UA + '>' + u + '</span>'; }, R = function (c) { return r ? '<span class="' + c + ' lr-roman"' + RL + ' dir="ltr">' + r + '</span>' : ''; };
     return '<span class="lr-jp lr-' + (size || 'md') + '">' + (script() !== 'roman' || !r ? U('lr-big') + R('lr-small lr-tap') : U('lr-ursmall') + R('lr-big lr-latin')) + '</span>';
   }
-  function urInline(x) { return '<span class="' + UC + ' lr-exu"' + UA + '>' + esc(script() === 'hant' && x.alt ? x.alt : x.text) + '</span> <span class="lr-roman" dir="ltr">' + esc(x.pronunciation) + '</span>'; }
+  function urInline(x) { return '<span class="' + UC + ' lr-exu"' + UA + '>' + esc(script() === 'hant' && x.alt ? x.alt : x.text) + '</span> <span class="lr-roman"' + RL + ' dir="ltr">' + esc(x.pronunciation) + '</span>'; }
   function rtl() { return RTL && script() !== 'roman'; }
   function rubyHtml(x) {
     if (!x.ruby) return esc(x.text);
@@ -589,12 +651,15 @@ window.owsLearn.ready('./', function () {
   function jp(x, size) {
     if (UR) return urLines(esc(script() === 'hant' && x.alt ? x.alt : x.text), esc(x.pronunciation || ''), size);  /* traditional Chinese: the same verse in the other script, token for token */
     var mode = script(), r = pron(x), kana = x.reading || x.text, h;
-    if (mode === 'romaji' && r) h = '<span class="lr-small"' + TL + '>' + esc(kana) + '</span><span class="lr-big lr-latin">' + esc(r) + '</span>';
+    if (mode === 'romaji' && r) h = '<span class="lr-small"' + TL + '>' + esc(kana) + '</span><span class="lr-big lr-latin"' + RL + '>' + esc(r) + '</span>';
     else if (mode === 'kanji') h = '<span class="lr-big lr-kanji"' + TL + '>' + rubyHtml(x) + '</span>' + (!x.ruby && x.reading && x.reading !== x.text ? '<span class="lr-small"' + TL + '>' + esc(x.reading) + '</span>' : '') +
-                                   (r ? '<span class="lr-small lr-tap">' + esc(r) + '</span>' : '');
-    else h = '<span class="lr-big"' + TL + '>' + esc(kana) + '</span>' + (r ? '<span class="lr-small lr-tap">' + esc(r) + '</span>' : '');
+                                   (r ? '<span class="lr-small lr-tap"' + RL + '>' + esc(r) + '</span>' : '');
+    else h = '<span class="lr-big"' + TL + '>' + esc(kana) + '</span>' + (r ? '<span class="lr-small lr-tap"' + RL + '>' + esc(r) + '</span>' : '');
     return '<span class="lr-jp lr-' + (size || 'md') + '">' + h + '</span>';
   }
+  /* Japanese, Chinese and Urdu for a reader of other letters: the line that says how to read it shows from the start (it was
+     behind a button, and a newcomer was asked to read kanji aloud). The button hides it, and that is remembered. */
+  function readLine() { root.classList.toggle('lr-showr', !!(UR && CUR.roman && /^(ja|zh|ur)$/.test(CUR.language.code) && !(P.setup && P.setup.noread))); }
   var onScript = null;
   function scriptControl() {
     var m = script(), o = function (v, k) { return '<option value="' + v + '"' + (m === v ? ' selected' : '') + '>' + T(k) + '</option>'; };
@@ -607,6 +672,7 @@ window.owsLearn.ready('./', function () {
   document.addEventListener('change', function (e) {
     if (e.target.id !== 'lr-script') return;
     P.setup = P.setup || {}; P.setup.script = e.target.value; save();
+    C.hush();  /* the screen is drawn again: a recording ends with the old one */
     if (onScript) onScript();
     var s = document.getElementById('lr-script'); if (s) s.focus();
   });
@@ -637,7 +703,7 @@ window.owsLearn.ready('./', function () {
     if (e.target.closest && e.target.closest('#lr-keep-save')) saveCopy();
     if (e.target.closest && e.target.closest('#lr-keep-load')) document.getElementById('lr-keep-file').click();
     var b = e.target.closest && e.target.closest('#lr-romaji');
-    if (b) b.setAttribute('aria-pressed', String(root.classList.toggle('lr-showr')));
+    if (b) { var sh = root.classList.toggle('lr-showr'); b.setAttribute('aria-pressed', String(sh)); if (UR && P.setup) { P.setup.noread = !sh; save(); } }
     var n = e.target.closest && e.target.closest('#lr-naskh');
     if (n) { var on = root.classList.toggle('lr-naskh'); n.setAttribute('aria-pressed', String(on)); P.setup = P.setup || {}; P.setup.naskh = on; save(); }
   });
@@ -647,6 +713,18 @@ window.owsLearn.ready('./', function () {
     if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
     if (app.getBoundingClientRect().top < 0) app.scrollIntoView({ block: 'start' });
   }
+  /* On a phone the site's header, the notices and the lesson bar take most of the first screen, so every step, the first one too,
+     starts at its own line (Step 2 of 17): the question and its answers are what a learner sees. */
+  function phone() { return window.matchMedia && matchMedia('(max-width: 600px)').matches; }
+  function toStep() {
+    var l = app.querySelector('.lr-step');
+    if (l && phone()) window.scrollTo(0, Math.max(0, l.getBoundingClientRect().top + window.scrollY - 8)); else if (app.getBoundingClientRect().top < 0) app.scrollIntoView({ block: 'start' });
+  }
+  /* After Check the answer is moved above the button that stays at the bottom of a phone screen: it was behind it. */
+  function showResult(fb) {
+    var act = app.querySelector('.lr-go'), low = getComputedStyle(act).position === 'sticky' ? window.innerHeight - act.offsetHeight : window.innerHeight, r = fb.getBoundingClientRect();
+    if (r.bottom + 8 > low) window.scrollBy(0, Math.min(r.bottom + 8 - low, r.top - 8));  /* a long answer: from its first line */
+  }
   function foot(c) {  /* under every exercise: who has checked it, and the way to the verifier page at this item */
     return c ? '<p class="lr-foot"><a class="lr-link" href="./check/?item=' + encodeURIComponent(c.id) + '">' + T('helpCheck') + '</a></p>' : '';
   }
@@ -654,20 +732,38 @@ window.owsLearn.ready('./', function () {
   function urFlag() { return ''; }
   /* Urdu: the credit of the Bible text and its licence, on every lesson screen, and the note that it is shown with changes */
   function licenceLink(x) { var b = x || DATA.bible; return '<a href="' + esc(b.licence_url) + '" rel="license noopener">' + esc(b.licence) + '</a>'; }
+  var CJKUI = /^(ja|zh)$/.test(C.LANG);
+  /* A credit with its licence, said once, as the link: a credit that ends with the licence's name has the name replaced by the link. */
+  function credited(t, b, between) {
+    t = t.replace(/[.。\s]+$/, '');
+    [b.licence, 'public domain', 'パブリックドメイン'].forEach(function (n) { if (t.toLowerCase().slice(-n.length) === n.toLowerCase()) t = t.slice(0, -n.length).replace(/[,、.。\s]+$/, ''); });
+    return noteHtml(t) + between + licenceLink(b) + (CJKUI ? '。' : '.');
+  }
   function creditLine() {
     if (JM) return '<p class="lr-credit lr-small" data-credit>' + T('jpCredit') + ' <a href="../sources/">' + T('sources') + '</a></p>';
-    if (MX) return '<p class="lr-credit lr-small" data-credit>' + T('credit') + ': ' + esc(B(DATA.bible.credit)) + ' ' + licenceLink() + '. ' + T('changedCut') + ' ' +
-                   T('helpCredit') + ': ' + esc(B(CUR.help.credit)) + ' ' + licenceLink(CUR.help) + '. <a href="#credit">' + T('fullCredit') + '</a></p>';  /* a pair: both Bibles on every screen */
-    return UR ? '<p class="lr-credit lr-small" data-credit>' + T('credit') + ': ' + esc(B(DATA.bible.credit)) + ' ' + licenceLink() + '. ' + (CUR.roman ? T('changedShort') : T('changedCut')) + ' <a href="#credit">' + T('fullCredit') + '</a></p>' : '';
+    if (MX) return '<p class="lr-credit lr-small" data-credit>' + T('credit') + ': ' + credited(B(DATA.bible.credit), DATA.bible, ' ') + ' ' + (CUR.roman ? T('changedShort') : T('changedCut')) + ' ' +
+                   T('helpCredit') + ': ' + credited(B(CUR.help.credit), CUR.help, ' ') + ' <a href="#credit">' + T('fullCredit') + '</a></p>';  /* a pair: both Bibles on every screen */
+    return UR ? '<p class="lr-credit lr-small" data-credit>' + T('credit') + ': ' + credited(B(DATA.bible.credit), DATA.bible, ' ') + ' ' + (CUR.roman ? T('changedShort') : T('changedCut')) + ' <a href="#credit">' + T('fullCredit') + '</a></p>' : '';
   }
   function creditFull() {
-    var one = function (b, changes) { return '<p class="lr-small">' + esc(typeof b.full === 'string' ? b.full : B(b.full)) + '. ' + licenceLink(b) + '.</p>' + (changes ? '<p class="lr-small">' + esc(B(b.changes)) + '</p>' : ''); };
+    var one = function (b, changes) {
+      return '<p class="lr-small">' + credited(typeof b.full === 'string' ? b.full : B(b.full), b, CJKUI ? '。' : '. ') + '</p>' + (changes ? '<p class="lr-small">' + esc(B(b.changes)) + '</p>' : ''); };
     var links = (MX || MORE) && PAIRS.wfw_credit ? '<p class="lr-small">' + esc(B(PAIRS.wfw_credit)) + ' <a href="../sources/">' + T('sources') + '</a></p>' : '';  /* the word links of a pair */
     return '<div class="lr-credit" data-credit>' + one(DATA.bible, true) + (MX ? one(CUR.help, false) : MORE ? one(MORE.help, false) : '') + links + '</div>';
   }
+  /* A note in English that quotes the language it is about: each quoted run is marked with its language, so a screen reader
+     says it right and the browser picks the right letters (WCAG 3.1.2; W3C, language of parts). Told by the writing, and for a
+     course in our own letters by its accents. */
+  function noteHtml(t, lang) {
+    var here = (lang || document.documentElement.lang || 'en').slice(0, 2), RUN = /[\u3040-\u30ff\u3400-\u9fff\u3005\u30fc]+|[\u0600-\u06ff][\u0600-\u06ff\s]*[\u0600-\u06ff]|[A-Za-z\u00c0-\u024f]*[\u00c0-\u024f][A-Za-z\u00c0-\u024f]*/g;
+    return esc(t).replace(RUN, function (w) {
+      var l = /[\u0600-\u06ff]/.test(w) ? 'ur' : /[\u3040-\u30ff]/.test(w) ? 'ja' : /[\u3400-\u9fff]/.test(w) ? (CODE === 'zh' ? 'zh' : 'ja') : CODE === 'zh' ? 'zh-Latn' : CODE === 'es' ? 'es' : '';
+      return !l || l.slice(0, 2) === here || (here === 'es' || here === 'fr') && (l === 'es' || l === 'zh-Latn') || here === 'zh' && l === 'ja' && !/[\u3040-\u30ff]/.test(w) || here === 'ja' && l === 'zh' || here === 'fr' && l === 'es' ? w : '<span lang="' + l + '">' + w + '</span>';
+    });
+  }
   function hearNote(v) {
-    if (v.note) return '<div class="lr-hear"><p><b>' + T('note') + '</b></p><p lang="' + C.said(v.note) + '">' + esc(B(v.note)) + '</p></div>';  /* a card course: a note on the language */
-    return v.hear ? '<div class="lr-hear"><p><b>' + T('hearTitle') + '</b></p><p' + (JA ? ' lang="ja"' : '') + '>' + esc(B(v.hear)) + '</p></div>' : '';
+    if (v.note) return '<div class="lr-hear"><p><b>' + T('note') + '</b></p><p lang="' + C.said(v.note) + '">' + noteHtml(B(v.note)) + '</p></div>';  /* a card course: a note on the language */
+    return v.hear ? '<div class="lr-hear"><p><b>' + T('hearTitle') + '</b></p><p' + (JA ? ' lang="ja"' : '') + '>' + noteHtml(B(v.hear)) + '</p></div>' : '';
   }
   function addRecorder(el) { var r = C.recorder(); if (r) el.appendChild(r); }
 
@@ -741,6 +837,7 @@ window.owsLearn.ready('./', function () {
      home, and minutes a day is asked once, at the end of the first lesson (askMinutes). */
   function firstVisit() {
     var ch = choices();
+    if (P.setup && P.setup.to) { ch.pick.lang = PAIRS ? laneOf(ch.pick.from, ch.pick.to) : ch.pick.lang; }
     if (!(P.setup && P.setup.script)) ch.pick.script = '';  /* nothing chosen: the course's first script */
     ch.fitTo();
     ch.pick.minutes = 5;
@@ -856,7 +953,12 @@ window.owsLearn.ready('./', function () {
   /* ---------- home: the three tracks ---------- */
   function trackState(list) { var s = {}; list.forEach(function (x) { s[x.state] = 1; }); return s.draft ? 'draft' : s.review ? 'review' : list.length ? 'checked' : 'draft'; }
   /* The next lesson not yet done: Reading in order, then Speaking. Shown on the home once one lesson is done. */
-  function nextLesson() {
+  function nextLesson(from) {
+    var at = MORE && from ? DATA.reading.map(function (x) { return x.id; }).indexOf(from) : -1;
+    if (at >= 0 && DATA.reading[at].mix) {  /* a learner who opened a verse goes on to the next verse, not back to Speaking each time */
+      var v = DATA.reading.slice(at + 1).filter(function (x) { return x.mix && !P.done[x.id]; })[0];
+      if (v) return { href: '#lesson/' + v.id, name: B(VERSES[v.ref].reference) };
+    }
     var todo = DATA.reading.filter(function (x) { return !P.done[x.id]; }), r = todo.filter(function (x) { return !MORE || !x.mix; })[0];
     if (r) return { href: '#lesson/' + r.id, name: UR && !CARDS ? 'R' + r.n + ': ' + B(r.title) : B(VERSES[r.ref].reference) };
     var L = DATA.speaking.filter(function (x) { return !P.done[x.id]; })[0];
@@ -882,14 +984,14 @@ window.owsLearn.ready('./', function () {
       '<details class="ows-more lr-how"><summary>' + T('howTitle') + '</summary><ol><li>' + T('how1') + '</li><li>' + T('how2') + '</li><li>' + T('how3') + '</li></ol></details>' +
       /* the heading sits right over the course cards, not over the days and the continue button (Kentaro, 2026-12-18:
          "whys it say 3 courses and I see only one?"); a pair shows one course, so it has no "three" heading */
-      (MX ? '' : '<h2>' + T('tracks') + '</h2>') + '<p class="lr-muted">' + T('tracksNote') + '</p><ul class="ows-tracks">' +
+      (MX ? '' : '<h2>' + T('tracks') + '</h2>') + (MX || UR ? '' : '<p class="lr-muted">' + T('tracksNote') + '</p>') + '<ul class="ows-tracks">' +
       [['1', 'reading', trackState(DATA.reading), '#reading'], ['2', 'speaking', trackState(DATA.speaking), '#speaking', 'speak'], ['3', 'translating', 'draft', '#translating', 'trans']].map(function (t, i) {
         if (MX && i) return '';  /* a pair: the verse units only, and one line under them */
         if (UR && i && !(i === 1 && DATA.speaking.length)) return '<li class="ows-track"><span class="ows-track-num">' + t[0] + '</span><h3>' + T(t[1]) + '</h3><p>' + CT(t[4]) + '</p><p><span class="ows-state">' + T('notMade') + '</span></p></li>';  /* an honest line, no button */
         return '<li class="ows-track"><span class="ows-track-num">' + t[0] + '</span><h3>' + T(t[1]) + '</h3><p>' + T(t[1] + 'D') + '</p>' +
                '<a class="ows-btn' + (i === 0 ? ' ows-btn-main' : '') + '" href="' + t[3] + '" aria-label="' + T('open') + ': ' + T(t[1]) + '">' + T('open') + '</a></li>';
       }).join('') + '</ul>' + (MX ? '<p class="lr-muted">' + T('mixMore') + '</p>' : '') +
-      '<h2>' + T('review') + '</h2>' + (d.length ? '<p>' + Math.min(d.length, REVIEW_SET) + T('dueN') + '</p><div class="lr-say"><a class="ows-btn" href="#review">' + T('reviewDue') + '</a></div>' : '<p class="lr-muted">' + T('noneDue') + '</p>') +
+      '<h2>' + T('review') + '</h2>' + (d.length ? '<p>' + Math.min(d.length, REVIEW_SET) + T('dueN') + '</p><div class="lr-say"><a class="ows-btn" href="#review">' + T('reviewDue') + '</a></div>' : '<p class="lr-muted">' + T('noneDue') + '</p>') + PL.home() +
       '<ul class="ows-cards">' +
       (UR ? '' : '<li class="ows-card"><h3>' + T('extra') + ' ' + C.stateLabel('draft') + '</h3><p>' + T('extraD') + '</p>' +
       '<p class="ows-card-src"><a href="../languages/nagoya/">' + T('nagoya') + '</a></p><p class="ows-card-src"><a href="../languages/mikawa/">' + T('mikawa') + '</a></p></li>') +
@@ -950,7 +1052,7 @@ window.owsLearn.ready('./', function () {
     onScript = null;
     var ro = CUR.roman || { name: { en: '', ja: '' }, note: { en: '', ja: '' }, rules: [] };
     app.innerHTML = backHome() + '<h2>' + T('creditTitle') + '</h2>' + urFlag() + creditFull() + draftBox('draft') +
-      (CUR.roman ? '<h3>' + (CODE === 'ur' ? T('romanTitle') : esc(B(ro.name))) + '</h3><p>' + esc(B(ro.note)) + '</p><ul class="lr-points">' + ro.rules.map(function (x) { return '<li>' + esc(B(x)) + '</li>'; }).join('') + '</ul>' : '') +
+      (CUR.roman ? '<h3>' + (CODE === 'ur' ? T('romanTitle') : esc(B(ro.name))) + '</h3><p>' + noteHtml(B(ro.note)) + '</p><ul class="lr-points">' + ro.rules.map(function (x) { return '<li>' + noteHtml(B(x)) + '</li>'; }).join('') + '</ul>' : '') +
       '<p><a class="lr-link" href="../sources/">' + T('sources') + '</a></p>';
     focusTop();
   }
@@ -964,13 +1066,13 @@ window.owsLearn.ready('./', function () {
   }
 
   /* ---------- one lesson: a line of steps, one screen each. A missed question comes back later; it costs nothing. ---------- */
-  /* The wrong answers. In the Japanese course they grow closer to the right one with the level the learner chose (Hao Chen,
-     Vine 2026-12-17: "harder answer choices"): new or about N5 (romaji) keeps words from the same verse first, as before;
-     knows hiragana (kana) puts first the words that sound or look alike in kana; about N4 and up (kanji) adds a shared
-     kanji and the same kind of word. A question that asks the meaning (kind 'meaning' or 'listen') never takes a word for
-     its near meaning, so two answers are never both right; a question that asks for the Japanese ('say', 'gap') may.
-     A plain score over the course's own words: a list of confusable kanji (Yencken and Baldwin, CC BY 3.0) was looked at
-     on 2026-12-21 and not used, since the course has 67 words and few of them share a look. Other courses: as before. */
+  /* The choices of a question come from quiz-difficulty (Kentaro Vadney, MIT; ./choices.js): rings of candidates around the
+     answer, tightest first, and levels that go from easy to hard and never offer fewer choices on the harder one.
+     Rings here: words this learner has met, nearest first (the same verse, the same unit, any); a word not met yet only when
+     nothing else is left, because a choice nobody knows gives the answer away. Level: what FSRS knows about the word. A new
+     word is asked with two choices, a word the learner has had right with three. Three good choices are enough (Haladyna and
+     others 2002), so a word that has settled (a week or more) keeps three, and they come from the words closest to it: the
+     same sound or spelling, the same kanji, the same kind (closeness; Hao Chen, Vine 2026-12-17: "harder answer choices"). */
   function kanaOf(x) { var s = String(x.reading || x.text || '').replace(/[\s\u3000。、！？!?.,「」]/g, ''); return window.wanakana ? window.wanakana.toHiragana(s) : s; }
   function editDist(a, b) {
     var d = [], i, j;
@@ -985,8 +1087,9 @@ window.owsLearn.ready('./', function () {
   }
   var STOP = { the: 1, a: 1, an: 1, to: 1, of: 1, and: 1, or: 1, 'not': 1, be: 1, is: 1 };
   function enWords(s) { return String(s || '').toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[^a-z]+/).filter(function (w) { return w.length > 2 && !STOP[w]; }); }
+  function soundOf(x) { return x.reading ? kanaOf(x) : String(x.pronunciation || x.text || '').toLowerCase().replace(/[^\p{L}\p{M}]/gu, ''); }  /* kana, pinyin, Roman Urdu, or the word itself */
   function closeness(it, x, kind, mode) {
-    var a = kanaOf(it.x), b = kanaOf(x.x), sc = 0, dist = editDist(a, b), i;
+    var a = soundOf(it.x), b = soundOf(x.x), sc = 0, dist = editDist(a, b), i;
     if (dist <= Math.max(1, Math.floor(Math.max(a.length, b.length) / 3))) sc += 3;  /* sounds alike: はじめ and はじまり */
     if (a.length === b.length) sc += 1;  /* the same number of kana */
     if (a[0] === b[0]) sc += 1;
@@ -995,27 +1098,72 @@ window.owsLearn.ready('./', function () {
       if (wordKind(it.x) === wordKind(x.x)) sc += 2;
       if (kind === 'say' || kind === 'gap') { var e = enWords(it.en); if (enWords(x.en).some(function (w) { return e.indexOf(w) >= 0; })) sc += 2; }  /* near in meaning */
     } else if (wordKind(it.x) === wordKind(x.x)) sc += 1;
-    return sc + (x.group === it.group ? 0.5 : 0) + Math.random() * 0.9;
+    return sc;
   }
-  function others(it, n, kind) {
-    var pool = Object.keys(ITEMS).map(function (id) { return ITEMS[id]; }).filter(function (x) { return x.id !== it.id && x.en !== it.en && x.x.text !== it.x.text && !!x.word === !!it.word && (it.x.avoid || []).indexOf(x.id) < 0 &&
+  var QD = window.QuizDifficulty, SEEN = {}, UNITOF = {};  /* SEEN: words shown on a card since the page was opened */
+  DATA.reading.forEach(function (r) { UNITOF[r.mix || !r.words ? r.ref : r.id] = r.unit || 1; });
+  function met(x) { return !!(P.items[x.id] || SEEN[x.id]); }
+  function levelOf(it) { var d = memoryDays(it.id); return d >= 7 ? 'settled' : d >= 1 ? 'learning' : 'new'; }
+  function times(v, t) { return v.text.toLowerCase().split(String(t).toLowerCase()).length - 1; }
+  /* The words to leave out of a verse: one that stands in it a second time is not asked, the answer would be on the screen. */
+  function gapWords(v, words) {
+    var once = words.filter(function (it) { return times(v, it.x.text) === 1; });
+    return shuffle(once).slice(0, 2);
+  }
+  /* Can the missing word be read somewhere else on the screen? In the learner's own Bible under the verse, where the two languages share a word
+     or a character (名, 信), in the Bible's name (Dios), or inside another word of the verse as it is read (なか in うちかたなかった). */
+  function readable(v, it) {
+    var w = it.x.text.toLowerCase(), t = (DATA.bible.version + ' ' + (v.line ? v.line.text : '')).toLowerCase(), rd = it.x.reading, all = rd && v.whole.reading ? v.whole.reading.split(rd).length - 1 : 0;
+    var esc1 = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return all > 1 || (/[\u3040-\u30ff\u3400-\u9fff]/.test(w) ? t.indexOf(w) >= 0 : new RegExp('(^|[^\\p{L}])' + esc1 + '(?!\\p{L})', 'u').test(t));
+  }
+  /* A missing word is asked only when it is a fair question: two wrong choices that the learner has met and that do not stand in the verse, and the
+     answer nowhere else on the screen. In a first lesson every word met stands in the verse, so the right choice would be the only known one.
+     Then the same word is asked in a way this lesson has not used yet, where the other words of the verse are the choices. */
+  function gapOr(steps, v, it, make) {
+    var wrong = wrongFor(it, 'gap', v);
+    if (wrong.length > 1 && wrong.every(met) && !readable(v, it)) return steps.push(make());
+    var kind = kinds(it).filter(function (k) { return k !== 'order' && !steps.some(function (st) { return st.key === it.id + '/' + k; }); }).pop();
+    if (kind) steps.push(question(it, kind));
+  }
+  /* Words that would read well in the gap although the verse says another one: "He gave His one and only gift" (John 3:16). */
+  var ALSO_FITS = { 'Jhn.3.16': ['gift'] };
+  function alsoFits(v, t) { return !!v && (ALSO_FITS[v.ref] || []).indexOf(String(t).toLowerCase()) >= 0; }
+  /* A verse shown as one choice of three: a quotation that opens here and closes in a later verse would mark it. */
+  function looseQuote(s) {
+    [['\u201c', '\u201d'], ['\u300c', '\u300d'], ['\u300e', '\u300f'], ['\u00ab', '\u00bb']].forEach(function (q) {
+      if (s.split(q[0]).length !== s.split(q[1]).length) s = s.split(q[0]).join('').split(q[1]).join('');
+    });
+    return s;
+  }
+  /* the kind of a word and its sense (data/meanings/choices.tsv): choices of one kind first, and never two words of one sense (救 and 拯救, both to save) */
+  function choiceOf(x) { return (((PAIRS && PAIRS.choice) || {})[CODE] || {})[x.x.text.toLowerCase()] || ['', '']; }
+  /* The wrong choices for one question. verse: the text on the screen, whose words are never a choice (they would be crossed
+     out by looking). only: take these first (the small words of a lesson). */
+  function wrongFor(it, kind, verse, only, again) {
+    var mine = choiceOf(it);
+    var pool = Object.keys(ITEMS).map(function (id) { return ITEMS[id]; }).filter(function (x) { return x.id !== it.id && !x.alone && !!x.word === !!it.word && (it.x.avoid || []).indexOf(x.id) < 0 && !(mine[1] && choiceOf(x)[1] === mine[1]) && !(verse && times(verse, x.x.text)) && !(kind === 'gap' && alsoFits(verse, x.x.text)) &&
       !(MORE && it.word && enWords(x.en).some(function (w) { return enWords(it.en).indexOf(w) >= 0; })); });  /* hand-cut words and verse units together: "all" and "All" would both be right */
-    var near = shuffle(pool.filter(function (x) { return x.group === it.group; })), far = shuffle(pool.filter(function (x) { return x.group !== it.group; })), out = [], seen = {};
-    var list = near.concat(far), mode = script();
-    if (!UR && it.word && mode !== 'romaji') {
-      var sc = {};
-      list.forEach(function (x) { sc[x.id] = closeness(it, x, kind, mode); });
-      list.sort(function (p, q) { return sc[q.id] - sc[p.id]; });
-    }
-    list.forEach(function (x) { if (out.length < n && !seen[x.en] && !seen[x.x.text] && !seen[kanaOf(x.x)]) { seen[x.en] = seen[x.x.text] = seen[kanaOf(x.x)] = 1; out.push(x); } });
-    return out;
+    var mode = script(), unit = UNITOF[it.group], ring = function (f) { return function () { return pool.filter(f).map(function (x) { return x.id; }); }; };
+    var near = it.word ? [6, 4, 2].map(function (n) { return ring(function (x) { return met(x) && closeness(it, x, kind, mode) >= n; }); }) : [];
+    var wide = [ring(function (x) { return met(x) && x.group === it.group; }), ring(function (x) { return met(x) && UNITOF[x.group] === unit; }), ring(met), ring(function (x) { return UNITOF[x.group] === unit; }), ring(function () { return true; })];
+    if (it.word && mine[0]) wide = [ring(function (x) { return met(x) && choiceOf(x)[0] === mine[0]; }), ring(function (x) { return met(x) && choiceOf(x)[0].split('-')[0] === mine[0].split('-')[0]; })].concat(wide);
+    if (only) wide.unshift(ring(function (x) { return only.indexOf(x) >= 0; }));
+    if (!QD) return shuffle(pool).slice(0, 3);  /* an old cached page without ./choices.js */
+    var said = P.items[it.id] && P.items[it.id].f ? P.items[it.id].f.r : 0;  /* the same question has the same choices until it is answered; the next time it has others */
+    /* three choices (three good ones are enough); two when a missed question returns, and for a new word while hardly another word has been met */
+    var known = pool.filter(met).length > 1 ? 2 : 1;
+    var sets = QD.buildOptions({ answer: it.id, seed: it.id + '/' + kind + '/' + said,
+      distinctBy: function (id) { var x = ITEMS[id]; return ['m:' + (plainMeaning(x.en) || x.en).toLowerCase(), 't:' + x.x.text.toLowerCase(), 'k:' + kanaOf(x.x)]; },
+      tiers: [{ name: 'again', wrongOptions: 1, rings: wide }, { name: 'new', wrongOptions: known, rings: wide }, { name: 'learning', wrongOptions: 2, rings: wide }, { name: 'settled', wrongOptions: 2, rings: near.concat(wide) }] });
+    return sets.distractors[again ? 'again' : levelOf(it)].map(function (id) { return ITEMS[id]; });
   }
   function info(o) { return { info: true, html: o.html, after: o.after, check: o.check, btn: o.btn }; }
   function choice(o) {  /* o: prompt, card, verse, options [{k, h}], right, item, answer, speak, auto, check */
     return { key: o.key, item: o.item, answer: o.answer, speak: o.speak, check: o.check, render: function (el, ctl) {
       var picked = null;
       el.innerHTML = '<h2 class="lr-q">' + o.prompt + '</h2>' + (o.card ? '<div class="lr-card' + (o.verse ? ' lr-verse' : '') + '">' + (typeof o.card === 'function' ? o.card() : o.card) + '</div>' : '') + (o.prompt2 ? '<p class="lr-step">' + o.prompt2 + '</p>' : '') +
-        '<div class="ows-choices" role="group" aria-label="' + T('answers') + '">' + shuffle(o.options).map(function (x) {
+        '<div class="ows-choices" role="group" aria-label="' + T('answers') + '">' + shuffle(typeof o.options === 'function' ? o.options(ctl.again) : o.options).map(function (x) {
           return '<button type="button" class="ows-choice" aria-pressed="false" data-k="' + esc(x.k) + '">' + (typeof x.h === 'function' ? x.h() : x.h) + '<span class="ows-choice-word"></span></button>';
         }).join('') + '</div>';
       var all = [].slice.call(el.querySelectorAll('.ows-choice'));
@@ -1039,26 +1187,13 @@ window.owsLearn.ready('./', function () {
     } };
   }
   function order(o) {  /* o: prompt, hint, tiles [{h, t}], item, answer, speak, check; right when the texts read in order. In Urdu script the rows run right to left. */
-    return { key: o.key, item: o.item, answer: o.answer, speak: o.speak, check: o.check, render: function (el, ctl) {
-      var want = o.tiles.map(function (t) { return t.t; }), mixed = shuffle(o.tiles);
-      if (mixed.length > 1 && mixed.every(function (t, i) { return t.t === want[i]; })) mixed.reverse();
-      el.innerHTML = '<h2 class="lr-q">' + o.prompt + '</h2>' + (o.hint ? (o.hintLabel ? '<p class="lr-step">' + o.hintLabel + '</p>' : '') + '<p class="lr-en" lang="' + ML + '" dir="auto">' + esc(o.hint) + '</p>' : '') +
-        '<div class="ows-tiles ows-tiles-answer" id="lr-ans" role="group" aria-label="' + T('yourAnswer') + '"' + (rtl() ? ' dir="rtl"' : '') + '></div><div class="ows-tiles" id="lr-pool" role="group" aria-label="' + T('pool') + '"' + (rtl() ? ' dir="rtl"' : '') + '>' +
-        mixed.map(function (t) { return '<button type="button" class="ows-tile" data-t="' + esc(t.t) + '">' + (typeof t.h === 'function' ? t.h() : t.h) + '</button>'; }).join('') + '</div>';
-      var ans = el.querySelector('#lr-ans'), pool = el.querySelector('#lr-pool');
-      var move = function (e) {
-        var t = e.target.closest && e.target.closest('.ows-tile');
-        if (!t || ctl.done()) return;
-        (t.parentNode === pool ? ans : pool).appendChild(t);
-        ctl.ready(pool.children.length === 0);
-        t.focus();
-      };
-      ans.addEventListener('click', move); pool.addEventListener('click', move);
-      return function () {
-        var got = [].map.call(ans.querySelectorAll('.ows-tile'), function (b) { return b.getAttribute('data-t'); });
-        return got.length === want.length && got.every(function (v, i) { return v === want[i]; });
-      };
+    var me = { key: o.key, item: o.item, answer: o.answer, speak: o.speak, check: o.check, render: function (el, ctl) {
+      el.innerHTML = '<h2 class="lr-q">' + o.prompt + '</h2>' + (o.hint ? (o.hintLabel ? '<p class="lr-step">' + o.hintLabel + '</p>' : '') + '<p class="lr-en" lang="' + ML + '" dir="auto">' + esc(o.hint) + '</p>' : '');
+      var s = PL.sorter(el, ctl, o.tiles, 'lr-go');  /* the two rows of tiles; a wrong order keeps the parts that are right (play.js) */
+      me.fix = s.fix;
+      return s.check;
     } };
+    return me;
   }
   /* Type the answer (Hao Chen, Vine 2026-12-17: "typing and listening exercises"), Japanese course, single words only.
      At kana and kanji levels the box turns romaji into kana as it is typed (WanaKana, MIT, the copy the site already
@@ -1126,31 +1261,39 @@ window.owsLearn.ready('./', function () {
     else h = '<span class="lr-big"' + TL + '>' + kana.join(' ') + '</span><span class="lr-small lr-tap">' + roma.join(' ') + '</span>';
     return '<span class="lr-jp lr-lg">' + h + '</span>';
   }
-  function answerOf(it) { return jp(it.x, 'md') + '<p lang="' + ML + '">' + esc(it.en) + '</p>'; }
+  function answerOf(it) { return jp(it.x, 'md') + '<p lang="' + ML + '">' + noteHtml(it.en, ML) + '</p>'; }
   function lazy(x, size) { return UR ? function () { return jp(x, size); } : jp(x, size); }  /* Urdu: drawn when shown, so a change of script in the bar shows at once */
+  function plainMeaning(t) { return t.replace(/\s*[(\uff08][^()\uff08\uff09]*[)\uff09]/g, '').trim(); }
   function question(it, kind) {  /* the four kinds of the lesson player: meaning, say, listen, order */
     var base = { key: it.id + '/' + kind, item: it.id, answer: UR ? function () { return answerOf(it); } : answerOf(it), speak: it.x.text, check: it.check };
     if (kind === 'type' || kind === 'listentype') {
       base.x = it.x;
-      if (kind === 'type') { base.prompt = T('typeQ'); base.card = '<p class="lr-en" lang="' + ML + '">' + esc(it.en) + '</p>'; }
+      if (kind === 'type') { base.prompt = T('typeQ'); base.card = '<p class="lr-en" lang="' + ML + '">' + noteHtml(it.en, ML) + '</p>'; }
       else { base.prompt = T('hearType'); base.card = C.sayButtons(vc, it.x.text); base.auto = it.x.text; }
-      return typed(base);
+      var t = typed(base);
+      t.easier = function () { return question(it, kind === 'type' ? 'say' : 'listen'); };
+      return t;
     }
     if (kind === 'order') {
       base.prompt = T('order'); base.hint = it.en;
       base.tiles = it.parts.map(function (p) { return { t: p[0], h: jp({ text: p[0], pronunciation: p[1] }, 'md') }; });
       return order(base);
     }
-    var opts = [it].concat(others(it, 3, kind));
+    var opts = function (f) { return function (again) { return [it].concat(wrongFor(it, kind, null, null, again)).map(f); }; };  /* chosen when the question is shown: by then the lesson's words are met */
     base.right = it.id;
     if (kind === 'say') {
-      base.prompt = T(it.word ? 'whichWord' : 'say'); base.card = '<p class="lr-en" lang="' + ML + '">' + esc(it.en) + '</p>';
-      base.options = opts.map(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; });
+      base.prompt = T(it.word ? 'whichWord' : 'say'); base.card = '<p class="lr-en" lang="' + ML + '">' + noteHtml(it.en, ML) + '</p>';
+      base.options = opts(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; });
     } else {
       base.prompt = T(kind === 'listen' ? 'hearQ' : 'meaning');
       base.card = UR ? function () { return (kind === 'listen' ? '' : jp(it.x, 'xl')) + C.sayButtons(vc, it.x.text); } : (kind === 'listen' ? '' : jp(it.x, 'xl')) + C.sayButtons(vc, it.x.text);
       if (kind === 'listen') base.auto = it.x.text;
-      base.options = opts.map(function (x) { return { k: x.id, h: '<span lang="' + ML + '">' + esc(x.en) + '</span>' }; });
+      base.options = function (again) {
+        /* the note in brackets belongs on the word's card: on one choice of three it would mark the right one. It stays where two choices would read the same without it */
+        var all = [it].concat(wrongFor(it, kind, null, null, again)), cut = all.map(function (x) { return x.word ? plainMeaning(x.en) : looseQuote(x.en); });
+        var same = cut.some(function (c, i) { return !c || cut.indexOf(c) !== i; });
+        return all.map(function (x, i) { return { k: x.id, h: '<span lang="' + ML + '">' + noteHtml(same && x.word ? x.en : cut[i], ML) + '</span>' }; });
+      };
     }
     return choice(base);
   }
@@ -1163,9 +1306,19 @@ window.owsLearn.ready('./', function () {
   }
   function canType(it) { return !UR && !!it.word && !!(it.x.reading || it.x.text); }
 
+  /* A missed question comes back easier, so the learner gets it right once today: typing becomes choosing, and a choice has
+     two options (the easiest level of ./choices.js). ts-fsrs brings the word again on another day. */
+  /* A lesson opens with up to three words whose review day has come, the longest waiting first, so they come back while the
+     learner goes on and not only when they open Review (Kim and Webb 2022: spaced practice). The days are ts-fsrs's. */
+  function dueFirst(o) {
+    var own = {}; o.steps.forEach(function (st) { if (st.item) own[st.item] = 1; });
+    return dueIds().filter(function (id) { return !own[id] && !ITEMS[id].alone && !ITEMS[id].whole; }).sort(function (a, b) { return P.items[a].due - P.items[b].due; }).slice(0, 3)
+      .map(function (id) { var st = askAgain(id); st.key = 'due/' + st.key; st.due = true; return st; });
+  }
   function run(o) {  /* o: id, title, back, steps, end(el, stats) */
+    if (o.id) o.steps = dueFirst(o).concat(o.steps);
     var queue = o.steps.slice(), n = 0, asked = {}, first = 0, missed = {}, cur = null, prevPct = 0;
-    root.classList.remove('lr-showr');
+    readLine();
     tick(true);
     var TOTAL = o.steps.length, k = 0;  /* the count a learner sees: the lesson's own steps; a missed question that comes back is "Again", not a new step */
     onScript = function () { if (cur) { queue.unshift(cur); n--; if (!cur.again) k--; } next(true); };
@@ -1177,35 +1330,46 @@ window.owsLearn.ready('./', function () {
       if (!st.again) k++;
       var pct = Math.round(100 * (st.again ? k : k - 1) / TOTAL);
       app.innerHTML = '<div class="lr-bar"><a class="ows-btn" href="' + o.back + '">' + T('leave') + '</a>' + scriptControl() + changeLink() + '</div>' +
-        '<p class="lr-step">' + esc(o.title) + '. ' + (st.again ? T('again') : T('step') + ' ' + k + ' ' + T('of') + ' ' + TOTAL) + '</p>' + (UR ? urFlag() : '') +
+        '<p class="lr-step">' + (st.due ? T('review') : esc(o.title)) + '. ' + (st.again ? T('again') : T('step') + ' ' + k + ' ' + T('of') + ' ' + TOTAL) + '</p>' + (UR ? urFlag() : '') +
         '<div class="ows-progress" aria-hidden="true"><span style="width:' + prevPct + '%"></span></div>' +
         '<div id="lr-body"></div><div id="lr-result"></div><div class="lr-act lr-go"><button type="button" class="ows-btn ows-btn-main" id="lr-go"></button></div>' + foot(st.check) + (UR || o.verse ? creditLine() : '');
       var bar = app.querySelector('.ows-progress span');
       setTimeout(function () { bar.style.width = pct + '%'; }, 30);
       prevPct = pct;
+      C.hush();  /* a recording ends with its screen */
+      if (st.again) PL.out(function () { queue = queue.filter(function (q) { return q.key !== st.key; }); next(); });  /* a question that comes back can be left */
       var body = document.getElementById('lr-body'), btn = document.getElementById('lr-go');
       if (st.info) {
         body.innerHTML = st.html();
         if (st.after) st.after(body);
         btn.textContent = st.btn || T('cont');
-        btn.addEventListener('click', function () { next(); });
+        /* a second tap that comes with the first one would pass over the next card before it is seen (found by a reader, 2026-12-24) */
+        var shown = performance.now();
+        btn.addEventListener('click', function (ev) { if (!ev.isTrusted || performance.now() - shown > 450) next(); });
       } else {
-        btn.textContent = T('check'); btn.disabled = true;
-        checker = st.render(body, { done: function () { return done; }, ready: function (r) { if (!done) btn.disabled = !r; } });
+        btn.textContent = T(st.self ? 'cont' : 'check'); btn.disabled = true;
+        checker = st.render(body, { done: function () { return done; }, ready: function (r) { if (!done) btn.disabled = !r; }, again: !!st.again });
         btn.addEventListener('click', function () {
           if (done) return next();
+          if (st.fix && st.fix()) {  /* a wrong order: the learner puts it right here, so it does not come back; the first try is counted as missed */
+            if (!asked[st.key]) { asked[st.key] = 1; if (st.item) mark(st.item, false); save(); }
+            return;
+          }
           var ok = !!checker();
+          if (st.self) { mark(st.item, ok); save(); return next(); }  /* the learner's own answer: no right or wrong is shown */
           done = true;
           if (!asked[st.key]) { asked[st.key] = 1; if (st.item) mark(st.item, ok); if (ok) first++; }
-          if (!ok) { missed[st.key] = 1; st.again = true; queue.push(st); }
+          if (!ok) { missed[st.key] = 1; var back = st.easier ? st.easier() : st; back.key = st.key; back.again = true; queue.push(back); }
           save();
           var fb = document.getElementById('lr-result');
           fb.innerHTML = '<div class="ows-result ' + (ok ? 'is-right' : 'is-wrong') + '" role="status"><p>' + T(ok ? 'right' : 'wrong') + '</p>' + (typeof st.answer === 'function' ? st.answer() : st.answer || '') + '</div>';
-          btn.textContent = T('cont'); btn.disabled = false; btn.focus();
+          btn.textContent = T('cont'); btn.disabled = false; btn.focus({ preventScroll: true });
+          showResult(fb);
           if (st.speak && vc.has()) vc.speak(st.speak);
         });
       }
       focusTop();
+      toStep();
     }
     function finish() {
       cur = null; onScript = null;
@@ -1213,29 +1377,31 @@ window.owsLearn.ready('./', function () {
       P.days[dayKey(new Date())] = 1;
       save();
       o.end(app, { first: first, asked: Object.keys(asked).length });
+      if (o.id) PL.offer(o.id);
       if (P.setup && P.setup.auto) askMinutes(app);
       focusTop();
     }
     next(true);
   }
   function endButtons(back, afterLesson) {  /* after a lesson: the next unfinished lesson comes first */
-    var goal = P.setup && P.setup.minutes || 10, to = afterLesson ? nextLesson() : null;
+    var goal = P.setup && P.setup.minutes || 10, to = afterLesson ? nextLesson(String(location.hash).replace('#lesson/', '')) : null;
     return (minutesToday() >= goal ? '<p><b>' + T('doneToday') + '</b></p>' : '') + '<div class="lr-act lr-say">' +
       (to ? '<a class="ows-btn ows-btn-main" id="lr-next-lesson" href="' + to.href + '">' + T('nextLesson') + ': ' + esc(to.name) + '</a>' : '') +
       '<a class="ows-btn' + (to ? '' : ' ows-btn-main') + '" href="' + back + '">' + T('backTo') + '</a><a class="ows-btn" href="#home">' + T('home') + '</a></div>';
   }
 
   /* ---------- a Reading lesson: one verse, in the eight steps of the design ---------- */
-  function verseLabel(v) { return '<p><span class="ows-label ows-label-scripture">' + esc(B(v.reference)) + '</span> <span class="lr-muted">' + esc(DATA.bible.version) + '</span></p>'; }
+  function verseLabel(v) { return '<p><span class="ows-label ows-label-scripture">' + esc(B(v.reference)) + '</span> <span class="lr-muted">' + noteHtml(DATA.bible.version) + '</span></p>'; }
   function meetStep(it) {
     return info({ check: it.check, html: function () {
-      return '<h2 class="lr-q">' + T('meet') + '</h2><div class="lr-card">' + jp(it.x, 'xl') + '<p class="lr-en" lang="' + ML + '">' + esc(it.en) + '</p>' + C.sayButtons(vc, it.x.text) + '</div>';
+      SEEN[it.id] = 1;
+      return '<h2 class="lr-q">' + T('meet') + '</h2><div class="lr-card">' + jp(it.x, 'xl') + '<p class="lr-en" lang="' + ML + '">' + noteHtml(it.en, ML) + '</p>' + (it.x.own ? '<p class="lr-small">' + T('ownWord') + ' <span lang="' + ML + '" dir="auto">' + esc(it.x.own) + '</span></p>' : '') + C.sayButtons(vc, it.x.text) + '</div>';
     } });
   }
   function piecesStep(v, ps, ck) {
     return info({ check: ck, html: function () {
       return '<h2 class="lr-q">' + T('pieces') + '</h2><p>' + T('piecesD') + '</p>' + verseLabel(v) + '<ul class="lr-pieces lr-verse">' + ps.map(function (p) {
-        return '<li><button type="button" class="lr-piece" data-say="' + esc(p.text) + '"' + (vc.has() ? '' : ' disabled') + '>' + jp(p, 'md') + '<span lang="' + ML + '">' + esc(p.meaning) + '</span></button></li>';
+        return '<li><button type="button" class="lr-piece" data-say="' + esc(p.text) + '"' + (vc.has() ? '' : ' disabled') + '>' + jp(p, 'md') + '<span lang="' + ML + '">' + noteHtml(p.meaning, ML) + '</span></button></li>';
       }).join('') + '</ul>';
     } });
   }
@@ -1255,10 +1421,34 @@ window.owsLearn.ready('./', function () {
       return '<h2 class="lr-q">' + T('aloud') + '</h2><p>' + T('aloudD') + '</p><div class="lr-card lr-verse">' + verseLabel(v) + jp(v.whole, 'xl') + C.sayButtons(vc, v.text) + '</div>' + hearNote(v);
     }, after: addRecorder });
   }
+  /* The verse with nothing beside it: the learner says what it means, then looks, and says for themselves whether they knew it.
+     Nobody is told "wrong" here; the answer only sets the day the verse comes back (ts-fsrs). Recalling makes memory last
+     (Karpicke and Roediger 2008), and a meaning that always stands beside the verse takes the recall away. */
+  function aloneStep(v, ck) {
+    return { key: v.ref + '/alone', item: v.mix ? v.words[0].id : 'alone:' + v.id, self: true, check: ck, render: function (el, ctl) {
+      var knew = null;
+      el.innerHTML = '<h2 class="lr-q">' + T('aloneQ') + '</h2><p>' + T('aloneD') + '</p><div class="lr-card lr-verse">' + verseLabel(v) + jp(v.whole, 'xl') + '</div>' +
+        '<div class="lr-act lr-say"><button type="button" class="ows-btn" id="lr-show" aria-expanded="false">' + T('aloneShow') + '</button></div><div id="lr-shown"></div>';
+      var show = el.querySelector('#lr-show'), box = el.querySelector('#lr-shown');
+      show.addEventListener('click', function () {
+        show.setAttribute('aria-expanded', 'true'); show.hidden = true;
+        box.innerHTML = '<div class="lr-card">' + wholeEn(v) + '</div><div class="ows-choices" role="group" aria-label="' + T('answers') + '">' +
+          [['yes', 'aloneYes'], ['no', 'aloneNo']].map(function (x) { return '<button type="button" class="ows-choice" aria-pressed="false" data-k="' + x[0] + '"><span>' + T(x[1]) + '</span></button>'; }).join('') + '</div>';
+        var b = [].slice.call(box.querySelectorAll('.ows-choice'));
+        b.forEach(function (c) { c.addEventListener('click', function () { knew = c.dataset.k === 'yes'; b.forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); }); ctl.ready(true); }); });
+        b[0].focus({ preventScroll: true });
+        showResult(box);
+      });
+      return function () { return knew; };
+    } };
+  }
   /* The whole verse in English. The pieces' meanings follow the Japanese order, so read in a row they are not English
      ("God heaven and earth created"); where the build has the Berean Standard Bible (public domain) that verse is shown. */
+  /* Matthew 6:13: some Bibles print the closing words of the prayer, others do not. The learner is told, so that nobody looks for a word that is not there. */
+  function psalmHead(t) { return /^\P{L}*(?:A Psalm|Salmo de|ダビデの|大[卫衛])/u.test(t); }
+  function endsAmen(t) { return /(?:am[e\u00e9]n|アーメン|阿[们們]|\u0622\u0645\u06cc\u0646)[^\p{L}]*$/iu.test(t); }
   function wholeEn(v) {
-    if (v.line) return '<p class="lr-en" lang="' + esc(v.line.lang) + '" dir="auto">' + esc(v.line.text) + ' <span class="lr-small">' + esc(B(v.line.credit)) + '</span></p>';  /* a card course: the verse in the learner's language */
+    if (v.line) return '<p class="lr-en" lang="' + esc(v.line.lang) + '" dir="auto">' + esc(v.line.text) + ' <span class="lr-small">' + esc(B(v.line.credit)) + '</span></p>' + (endsAmen(v.text) !== endsAmen(v.line.text) ? '<p class="lr-small">' + T(endsAmen(v.text) ? 'closing' : 'closingOwn') + '</p>' : '') + (psalmHead(v.text) !== psalmHead(v.line.text) ? '<p class="lr-small">' + T('headOnly') + '</p>' : '');  /* a card course: the verse in the learner's language */
     return v.english ? '<p class="lr-en" lang="en">' + esc(v.english) + ' <span class="lr-small">' + T('bsb') + '</span></p>'
                      : '<p class="lr-en" lang="' + ML + '">' + esc(v.pieces.map(function (p) { return p.meaning; }).join(' ')) + '</p>';
   }
@@ -1273,8 +1463,8 @@ window.owsLearn.ready('./', function () {
     words.forEach(function (it) { steps.push(meetStep(it)); });
     shuffle(words).forEach(function (it, i) { steps.push(question(it, i % 2 ? 'say' : 'meaning')); });
     steps.push(info({ html: function () {
-      return '<h2 class="lr-q">' + T('pieces') + '</h2><p>' + T('mixPiecesD') + '</p>' + label + '<ul class="lr-pieces lr-verse">' + v.pieces.map(function (p) {
-        return '<li><button type="button" class="lr-piece" data-say="' + esc(p.text) + '"' + (vc.has() ? '' : ' disabled') + '>' + jp(p, 'md') + (p.meaning ? '<span lang="' + ML + '" dir="auto">' + esc(p.meaning) + '</span>' : '') + '</button></li>';
+      return '<h2 class="lr-q">' + T('pieces') + '</h2><p>' + T(v.pieces.every(function (p) { return p.meaning; }) ? 'piecesD' : 'mixPiecesD') + '</p>' + label + '<ul class="lr-pieces lr-verse">' + v.pieces.map(function (p) {
+        return '<li><button type="button" class="lr-piece" data-say="' + esc(p.text) + '"' + (vc.has() ? '' : ' disabled') + '>' + jp(p, 'md') + (p.meaning ? '<span lang="' + ML + '" dir="auto">' + noteHtml(p.meaning, ML) + '</span>' : '') + '</button></li>';
       }).join('') + '</ul>' + wholeEn(v);
     } }));
     var size = v.pieces.length > 7 ? Math.ceil(v.pieces.length / Math.ceil(v.pieces.length / 6)) : v.pieces.length, parts = [], i;
@@ -1285,12 +1475,12 @@ window.owsLearn.ready('./', function () {
         hintLabel: T('helpVerse'), hint: v.line.text, tiles: ps.map(function (p) { return { t: p.text, h: lazy(p, 'md') }; }),
         answer: function () { return '<div class="lr-verse">' + jp(whole, 'md') + '</div>'; }, speak: whole.text }));
     });
-    if (others(vi, 1).length) steps.push(question(vi, 'meaning'));
-    shuffle(words.filter(function (it) { return v.pieces.some(function (p) { return p.text.indexOf(it.x.text) >= 0; }); })).slice(0, 2).forEach(function (it) {
-      steps.push(choice({ key: it.id + '/gap', verse: true, prompt: T('gap'), card: function () { return label + gapLine(v, it) + wholeEn(v); },
-        options: [it].concat(others(it, 3, 'gap')).map(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; }), right: it.id, answer: function () { return answerOf(it); }, speak: v.text }));
+    if (wrongFor(vi, 'meaning').length) { var told = question(vi, 'meaning'); told.item = null; steps.push(told); }  /* the review day of the verse is set by the last step, the verse alone */
+    gapWords(v, words.filter(function (it) { return v.pieces.some(function (p) { return p.text.indexOf(it.x.text) >= 0; }); })).forEach(function (it) {
+      gapOr(steps, v, it, function () { return choice({ key: it.id + '/gap', verse: true, prompt: T('gap'), card: function () { return label + gapLine(v, it) + wholeEn(v); },
+        options: function (again) { return [it].concat(wrongFor(it, 'gap', v, null, again)).map(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; }); }, right: it.id, answer: function () { return answerOf(it); }, speak: v.text }); });
     });
-    steps.push(aloudStep(v, null));
+    steps.push(aloudStep(v, null), aloneStep(v, null));
     run({ id: r.id, title: B(v.reference), back: '#reading', verse: true, steps: steps, end: function (el, st) {
       el.innerHTML = '<h2>' + T('youCanRead') + '</h2><div class="lr-card lr-verse">' + label + jp(v.whole, 'lg') + wholeEn(v) + '</div>' + creditLine() +
         '<p>' + st.first + ' / ' + st.asked + ' ' + T('firstTime') + '</p><div class="lr-hear"><p><b>' + T('pray') + '</b></p><p>' + T('mixPray') + '</p></div>' +
@@ -1302,25 +1492,25 @@ window.owsLearn.ready('./', function () {
     if (UR && !CARDS) return urduLesson(r);
     var v = VERSES[r.ref], ck = { id: v.id, state: v.state }, steps = [], words = v.words.map(function (w) { return ITEMS[w.id]; });
     var label = verseLabel(v);
-    /* 1 meet the words */
+    /* 1 the whole verse first, each piece with its meaning (Chang and Read 2006: knowing what a text says helps a beginner most) */
+    steps.push(piecesStep(v, v.pieces, ck));
+    /* then meet the words */
     words.forEach(function (it) { steps.push(meetStep(it)); });
     /* 2 word to meaning, meaning to word; the last word is typed, not chosen */
     shuffle(words).forEach(function (it, i, all) { steps.push(question(it, i === all.length - 1 && canType(it) ? 'type' : i % 2 ? 'say' : 'meaning')); });
     /* 3 listen and choose, then listen and type: left out when the device has no voice for the language */
     if (vc.has()) shuffle(words).slice(0, 2).forEach(function (it, i) { steps.push(question(it, i && canType(it) ? 'listentype' : 'listen')); });
-    /* 4 read the pieces */
-    steps.push(piecesStep(v, v.pieces, ck));
-    /* 5 build the verse */
+    /* 4 build the verse */
     steps = steps.concat(buildSteps(v, ck));
-    /* 6 fill the gap: the verse with one of its words missing */
-    shuffle(words.filter(function (it) { return v.text.indexOf(it.x.text) >= 0; })).slice(0, 2).forEach(function (it) {
-      steps.push(choice({ key: it.id + '/gap', check: ck, verse: true, prompt: T('gap'),
+    /* 5 fill the gap: the verse with one of its words missing */
+    gapWords(v, words).forEach(function (it) {
+      gapOr(steps, v, it, function () { return choice({ key: it.id + '/gap', check: ck, verse: true, prompt: T('gap'),
         card: label + gapLine(v, it) + wholeEn(v),
-        options: [it].concat(others(it, 3, 'gap')).map(function (x) { return { k: x.id, h: jp(x.x, 'md') }; }), right: it.id, answer: answerOf(it), speak: v.text }));
+        options: function (again) { return [it].concat(wrongFor(it, 'gap', v, null, again)).map(function (x) { return { k: x.id, h: jp(x.x, 'md') }; }); }, right: it.id, answer: answerOf(it), speak: v.text }); });
     });
-    /* 7 read it aloud */
-    steps.push(aloudStep(v, ck));
-    /* 8 the end: what you can now read, not points */
+    /* 6 read it aloud, then the verse alone */
+    steps.push(aloudStep(v, ck), aloneStep(v, ck));
+    /* 7 the end: what you can now read, not points */
     run({ id: r.id, title: B(v.reference), back: '#reading', verse: true, steps: steps, end: function (el, st) {
       el.innerHTML = '<h2>' + T('youCanRead') + '</h2><div class="lr-card lr-verse">' + label + jp(v.whole, 'lg') + wholeEn(v) +
         (JM ? '' : '<p class="lr-muted">' + esc(B(DATA.bible.credit)) + '. <a href="../sources/">' + T('sources') + '</a></p>') + '</div>' + creditLine() +
@@ -1335,11 +1525,11 @@ window.owsLearn.ready('./', function () {
      credit of the Bible text and its licence (run() adds creditLine). ---------- */
   function scriptCard(sc) {
     var cell = function (h, mark) { return '<td><span class="' + UC + ' lr-letter' + (mark ? ' lr-mark' : '') + '"' + UA + '>' + h + '</span></td>'; };
-    return '<h2 class="lr-q">' + T('meetScript') + '</h2>' + (script() === 'roman' ? '<p class="lr-muted">' + T('scriptOpt') + '</p>' : '') +
-      '<div class="lr-card"><ul class="lr-points">' + sc.points.map(function (p) { return '<li>' + esc(B(p)) + '</li>'; }).join('') + '</ul>' +
+    return '<h2 class="lr-q">' + T(CODE === 'es' ? 'meetSounds' : 'meetScript') + '</h2>' + (script() === 'roman' ? '<p class="lr-muted">' + T('scriptOpt') + '</p>' : '') +
+      '<div class="lr-card"><ul class="lr-points">' + sc.points.map(function (p) { return '<li>' + noteHtml(B(p)) + '</li>'; }).join('') + '</ul>' +
       '<table class="lr-letters"><thead><tr><th scope="col">' + T('letter') + '</th><th scope="col">' + T('lname') + '</th><th scope="col">' + T('sound') + '</th></tr></thead><tbody>' +
-      sc.letters.map(function (c) { return '<tr>' + cell(esc(script() === 'hant' && c.alt ? c.alt : c.letter)) + '<td>' + esc(c.name) + '</td><td>' + esc(B(c.sound)) + '</td></tr>'; }).join('') +
-      sc.marks.map(function (c) { return '<tr>' + cell((RTL ? '\u0640' : '') + esc(c.mark), true) + '<td>' + esc(c.name) + '</td><td>' + esc(B(c.sound)) + '<span class="lr-small">' + T('asIn') + ' ' + urInline(c.example) + '</span></td></tr>'; }).join('') +
+      sc.letters.map(function (c) { return '<tr>' + cell(esc(script() === 'hant' && c.alt ? c.alt : c.letter)) + '<td>' + noteHtml(c.name) + '</td><td>' + noteHtml(B(c.sound)) + '</td></tr>'; }).join('') +
+      sc.marks.map(function (c) { return '<tr>' + cell((RTL ? '\u0640' : '') + esc(c.mark), true) + '<td>' + noteHtml(c.name) + '</td><td>' + noteHtml(B(c.sound)) + '<span class="lr-small">' + T('asIn') + ' ' + urInline(c.example) + '</span></td></tr>'; }).join('') +
       '</tbody></table>' + (sc.example ? '<p>' + T('asIn') + ' ' + urInline(sc.example) + '</p>' : '') + '</div>';
   }
   function urGapStep(v, it, ck, pool) {  /* a word left blank: in its piece (pool: the small words of the lesson) or in the whole verse */
@@ -1352,8 +1542,7 @@ window.owsLearn.ready('./', function () {
       }
       return verseLabel(v) + urLines(u.join(CUR.join), ro.join(' '), 'lg') + '<p class="lr-en" lang="' + ML + '">' + esc(pool ? p.meaning : v.pieces.map(function (x) { return x.meaning; }).join(' ')) + '</p>';
     };
-    var opts = [it].concat(pool ? shuffle(pool.filter(function (x) { return x !== it; })).slice(0, 3) : others(it, 3));
-    return choice({ key: it.id + '/gap', check: ck, verse: true, prompt: T(pool ? 'gapSmall' : 'gap'), card: card, options: opts.map(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; }),
+    return choice({ key: it.id + '/gap', check: ck, verse: true, prompt: T(pool ? 'gapSmall' : 'gap'), card: card, options: function (again) { return [it].concat(wrongFor(it, 'gap', pool ? p : v, pool, again)).map(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; }); },
       right: it.id, answer: function () { return answerOf(it); }, speak: pool ? p.text : v.text });
   }
   function urduLesson(r) {
@@ -1365,23 +1554,23 @@ window.owsLearn.ready('./', function () {
       else if (kind === 'meaning' || kind === 'say') shuffle(words).forEach(function (it) { steps.push(question(it, kind)); });
       else if (kind === 'listen') { if (vc.has()) shuffle(words).slice(0, 2).forEach(function (it) { steps.push(question(it, 'listen')); }); }
       else if (kind === 'gapwords') shuffle(words).forEach(function (it) { steps.push(urGapStep(v, it, ck, words)); });
-      else if (kind === 'gap') shuffle(inVerse).slice(0, 2).forEach(function (it) { steps.push(urGapStep(v, it, ck, null)); });
+      else if (kind === 'gap') shuffle(inVerse).slice(0, 2).forEach(function (it) { gapOr(steps, v, it, function () { return urGapStep(v, it, ck, null); }); });
       else if (kind === 'pieces') steps.push(piecesStep(v, v.pieces.filter(function (p, i) { return r.pieces.indexOf(i + 1) >= 0; }), ck));
       else if (kind === 'build') steps = steps.concat(buildSteps(v, ck));
       else if (kind === 'listenpiece') {  /* hear a piece, choose its meaning: left out when the device has no Urdu voice */
         if (vc.has()) shuffle(v.pieces).slice(0, 2).forEach(function (p) {
           var opts = [p].concat(shuffle(v.pieces.filter(function (x) { return x !== p; })).slice(0, 3));
           steps.push(choice({ key: p.id + '/listen', check: ck, prompt: T('hearQ'), card: C.sayButtons(vc, p.text), auto: p.text,
-            options: opts.map(function (x) { return { k: x.id, h: '<span lang="' + ML + '">' + esc(x.meaning) + '</span>' }; }), right: p.id,
-            answer: function () { return jp(p, 'md') + '<p lang="' + ML + '">' + esc(p.meaning) + '</p>'; }, speak: p.text }));
+            options: opts.map(function (x) { return { k: x.id, h: '<span lang="' + ML + '">' + noteHtml(x.meaning, ML) + '</span>' }; }), right: p.id,
+            answer: function () { return jp(p, 'md') + '<p lang="' + ML + '">' + noteHtml(p.meaning, ML) + '</p>'; }, speak: p.text }));
         });
       }
-      else if (kind === 'aloud') steps.push(aloudStep(v, ck));
+      else if (kind === 'aloud') steps.push(aloudStep(v, ck), aloneStep(v, ck));
     });
     run({ id: r.id, title: 'R' + r.n + ': ' + B(r.title), back: '#reading', steps: steps, end: function (el, st) {
       var last = r.pray, h;
       if (words.length) h = '<h2>' + T('youCanWords') + '</h2>' + urFlag() + '<ul class="lr-pieces">' + words.map(function (it) {
-        return '<li><button type="button" class="lr-piece" data-say="' + esc(it.x.text) + '"' + (vc.has() ? '' : ' disabled') + '>' + jp(it.x, 'md') + '<span lang="' + ML + '">' + esc(it.en) + '</span></button></li>'; }).join('') + '</ul>';
+        return '<li><button type="button" class="lr-piece" data-say="' + esc(it.x.text) + '"' + (vc.has() ? '' : ' disabled') + '>' + jp(it.x, 'md') + '<span lang="' + ML + '">' + noteHtml(it.en, ML) + '</span></button></li>'; }).join('') + '</ul>';
       else h = '<h2>' + T('youCanRead') + '</h2>' + urFlag() + '<div class="lr-card lr-verse">' + verseLabel(v) + jp(v.whole, 'lg') + '<p class="lr-en" lang="' + ML + '">' + esc(v.pieces.map(function (p) { return p.meaning; }).join(' ')) + '</p></div>';
       el.innerHTML = h + (st.asked ? '<p>' + st.first + ' / ' + st.asked + ' ' + T('firstTime') + '</p>' : '') +
         (last ? '<div class="lr-hear"><p><b>' + T('pray') + '</b></p><p>' + esc(B(last)) + '</p></div>' + (CODE === 'ur' ? '<p><a class="lr-link" href="../workspace/">' + T('studyUrdu') + '</a></p>' : '') + '<p><a class="lr-link" href="../workspace/">' + T('workshop') + '</a></p>' : '') +
@@ -1395,14 +1584,14 @@ window.owsLearn.ready('./', function () {
     steps.push(info({ check: ck, html: function () { return '<h2 class="lr-q">' + T('conv') + ': ' + esc(B(c.title)) + '</h2><p>' + T('convD') + '</p>'; } }));
     for (i = 0; i + 1 < c.turns.length; i += 2) (function (f, y, k) {
       var fp = PHRASE[f[1]], yp = PHRASE[y[1]];
-      var wrong = shuffle(L.phrases.filter(function (p) { return p.text !== yp.text && p.text !== fp.text; })).slice(0, 2);
-      steps.push(choice({ key: c.id + '/' + k, check: ck, prompt: T('friendSays'), card: jp(fp, 'lg') + '<p class="lr-en" lang="' + ML + '">' + esc(fp.meaning) + '</p>' + C.sayButtons(vc, fp.text), auto: fp.text,
+      var wrong = shuffle((c.wrong || []).map(function (id) { return PHRASE[id]; }).filter(Boolean)).slice(0, 2);  /* written by hand: a phrase of the same lesson can be a right reply too ("I am still learning too") */
+      steps.push(choice({ key: c.id + '/' + k, check: ck, prompt: T('friendSays'), card: jp(fp, 'lg') + '<p class="lr-en" lang="' + ML + '">' + noteHtml(fp.meaning, ML) + '</p>' + C.sayButtons(vc, fp.text), auto: fp.text,
         prompt2: T('pickReply'), options: [yp].concat(wrong).map(function (p) { return { k: p.id, h: jp(p, 'md') }; }), right: yp.id, answer: answerOf(ITEMS[yp.id]), speak: yp.text }));
     })(c.turns[i], c.turns[i + 1], i);
     steps.push(info({ check: ck, html: function () {
       return '<h2 class="lr-q">' + T('convAll') + '</h2><ul class="lr-pieces">' + c.turns.map(function (t) {
         var p = PHRASE[t[1]];
-        return '<li><button type="button" class="lr-piece" data-say="' + esc(p.text) + '"' + (vc.has() ? '' : ' disabled') + '><span><span class="lr-small">' + T(t[0]) + '</span>' + jp(p, 'md') + '</span><span lang="' + ML + '">' + esc(p.meaning) + '</span></button></li>';
+        return '<li><button type="button" class="lr-piece" data-say="' + esc(p.text) + '"' + (vc.has() ? '' : ' disabled') + '><span><span class="lr-small">' + T(t[0]) + '</span>' + jp(p, 'md') + '</span><span lang="' + ML + '">' + noteHtml(p.meaning, ML) + '</span></button></li>';
       }).join('') + '</ul>';
     }, after: addRecorder }));
     return steps;
@@ -1411,19 +1600,20 @@ window.owsLearn.ready('./', function () {
     var steps = [], n = DATA.speaking.indexOf(L) + 1;
     steps.push(info({ check: { id: 'phrase:' + L.phrases[0].id, state: L.state }, html: function () {
       return '<h2 class="lr-q">' + T('lesson') + ' ' + n + ': ' + esc(B(L.title)) + '</h2><p><b>' + T('goal') + '.</b> ' + esc(B(L.goal)) + '</p>' +
-        '<div class="lr-hear"><p><b>' + T('note') + '</b></p><p' + (JA ? ' lang="ja"' : '') + '>' + esc(B(L.note)) + '</p></div>' +
+        '<div class="lr-hear"><p><b>' + T('note') + '</b></p><p' + (JA ? ' lang="ja"' : '') + '>' + noteHtml(B(L.note)) + '</p></div>' +
         (L.verses.length ? '<p>' + T('verseIn') + ' ' + L.verses.map(function (ref) { return '<a class="lr-link" href="#lesson/read-' + ref + '">' + esc(B(VERSES[ref].reference)) + '</a>'; }).join(', ') + '</p>' : '');
     } }));
     L.phrases.forEach(function (p) {
       steps.push(info({ check: ITEMS[p.id].check, html: function () {
-        return '<h2 class="lr-q">' + T('learn') + '</h2><div class="lr-card">' + jp(p, 'xl') + '<p class="lr-en" lang="' + ML + '">' + esc(p.meaning) + '</p>' + C.sayButtons(vc, p.text) + '</div>';
+        SEEN[p.id] = 1;
+        return '<h2 class="lr-q">' + T('learn') + '</h2><div class="lr-card">' + jp(p, 'xl') + '<p class="lr-en" lang="' + ML + '">' + noteHtml(p.meaning, ML) + '</p>' + C.sayButtons(vc, p.text) + '</div>';
       } }));
     });
     shuffle(L.phrases).forEach(function (p) { var it = ITEMS[p.id]; steps.push(question(it, shuffle(kinds(it))[0])); });
     DATA.conversations.filter(function (c) { return c.lesson === L.id; }).forEach(function (c) { steps = steps.concat(conversation(c, L)); });
     run({ id: L.id, title: B(L.title), back: '#speaking', steps: steps, end: function (el, st) {
       el.innerHTML = '<h2>' + T('youCanSay') + '</h2><ul class="lr-pieces">' + L.phrases.map(function (p) {
-        return '<li><button type="button" class="lr-piece" data-say="' + esc(p.text) + '"' + (vc.has() ? '' : ' disabled') + '>' + jp(p, 'md') + '<span lang="' + ML + '">' + esc(p.meaning) + '</span></button></li>';
+        return '<li><button type="button" class="lr-piece" data-say="' + esc(p.text) + '"' + (vc.has() ? '' : ' disabled') + '>' + jp(p, 'md') + '<span lang="' + ML + '">' + noteHtml(p.meaning, ML) + '</span></button></li>';
       }).join('') + '</ul><p>' + st.first + ' / ' + st.asked + ' ' + T('firstTime') + '</p><div id="lr-rec-end"></div>' + endButtons('#speaking', true) + foot({ id: 'phrase:' + L.phrases[0].id, state: L.state });
       addRecorder(document.getElementById('lr-rec-end'));
     } });
@@ -1439,9 +1629,10 @@ window.owsLearn.ready('./', function () {
     if (d >= 3 && has('listen')) return 'listen';
     return 'meaning';
   }
+  function askAgain(id) { var it = ITEMS[id], v = it.alone || it.whole; return v ? aloneStep(v, it.check) : question(it, reviewKind(it)); }
   function reviewRun(ids, title, back) {
-    run({ id: null, title: title, back: back, steps: ids.map(function (id) { var it = ITEMS[id]; return question(it, reviewKind(it)); }), end: function (el, st) {
-      el.innerHTML = '<h2>' + title + '</h2><p>' + st.first + ' / ' + st.asked + ' ' + T('firstTime') + '</p>' + endButtons(back);
+    run({ id: null, title: title, back: back, steps: ids.map(askAgain), end: function (el, st) {
+      el.innerHTML = '<h2>' + title + '</h2>' + (st.asked ? '<p>' + st.first + ' / ' + st.asked + ' ' + T('firstTime') + '</p>' : '') + endButtons(back);
     } });
   }
   function reviewLesson() {
@@ -1520,7 +1711,7 @@ window.owsLearn.ready('./', function () {
       '<div class="lr-card lr-verse">' + jp(v.whole, 'lg') + C.sayButtons(vc, v.text) + '</div>' + creditLine() +
       '<p><a class="lr-link" href="../workspace/">' + T('greek') + '</a></p>' + meter() +
       '<h3>' + T('how') + '</h3><p class="lr-muted">' + T('kept') + ' ' + T(JM ? 'goesJ' : 'goes') + '</p><ol class="lr-tr">' + v.pieces.map(function (p, i) {
-        return '<li><div class="lr-verse">' + jp(p, 'md') + '</div><div lang="' + ML + '">' + esc(p.meaning) + '</div><label for="lr-n' + i + '">' + T('piece') + ' ' + (i + 1) + ': ' + T('how') + '</label>' +
+        return '<li><div class="lr-verse">' + jp(p, 'md') + '</div><div lang="' + ML + '">' + noteHtml(p.meaning, ML) + '</div><label for="lr-n' + i + '">' + T('piece') + ' ' + (i + 1) + ': ' + T('how') + '</label>' +
                '<textarea class="lr-text" id="lr-n' + i + '" rows="2" maxlength="300" data-note="' + esc(p.id) + '"' + TL + '></textarea></li>';
       }).join('') + '</ol><div class="lr-act"><button type="button" class="ows-btn ows-btn-main" id="lr-send">' + T('sendS') + '</button></div><div id="lr-sent"></div>' + foot({ id: v.id, state: v.state });
     [].forEach.call(app.querySelectorAll('[data-note]'), function (t) {
@@ -1535,6 +1726,11 @@ window.owsLearn.ready('./', function () {
     focusTop();
   }
 
+  /* ---------- more ways to practice a lesson, and the parts put in order (play.js) ---------- */
+  var PL = window.owsLearnPlay({ C: C, T: T, app: app, DATA: DATA, VERSES: VERSES, ITEMS: ITEMS, PHRASE: PHRASE, P: P, N: N, UR: UR, ML: ML, vc: vc, shuffle: shuffle, jp: jp, dir: function () { return (rtl() ? ' dir="rtl"' : ''); },
+    verseLabel: verseLabel, wholeEn: wholeEn, unitTitle: function (n) { return T(UNITS.filter(function (u) { return u[0] === n; })[0][2]); }, creditLine: creditLine, scriptControl: scriptControl, focusTop: focusTop, tick: tick, dayKey: dayKey, mark: mark, save: save,
+    go: function (h) { go(h); }, onScript: function (f) { onScript = f; } });
+
   /* ---------- which screen: the part of the address after # ---------- */
   var switching = false;  /* true while the page loads again for another course */
   function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
@@ -1548,6 +1744,8 @@ window.owsLearn.ready('./', function () {
       if (firstVisit()) return;
       if (!h) h = 'first';
     }
+    /* a course with no lesson done opens in its first lesson, also from a shared link (?from=en&to=es), never on an empty home */
+    if (!h && !DATA.reading.concat(DATA.speaking).some(function (x) { return P.done[x.id]; })) h = 'first';
     if (h === 'first') return go(DATA.reading.concat(DATA.speaking).some(function (x) { return P.done[x.id]; }) ? '#home' : '#lesson/' + FIRST);  /* after a change of course */
     root.classList.add('lr-in');  /* the home takes it off again below */
     if (h === 'reading') return trackReading();
@@ -1566,6 +1764,7 @@ window.owsLearn.ready('./', function () {
       if (r) return withVoice(function () { readingLesson(r); });
       if (L) return withVoice(function () { speakingLesson(L); });
     }
+    if (PL.route(h)) return;
     root.classList.remove('lr-in');
     home();
     if (h === 'about') { var ab = document.getElementById('about'); if (ab) ab.open = true; }

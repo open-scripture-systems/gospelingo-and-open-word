@@ -18,6 +18,51 @@ PV = json.loads(read('frontends', 'learn', 'pair-verses.json'))['texts']
 REFS = [r for _, _, rs in learn_pack.EN_UNITS for r in rs]
 
 
+class TestWordCards(unittest.TestCase):
+    """The sourced meanings for a word card, and the one card for 永生 (2026-12-24)."""
+    def texts(self, code):
+        pairs = learn_pack.build()['pairs']
+        return [v['text'] for v in pairs['verses'][code].values()] + [w[1] for by in pairs['wfw'].values() for w in by.get(code, [])]
+
+    def test_a_hand_meaning_is_for_a_word_of_the_verses(self):
+        for code, forms in learn_pairs.HAND_MEANINGS.items():
+            if code not in learn_pack.build()['pairs']['verses']:
+                continue  # Urdu is off in this build
+            T = self.texts(code)
+            for form, by in forms.items():
+                self.assertTrue(any(form in x for x in T), (code, form))
+                self.assertNotIn(code, by, (code, form))
+                self.assertTrue(by and all(x.strip() for x in by.values()), (code, form))
+
+    def test_every_meaning_names_its_source(self):
+        """Wiktionary with a link to the page as it was read, CC-CEDICT, a word link, or the words of the other Bible in that verse."""
+        rows = [x.split('\t') for x in read('data', 'meanings', 'meanings.tsv').strip().split('\n')[1:]]
+        self.assertGreater(len(rows), 100)
+        V = learn_pack.build()['pairs']['verses']
+        for lang, word, to, meaning, source, link in rows:
+            if source.startswith('Wiktionary'):
+                self.assertRegex(link, r'^https://en\.wiktionary\.org/w/index\.php\?oldid=[1-9]\d+$', (word, to))
+            elif source.startswith('CC-CEDICT, "'):
+                self.assertIn('zh', (lang, to), (word, to))
+            elif source.startswith('the words of the verse, '):
+                ref = source.rsplit(' ', 1)[1]
+                squash = lambda t: ''.join(t.split()).lower()
+                if to in V:  # the ending may be the dictionary form (授ける for 授けなさい)
+                    self.assertIn(squash(meaning)[:3], squash(V[to][ref]['text']), (word, to))
+            else:
+                self.assertRegex(source, r'^word links \(data/concordance\), [GH]\d+ in \w+\.\d+\.\d+$', (word, to))
+
+    def test_eternal_life_stands_in_john_3_16_in_every_bible(self):
+        V = learn_pack.build()['pairs']['verses']
+        for code, form in learn_pairs.JOINED['G166+G2222'].items():
+            if code in V:
+                self.assertIn(form, V[code]['Jhn.3.16']['text'], code)
+
+    def test_the_gospel_words_come_first_when_a_verse_has_too_many(self):
+        self.assertEqual(learn_pairs.KEY_WORDS[:3], ['G166+G2222', 'G4100', 'G622'])
+        self.assertIn('cards.slice().sort(function (a, b) { return a.k - b.k || a.n - b.n; }).slice(6)', APP)
+
+
 class TestPairVerses(unittest.TestCase):
     def test_every_unit_verse_in_every_bible(self):
         self.assertEqual(sorted(PV), ['es', 'ja', 'ur', 'zh'])
@@ -141,6 +186,13 @@ class TestPairsData(unittest.TestCase):
                 self.assertIn('does not necessarily endorse', b['changes']['en'])
                 self.assertIn('Biblica', b['credit']['en'])
 
+    def test_no_piece_is_a_mark_alone_and_no_verse_is_one_piece(self):
+        for code, V in (self.P or {'verses': {}})['verses'].items():
+            for r, v in V.items():
+                self.assertGreater(len(v['pieces']), 1, (code, r))
+                for p in v['pieces']:
+                    self.assertTrue(re.search(r'\w', p['text']), (code, r, p['text']))
+
     def test_pieces_are_the_verse(self):
         if not self.P:
             self.skipTest('a build without the Bible texts')
@@ -154,7 +206,9 @@ class TestPairsData(unittest.TestCase):
     def test_one_name_is_one_piece(self):
         """Matthew 28:19: the Father, the Son and the Holy Spirit stand under one "name", so the Chinese piece holds all three."""
         for (code, r), pieces in learn_pairs.HAND_CUTS.items():
-            self.assertEqual(''.join(pieces), PV[code]['verses'][r], (code, r))
+            whole = self.P['verses']['en'][r]['text'] if code == 'en' and self.P else PV.get(code, {'verses': {}})['verses'].get(r)
+            if whole:
+                self.assertEqual(('' if code == 'zh' else ' ').join(pieces), whole, (code, r))
         self.assertIn('奉父、子、圣灵的名', learn_pairs.HAND_CUTS['zh', 'Mat.28.19'])
         if self.P:
             v = self.P['verses']['zh']['Mat.28.19']
@@ -220,7 +274,7 @@ class TestPairsApp(unittest.TestCase):
         m = re.search(r"if \(MX\) return '<p class=\"lr-credit[^\n]*\n[^\n]*", APP)
         self.assertTrue(m)
         self.assertIn('CUR.help.credit', m.group(0))
-        self.assertIn('licenceLink(CUR.help)', m.group(0))
+        self.assertIn('credited(B(CUR.help.credit), CUR.help', m.group(0))
         self.assertIn('one(CUR.help, false)', APP)  # the help Bible's full credit on the credit screen
 
     def test_no_draft_label_and_one_line_for_more(self):
