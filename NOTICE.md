@@ -6,6 +6,7 @@ Open Logos (みことば工房), by Open Scripture Systems, formerly Open Word S
 |---|---|---|
 | STEPBible TAGNT, Tyndale House Cambridge, https://github.com/STEPBible/STEPBible-Data | Greek words, lemma, Strong's, morphology, glosses | CC BY 4.0 |
 | STEPBible TIPNR, Tyndale House Cambridge, https://github.com/STEPBible/STEPBible-Data | People, places and things, with every name and reference | CC BY 4.0 |
+| Aquifer Open Bible Dictionary (English), © 2026 Mission Mutual, adapted from the Tyndale Open Bible Dictionary, © 2023 Tyndale House Publishers, https://github.com/BibleAquifer/AquiferOpenBibleDictionary (revision d9768f2) | Dictionary articles in People and places (workspace/data/who/d, shared under the same licence). Changes: only people and places, pointers to other articles taken out, articles and points that take a side where churches differ left out | CC BY-SA 4.0 |
 | Natural Earth 1:10m, https://www.naturalearthdata.com/ | Land, lakes and rivers of the maps in People and places, the Passage guide and the Factbook. Changes: cut to the region and simplified | Public domain |
 | OpenBible.info cross references, https://www.openbible.info/labs/cross-references/ | Cross references ranked by reader votes | CC BY 4.0 |
 | unfoldingWord Translation Notes, https://git.door43.org/unfoldingWord/en_tn | Notes on hard phrases; MTS stage (b) context notes | CC BY-SA 4.0 |

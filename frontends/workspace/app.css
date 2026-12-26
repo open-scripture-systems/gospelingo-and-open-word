@@ -732,3 +732,13 @@ html.owsbig .quick button span { font-size: calc(var(--fs-xs, 12px) * 1.12); }
 .pp-map circle { fill: var(--panel); stroke: var(--ink); stroke-width: 1.6; } .pp-map circle.me { fill: var(--accent); stroke: var(--panel); }
 .pp-map text { font: 600 13px var(--sans); fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
 @media (max-width: 420px) { .pp-fam { grid-template-columns: 1fr; gap: 2px; } .pg-word { grid-template-columns: 1fr; gap: 0; } }
+/* the dictionary article in People and places */
+.pp-dict { border-top: 1px solid var(--line); margin-top: var(--sp-4); }
+.pp-art { font: 15px/1.6 var(--body); max-width: 68ch; }
+.pp-art [hidden] { display: none; }
+.pp .pp-art ul, .pp .pp-art ol { padding-left: 1.4em; margin: 0 0 var(--sp-2); }
+.pp .pp-art ol { list-style: decimal; } .pp .pp-art ul { list-style: disc; }
+.pp-art h5, .pp-art h6 { font: 700 var(--fs-sm)/1.4 var(--sans); margin: var(--sp-3) 0 var(--sp-1); }
+.pp-art .lx-ref, .pp-art .pp-in { display: inline; min-height: 0; padding: 0; font: inherit; text-align: start; border: 0; background: transparent; color: var(--accent); text-decoration: underline; }
+.pp-art .nb { white-space: nowrap; }
+.pp-dict > .btn { margin: var(--sp-1) 0 var(--sp-2); }

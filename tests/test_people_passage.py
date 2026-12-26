@@ -66,7 +66,7 @@ class Data(unittest.TestCase):
                 keys |= set(e)
                 roles.add(e.get("role"))
                 times.add(e.get("time"))
-        self.assertEqual(keys, {"k", "n", "f", "o", "refs", "role", "time", "tribe", "fam", "at", "near", "people"})
+        self.assertEqual(keys, {"k", "n", "f", "o", "refs", "role", "time", "tribe", "fam", "at", "near", "people"} | ({"a"} if (WHO / "d").exists() else set()))
         js = (ROOT / "frontends" / "workspace" / "people.js").read_text(encoding="utf8")
         for word in (roles | times) - {None}:
             self.assertRegex(js, r"['\s{]%s'?: \{ en:" % re.escape(word), word)
@@ -83,6 +83,23 @@ class Data(unittest.TestCase):
                         self.assertLessEqual(max(vs), int(m["books"][b]["verses"][c]), (i, b, c))
                 for rel in e.get("fam", {}).values():
                     self.assertTrue({x[0] for x in rel} <= ids, i)
+
+    @unittest.skipUnless((WHO / "d").exists(), "no dictionary: python3 scripts/workspace_dictionary.py --fetch")
+    def test_dictionary_articles_are_safe_named_and_leave_the_disputed_ones_out(self):
+        import workspace_dictionary as wd
+        self.assertIn("CC BY-SA 4.0", (WHO / "d" / "LICENCE.txt").read_text(encoding="utf8"))
+        self.assertIn(wd.SOURCE["id"], {s["id"] for s in tw.load("manifest.json")["sources"]})
+        titles, ids = set(), {r[0] for r in json.loads((WHO / "index.json").read_text(encoding="utf8"))}
+        for p in (WHO / "d").glob("*.json"):
+            a = json.loads(p.read_text(encoding="utf8"))
+            titles.add(a["t"])
+            self.assertEqual(set(re.findall(r"<(\w+)", a["h"])) - {"p", "ul", "ol", "li", "em", "strong", "blockquote", "h5", "h6", "button", "span"}, set(), a["t"])
+            self.assertIsNone(re.search(r"\son\w+=|[\x01\x02]", a["h"]), a["t"])
+            self.assertIsNone(wd.POINT_OUT.search(re.sub("<[^>]+>", "", a["h"])), a["t"])
+            self.assertTrue(set(re.findall(r'data-who="([^"]+)"', a["h"])) <= ids, a["t"])
+        self.assertEqual(titles & wd.LEFT_OUT, set())
+        self.assertNotIn("a", entity("G3137G"))
+        self.assertIn("Bethlehem", json.loads((WHO / "d" / (entity("H1035G")["a"] + ".json")).read_text(encoding="utf8"))["t"])
 
     def test_the_sources_name_it(self):
         self.assertTrue({"tipnr", "naturalearth"} <= {s["id"] for s in tw.load("manifest.json")["sources"]})
@@ -145,6 +162,20 @@ class Page(tw.Page):
             page.click("#quick [data-quick=tools]")
             self.assertFalse(page.evaluate("document.getElementById('rail').hidden"))
             page.close()
+
+    @unittest.skipUnless((WHO / "d").exists(), "no dictionary")
+    def test_the_dictionary_article_opens_short_and_in_full(self):
+        page = self.open(375, wait=".vs", layout=None, lang="en")
+        page.evaluate("WS.who.show('H1035G')")
+        page.wait_for_selector(".pp-dict:not([hidden]) > .btn")
+        full = page.evaluate("document.querySelector('.pp-art').textContent.length")
+        self.assertLess(len(page.inner_text(".pp-art")), full / 2)
+        self.assertEqual(page.get_attribute(".pp-dict > .btn", "aria-expanded"), "false")
+        page.click(".pp-dict > .btn")
+        self.assertGreater(len(page.inner_text(".pp-art")), full * 0.9)
+        page.click(".pp-art .lx-ref")
+        page.wait_for_function("WS.state.book === 'Gen' && WS.state.ch === 35 && WS.state.v === 19")
+        self.assertEqual(self.errors, [])
 
     def test_guide_words_open_the_study_of_that_word(self):
         page = self.open(1280, wait=".vs", layout=None, lang="en")

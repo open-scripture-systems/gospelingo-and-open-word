@@ -50,6 +50,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import kougo_align_prep as prep  # noqa: E402  (reuse the TAGNT reader and the book table)
 import text_links  # noqa: E402
 import workspace_books  # noqa: E402
+import workspace_dictionary  # noqa: E402
 import workspace_people  # noqa: E402
 import workspace_resources as resources  # noqa: E402
 from ows.filters import parse_morph  # noqa: E402
@@ -1449,6 +1450,10 @@ def main():
         stats["people"] = workspace_people.build(OUT, tipnr, write)
         manifest["who"] = True
         workspace_people.add_sources(manifest)
+        words = find("raw/bible-dictionary/001.content.json", "OWS_DATA", HOME_DATA)
+        if words:                     # the dictionary articles on those names (share-alike, a folder of their own)
+            stats["dictionary"] = workspace_dictionary.build(OUT, words.parent, write)
+            manifest["sources"].append(workspace_dictionary.SOURCE)
         write(OUT / "manifest.json", manifest, indent=1)
     print(json.dumps({k: v for k, v in stats.items() if k != "books"}))
     low = {c: f"{b['matched']}/{b['tokens']}" for c, b in stats["books"].items() if b["matched"] < 0.995 * b["tokens"]}
