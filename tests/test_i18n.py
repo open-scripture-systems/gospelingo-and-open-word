@@ -170,7 +170,7 @@ class StringsFileTests(unittest.TestCase):
 class BuiltLanguageTests(unittest.TestCase):
     PAGES = ['', 'tools', 'projects', 'screen-guide', 'join', 'read', 'why', 'sources', 'updates', 'lab', 'lab/translation-benchmark', 'lab/translation-system',
              'languages', 'lessons', 'tract', 'revival', 'reader', 'word-study', 'hebrew', 'wheel', 'compare', 'companion', 'workbench', 'lens',
-             'finder', 'factbook', 'jpnm-review']
+             'finder', 'factbook', 'jpnm-review', 'words']
 
     def test_every_page_answers_at_its_language_path(self):
         for code in OTHER:

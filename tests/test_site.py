@@ -123,9 +123,10 @@ class SiteTests(unittest.TestCase):
         plinks = re.findall(r'<a class="ows-card" href="\.\./([^"]+)">', pbody)
         # 2026-12-14: 15 tools, not 14. The Screen Guide (screen-guide/) joined Tools under "Read and compare" on the
         # owner's decision of that day to publish it as a tool with a line that it is not affiliated with The Chosen.
-        self.assertEqual(len(links), 15)
+        # 2026-12-26: 16, the Open Concordance (words/) joined under "Study a word".
+        self.assertEqual(len(links), 16)
         self.assertEqual(len(plinks), 5)
-        self.assertEqual(len(set(links + plinks)), 20)  # each item once, in one place
+        self.assertEqual(len(set(links + plinks)), 21)  # each item once, in one place
         self.assertIn('screen-guide/', links)
         self.assertNotIn('screen-guide', pbody + body)  # a tool only: not a project, not on the home page
         for href in links + plinks:  # only pages this build made: nothing that is not there yet, and no outside address
@@ -743,7 +744,7 @@ class SiteTests(unittest.TestCase):
     def test_japanese_strings_match_the_pages(self):
         import html
         ja = json.load(open(os.path.join(SITE, 'i18n', 'ja.json'), encoding='utf8'))
-        raw = ' '.join(page(f) for f in GROUP + LAB + TOOLS + ['sources', 'updates', 'design', 'revival', 'why', 'languages', 'read', 'jpnm-review', 'tools', 'projects', 'screen-guide'])
+        raw = ' '.join(page(f) for f in GROUP + LAB + TOOLS + ['sources', 'updates', 'design', 'revival', 'why', 'languages', 'read', 'jpnm-review', 'tools', 'projects', 'screen-guide', 'words'])
         flat = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', raw)))
         raw = html.unescape(raw)
         for key in ja['blocks']:

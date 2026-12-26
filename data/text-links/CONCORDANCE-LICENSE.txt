@@ -1,0 +1,21 @@
+Open Concordance data, https://open-scripture-systems.github.io/words/
+Free to use, also in a paid app, with credit. What to credit depends on the part you use.
+
+Words, numbers and verses ("word", "latin", "gloss", "count", "verses", index.json, forms-g.json, forms-h.json)
+  CC BY 4.0. Greek: SBLGNT (Faithlife, SBL) and STEPBible TAGNT and TBESG (Tyndale House, Cambridge).
+  Hebrew: STEPBible TAHOT and TBESH (Tyndale House, Cambridge).
+
+"in", and find-<language>.json
+  en  Public domain. Berean Standard Bible and its translation tables.
+  ja  Freedom Bible or Kougo-yaku (about.json says which). Links: CC BY 4.0, Open Scripture Systems.
+  es  CC BY 4.0. The Holy Bible in Spanish, Palabra de Dios para ti translation, copyright (c) 2020 Asociacion Biblica Latinoamericana.
+  fr  CC BY 4.0. Louis Segond 1910 (public domain).
+  zh  CC BY-SA 4.0. Biblica(R) Open Chinese Contemporary Bible(TM) (Simplified Script) Copyright (c) 1979, 2005, 2007, 2011, 2022 by Biblica, Inc.
+  ur  CC BY-SA 4.0. Biblica(R) Open Urdu Contemporary Version(TM) Copyright (c) 1999, 2005, 2022, 2024 by Biblica, Inc.
+  The links of es, fr, zh and ur: bcv-commons part-alignments (CC BY 4.0), on MACULA Greek and Hebrew by Clear Bible (CC BY 4.0),
+  filtered by Open Scripture Systems.
+
+"Biblica" is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission. The original
+work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Our change: single words of each verse are listed beside
+Strong's numbers; no word is changed. None of these publishers has endorsed this work.
+If you change the zh or ur part and pass it on, it keeps CC BY-SA 4.0.

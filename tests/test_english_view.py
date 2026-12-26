@@ -36,6 +36,7 @@ SEEN = r"""() => {
   const J = /[぀-ヿ一-鿿]/, out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (w.nextNode()) {
     const e = w.currentNode.parentElement;
+    if (e && e.closest('#word [lang="ja"], #word [lang^="zh"]')) continue;  // words/: the Bibles of the concordance, each marked with its language
     if (J.test(w.currentNode.data) && e && !/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(e.tagName) && e.checkVisibility({ visibilityProperty: true })) out.push(w.currentNode.data.trim());
   }
   document.querySelectorAll('[aria-label], [alt], [title], [placeholder]').forEach(e => ['aria-label', 'alt', 'title', 'placeholder'].forEach(a => {
