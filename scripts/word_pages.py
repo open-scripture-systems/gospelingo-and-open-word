@@ -13,6 +13,7 @@ build(site) writes, under site/words/:
     data/about.json         which Bible stands for each language, and how much of it is linked
 
     python3 scripts/word_pages.py --table es    print one language as a flat table (verse, number, word, place)
+    python3 scripts/word_pages.py --coverage    print the table of docs/CONCORDANCE.md again, after links were added
 """
 import html
 import json
@@ -319,8 +320,40 @@ def table(code):
         print(own, n, shown, ",".join(f"{a}-{b}" for a, b in spans), ref, sep="\t")
 
 
+def runs(numbers):
+    """[1, 2, 3, 7] as "1 to 3, 7"."""
+    out = []
+    for n in sorted(numbers):
+        if out and n == out[-1][1] + 1:
+            out[-1][1] = n
+        else:
+            out.append([n, n])
+    return ", ".join(str(a) if a == b else f"{a} to {b}" for a, b in out)
+
+
+def coverage(built=BUILT):
+    """The rows of the table in docs/CONCORDANCE.md: what each language has, and its chapters with no links."""
+    manifest = load(built / "manifest.json")
+    langs, _, _, _, about = collect(built)
+    rows = []
+    for (_, _, _, tid, path), a in zip(langs, about):
+        empty = defaultdict(list)
+        for book in manifest["order"]:
+            for text in (built / "t" / tid / book).glob("*.json"):
+                links = built / path / book / text.name
+                if not links.exists() or not any(load(links)["verses"].values()):
+                    empty[book].append(int(text.stem))
+        n = sum(map(len, empty.values()))
+        gone = "The whole Old Testament" if a["nt_only"] else "None" if not n else \
+            f"{n} chapter{'s' if n > 1 else ''} with no links: " + "; ".join(f"{manifest['books'][b]['en']} {runs(c)}" for b, c in empty.items())
+        rows.append(f"| {a['english']} | {a['bible']} | {a['links']:,} | {a['greek']:,} | {a['hebrew']:,} | {gone} |")
+    return "\n".join(rows)
+
+
 if __name__ == "__main__":
-    if "--table" in sys.argv:
+    if "--coverage" in sys.argv:
+        print(coverage())
+    elif "--table" in sys.argv:
         try:
             table(sys.argv[sys.argv.index("--table") + 1])
         except BrokenPipeError:

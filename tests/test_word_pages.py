@@ -95,7 +95,8 @@ class Data(unittest.TestCase):
         with open(os.path.join(ROOT, 'docs', 'CONCORDANCE.md'), encoding='utf8') as f:
             guide = f.read()
         for a in self.about:
-            self.assertIn('| %s | %s | %s | %s | %s |' % (a['english'], a['bible'], *(format(a[k], ',') for k in ('links', 'greek', 'hebrew'))), guide)
+            self.assertIn('| %s | %s | %s | %s | %s |' % (a['english'], a['bible'], *(format(a[k], ',') for k in ('links', 'greek', 'hebrew'))), guide,
+                          'the links changed: put the rows of python3 scripts/word_pages.py --coverage into docs/CONCORDANCE.md')
 
 
 @unittest.skipUnless(BUILT, 'needs the built site')
