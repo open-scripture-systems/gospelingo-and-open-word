@@ -17,6 +17,9 @@
     family: { en: 'Family', ja: '家族' }, parents: { en: 'Parents', ja: '親' }, siblings: { en: 'Brothers and sisters', ja: '兄弟姉妹' },
     partners: { en: 'Married to', ja: '配偶者' }, children: { en: 'Children', ja: '子' },
     map: { en: 'On the map', ja: '地図' }, near: { en: 'The exact spot is not known; the dot is near it.', ja: '正確な場所は分かっていません。点はその近くです。' },
+    dict: { en: 'Bible dictionary', ja: '聖書辞典（英語）' }, whole: { en: 'Read the whole article', ja: '全文を読む' }, less: { en: 'Show less', ja: '短くする' },
+    dictSrc: { en: 'Aquifer Open Bible Dictionary, © 2026 Mission Mutual, from the Tyndale Open Bible Dictionary, © 2023 Tyndale House Publishers, shortened. CC BY-SA 4.0.',
+      ja: 'Aquifer Open Bible Dictionary、© 2026 Mission Mutual（Tyndale Open Bible Dictionary、© 2023 Tyndale House Publishers をもとにしたもの）。一部を省いています。CC BY-SA 4.0。' },
     verses: { en: 'Every verse', ja: '出てくる節' }, count: { en: '{n} verses, first in {r}', ja: '{n}節、最初は{r}' }, count1: { en: 'One verse: {r}', ja: '1節だけ：{r}' },
     folk: { en: 'These verses count the people named after him too.', ja: 'この人の名で呼ばれる民を指す節も含みます。' },
     link: { en: 'Copy a link to this page', ja: 'このページへのリンクをコピー' }, linked: { en: 'Link copied.', ja: 'リンクをコピーしました。' },
@@ -199,6 +202,7 @@
         if (e.fam) body += '<h4>' + esc(L('family')) + '</h4><dl class="pp-fam">' + ['parents', 'partners', 'siblings', 'children'].filter(function (k) { return e.fam[k]; }).map(function (k) {
           return '<dt>' + esc(L(k)) + '</dt><dd>' + chips(e.fam[k].map(function (x) { return { id: x[0], names: x[1], kind: 'man' }; })) + '</dd>'; }).join('') + '</dl>';
         if (e.at) body += '<h4>' + esc(L('map')) + '</h4><div class="pp-mapbox"></div>' + (e.near ? '<p class="small">' + esc(L('near')) + '</p>' : '');
+        if (e.a) body += '<section class="pp-dict" hidden></section>';
         body += '<h4>' + esc(L('verses')) + '</h4>' + WS.manifest.order.filter(function (b) { return e.refs[b]; }).map(function (b, n, all) {
           var list = [], chs = e.refs[b]; Object.keys(chs).forEach(function (c) { chs[c].forEach(function (v) { list.push(c + ':' + v); }); });
           return '<details class="ows-more pp-bk"' + (all.length === 1 || e.n <= 12 || b === state.book ? ' open' : '') + '><summary>' + esc(WS.bookName(b)) + '<span class="ows-count">' + list.length + '</span></summary><div class="mbody pp-refs">' + list.map(function (r) {
@@ -207,6 +211,7 @@
         shell(body + '<p><button type="button" class="btn" data-pplink>' + esc(L('link')) + '</button></p><p class="small">' + esc(L('src')) + '</p>');
         var box = el.querySelector('.pp-mapbox');
         if (box) mapInto(box, [{ names: names, at: e.at, main: true }].concat(landmarks(e.at, id)));
+        if (e.a) article(el.querySelector('.pp-dict'), e.a);
         if (q) results();
       });
     }
@@ -231,6 +236,7 @@
       else if (b.dataset.ppback !== undefined) { sel = null; draw(true); }
       else if (b.dataset.ppall !== undefined) results(true);
       else if (b.dataset.goto) { var p = b.dataset.goto.split('.'); WS.go(p[0], +p[1], +p[2]); WS.showBible(); }
+      else if (b.matches('.lx-ref')) { var r = b.dataset.ref.split('.'); WS.go(r[0], +r[1], +r[2]); WS.showBible(); }
       else if (b.dataset.study) { WS.command(b.dataset.study); var w = WS.ensurePanel('word'); if (w) w.api.setActive(); }
       else if (b.dataset.pplink !== undefined) copyLink();
     });
@@ -238,6 +244,26 @@
       render: function () { if (!sel || !el.querySelector('.pp-name') || el.dataset.lang !== state.lang) draw(); el.dataset.lang = state.lang; },
       dispose: function () { redraws.splice(redraws.indexOf(draw), 1); if (seenBy) seenBy.disconnect(); }
     };
+  }
+  /* The dictionary article on a name: its first lines, and the rest when asked for. The article is in English; its folder is
+   * share-alike (scripts/workspace_dictionary.py). A build without it shows nothing here. */
+  function article(box, id) {
+    WS.getJSON('who/d/' + id + '.json').then(function (d) {
+      if (!box.isConnected) return;
+      box.innerHTML = '<h4>' + esc(L('dict')) + ': <span lang="en">' + esc(d.t) + '</span></h4><div class="pp-art" lang="en">' + d.h + '</div>' +
+        '<p class="small" lang="en"><a href="https://github.com/BibleAquifer/AquiferOpenBibleDictionary" target="_blank" rel="noopener">' + esc(L('dictSrc')) + '</a></p>';
+      box.hidden = false;
+      /* cut after the first paragraphs, wherever they stand (an article on several people of one name is a list) */
+      var art = box.querySelector('.pp-art'), all = [].slice.call(art.querySelectorAll('p, h5, h6, li')).filter(function (x) { return x.tagName !== 'LI' || !x.querySelector('p'); }), n = 0, cut = 0;
+      while (cut < all.length && (n < 450 || !cut)) n += all[cut++].textContent.length;
+      if (cut >= all.length || art.textContent.length < 900) return;
+      var rest = all.slice(cut), b = document.createElement('button');
+      rest = rest.concat([].slice.call(art.querySelectorAll('li, ul, ol')).filter(function (x) { var first = x.querySelector('p, h5, h6, li:not(:has(p))'); return first && rest.indexOf(first) >= 0; }));
+      b.type = 'button'; b.className = 'btn';
+      function set(open) { rest.forEach(function (x) { x.hidden = !open; }); b.textContent = L(open ? 'less' : 'whole'); b.setAttribute('aria-expanded', String(open)); }
+      b.addEventListener('click', function () { set(rest[0].hidden); });
+      set(false); art.insertAdjacentElement('afterend', b);
+    }).catch(function () { /* the page stands without the article */ });
   }
   /* A few places every reader knows, so that one dot on the map says where it is. Coordinates from the same file (TIPNR). */
   var LAND = [['H3389', 'Jerusalem|Jerusalén|Jérusalem|耶路撒冷|エルサレム', [31.777, 35.235]], ['G2584', 'Capernaum|Capernaúm|Capernaüm|迦百农|カペナウム', [32.881, 35.575]],
