@@ -48,7 +48,7 @@ class TestWordCards(unittest.TestCase):
                 ref = source.rsplit(' ', 1)[1]
                 squash = lambda t: ''.join(t.split()).lower()
                 if to in V:  # the ending may be the dictionary form (授ける for 授けなさい)
-                    self.assertIn(squash(meaning)[:3], squash(V[to][ref]['text']), (word, to))
+                    self.assertIn(squash(re.split('[(（]', meaning)[0])[:3], squash(V[to][ref]['text']), (word, to))
             else:
                 self.assertRegex(source, r'^word links \(data/concordance\), [GH]\d+ in \w+\.\d+\.\d+$', (word, to))
 

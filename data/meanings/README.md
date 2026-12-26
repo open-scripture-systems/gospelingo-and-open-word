@@ -22,5 +22,9 @@ The other files:
   a sense. Wrong choices are of the same kind where there are enough, and never of the same sense.
 - `cedict-words.tsv`: the pinyin CC-CEDICT gives for the words of the 21 Chinese verses, for the test of the pinyin line.
 
+Urdu (2026-12-26) has the same rules, both ways, in the same files. An Urdu verb is often a noun and a verb together (خلق کیا, "created"), so a card
+shows both. In `choices.tsv` the kind of an Urdu word is the gender of a noun, a plural as it stands before a postposition (noun-op), or the form
+of the verb. `Psa.23.0` is the heading of the psalm. The sources were read on that day; every line that changed is in `changes-ur-2026-12-26.md`.
+
 A form is shown with its dictionary word in brackets. No meaning here comes from a language model. A native reader has still
 to read them. This folder is adapted from Wiktionary and CC-CEDICT and is therefore CC BY-SA 4.0 itself, apart from the code of this repository.

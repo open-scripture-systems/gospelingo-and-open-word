@@ -44,6 +44,8 @@ class Built(unittest.TestCase):
 class TestPieceMeanings(Built):
     def rows(self):
         for r in table('pieces.tsv'):
+            if 'ur' in (r['lang'], r['to']):
+                continue  # tests/test_lessons_ur.py
             yield r['lang'], r['to'], r['ref'], [x.strip() for x in r['pieces'].split(' / ')]
 
     def test_every_piece_of_the_four_pairs_has_a_phrase(self):
