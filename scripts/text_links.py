@@ -22,8 +22,8 @@ verse loses its links instead of showing them on the wrong words. >n stands wher
 another number of the same chapter: Louis Segond counts the title of a Psalm as a verse, so its Psa.51.3 is Hebrew verse 1.
 
 What is left out, and why (measured in data/text-links/README.md):
-- a chapter whose text is not the one the links were made on (compared by the dataset's chapter fingerprints). For French and Urdu the
-  text that was linked is read as well, and only the words that differ lose their link (linked_text() and carried() below);
+- a chapter whose text is not the one the links were made on (compared by the dataset's chapter fingerprints). The text
+  that was linked is read as well, and only the words that differ lose their link (linked_text() and carried() below);
 - function words of the Greek and Hebrew (articles, prepositions, particles), and a link that holds only small words of
   the translation;
 - links the dataset's own signals call weak: another method than the strong ones, a pair of words linked only once, one
@@ -312,6 +312,16 @@ def whole_words(text, off, linked, trim, small):
     return grow
 
 
+# Section headings that stood inside a verse of the Union Version when it was linked; the API carries this text without them now. They
+# are here only so that the fingerprint can be computed: {chapter: (verse, how many pieces of its text come before, heading)}. Each was
+# found by trying: a heading counts when the chapter then has the dataset's fingerprint. It is never shown and holds no link.
+HEADINGS = {"cmn_cu1": {
+    "1SA.25": (1, 2, "大卫和亚比该"), "2SA.12": (15, 1, "大卫的儿子夭折"), "2CH.24": (14, 1, "耶何耶大的政策被废弃"), "ISA.9": (1, 1, "未来的君王"),
+    "ISA.59": (15, 2, "耶和华准备拯救他的子民"), "DAN.11": (2, 1, "南方王和北方王"), "OBA.1": (1, 1, "耶和华要惩罚以东"), "MIC.5": (5, 1, "解救和惩罚"),
+    "LUK.9": (43, 1, "耶稣第二次预言他的死"), "JHN.12": (36, 1, "犹太人的不信"), "JHN.16": (4, 1, "圣灵的工作"), "ACT.9": (19, 1, "扫罗在大马士革传道"),
+    "ACT.14": (20, 1, "回到叙利亚的安提阿"), "1CO.12": (31, 1, "爱"), "1TI.6": (2, 1, "假道理和真财富")}}
+
+
 def linked_text(T, t, u, ch, want):
     """{verse: text} of a chapter as the links were made on it, or None. Where the workspace shows another text (a joined word set right,
     a heading that stands inside a verse left out), the one that was linked is read from the Free Use Bible API, which has these editions
@@ -321,10 +331,12 @@ def linked_text(T, t, u, ch, want):
         path.parent.mkdir(parents=True, exist_ok=True)
         with urllib.request.urlopen(f"{LINKED}/{Path(t['folder']).name}/{u}/{ch}.json") as r:
             path.write_bytes(r.read())
-    out = {}
+    out, (at, before, heading) = {}, HEADINGS.get(Path(t["folder"]).name, {}).get(f"{u}.{ch}", (0, 0, ""))
     for x in json.loads(path.read_text(encoding="utf-8"))["chapter"]["content"]:
         if x["type"] == "verse":
-            out[x["number"]] = " ".join(c if isinstance(c, str) else c.get("text") or c.get("heading") or "" for c in x["content"])
+            pieces = [c if isinstance(c, str) else c.get("text") or c.get("heading") or "" for c in x["content"]]
+            pieces = [c for c in pieces if c]
+            out[x["number"]] = " ".join(pieces[:before] + [heading] + pieces[before:] if x["number"] == at else pieces)
     _, fp = T.fingerprints({(ch, v): line for v, line in out.items()})
     return out if fp.get(ch, "")[:5] == want else None
 
@@ -424,7 +436,7 @@ def candidates(tid):
         got = {int(p.stem): chapter(tid, book, int(p.stem)) for p in (BUILT / "t" / tid / book).glob("*.json")}
         _, fp = T.fingerprints({(c, v): x for c, g in got.items() for v, x in g[1].items()})
         ok = {c for c, f in enumerate(row[2:], 1) if fp.get(c, "")[:5] == f}
-        was = {c: linked_text(T, t, u, c, f) for c, f in enumerate(row[2:], 1) if t.get("counted") and c in got and c not in ok}
+        was = {c: linked_text(T, t, u, c, f) for c, f in enumerate(row[2:], 1) if c in got and c not in ok}
         was = {c: x for c, x in was.items() if x}
         texts = {c: g[1] for c, g in got.items()}
         # the Greek is found by its letters under the text's own number, as before

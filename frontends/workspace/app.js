@@ -272,9 +272,19 @@ window.WS = (function () {
   function linked(id) { var i = manifest.texts[id]; return !!(i && i.links && i.links.to.indexOf(original()) >= 0); }
   function linkPath(id) { return manifest.texts[id].links.path + here() + '.json'; }
   function hasLinks() { return Object.keys(manifest.texts).some(function (id) { return manifest.texts[id].links; }); }
-  /* The text whose words stand under the Greek and Hebrew, in Word Study and in the chapter's count: the interface
+  /* The text whose words stand under the Greek and Hebrew and in Word Study: the Bible in view when its links are on. For one without
+   * links, a linked Bible of the same language (the BSB for the WEB, the Kougo-yaku for the Freedom Bible); else the interface
    * language's own Bible when it has links, else the Japanese one. */
-  function LT() { var o = location.hash === '#kougo-draft' ? '' : own(); return o && manifest.texts[o].links ? o : J(); }
+  function LT() {
+    if (location.hash === '#kougo-draft') return J();
+    var now = readIn(), o = own(), can = function (id) { return id && linked(id) && (!state.align || shows(id)); };
+    if (can(now)) return now;
+    if (now) {
+      var same = [o].concat(Object.keys(manifest.texts)).filter(function (id) { return can(id) && manifest.texts[id].lang === manifest.texts[now].lang; })[0];
+      if (same) return same;
+    }
+    return o && manifest.texts[o].links ? o : J();
+  }
   /* state.align: true, the links of every text that has them; 'bsb', those of the English Bible alone; or false. An English page
    * starts on 'bsb': these links are the publisher's own. The others wait for the switch or for links=1 in the address. */
   function shows(id) { return state.align === true || (!!state.align && state.align === id); }
@@ -288,7 +298,7 @@ window.WS = (function () {
   /* the Bible in view (with two side by side, the one of the page's language), or the one behind the tool in view */
   function readIn() {
     var all = bibles(), seen = all.filter(function (x) { return x.api.isVisible; }), mine = own();
-    var p = seen.filter(function (x) { return ITEM[x.id].text === mine; })[0] || seen[0] || all[0];
+    var p = seen.filter(function (x) { return ITEM[x.id].text === mine; })[0] || seen.filter(function (x) { return manifest.texts[ITEM[x.id].text].lang === siteLang(); })[0] || seen[0] || all[0];
     return p ? ITEM[p.id].text : '';
   }
   function showBible() {
@@ -705,7 +715,8 @@ window.WS = (function () {
             if ((kind === 'chapter' || kind === 'verse') && (from || 'A') !== s) return;  /* another link set moved */
             use(s, function () {
               if (kind === 'chapter' || kind === 'align' || (api.onWord && kind === 'word')) refresh(origin);
-              else if (kind === 'lang') refresh(origin, true);
+              else if (kind === 'lang' || (kind === 'bible' && api.underWords)) refresh(origin, true);   /* 'bible': another Bible's words stand under the Greek now */
+              else if (kind === 'bible') return;
               else { paint(el); if (api.paint) api.paint(); if (origin !== self && kind !== 'en') reveal(el); }  /* 'en' only marks the English word a moment after the pick: it must not move the text */
             });
           });
@@ -1255,10 +1266,10 @@ window.WS = (function () {
   /* The review states of the chapter in view, counted, so the reader sees how much of it a person has checked. */
   function legend() {
     var id = readIn() || LT(), box = $('alignLegend'), a = linksOf(id);   /* the count is of the Bible in view: one without links shows none */
-    legendShown = !!a; syncNotices();
+    legendShown = !!a && (id === J() || !!(a.count || {}).m); syncNotices();   /* a chapter without links: no "linked 0" */
     /* the counts row takes a line from the left menu: the switch the reader just used stays in view */
     var fw = $('flagWrap'); if (fw && fw.contains(document.activeElement)) fw.scrollIntoView({ block: 'nearest' });
-    if (!a) return;
+    if (!legendShown) return;
     var c = a.count || {}, held = (c.a || 0) + (c.p || 0) + (c.w || 0);
     var part = function (cls, key, n) { return '<span class="lg ' + cls + '"><span class="jl st-' + cls + '">' + esc(t(key)) + '</span> ' + n + '</span>'; };
     var full = id === J();   /* only the Japanese links have review states and words left unlinked on purpose */
@@ -1270,6 +1281,15 @@ window.WS = (function () {
   /* the count of the Bible in view; asked for again when another Bible comes to the front */
   var counted = null;
   function countLinks() { var id = counted = readIn(); return load(id ? [id] : []).then(legend).catch(fail); }
+  /* the Greek, the Hebrew and Word Study take the words of the Bible that came to the front */
+  var under = null;
+  function followBible() {
+    if (readIn() !== counted) countLinks();
+    if (!state.align || under === LT()) return;
+    var first = under === null;
+    under = LT();
+    if (!first) emit('bible', null);
+  }
   function setAlign(onNow) {
     state.align = onNow;
     if (own() === 'bsb') store.set('ws.links', !!onNow);   /* an English page starts with its links on until the reader switches them off */
@@ -1501,7 +1521,7 @@ window.WS = (function () {
     setRail();
     narrowQ.addEventListener('change', function () { setRail(); applyLayout(currentLayout); syncChrome(); });
     phoneQ.addEventListener('change', function () { applyLayout(currentLayout); syncChrome(); });
-    dock.onDidLayoutChange(function () { if (!applying) store.set(layoutKey(currentLayout), dock.toJSON()); cueAll(); redrawMax(); selBar(); if (readIn() !== counted) countLinks(); });
+    dock.onDidLayoutChange(function () { if (!applying) store.set(layoutKey(currentLayout), dock.toJSON()); cueAll(); redrawMax(); selBar(); followBible(); });
     $('selbar').addEventListener('change', selChange);
     /* a strip that scrolls sideways fades at the edge where more is hidden (.more-l, .more-r) */
     document.addEventListener('scroll', function (ev) { if (ev.target.matches && ev.target.matches(CUE)) cue(ev.target); }, true);

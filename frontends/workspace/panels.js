@@ -88,6 +88,7 @@
       WS.store.set('ws.parts', !WS.store.get('ws.parts', false)); WS.emit('lang', null);
     });
     return {
+      underWords: true,   /* redrawn when another Bible comes to the front (app.js, LT()) */
       texts: function () { return ['grc']; },
       /* the display switches of this tile, shown in its options menu (the core draws the menu) */
       options: function () {

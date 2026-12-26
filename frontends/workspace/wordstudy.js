@@ -281,7 +281,7 @@
     }
 
     return {
-      onWord: true,
+      onWord: true, underWords: true,
       texts: function () { return state.word ? ['grc'] : []; },
       ready: function () {
         var s = state.strong, e = s && WS.lex[s];

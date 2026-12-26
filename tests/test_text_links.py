@@ -31,14 +31,22 @@ class Files(unittest.TestCase):
         part = page[page.index("Louis Segond 1910 (French)"):]
         self.assertNotIn("no links", part[:part.index("</li>")])
 
-    def test_no_link_in_a_chapter_whose_text_differs(self):
-        self.assertFalse([r for r in tl.read("cmn") if r.startswith(("Luk.9.", "Jhn.12.", "1Sa.25."))])
-        self.assertFalse([r for r in tl.read("spa") if r.startswith(("Psa.22.", "Jhn.11."))])
+    def test_no_link_in_a_chapter_whose_text_is_not_proved(self):
+        self.assertFalse([r for r in tl.read("cmn") if r.startswith(("2Sa.19.", "Jhn.18."))])
 
-    def test_every_french_and_urdu_chapter_has_links(self):
-        # 33 French and 25 Urdu chapters had none, because a word or a heading differs from the text that was linked (2026-12-26)
-        for tid in ("fra", "urd"):
-            self.assertEqual(len({r.rsplit(".", 1)[0] for r in tl.read(tid)}), 1189, tid)
+    def test_every_other_chapter_has_links(self):
+        # 109 chapters of the six texts had none, because a word or a heading differs from the text that was linked (2026-12-26)
+        for tid in tl.TEXTS:
+            self.assertEqual(len({r.rsplit(".", 1)[0] for r in tl.read(tid)}), 1187 if tid == "cmn" else 1189, tid)
+
+    def test_a_heading_inside_a_verse_holds_no_link(self):
+        # Luk 9:43 of the Union Version was linked with a heading in its middle: the words after it have moved
+        if not (DATA / "t" / "cmn").is_dir():
+            self.skipTest("the workspace data is not built")
+        text, links = tl.chapter("cmn", "Luk", 9)[1][43], tl.read("cmn")["Luk.9.43"][1]
+        shown = ["".join(text[a:b] for a, b in sp) for _, sp in links]
+        self.assertIn("神", shown)
+        self.assertIn("做", shown)
 
     def test_a_word_that_differs_loses_its_link_and_the_others_move(self):
         old, new = "un songe Il ditl eau vive".split(), "un songe Il dit l eau vive".split()
