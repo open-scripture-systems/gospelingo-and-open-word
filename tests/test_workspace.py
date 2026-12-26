@@ -468,6 +468,65 @@ class Page(unittest.TestCase):
         page.wait_for_selector(wait, state="attached")
         return page
 
+    @needs_draft
+    def test_the_japanese_and_english_layout_brings_the_japanese_links_on_an_english_page(self):
+        """A reader who picks "Japanese and English" gets the Japanese under the Greek and its ring with no special address; the
+        other layouts keep the English links."""
+        under = "() => [...document.querySelectorAll('.iw .j[lang]')].map(n => n.lang)"
+        for width in (1440, 375):
+            page = self.open(width, wait='.vs[data-text="bsb"]', layout=None, lang="en")
+            page.goto(self.url + "?lang=en&ref=Jhn.3.16")
+            page.wait_for_function("window.WS && WS.state.align === 'bsb'")
+            page.select_option("#layoutPick", "nichiei")
+            page.wait_for_function("WS.state.align === true && WS.LT() === 'kougo'")
+            page.evaluate("() => { WS.dock.getPanel('greek').api.setActive(); }")
+            page.wait_for_function("(%s)().includes('ja')" % under)
+            self.assertNotIn("en", page.evaluate(under))
+            page.evaluate("() => { WS.command('G26'); WS.dock.getPanel('word').api.setActive(); }")
+            page.wait_for_selector('svg.rings[data-ring="ja"] path.slice', state="attached")
+            self.assertIn("\u611b", page.text_content(".ws .rend"))
+            self.assertNotIn("links=1", page.evaluate("WS.verseUrl(16)"))    # the layout's own doing does not go into a copied address
+            page.reload()                                                     # a returning reader starts in the layout they left
+            page.wait_for_function("window.WS && WS.state.align === true && WS.LT() === 'kougo'")
+            page.select_option("#layoutPick", "start")
+            page.wait_for_function("WS.state.align === 'bsb' && WS.LT() === 'bsb'")
+            page.evaluate("WS.setAlign(false)")                              # links the reader switched off stay off
+            page.select_option("#layoutPick", "nichiei")
+            page.wait_for_timeout(300)
+            self.assertFalse(page.evaluate("WS.state.align"))
+            page.evaluate("() => { WS.command('G26'); WS.dock.getPanel('word').api.setActive(); }")
+            page.wait_for_selector('.ringcol.off[data-ring="ja"] [data-flag-on]', state="attached")   # and the ring's own place offers them
+            page.evaluate("WS.setAlign(true)")
+            page.wait_for_selector('svg.rings[data-ring="ja"] path.slice', state="attached")
+            self.assertEqual(self.errors, [], width)
+            page.close()
+
+    @needs_draft
+    def test_the_japanese_and_english_layout_in_the_old_testament_and_in_another_language(self):
+        page = self.open(1440, wait='.vs[data-text="bsb"]', layout=None, lang="en")
+        page.goto(self.url + "?lang=en&ref=Gen.1.1")
+        page.wait_for_function("window.WS && WS.state.align === 'bsb'")
+        page.select_option("#layoutPick", "nichiei")
+        page.wait_for_timeout(300)
+        self.assertEqual(page.evaluate("WS.LT()"), "bsb")                    # no Japanese links there: the English ones stay
+        page.evaluate("WS.go('Jhn', 3, 16)")
+        page.wait_for_function("WS.LT() === 'kougo'")
+        pick_lang(page, "es")
+        page.wait_for_function("WS.state.lang === 'es'")
+        self.assertFalse(page.evaluate("WS.state.align"))                    # a Spanish page starts with its links off, as before
+        self.assertEqual(self.errors, [])
+        page.close()
+
+    @needs_draft
+    def test_the_kougo_draft_address_still_brings_the_japanese(self):
+        page = self.open(1440, wait='.vs[data-text="bsb"]', layout=None, lang="en")
+        page.goto("about:blank")
+        page.goto(self.url + "?lang=en&ref=Jhn.3.16&links=1&word=G2316#kougo-draft")
+        page.wait_for_function("window.WS && WS.LT() === 'kougo'")
+        page.wait_for_selector('svg.rings[data-ring="ja"] path.slice', state="attached")
+        self.assertEqual(self.errors, [])
+        page.close()
+
     def lemma(self, page, want):
         """Wait for Word Study to show this lemma (its data loads on demand)."""
         page.wait_for_function("w => { const h = document.querySelector('.ws h2'); return h && h.textContent.normalize('NFC') === w; }",

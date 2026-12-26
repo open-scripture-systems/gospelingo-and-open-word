@@ -274,11 +274,19 @@ window.WS = (function () {
   function hasLinks() { return Object.keys(manifest.texts).some(function (id) { return manifest.texts[id].links; }); }
   /* The text whose words stand under the Greek and Hebrew, in Word Study and in the chapter's count: the interface
    * language's own Bible when it has links, else the Japanese one. */
-  function LT() { var o = location.hash === '#kougo-draft' ? '' : own(); return o && manifest.texts[o].links ? o : J(); }
+  function LT() { var o = location.hash === '#kougo-draft' || (jaEn() && linked(J())) ? '' : own(); return o && manifest.texts[o].links ? o : J(); }
+  /* The layout "Japanese and English" on an English page. The reader asked for the Japanese by name, so where it has links (the
+   * New Testament) its words stand under the Greek and its ring is in Word Study, as on a Japanese page. */
+  function jaEn() { return own() === 'bsb' && currentLayout === 'nichiei'; }
   /* state.align: true, the links of every text that has them; 'bsb', those of the English Bible alone; or false. An English page
    * starts on 'bsb': these links are the publisher's own. The others wait for the switch or for links=1 in the address. */
   function shows(id) { return state.align === true || (!!state.align && state.align === id); }
-  function startAlign() { return own() === 'bsb' && linked('bsb') && store.get('ws.links', true) ? 'bsb' : false; }
+  var jaOn = false;   /* true while the layout, and not the reader or the address, has the Japanese links on */
+  function startAlign() {
+    var on = own() === 'bsb' && linked('bsb') && store.get('ws.links', true);
+    jaOn = on && jaEn() && !!manifest.texts[J()].links;
+    return jaOn ? true : on ? 'bsb' : false;
+  }
   function linksOf(id) { return shows(id) && linked(id) ? cache[linkPath(id)] : null; }
   function flagName() { return t(LT() === J() && !openIds().some(function (id) { return id !== J() && manifest.texts[id].links; }) ? 'flag' : 'flagAny'); }
   function openIds() { return dock ? ITEMS.filter(function (i) { return i.component === 'bible' && i.text && manifest.texts[i.text] && dock.getPanel(i.id); }).map(function (i) { return i.text; }) : []; }
@@ -957,7 +965,9 @@ window.WS = (function () {
   function applyLayout(name, fresh) {
     if (!DEFAULTS[name]) name = 'start';   /* a name this build does not know (an older or newer save) */
     applying = true;
+    var moved = currentLayout !== name;
     currentLayout = name; store.set('ws.layoutName', name);
+    if (moved && (jaOn || state.align === 'bsb')) state.align = startAlign();   /* links the reader switched off, or asked for in the address, stay as they are */
     var saved = fresh ? null : store.get(layoutKey(name), null);
     dock.clear();
     var ok = false;
@@ -973,6 +983,7 @@ window.WS = (function () {
     redrawMax();
     retitle();
     if (!ok) store.set(layoutKey(name), dock.toJSON());
+    if (moved) { syncChrome(); load([]).then(legend).catch(fail); }
     /* the new tiles get their size after this call: bring the verse in view back once they have it (a layout switch
      * used to leave every text at verse 1 while the bar still named the verse) */
     [80, 500].forEach(function (ms) { setTimeout(function () { document.querySelectorAll('#dock .pane').forEach(reveal); }, ms); });
@@ -1170,7 +1181,7 @@ window.WS = (function () {
     if (!LANG_NAME[code]) return Promise.resolve();
     return loadLang(code).then(function () {
       state.lang = code; store.set('ws.lang', code);
-      if (state.align !== true) state.align = startAlign();
+      if (state.align !== true || jaOn) state.align = startAlign();
       // the other site pages read this key, so the language carries over between them and the workspace
       try { localStorage.setItem('ows-lang', siteLang()); } catch (e) { /* private window */ }
       followLang(); syncChrome(); retitle(); redrawMax(); emit('lang');
@@ -1237,7 +1248,7 @@ window.WS = (function () {
     cue(box);
   }
   function setAlign(onNow) {
-    state.align = onNow;
+    state.align = onNow; jaOn = false;
     if (own() === 'bsb') store.set('ws.links', !!onNow);   /* an English page starts with its links on until the reader switches them off */
     if (!onNow) dropParam('links');
     syncChrome(); emit('align');
@@ -1370,7 +1381,7 @@ window.WS = (function () {
     var id = [own(), J()].filter(function (x) { return x && manifest.texts[x] && linked(x); })[0];
     if (id) beside(id);
   }
-  function verseUrl(v) { return location.origin + location.pathname + '?ref=' + state.book + '.' + state.ch + '.' + v + '&lang=' + siteLang() + (state.align === true ? '&links=1' : ''); }
+  function verseUrl(v) { return location.origin + location.pathname + '?ref=' + state.book + '.' + state.ch + '.' + v + '&lang=' + siteLang() + (state.align === true && !jaOn ? '&links=1' : ''); }
   function copyRef() {
     var url = verseUrl(state.v);
     var shown = function () { window.prompt(t('copyRef'), url); };
