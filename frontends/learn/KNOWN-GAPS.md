@@ -219,6 +219,6 @@ audio, and more units. More units come only after a native speaker has checked u
 - **The ways to practice (`play.js`, 2026-12-26)**: their lines in Japanese, Spanish, Chinese and French have not been
   read by a speaker of the language. "From memory" takes the learner's own word for it; nothing listens. "With a friend" reads
   the parts of a verse in the order of the language learned, so a part can be a single small word. It has a real conversation
-  only where the lesson has one (Japanese lessons 1 and 3, English lessons 1 and 3). "As one story" exists for the units whose
+  only where the lesson has one (Japanese lessons 1 and 3, English lessons 1 and 3). "Straight through" exists for the units whose
   verses follow one another in the Bible (units 2 to 5) and appears once all of those verses are learned; unit 1 takes its verses
   from different books, and which order tells its story is a question of teaching that nobody has answered.

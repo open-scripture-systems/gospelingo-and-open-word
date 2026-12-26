@@ -30,7 +30,7 @@ window.owsLearnPlay = function (A) {
     memory: ['From memory', '暗唱する'], memoryD: ['The verse, with more and more of it hidden.', '聖句を少しずつ隠しながら覚えます。'],
     friend: ['With a friend', '二人で'], friendD: ['Two people, one screen. One reads, the other answers.', '二人で一つの画面を見ます。一人が読み、もう一人が答えます。'],
     say: ['Say it after the voice', '声のあとに言う'], sayD: ['Part by part, then all of it. Hear yourself if you like.', '少しずつ、最後に全体を。自分の声も聞けます。'],
-    story: ['As one story', '続けて読む'], storyD: ['Read the verses one after another, then put them in order.', '聖句を続けて読み、そのあと正しい順に並べます。'],
+    story: ['Straight through', '通して読む'], storyD: ['Read the verses one after another, then put them in order.', '聖句を続けて読み、そのあと正しい順に並べます。'],
     back: ['Other ways to practice', 'ほかの練習'], next: ['Continue', '続ける'], once: ['Once more', 'もう一度'],
     words: ['Words', 'ことば'], meanings: ['Meanings', '意味'], pair: ['Pair', '組'], not: ['Not a pair', '違う組'],
     found: ['A pair. {n} of {all} found.', '合っています。{all}組のうち{n}組。'], tryIt: ['These two are not a pair. Try another.', 'この二つは組ではありません。ほかを試しましょう。'],
@@ -53,8 +53,8 @@ window.owsLearnPlay = function (A) {
     out: ['Skip this one for now', '今はこれをとばす'],
     s0: ['Say it once, as well as you can', 'まず一度、言ってみましょう'], sPart: ['Listen, then say it: {n} of {all}', '聞いてから言いましょう：{all}のうち{n}'], sPartNo: ['Say it aloud: {n} of {all}', '声に出して言いましょう：{all}のうち{n}'],
     s9: ['Now say all of it again', 'もう一度、全体を言いましょう'], sEnd: ['You said every part', '全部言えました'], sFirst: ['Your first time', '最初の声'], sNow: ['Your voice now', '今の声'],
-    t0: ['Read it as one story', '一つの話として読む'], t0d: ['These verses follow one another in the Bible.', 'この聖句は、聖書の中で続いています。'], t1: ['Put the verses in order', '聖句を正しい順に並べる'], toOrder: ['Put them in order', '並べてみる'],
-    check: ['Check', '確かめる'], t2: ['The whole story. Read it aloud.', '全体です。声に出して読みましょう。'], seeMean: ['Show the meaning', '意味を見る'], noMean: ['Hide the meaning', '意味を隠す']
+    t0: ['Read it straight through', '通して読む'], t0d: ['These verses follow one another in the Bible.', 'この聖句は、聖書の中で続いています。'], t1: ['Put the verses in order', '聖句を正しい順に並べる'], toOrder: ['Put them in order', '並べてみる'],
+    check: ['Check', '確かめる'], t2: ['All of it. Read it aloud.', '全体です。声に出して読みましょう。'], seeMean: ['Show the meaning', '意味を見る'], noMean: ['Hide the meaning', '意味を隠す']
   };
   var T = C.table('play', S, { N: B(A.N) });
   var mean = 'lang="' + A.ML + '" dir="auto"';
@@ -370,7 +370,7 @@ window.owsLearnPlay = function (A) {
     draw();
   }
 
-  /* ---------- a unit as one story ---------- */
+  /* ---------- a unit read straight through, then put in order ---------- */
   function story(n) {
     var vs = passage(n).map(function (r) { return A.VERSES[r.ref]; }), k = 0, open = false;
     if (!vs.length) return list();

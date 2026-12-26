@@ -1,5 +1,5 @@
 """The ways to practice a lesson (frontends/learn/play.js), used in a browser the way a learner uses them: find the pairs, say
-it after the voice, the verse from memory, with a friend, a unit as one story; and the parts put in order of every lesson. Runs on the built site; without it, or without Playwright, only the text of the
+it after the voice, the verse from memory, with a friend, a unit straight through; and the parts put in order of every lesson. Runs on the built site; without it, or without Playwright, only the text of the
 file is read. Silent: scripts/quiet_browser.py.
 
     python3 -m unittest tests.test_learn_play
