@@ -48,13 +48,13 @@ The Greek New Testament has 5,381 different words and the Hebrew Old Testament 8
 | Language | Bible | Links | Greek words | Hebrew words | Missing |
 |---|---|---|---|---|---|
 | English | Berean Standard Bible | 372,850 | 5,331 | 8,361 | None |
-| Japanese | 口語訳 | 94,901 | 5,366 | 0 | The whole Old Testament |
-| Spanish | Palabra de Dios para ti | 173,399 | 2,280 | 4,281 | 12 chapters with no links: Genesis 2; Leviticus 1; Numbers 22; Song of Solomon 2, 4 to 8; Luke 9; Acts 18; 2 Corinthians 13 |
-| Chinese | 当代译本 | 115,847 | 2,004 | 3,658 | 12 chapters with no links: Genesis 2; 2 Kings 24; 1 Chronicles 9; Song of Solomon 1, 5 to 8; Lamentations 1; Obadiah 1; Luke 9; 2 Corinthians 13 |
-| French | Louis Segond 1910 | 193,548 | 2,310 | 4,539 | 33 chapters with no links: Genesis 29, 50; 1 Samuel 1; 2 Kings 5; 1 Chronicles 1; Ezra 7; Nehemiah 7; Isaiah 57, 59, 63; Ezekiel 21; Matthew 12, 16, 18, 23 to 24; Mark 1 to 2, 6; Luke 6, 9, 11, 13; John 4, 7, 12, 14; Acts 8 to 9; 2 Corinthians 13; Philippians 3; Revelation 2 to 3 |
-| Urdu | Open Urdu Contemporary Version | 143,681 | 2,228 | 4,182 | 25 chapters with no links: Genesis 29; 1 Samuel 4, 7; 1 Kings 19; 2 Kings 24; Nehemiah 7; Song of Solomon 1, 5 to 8; Habakkuk 3; Haggai 1; Matthew 5; Mark 6; Luke 9; John 19; Acts 8 to 10, 12; 1 Corinthians 12; 2 Corinthians 13; 1 Timothy 6; Revelation 6 |
+| Japanese | フリーダム・バイブル | 220,944 | 2,862 | 5,341 | 4 chapters with no links: Mark 1; Philemon 1; 2 John 1; 3 John 1 |
+| Spanish | Palabra de Dios para ti | 174,898 | 2,283 | 4,288 | None |
+| Chinese | 当代译本 | 117,041 | 2,015 | 3,678 | None |
+| French | Louis Segond 1910 | 201,421 | 2,459 | 4,624 | None |
+| Urdu | Open Urdu Contemporary Version | 147,287 | 2,315 | 4,211 | None |
 
-The English links come from the publisher's own translation tables. The Japanese ones are our alignment of the Kougo-yaku. The other four are
+The English links come from the publisher's own translation tables. The other five are
 filtered machine links that hold content words only: small words such as "and" or "not" are mostly left out, and a link that was not sure enough is not there.
 How they were made and measured: [data/text-links/README.md](../data/text-links/README.md). A verse with no link to a word is still listed under the word.
 

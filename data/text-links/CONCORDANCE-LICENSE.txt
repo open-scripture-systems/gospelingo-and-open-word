@@ -7,12 +7,12 @@ Words, numbers and verses ("word", "latin", "gloss", "count", "verses", index.js
 
 "in", and find-<language>.json
   en  Public domain. Berean Standard Bible and its translation tables.
-  ja  Freedom Bible or Kougo-yaku (about.json says which). Links: CC BY 4.0, Open Scripture Systems.
+  ja  Links: CC BY 4.0. Freedom Bible, eBible.org jpnm (public domain).
   es  CC BY 4.0. The Holy Bible in Spanish, Palabra de Dios para ti translation, copyright (c) 2020 Asociacion Biblica Latinoamericana.
   fr  CC BY 4.0. Louis Segond 1910 (public domain).
   zh  CC BY-SA 4.0. Biblica(R) Open Chinese Contemporary Bible(TM) (Simplified Script) Copyright (c) 1979, 2005, 2007, 2011, 2022 by Biblica, Inc.
   ur  CC BY-SA 4.0. Biblica(R) Open Urdu Contemporary Version(TM) Copyright (c) 1999, 2005, 2022, 2024 by Biblica, Inc.
-  The links of es, fr, zh and ur: bcv-commons part-alignments (CC BY 4.0), on MACULA Greek and Hebrew by Clear Bible (CC BY 4.0),
+  The links of ja, es, fr, zh and ur: bcv-commons part-alignments (CC BY 4.0), on MACULA Greek and Hebrew by Clear Bible (CC BY 4.0),
   filtered by Open Scripture Systems.
 
 "Biblica" is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission. The original
