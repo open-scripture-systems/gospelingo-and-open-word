@@ -143,7 +143,9 @@
   "This is not an eBible.org page. Built from open data; see sources and licences.": "这不是 eBible.org 的页面。用开放数据制作；请参阅<1>来源与许可</1>。",
   "Greek New Testament manuscripts differ by a few words in many verses. The Byzantine text follows the majority of later manuscripts; eBible.org says the Freedom Bible follows it. The critical text (Nestle-Aland, NA28) follows a smaller group of older manuscripts; the Kougo-yaku, the Shinkaiyaku and most modern Bibles follow it. Many rows here are places where the Japanese reads like the critical text instead of the Byzantine. The cards mark words found only in one text: a dashed green box is Byzantine only, a struck-through red box is critical text only. That marking comes from STEPBible's tagged Greek (TAGNT).": "新约希腊文抄本在许多经节中有几个词的差异。<1>拜占庭文本</1>依循多数较晚的抄本；eBible.org 说 Freedom Bible 依循它。<2>校勘文本</2>（Nestle-Aland，NA28）依循较少但较古老的抄本；口语译本、新改译和大多数现代圣经依循它。这里很多行是日文读起来像校勘文本而不是拜占庭文本的地方。卡片会标出只在一种文本中出现的词：绿色虚线框表示只在拜占庭文本中，带删除线的红框表示只在校勘文本中。这些标记来自 STEPBible 标注的希腊文（TAGNT）。",
   "If being known for this could put you or anyone else in danger, please do not use the feedback button. This includes family or friends in another country. We do not have a safe way to receive such a message yet. Please do not send names, places or churches by email either. We do not publish where helpers live or which church they attend.": "<1>如果因这件事为人所知可能让你或其他人陷入危险，请不要使用反馈按钮。</1>这也包括在其他国家的家人或朋友。我们目前还没有安全的方式接收这类信息。也请不要用电子邮件发送人名、地名或教会名称。我们不会公开帮忙的人住在哪里、在哪间教会聚会。",
-  "If being known for this could put you or anyone else in danger, please do not use the feedback button. This includes family or friends in another country. We do not have a safe way to receive such a message yet. Please do not send names, places or churches by email either.": "<1>如果因这件事为人所知可能让你或其他人陷入危险，请不要使用反馈按钮。</1>这也包括在其他国家的家人或朋友。我们目前还没有安全的方式接收这类信息。也请不要用电子邮件发送人名、地名或教会名称。"
+  "If being known for this could put you or anyone else in danger, please do not use the feedback button. This includes family or friends in another country. We do not have a safe way to receive such a message yet. Please do not send names, places or churches by email either.": "<1>如果因这件事为人所知可能让你或其他人陷入危险，请不要使用反馈按钮。</1>这也包括在其他国家的家人或朋友。我们目前还没有安全的方式接收这类信息。也请不要用电子邮件发送人名、地名或教会名称。",
+  "The words, verses and links are open for other concordances and Bible apps, one small file for every ten words. The format, the licences, and how to add a language": "词、经文和链接的数据开放给其他经文汇编和圣经应用使用，每十个词一个小文件。<1>格式、许可，以及如何添加一种语言（英文）</1>",
+  "The Open Concordance lists the same links by word.": "<1>开放经文汇编</1>按词列出同样的链接。"
  },
  "text": {
   "Spanish, Chinese and French": "西班牙语、中文和法语",
@@ -1470,9 +1472,73 @@
   "Try Gospelingo": "试用 Gospelingo",
   "Try Open Word": "试用 Open Word",
   "Your note goes to a Google Form, so Google receives it. It is read privately by the project lead and is not published. Please do not write other people's names in it. A number is enough.": "你的留言会发送到一份 Google 表单，所以 Google 会收到它。留言只由项目负责人阅读，不会公开。请不要在里面写出其他人的名字。写人数就够了。",
-  "Your note goes to a Google Form, so Google receives it. It is read privately by the project lead and is not published. Please do not write other people's names in it.": "你的留言会发送到一份 Google 表单，所以 Google 会收到它。留言只由项目负责人阅读，不会公开。请不要在里面写出其他人的名字。"
+  "Your note goes to a Google Form, so Google receives it. It is read privately by the project lead and is not published. Please do not write other people's names in it.": "你的留言会发送到一份 Google 表单，所以 Google 会收到它。留言只由项目负责人阅读，不会公开。请不要在里面写出其他人的名字。",
+  "Open Concordance": "开放经文汇编",
+  "Look up one word of the Bible. See every verse where it stands, and how Bibles in other languages say it.": "查考圣经中的一个词：看它出现的每一节经文，以及其他语言的圣经怎样翻译它。",
+  "A word in any of these languages, a Greek or Hebrew word, or a Strong's number": "这些语言中的任何一个词、希腊文或希伯来文的词，或斯特朗编号",
+  "Words found": "找到的词",
+  "Words to try": "可以试试的词",
+  "Copy the link to this word": "复制这个词的链接",
+  "Forms and lexicon in Word Study": "在词语研究中查看词形和词典",
+  "Its words in each language": "各语言的译法",
+  "The number is how often. Press a word to see its verses.": "数字表示次数。点一个词，查看相应的经文。",
+  "One verse, side by side": "同一节经文对照",
+  "Every verse": "全部经文",
+  "Bible": "圣经",
+  "All books": "全部书卷",
+  "Show all its words": "显示全部译法",
+  "Show more verses": "显示更多经文",
+  "In the other languages": "其他语言",
+  "Could not load this verse.": "无法加载这节经文。",
+  "Could not load this word. Check your connection.": "无法加载这个词。请检查网络连接。",
+  "Try again": "重试",
+  "This Bible does not have this verse under the same number.": "这本圣经没有相同编号的这一节。",
+  "No links to this word yet.": "目前还没有这个词的链接。",
+  "Linked in the New Testament only.": "只有新约有链接。",
+  "Nothing found. Try another form of the word, or a Strong's number such as G26.": "没有找到。请试试这个词的另一种形式，或像 G26 这样的斯特朗编号。",
+  "The search could not load. Check your connection and type again.": "无法加载搜索。请检查网络连接后重新输入。",
+  "Use this data": "使用这些数据",
+  "Look up a word in your own language. See the Greek or Hebrew behind it, every verse where it stands, and how Bibles in other languages say it.": "用自己的语言查一个词，看它背后的希腊文或希伯来文、它出现的每一节经文，以及其他语言的圣经怎样翻译它。",
+  "The Open Concordance is here: type an ordinary word, a Greek or Hebrew word or a Strong's number, and see every verse where it stands and how Bibles in English, Japanese, Spanish, Chinese, French and Urdu say it. Each word has its own address to share, such as /words/G26, and the data is open for other projects.": "开放经文汇编上线了：输入一个普通的词、希腊文或希伯来文的词，或斯特朗编号，就能看到它出现的每一节经文，以及英文、日文、西班牙文、中文、法文和乌尔都文圣经怎样翻译它。每个词都有可以分享的地址，例如 /words/G26，数据也开放给其他项目使用。",
+  "Link copied.": "链接已复制。"
  },
  "patterns": [
+  [
+   "^Stands once in the New Testament\\.$",
+   "在新约中出现 1 次。"
+  ],
+  [
+   "^Stands (\\d+) times in the New Testament\\. Verses: (\\d+)\\.$",
+   "在新约中出现 $1 次，共 $2 节。"
+  ],
+  [
+   "^Stands once in the Old Testament\\.$",
+   "在旧约中出现 1 次。"
+  ],
+  [
+   "^Stands (\\d+) times in the Old Testament\\. Verses: (\\d+)\\.$",
+   "在旧约中出现 $1 次，共 $2 节。"
+  ],
+  [
+   "^linked in (\\d+) of (\\d+) verses$",
+   "$2 节中有 $1 节带链接"
+  ],
+  [
+   "^Showing (\\d+) of (\\d+) verses$",
+   "显示 $2 节中的 $1 节"
+  ],
+  [
+   "^(\\d+) more$",
+   "另外 $1 个"
+  ],
+  [
+   "^(\\d+) words found\\. Choose one with the arrow keys and Enter\\.$",
+   "找到 $1 个词。可用方向键和回车键选择。"
+  ],
+  [
+   "^No word with this number stands in the Bible text: ([GH]\\d+)$",
+   "圣经正文中没有这个编号的词：$1"
+  ],
   [
    "^Strong's ([GH]\\d+[A-Za-z]?)\\.$",
    "斯特朗编号 $1。"
@@ -2072,7 +2138,8 @@
    "workspace": "研经工作区",
    "screen-guide": "荧屏指南",
    "auth": "正在登录",
-   "signin": "登录"
+   "signin": "登录",
+   "words": "开放经文汇编"
   },
   "titles": {
    "": "Open Scripture Systems | 为每一种语言打开圣经",
@@ -2099,7 +2166,8 @@
    "workspace": "研经工作区 | Open Word",
    "screen-guide": "荧屏指南：逐个场景看 The Chosen 和 Testament | Open Scripture Systems",
    "auth": "正在登录 | Open Scripture Systems",
-   "signin": "登录以保留你的进度 | Open Scripture Systems"
+   "signin": "登录以保留你的进度 | Open Scripture Systems",
+   "words": "开放经文汇编：一个圣经词语，多种语言 | Open Scripture Systems"
   },
   "descriptions": {
    "": "为每一种语言打开圣经。Open Scripture Systems 是一个数字软件语言事工团体，开发开源工具，装备基督的身体跨越语言的障碍彼此连结。免费、开放。我们从日语开始。",
@@ -2138,7 +2206,8 @@
    "workspace": "一个免费的新约研经工作区：日语（口语译本、文语译本、现代日语的电网圣经草稿、Freedom Bible 草稿）、带语法的希腊文、英文、词典和字词研究，并排放在可以拖动的面板里。",
    "screen-guide": "为观众编写的 The Chosen 和 Testament 逐场景指南：哪些出自圣经，哪些有历史依据，哪些是创作，并附每个场景的经文和来源。与两部剧集的制作方均无关联。",
    "auth": "正在完成可选的 YouVersion 登录。",
-   "signin": "可选的 YouVersion 登录会保存什么、不保存什么，以及如何删除。"
+   "signin": "可选的 YouVersion 登录会保存什么、不保存什么，以及如何删除。",
+   "words": "多语言的开放经文汇编：列出圣经中一个希腊文或希伯来文词语出现的每一节经文，以及英文、日文、西班牙文、中文、法文和乌尔都文圣经怎样翻译它。免费使用，数据也可自由使用。"
   },
   "ogAlt": {
    "gospelingo": "Gospelingo：用任何语言做天国的工作",

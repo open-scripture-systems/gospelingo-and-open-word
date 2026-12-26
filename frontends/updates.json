@@ -1,6 +1,11 @@
 [
  {
   "date": "2026-12-28",
+  "en": "The Open Concordance is here: type an ordinary word, a Greek or Hebrew word or a Strong's number, and see every verse where it stands and how Bibles in English, Japanese, Spanish, Chinese, French and Urdu say it. Each word has its own address to share, such as /words/G26, and the data is open for other projects.",
+  "ja": "オープン・コンコルダンスができました。ふつうの語、ギリシア語・ヘブライ語の語、ストロング番号のどれで引いても、その語が出てくるすべての節と、英語・日本語・スペイン語・中国語・フランス語・ウルドゥー語の聖書での訳し方が見られます。語ごとに /words/G26 のような共有用のアドレスがあり、データはほかのプロジェクトでも自由に使えます。"
+ },
+ {
+  "date": "2026-12-28",
   "en": "The English Bible now has word links: tap an English word to see the Greek or Hebrew word it stands for, in all 66 books. The links come from the translation tables of the Berean Bible's publisher. The site also opens in English now, unless an address or an earlier choice says otherwise.",
   "ja": "英語の聖書でも、語の対応を使えるようになりました。英語の語をタップすると、もとのギリシア語・ヘブライ語の語が分かります（全66巻）。対応は、ベレア聖書の出版元の翻訳対応表によるものです。また、アドレスや前に選んだ言語の指定がなければ、サイトは英語で開くようになりました。"
  },

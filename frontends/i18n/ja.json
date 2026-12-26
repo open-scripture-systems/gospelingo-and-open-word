@@ -113,7 +113,9 @@
   "Suggested corrections to the Japanese Freedom Bible (jpnm), measured against the Robinson-Pierpont Byzantine Greek that eBible.org names as its master text. These are the Mark 1 rows sent to eBible so far. Each card shows the Japanese, the steps behind the suggestion, and the Greek word by word, so anyone can check it.": "日本語フリーダム・バイブル（<1>jpnm</1>）への訂正案です。eBible.org が底本としている Robinson-Pierpont のビザンチン本文のギリシア語と照らし合わせています。これまでに eBible に送ったマルコ1章の行です。各カードには日本語、提案の根拠となる手順、ギリシア語の逐語を載せているので、だれでも確かめられます。",
   "I reviewed, edited and finalized every row shown here, and I take responsibility for it. They are offered as suggestions for the editor to weigh. Greek data: STEPBible TAGNT (CC BY 4.0).": "ここに表示している行は、すべて私が確認し、手を入れ、仕上げました。その責任は私にあります。編集者に判断していただくための提案です。ギリシア語データ：<1>STEPBible TAGNT</1>（CC BY 4.0）。",
   "This is not an eBible.org page. Built from open data; see sources and licences.": "このページは eBible.org のページではありません。オープンデータで作っています。<1>出典とライセンス</1>をご覧ください。",
-  "Greek New Testament manuscripts differ by a few words in many verses. The Byzantine text follows the majority of later manuscripts; eBible.org says the Freedom Bible follows it. The critical text (Nestle-Aland, NA28) follows a smaller group of older manuscripts; the Kougo-yaku, the Shinkaiyaku and most modern Bibles follow it. Many rows here are places where the Japanese reads like the critical text instead of the Byzantine. The cards mark words found only in one text: a dashed green box is Byzantine only, a struck-through red box is critical text only. That marking comes from STEPBible's tagged Greek (TAGNT).": "新約聖書のギリシア語写本は、多くの節で数語ずつ違います。<1>ビザンチン本文</1>は後の時代の多数の写本に従うもので、eBible.org によるとフリーダム・バイブルはこれに従っています。<2>批評本文</2>（Nestle-Aland、NA28）は、より古い少数の写本に従うもので、口語訳、新改訳、多くの現代の聖書がこれに従っています。ここにある行の多くは、日本語がビザンチン本文ではなく批評本文のように読める箇所です。カードでは、一方の本文にしかない語に印を付けています。緑の破線の枠はビザンチン本文だけ、取り消し線のある赤い枠は批評本文だけにある語です。この印は、STEPBible のタグ付きギリシア語（TAGNT）によるものです。"
+  "Greek New Testament manuscripts differ by a few words in many verses. The Byzantine text follows the majority of later manuscripts; eBible.org says the Freedom Bible follows it. The critical text (Nestle-Aland, NA28) follows a smaller group of older manuscripts; the Kougo-yaku, the Shinkaiyaku and most modern Bibles follow it. Many rows here are places where the Japanese reads like the critical text instead of the Byzantine. The cards mark words found only in one text: a dashed green box is Byzantine only, a struck-through red box is critical text only. That marking comes from STEPBible's tagged Greek (TAGNT).": "新約聖書のギリシア語写本は、多くの節で数語ずつ違います。<1>ビザンチン本文</1>は後の時代の多数の写本に従うもので、eBible.org によるとフリーダム・バイブルはこれに従っています。<2>批評本文</2>（Nestle-Aland、NA28）は、より古い少数の写本に従うもので、口語訳、新改訳、多くの現代の聖書がこれに従っています。ここにある行の多くは、日本語がビザンチン本文ではなく批評本文のように読める箇所です。カードでは、一方の本文にしかない語に印を付けています。緑の破線の枠はビザンチン本文だけ、取り消し線のある赤い枠は批評本文だけにある語です。この印は、STEPBible のタグ付きギリシア語（TAGNT）によるものです。",
+  "The words, verses and links are open for other concordances and Bible apps, one small file for every ten words. The format, the licences, and how to add a language": "語、節、リンクのデータは、ほかのコンコルダンスや聖書アプリでも自由に使えます。語十個ごとに小さなファイル一つです。<1>形式、ライセンス、言語の加え方（英語）</1>",
+  "The Open Concordance lists the same links by word.": "<1>オープン・コンコルダンス</1>では、同じ対応を語ごとに一覧できます。"
  },
  "text": {
   "The English Bible now has word links: tap an English word to see the Greek or Hebrew word it stands for, in all 66 books. The links come from the translation tables of the Berean Bible's publisher. The site also opens in English now, unless an address or an earlier choice says otherwise.": "英語の聖書でも、語の対応を使えるようになりました。英語の語をタップすると、もとのギリシア語・ヘブライ語の語が分かります（全66巻）。対応は、ベレア聖書の出版元の翻訳対応表によるものです。また、アドレスや前に選んだ言語の指定がなければ、サイトは英語で開くようになりました。",
@@ -1330,9 +1332,72 @@
   "This is volunteer work, done from home.": "家からできるボランティアの働きです。",
   "Everyone who works on this agrees to this short statement of faith.": "この働きに加わっている人は、みな、この短い信仰告白に同意しています。",
   "Try Gospelingo": "ゴスペリンゴを試す",
-  "Try Open Word": "みんなのみことばを試す"
+  "Try Open Word": "みんなのみことばを試す",
+  "Open Concordance": "オープン・コンコルダンス",
+  "Look up one word of the Bible. See every verse where it stands, and how Bibles in other languages say it.": "聖書の語を一つ引いてみてください。その語が出てくる節がすべて分かり、ほかの言語の聖書でどう訳されているかも見られます。",
+  "A word in any of these languages, a Greek or Hebrew word, or a Strong's number": "どの言語の語でも、ギリシア語・ヘブライ語の語でも、ストロング番号でも",
+  "Words found": "見つかった語",
+  "Words to try": "試してみる語",
+  "Copy the link to this word": "この語へのリンクをコピー",
+  "Forms and lexicon in Word Study": "語形と辞書を語句研究で見る",
+  "Its words in each language": "各言語での訳し方",
+  "The number is how often. Press a word to see its verses.": "数字は回数です。語を押すと、その節が出ます。",
+  "One verse, side by side": "一つの節を並べて見る",
+  "Every verse": "すべての節",
+  "Bible": "聖書",
+  "All books": "すべての書",
+  "Show all its words": "すべての訳語を表示",
+  "Show more verses": "もっと節を表示",
+  "In the other languages": "ほかの言語で見る",
+  "Could not load this verse.": "この節を読み込めませんでした。",
+  "Could not load this word. Check your connection.": "この語を読み込めませんでした。接続を確認してください。",
+  "Try again": "もう一度",
+  "This Bible does not have this verse under the same number.": "この聖書では、この節が同じ番号にありません。",
+  "No links to this word yet.": "この語へのリンクは、まだありません。",
+  "Linked in the New Testament only.": "リンクがあるのは新約聖書だけです。",
+  "Nothing found. Try another form of the word, or a Strong's number such as G26.": "見つかりませんでした。語の別の形か、G26 のようなストロング番号で試してください。",
+  "The search could not load. Check your connection and type again.": "検索を読み込めませんでした。接続を確認して、もう一度入力してください。",
+  "Use this data": "データを使う",
+  "Look up a word in your own language. See the Greek or Hebrew behind it, every verse where it stands, and how Bibles in other languages say it.": "自分の言語で語を引くと、もとのギリシア語・ヘブライ語、その語が出てくるすべての節、ほかの言語の聖書での訳し方が分かります。",
+  "Link copied.": "リンクをコピーしました。"
  },
  "patterns": [
+  [
+   "^Stands once in the New Testament\\.$",
+   "新約聖書に1回出てきます。"
+  ],
+  [
+   "^Stands (\\d+) times in the New Testament\\. Verses: (\\d+)\\.$",
+   "新約聖書に $1 回出てきます（$2 節）。"
+  ],
+  [
+   "^Stands once in the Old Testament\\.$",
+   "旧約聖書に1回出てきます。"
+  ],
+  [
+   "^Stands (\\d+) times in the Old Testament\\. Verses: (\\d+)\\.$",
+   "旧約聖書に $1 回出てきます（$2 節）。"
+  ],
+  [
+   "^linked in (\\d+) of (\\d+) verses$",
+   "$2 節のうち $1 節にリンク"
+  ],
+  [
+   "^Showing (\\d+) of (\\d+) verses$",
+   "$2 節のうち $1 節を表示"
+  ],
+  [
+   "^(\\d+) more$",
+   "ほか $1"
+  ],
+  [
+   "^(\\d+) words found\\. Choose one with the arrow keys and Enter\\.$",
+   "$1 語見つかりました。矢印キーと Enter で選べます。"
+  ],
+  [
+   "^No word with this number stands in the Bible text: ([GH]\\d+)$",
+   "この番号の語は聖書の本文にありません：$1"
+  ],
   [
    "^This word stands (\\d+) times in this verse\\.$",
    "この語は、この節に $1 回出てきます。"

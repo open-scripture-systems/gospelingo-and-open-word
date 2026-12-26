@@ -14,7 +14,7 @@ import i18n_tool, site_parts  # noqa: E402
 SITE = os.path.join(ROOT, 'site')
 PAGES = ['', 'join', 'why', 'read', 'revival', 'languages', 'languages/nagoya', 'languages/mikawa', 'lessons', 'tract', 'tools', 'projects', 'screen-guide',
          'lab', 'lab/translation-benchmark', 'lab/translation-system', 'design', 'sources', 'updates', 'workshop',
-         'gospel-japanese', 'learn', 'learn/check', 'workspace', 'word-study', 'hebrew', 'reader', 'compare', 'jpnm-review']
+         'gospel-japanese', 'learn', 'learn/check', 'workspace', 'word-study', 'hebrew', 'reader', 'compare', 'jpnm-review', 'words']
 EN = re.compile(r'made by a computer|(?:a|the) computer made|computer[- ](?:made|written|generated)|machine[- ](?:draft|work|made|translat)'
                 r'|\bAI[- ](?:model|generated|made|drafted)|\bby AI\b|not (?:yet )?(?:been )?checked|no one has checked|nobody has checked'
                 r'|no person has checked|unverified', re.I)

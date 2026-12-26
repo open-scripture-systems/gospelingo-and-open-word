@@ -143,7 +143,9 @@
   "This is not an eBible.org page. Built from open data; see sources and licences.": "Ceci n'est pas une page d'eBible.org. Faite à partir de données ouvertes ; voir <1>sources et licences</1>.",
   "Greek New Testament manuscripts differ by a few words in many verses. The Byzantine text follows the majority of later manuscripts; eBible.org says the Freedom Bible follows it. The critical text (Nestle-Aland, NA28) follows a smaller group of older manuscripts; the Kougo-yaku, the Shinkaiyaku and most modern Bibles follow it. Many rows here are places where the Japanese reads like the critical text instead of the Byzantine. The cards mark words found only in one text: a dashed green box is Byzantine only, a struck-through red box is critical text only. That marking comes from STEPBible's tagged Greek (TAGNT).": "Les manuscrits grecs du Nouveau Testament diffèrent de quelques mots dans de nombreux versets. Le <1>texte byzantin</1> suit la majorité des manuscrits plus tardifs ; eBible.org indique que la Freedom Bible le suit. Le <2>texte critique</2> (Nestle-Aland, NA28) suit un groupe plus restreint de manuscrits plus anciens ; la Kougo-yaku, la Shinkaiyaku et la plupart des Bibles modernes le suivent. Beaucoup de lignes ici sont des endroits où le japonais se lit comme le texte critique plutôt que le byzantin. Les cartes marquent les mots présents dans un seul texte : un cadre vert en pointillés signale un mot seulement byzantin, un cadre rouge barré un mot seulement du texte critique. Ce marquage vient du grec étiqueté de STEPBible (TAGNT).",
   "If being known for this could put you or anyone else in danger, please do not use the feedback button. This includes family or friends in another country. We do not have a safe way to receive such a message yet. Please do not send names, places or churches by email either. We do not publish where helpers live or which church they attend.": "<1>Si le fait d'être associé à ce travail pouvait vous mettre en danger, vous ou quelqu'un d'autre, merci de ne pas utiliser le bouton de commentaires.</1> Cela inclut la famille ou les amis dans un autre pays. Nous n'avons pas encore de moyen sûr de recevoir un tel message. Merci de ne pas envoyer non plus de noms, de lieux ou d'églises par e-mail. Nous ne publions ni le lieu où vivent les personnes qui aident ni l'église qu'elles fréquentent.",
-  "If being known for this could put you or anyone else in danger, please do not use the feedback button. This includes family or friends in another country. We do not have a safe way to receive such a message yet. Please do not send names, places or churches by email either.": "<1>Si le fait d'être associé à ce travail pouvait vous mettre en danger, vous ou quelqu'un d'autre, merci de ne pas utiliser le bouton de commentaires.</1> Cela inclut la famille ou les amis dans un autre pays. Nous n'avons pas encore de moyen sûr de recevoir un tel message. Merci de ne pas envoyer non plus de noms, de lieux ou d'églises par e-mail."
+  "If being known for this could put you or anyone else in danger, please do not use the feedback button. This includes family or friends in another country. We do not have a safe way to receive such a message yet. Please do not send names, places or churches by email either.": "<1>Si le fait d'être associé à ce travail pouvait vous mettre en danger, vous ou quelqu'un d'autre, merci de ne pas utiliser le bouton de commentaires.</1> Cela inclut la famille ou les amis dans un autre pays. Nous n'avons pas encore de moyen sûr de recevoir un tel message. Merci de ne pas envoyer non plus de noms, de lieux ou d'églises par e-mail.",
+  "The words, verses and links are open for other concordances and Bible apps, one small file for every ten words. The format, the licences, and how to add a language": "Les mots, les versets et les liens sont ouverts aux autres concordances et applications bibliques : un petit fichier pour dix mots. <1>Le format, les licences et comment ajouter une langue (en anglais)</1>",
+  "The Open Concordance lists the same links by word.": "La <1>Concordance ouverte</1> présente les mêmes liens par mot."
  },
  "text": {
   "Spanish, Chinese and French": "Espagnol, chinois et français",
@@ -1470,9 +1472,73 @@
   "Try Gospelingo": "Essayer Gospelingo",
   "Try Open Word": "Essayer Open Word",
   "Your note goes to a Google Form, so Google receives it. It is read privately by the project lead and is not published. Please do not write other people's names in it. A number is enough.": "Votre note est envoyée à un Google Form, Google la reçoit donc. Le responsable du projet la lit en privé et elle n'est pas publiée. Merci de ne pas y écrire le nom d'autres personnes. Un nombre suffit.",
-  "Your note goes to a Google Form, so Google receives it. It is read privately by the project lead and is not published. Please do not write other people's names in it.": "Votre note est envoyée à un Google Form, Google la reçoit donc. Le responsable du projet la lit en privé et elle n'est pas publiée. Merci de ne pas y écrire le nom d'autres personnes."
+  "Your note goes to a Google Form, so Google receives it. It is read privately by the project lead and is not published. Please do not write other people's names in it.": "Votre note est envoyée à un Google Form, Google la reçoit donc. Le responsable du projet la lit en privé et elle n'est pas publiée. Merci de ne pas y écrire le nom d'autres personnes.",
+  "Open Concordance": "Concordance ouverte",
+  "Look up one word of the Bible. See every verse where it stands, and how Bibles in other languages say it.": "Cherchez un mot de la Bible. Voyez tous les versets où il se trouve et comment les Bibles d'autres langues le disent.",
+  "A word in any of these languages, a Greek or Hebrew word, or a Strong's number": "Un mot dans l'une de ces langues, un mot grec ou hébreu, ou un numéro Strong",
+  "Words found": "Mots trouvés",
+  "Words to try": "Mots à essayer",
+  "Copy the link to this word": "Copier le lien vers ce mot",
+  "Forms and lexicon in Word Study": "Formes et lexique dans l'Étude de mots",
+  "Its words in each language": "Ses mots dans chaque langue",
+  "The number is how often. Press a word to see its verses.": "Le nombre indique combien de fois. Appuyez sur un mot pour voir ses versets.",
+  "One verse, side by side": "Un verset, côte à côte",
+  "Every verse": "Tous les versets",
+  "Bible": "Bible",
+  "All books": "Tous les livres",
+  "Show all its words": "Montrer toutes ses traductions",
+  "Show more verses": "Montrer plus de versets",
+  "In the other languages": "Dans les autres langues",
+  "Could not load this verse.": "Impossible de charger ce verset.",
+  "Could not load this word. Check your connection.": "Impossible de charger ce mot. Vérifiez votre connexion.",
+  "Try again": "Réessayer",
+  "This Bible does not have this verse under the same number.": "Cette Bible n'a pas ce verset sous le même numéro.",
+  "No links to this word yet.": "Pas encore de liens vers ce mot.",
+  "Linked in the New Testament only.": "Liens dans le Nouveau Testament seulement.",
+  "Nothing found. Try another form of the word, or a Strong's number such as G26.": "Rien trouvé. Essayez une autre forme du mot, ou un numéro Strong comme G26.",
+  "The search could not load. Check your connection and type again.": "La recherche n'a pas pu se charger. Vérifiez votre connexion et tapez de nouveau.",
+  "Use this data": "Utiliser ces données",
+  "Look up a word in your own language. See the Greek or Hebrew behind it, every verse where it stands, and how Bibles in other languages say it.": "Cherchez un mot dans votre langue. Voyez le grec ou l'hébreu qu'il traduit, tous les versets où il se trouve et comment les Bibles d'autres langues le disent.",
+  "The Open Concordance is here: type an ordinary word, a Greek or Hebrew word or a Strong's number, and see every verse where it stands and how Bibles in English, Japanese, Spanish, Chinese, French and Urdu say it. Each word has its own address to share, such as /words/G26, and the data is open for other projects.": "La Concordance ouverte est là : tapez un mot courant, un mot grec ou hébreu ou un numéro Strong, et voyez tous les versets où il se trouve et comment les Bibles anglaise, japonaise, espagnole, chinoise, française et ourdoue le disent. Chaque mot a sa propre adresse à partager, comme /words/G26, et les données sont ouvertes aux autres projets.",
+  "Link copied.": "Lien copié."
  },
  "patterns": [
+  [
+   "^Stands once in the New Testament\\.$",
+   "Se trouve une fois dans le Nouveau Testament."
+  ],
+  [
+   "^Stands (\\d+) times in the New Testament\\. Verses: (\\d+)\\.$",
+   "Se trouve $1 fois dans le Nouveau Testament, dans $2 versets."
+  ],
+  [
+   "^Stands once in the Old Testament\\.$",
+   "Se trouve une fois dans l'Ancien Testament."
+  ],
+  [
+   "^Stands (\\d+) times in the Old Testament\\. Verses: (\\d+)\\.$",
+   "Se trouve $1 fois dans l'Ancien Testament, dans $2 versets."
+  ],
+  [
+   "^linked in (\\d+) of (\\d+) verses$",
+   "lié dans $1 versets sur $2"
+  ],
+  [
+   "^Showing (\\d+) of (\\d+) verses$",
+   "$1 versets affichés sur $2"
+  ],
+  [
+   "^(\\d+) more$",
+   "$1 de plus"
+  ],
+  [
+   "^(\\d+) words found\\. Choose one with the arrow keys and Enter\\.$",
+   "$1 mots trouvés. Choisissez-en un avec les flèches et Entrée."
+  ],
+  [
+   "^No word with this number stands in the Bible text: ([GH]\\d+)$",
+   "Aucun mot avec ce numéro dans le texte biblique : $1"
+  ],
   [
    "^Strong's ([GH]\\d+[A-Za-z]?)\\.$",
    "Numéro Strong $1."
@@ -2067,7 +2133,8 @@
    "workspace": "Espace d'étude",
    "screen-guide": "Guide d'écran",
    "auth": "Connexion",
-   "signin": "Connexion"
+   "signin": "Connexion",
+   "words": "Concordance ouverte"
   },
   "titles": {
    "": "Open Scripture Systems | Ouvrir les Écritures, pour toutes les langues",
@@ -2094,7 +2161,8 @@
    "workspace": "Espace d'étude | Open Word",
    "screen-guide": "Guide d'écran : The Chosen et Testament, scène par scène | Open Scripture Systems",
    "auth": "Connexion | Open Scripture Systems",
-   "signin": "Connectez-vous pour garder votre progression | Open Scripture Systems"
+   "signin": "Connectez-vous pour garder votre progression | Open Scripture Systems",
+   "words": "Concordance ouverte : un mot de la Bible en plusieurs langues | Open Scripture Systems"
   },
   "descriptions": {
    "": "Ouvrir les Écritures, pour toutes les langues. Open Scripture Systems est un groupe de ministère numérique, logiciel et linguistique, qui construit des outils open source pour équiper le corps du Christ afin qu'il se rejoigne par-delà les barrières de langue. Gratuit et libre. Nous avons commencé par le japonais.",
@@ -2133,7 +2201,8 @@
    "workspace": "Un espace d'étude gratuit pour le Nouveau Testament : le japonais (Kougo-yaku, Bungo-yaku, le brouillon de la Denmo Bible en japonais moderne, le brouillon de la Freedom Bible), le grec avec la grammaire, l'anglais, un lexique et l'étude de mots, côte à côte dans des tuiles que vous pouvez déplacer.",
    "screen-guide": "Un guide scène par scène de The Chosen et de Testament pour ceux qui les regardent : ce qui vient de la Bible, ce que l'histoire confirme et ce qui a été inventé, avec le passage biblique et les sources de chaque scène. Sans lien avec les créateurs de ces deux séries.",
    "auth": "Fin de la connexion facultative avec YouVersion.",
-   "signin": "Ce que la connexion facultative avec YouVersion enregistre, ce qu’elle n’enregistre pas, et comment le supprimer."
+   "signin": "Ce que la connexion facultative avec YouVersion enregistre, ce qu’elle n’enregistre pas, et comment le supprimer.",
+   "words": "Une concordance ouverte en plusieurs langues : tous les versets contenant un mot grec ou hébreu de la Bible, et comment les Bibles anglaise, japonaise, espagnole, chinoise, française et ourdoue le disent. Libre d'utilisation, données comprises."
   },
   "ogAlt": {
    "gospelingo": "Gospelingo : l'œuvre du Royaume dans toutes les langues",
