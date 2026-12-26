@@ -627,7 +627,16 @@
   "Main tools": "Herramientas principales",
   "Guide": "Guía",
   "All tools": "Todo",
-  "Find": "Buscar"
+  "Find": "Buscar",
+  "Listen": "Escuchar",
+  "Reading aloud": "Lectura en voz alta",
+  "Pause": "Pausa",
+  "Go on": "Seguir",
+  "Previous verse": "Versículo anterior",
+  "Next verse": "Versículo siguiente",
+  "Stop reading aloud": "Dejar de leer en voz alta",
+  "Speed": "Velocidad",
+  "This device has no voice for this language. You can add one in the settings of the device, under speech.": "Este dispositivo no tiene una voz para este idioma. Puedes añadirla en los ajustes del dispositivo, en la sección de voz."
  },
  "grammar": {
   "noun": "sustantivo",
