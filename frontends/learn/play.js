@@ -70,7 +70,7 @@ window.owsLearnPlay = function (A) {
     return out.sort(function (a, b) { return ((P.items[a.id] || {}).due || 0) - ((P.items[b.id] || {}).due || 0); });
   }
   function pairSet(x, first) { return add(add(add([], first || []), A.shuffle(items(x))), met(x)); }
-  function whole(x) { return !!x.r && x.v.pieces.length > 2 && (!x.r['do'] || x.r['do'].some(function (k) { return k === 'build' || k === 'aloud'; })); }  /* a lesson that puts the whole verse together */
+  function whole(x) { return !!x.r && x.v.pieces.length > 1 && (!x.r['do'] || x.r['do'].some(function (k) { return k === 'build' || k === 'aloud'; })); }  /* a lesson that puts the whole verse together */
   function cards(x) {  /* what two people ask each other: the parts of the verse, or the words where the whole verse has not come yet */
     if (x.L) return items(x).map(function (it) { return { x: it.x, en: it.en }; });
     var ps = whole(x) ? x.v.pieces.filter(function (p) { return p.meaning; }).map(function (p) { return { x: p, en: p.meaning }; }) : [];

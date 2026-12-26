@@ -221,6 +221,12 @@ class Play(unittest.TestCase):
                 b.click()
             elif page.query_selector('#lr-body .ows-choice'):
                 page.locator('#lr-body .ows-choice').first.click(); b.click()
+            elif not b.is_enabled():  # a screen that waits for a tap of its own before it goes on
+                page.locator('#lr-body button:not([data-say]):not([data-rec])').first.click(); continue
+            if not page.query_selector('#lr-go'):
+                break
+            if not page.locator('#lr-go').is_enabled():
+                continue
             page.wait_for_timeout(20 if page.query_selector('.ows-result') else 480)
             page.click('#lr-go'); page.wait_for_timeout(40)
         self.assertEqual(page.locator('#lp-offer a').count(), 3)
