@@ -992,8 +992,8 @@ class Page(unittest.TestCase):
             self.skipTest("axe-core not found; set AXE_JS to axe.min.js")
         for scheme, width in (("light", 1440), ("dark", 1440), ("light", 375)):
             page = self.open(width, wait=".vs", color_scheme=scheme)
-            page.evaluate("WS.setAlign(true)")                   # the switch is in the rail, a closed drawer on a phone
-            page.wait_for_selector(".jl")
+            page.evaluate("document.getElementById('alignFlag').click()")   # the switch is in the rail, a closed drawer on a phone; it brings the linked text to the front
+            page.wait_for_selector(".vs .jl")
             if width > 900:
                 page.click(".iw[data-i]")
                 page.wait_for_selector(".ws .rend, .ws .draft")
