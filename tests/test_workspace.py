@@ -207,7 +207,7 @@ class DataLayer(unittest.TestCase):
         # フリーダム・バイブル: all 66 books (no book list), labelled a draft with no word alignment; notes and headings cut out
         jpnm = self.manifest["texts"]["jpnm"]
         self.assertNotIn("books", jpnm)
-        self.assertIn("no links to the Greek or Hebrew", jpnm["note"]["en"])
+        self.assertNotIn("no links", jpnm["note"]["en"])   # it has word links since 2026-12-26 (scripts/jpnm_links.py)
         self.assertTrue(load("t/jpnm/Jhn/1.json")["v"]["1"].startswith("初めに言葉があった。"))
         self.assertNotIn("κατέλαβεν", load("t/jpnm/Jhn/1.json")["v"]["5"])   # its footnote is not shown
         self.assertNotIn("25", load("t/jpnm/Rom/16.json")["v"])               # a verse holding only a footnote is dropped

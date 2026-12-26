@@ -269,21 +269,23 @@ window.WS = (function () {
    * "links": { "path": "links/spa/", "to": ["grc", "hbo"] }. Every file has the same shape: { verses: { v: [{ g: word
    * numbers, s: Strong's numbers, sp: [[start, end]], ov: the original's verse number where it is another one }] }, count }. */
   function original() { return covers('grc') ? 'grc' : 'hbo'; }
-  function linked(id) { var i = manifest.texts[id]; return !!(i && i.links && i.links.to.indexOf(original()) >= 0); }
+  function linked(id) { var i = manifest.texts[id]; return !!(i && i.links && i.links.to.indexOf(original()) >= 0 && (i.links.none || []).indexOf(here()) < 0); }   /* none: the chapters without a link */
   function linkPath(id) { return manifest.texts[id].links.path + here() + '.json'; }
   function hasLinks() { return Object.keys(manifest.texts).some(function (id) { return manifest.texts[id].links; }); }
   /* The text whose words stand under the Greek and Hebrew and in Word Study: the Bible in view when its links are on. For one without
-   * links, a linked Bible of the same language (the BSB for the WEB, the Kougo-yaku for the Freedom Bible); else the interface
-   * language's own Bible when it has links, else the Japanese one. */
+   * links here, a linked Bible of the same language (the BSB for the WEB, the Kougo-yaku for Mark 1 of the Freedom Bible); else the
+   * interface language's own Bible when it has links, else the Japanese one. The Kougo-yaku stays the first linked Japanese Bible where it
+   * has links (the New Testament): beside the Freedom Bible with the links off, Word Study keeps its renderings. */
   function LT() {
     if (location.hash === '#kougo-draft') return J();
     var now = readIn(), o = own(), can = function (id) { return id && linked(id) && (!state.align || shows(id)); };
+    if (now === 'jpnm' && !state.align && linked(J())) return J();
     if (can(now)) return now;
     if (now) {
       var same = [o].concat(Object.keys(manifest.texts)).filter(function (id) { return can(id) && manifest.texts[id].lang === manifest.texts[now].lang; })[0];
       if (same) return same;
     }
-    return o && manifest.texts[o].links ? o : J();
+    return o && manifest.texts[o].links ? o : linked(J()) || !linked(JJ()) ? J() : JJ();
   }
   /* state.align: true, the links of every text that has them; 'bsb', those of the English Bible alone; or false. An English page
    * starts on 'bsb': these links are the publisher's own. The others wait for the switch or for links=1 in the address. */
@@ -1297,8 +1299,8 @@ window.WS = (function () {
     syncChrome(); emit('align');
     countLinks();
   }
-  /* Only one Japanese text has word links (J(), the Kougo-yaku). Switching the links on brings it to the front in place of
-   * the Japanese text in view, so the reader sees the links the switch names. In the Old Testament nothing moves. */
+  /* Switching the links on in the New Testament brings the Kougo-yaku to the front in place of the Japanese text in view, as since the
+   * first links. The Freedom Bible has links too: a press on its tab shows them. In the Old Testament nothing moves. */
   function showLinked() {
     if (!dock || !covers('grc') || !covers(J())) return;
     var there = dock.getPanel(J()), ja = openTexts('ja').filter(function (id) { return setOf(id) === 'A'; });
@@ -1443,16 +1445,18 @@ window.WS = (function () {
     var m = /[?&]bible=([a-z0-9]{2,8})(?:&|$)/.exec(location.search), d = m && ITEMS.filter(function (i) { return i.text === m[1] && isBible(i.id); })[0];
     return d ? d.id : '';
   }
-  /* The word links asked for by the address. The Japanese page opens on a text without links: the linked one comes forward. */
+  /* The word links asked for by the address. Where the text in front has none, the linked one comes forward. */
   function linksAsked() { return /[?&]links=1(?:&|$)/.test(location.search) && hasLinks(); }
   function linksInFront() {
-    var mine = linked(LT()) && LT();   /* on a Japanese page the BSB beside it has links too, but the Japanese text comes to the front */
+    /* the page's own Bible, unless the address names another: a phone shows one of "Japanese and English", and on an English page that is
+     * the English; on a Japanese page the BSB beside it has links too, but the Japanese text comes to the front */
+    var mine = !bibleAsked() && own() && linked(own()) ? own() : !bibleAsked() && !own() && linked(J()) ? J() : linked(LT()) && LT();
     if (openIds().some(function (id) { var o = dock.getPanel(id); return linked(id) && (!mine || id === mine) && o && o.api.isVisible; })) return;
-    var id = [own(), J()].filter(function (x) { return x && manifest.texts[x] && linked(x); })[0];
+    var id = [own(), J(), JJ()].filter(function (x) { return x && manifest.texts[x] && linked(x); })[0];
     if (id) beside(id);
   }
-  /* the Bible in view, when the address would open another one without its name (links=1 opens the linked Japanese text by itself) */
-  function bibleInUrl() { var id = readIn(); return !id || id === JD() || (state.align === true && !own() && id === J()) ? '' : '&bible=' + id; }
+  /* the Bible in view, when the address would open another one without its name (links=1 opens the Kougo-yaku by itself where it has links) */
+  function bibleInUrl() { var id = readIn(); return !id || id === (state.align === true && !own() && linked(J()) ? J() : JD()) ? '' : '&bible=' + id; }
   function verseUrl(v) { return location.origin + location.pathname + '?ref=' + state.book + '.' + state.ch + '.' + v + '&lang=' + siteLang() + (state.align === true ? '&links=1' : '') + bibleInUrl(); }
   function copyRef() {
     var url = verseUrl(state.v);

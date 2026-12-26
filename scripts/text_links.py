@@ -187,6 +187,14 @@ def write_chapters(tid, built, write):
     return n, stale
 
 
+
+def without(tid, built=BUILT):
+    """The built chapters of a text that have no link, as the page names them (Book/n): there it takes another Bible of the language."""
+    order = {b: i for i, (b, _) in enumerate(books().values())}
+    none = [p for p in (built / "links" / tid).glob("*/*.json") if not json.loads(p.read_text(encoding="utf-8"))["count"]["m"]]
+    return [f"{p.parent.name}/{p.stem}" for p in sorted(none, key=lambda p: (order[p.parent.name], int(p.stem)))]
+
+
 # ---------- making it from the dataset ----------
 def fetch():
     from anaf_links import _get
@@ -597,7 +605,7 @@ def refresh(tid):
 
 
 def check():
-    for tid in TEXTS:
+    for tid in ['jpnm', *TEXTS]:
         data = read(tid)
         assert data, tid
         for ref, (_, links) in data.items():
