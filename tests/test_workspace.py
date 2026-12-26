@@ -933,7 +933,7 @@ class Page(unittest.TestCase):
         self.assertEqual(page.eval_on_selector_all("#rail details[data-menu]", "ns => ns.map(n => n.dataset.menu + ':' + n.open)"),
                          ["study:true", "texts:false", "original:false", "more:false"])
         shown = page.eval_on_selector_all("#rail [data-open]", "ns => ns.filter(n => n.checkVisibility()).map(n => n.dataset.open)")
-        self.assertEqual(shown, ["pguide", "people", "word", "lexicon", "xrefs", "parallel", "search", "notes", "readplan", "copyverses", "guide", "vcard"])
+        self.assertEqual(shown, ["pguide", "people", "word", "lexicon", "xrefs", "parallel", "search", "gfind", "notes", "readplan", "copyverses", "guide", "vcard"])
         every = page.eval_on_selector_all("#rail [data-open]", "ns => ns.map(n => n.dataset.open)")
         for panel in ("kougo", "bsb", "sblgnt", "greek", "hebrew", "grammar", "readplan", "sources", "commentary", "gsearch", "struct"):
             self.assertIn(panel, every)                                    # nothing a reader could open is gone
