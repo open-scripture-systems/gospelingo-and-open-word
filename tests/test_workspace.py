@@ -546,7 +546,7 @@ class Page(unittest.TestCase):
                     else:
                         self.assertTrue(page.is_checked("#alignFlag"))
                     # the text that has links comes to the front, and where the menu lies over the text it gives way to it
-                    tid, says = ("jpnm", "愛し") if code == "ja" else ("bsb", "loved")
+                    tid, says = ("kougo", "愛して下さった") if code == "ja" else ("bsb", "loved")
                     word = '[data-text="%s"][data-verse="16"] .jl[data-s="G0025"] >> nth=0' % tid
                     page.wait_for_selector(word, state="visible")
                     self.assertEqual(page.is_visible("#rail"), width == 1440)
@@ -611,7 +611,6 @@ class Page(unittest.TestCase):
     def test_a_link_with_several_greek_words_opens_on_the_one_that_carries_the_meaning(self):
         """滅びないで is μὴ ἀπόληται in John 3:16: it opens on ἀπόλλυμι, not on μή, and the card names both words."""
         page = self.open(390, wait=".vs", layout=None)
-        page.evaluate("WS.ensurePanel('kougo').api.setActive()")   # the links of the Kougo-yaku can name several words
         page.evaluate("WS.go('Jhn', 3, 16)")
         page.click("#railToggle")
         page.check("#alignFlag")
@@ -993,9 +992,7 @@ class Page(unittest.TestCase):
             self.skipTest("axe-core not found; set AXE_JS to axe.min.js")
         for scheme, width in (("light", 1440), ("dark", 1440), ("light", 375)):
             page = self.open(width, wait=".vs", color_scheme=scheme)
-            if width > 900:
-                page.evaluate("WS.ensurePanel('kougo').api.setActive()")   # Word Study lists the renderings of the Kougo-yaku
-            page.evaluate("document.getElementById('alignFlag').click()")   # the switch is in the rail, a closed drawer on a phone
+            page.evaluate("document.getElementById('alignFlag').click()")   # the switch is in the rail, a closed drawer on a phone; it brings the linked text to the front
             page.wait_for_selector(".vs .jl")
             if width > 900:
                 page.click(".iw[data-i]")

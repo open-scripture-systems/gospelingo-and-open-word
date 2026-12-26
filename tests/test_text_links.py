@@ -362,14 +362,24 @@ class Page(unittest.TestCase):
                     self.assertEqual(page.eval_on_selector_all(".hb-v.cur", "ns => ns.map(n => n.dataset.verse)"), ["10"])
                 page.close()
 
-    def test_the_japanese_page_stays_on_the_freedom_bible_where_it_has_links(self):
-        for ref, words, front in (("Gen.1.1", "jpnm", "jpnm"), ("Jhn.3.16", "jpnm", "jpnm"), ("Mrk.1.1", "kougo", "kougo")):
-            with self.subTest(ref=ref):
-                page = self.browser.new_page(viewport={"width": 1280, "height": 900})
-                self.addCleanup(page.close)
-                page.goto(f"http://127.0.0.1:{self.server.server_port}/?ref={ref}&lang=ja&links=1")
-                page.wait_for_function("window.WS && WS.LT && document.querySelector('#alignLegend').innerText.length > 3", timeout=20000)
-                self.assertEqual(page.evaluate("[WS.LT(), WS.readIn()]"), [words, front])
+    def test_the_kougo_yaku_stays_the_first_linked_japanese_bible(self):
+        """Without links=1 the page opens on the Freedom Bible, as since 2026-11-25. With it the Kougo-yaku comes to the front wherever it has
+        links, as before the Freedom Bible had any; the Freedom Bible shows its own in the Old Testament, on its tab, or when it is named."""
+        for query, front, words in (("ref=Jhn.3.16", "jpnm", "kougo"), ("ref=Gen.1.1", "jpnm", "jpnm"), ("ref=Jhn.3.16&links=1", "kougo", "kougo"),
+                                    ("ref=Gen.1.1&links=1", "jpnm", "jpnm"), ("ref=Mrk.1.1&links=1", "kougo", "kougo"),
+                                    ("ref=Jhn.3.16&links=1&bible=jpnm", "jpnm", "jpnm")):
+            for width in (1280, 375):
+                with self.subTest(query=query, width=width):
+                    page = self.browser.new_page(viewport={"width": width, "height": 900})
+                    self.addCleanup(page.close)
+                    page.goto(f"http://127.0.0.1:{self.server.server_port}/?{query}&lang=ja")
+                    page.wait_for_function("f => window.WS && WS.readIn && WS.dock && WS.readIn() === f", arg=front, timeout=20000)
+                    if "links=1" in query:
+                        page.locator(f'[data-text="{front}"] .jl').first.wait_for(timeout=20000)
+                    self.assertEqual(page.evaluate("[WS.readIn(), WS.LT()]"), [front, words])
+        page.evaluate("WS.ensurePanel('kougo').api.setActive()")
+        page.evaluate("WS.dock.getPanel('jpnm').api.setActive()")
+        page.locator('[data-text="jpnm"][data-verse="16"] .jl').first.wait_for(timeout=20000)
 
     def test_a_first_tap_in_the_old_testament_does_not_cover_the_bible(self):
         # a new reader on a wide screen, first tap: Hebrew Word Study opened in the tile of the Bible and the small card jumped to the
