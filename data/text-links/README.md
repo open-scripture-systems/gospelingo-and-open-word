@@ -1,4 +1,4 @@
-# Word links of the English, Chinese, Spanish, French and Urdu Bibles
+# Word links of the English, Japanese, Chinese, Spanish, French and Urdu Bibles
 
 `bsb.tsv`, the English Berean Standard Bible, is of another kind: its 377,121 links come from the publisher's own translation
 tables (bsb_tables.xlsx, public domain since 2023-04-30), not from a program. `scripts/bsb_links.py` says how they are read and
@@ -167,6 +167,45 @@ none before (7,456 and 3,519 links), read in their verse by an AI model in the s
 (John 19:29, the sponge for "having put"). Set `brought back` in `sample.tsv`. The new chapters also raise the pair counts, so in the other
 chapters 448 French and 289 Urdu links were added and 22 and 202 left out by the same rules.
 
+## Japanese: the Freedom Bible (since 2026-12-26)
+
+`jpnm.tsv` holds 221,077 links in 30,855 verses of the Freedom Bible (フリーダム・バイブル, eBible.org jpnm, public domain): 172,863 in all 929 chapters
+of the Old Testament and 48,214 in 256 chapters of the New. No person has checked them. The numbers below come from an AI model.
+
+**Where they come from.** Two programs linked the words: the dataset above (edition `jpnm`) and [eflomal](https://github.com/robertostling/eflomal), run on whole
+Japanese words. Rules then took away the links that only one of them made, and the weak ones. That work, 221,451 links in 63 books, was finished on 2026-12-26 outside
+this repository. `scripts/jpnm_links.py` brings it into this file format. It needs the folder of that work (`--from`), so it cannot be run from this repository alone.
+
+**What the step to the page left out**
+
+| Links | Why |
+|---|---|
+| 325 | the word of the linked text is not found in the SBLGNT or TAHOT verse |
+| 42 | another word, with another number, stands there |
+| 7 | この or これら on the τοῦτο of διὰ τοῦτο |
+
+2 Corinthians 13:12 to 14 are numbered in another way in the linked file; they are found by their text.
+
+**Chapters without links**: Mark 1 (its text changed after the dataset was made, so only one program saw it), Philemon, 2 John and 3 John (not part of the
+63 books). There the page takes the links of the Kougo-yaku.
+
+**Reading.** Links that no one had read before, drawn from all books, each read in its verse. "Partly": the stretch cuts a word or takes in its neighbour.
+
+| | read | right | partly | wrong |
+|---|---|---|---|---|
+| First draw, Old Testament | 100 | 95 | 5 | 0 |
+| First draw, New Testament | 30 | 27 | 1 | 2 |
+| Second draw, Old Testament | 100 | 99 | 1 | 0 |
+| Second draw, New Testament | 30 | 29 | 1 | 0 |
+| Links the repair changed | 40 | 39 | 0 | 1 |
+
+The first draw was read by two readers of two AI models; the table has the stricter one. It showed three kinds of fault, and `neat()` in `scripts/jpnm_links.py` repairs each
+of them everywhere, 652 links: 全 of 全イスラエル belongs to the word "all" beside it; a word was cut before its last letter (らく|だ, なけれ|ば);
+この is not the τοῦτο of διὰ τοῦτο. The second draw was made after the repair and read by a third reader. No rule was changed after it. Both draws are in `sample.tsv`.
+
+**Weak**: about half of the main words have no link. A verb carries its Japanese negation with it (通らなかった on "pass"), because the two cannot be cut
+apart. Where a word stands twice in a verse, a link can sit on the other one (1Sa 14:39).
+
 ## The Chinese compound rule, for reuse
 
 Code: `whole_words()` in `scripts/text_links.py` (MIT, like the rest of this repository's code). Input: a verse, the character positions
@@ -196,4 +235,4 @@ rule, ...` hold only links the rule changed; the second form shows what step 3 d
   the English number. This is older than the links; only a tap on a linked word goes to the right verse.
 - Next step: a reader of each language goes through a sample on the review page, as for the Japanese links.
 
-`sample.tsv` quotes single words of the six texts; those of the Open Chinese and the Open Urdu Contemporary Bible are under CC BY-SA 4.0 (© Biblica, Inc.).
+`sample.tsv` quotes single words of the seven texts; those of the Open Chinese and the Open Urdu Contemporary Bible are under CC BY-SA 4.0 (© Biblica, Inc.).

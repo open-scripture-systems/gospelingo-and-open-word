@@ -24,11 +24,13 @@ class Files(unittest.TestCase):
     def test_no_page_says_a_linked_bible_has_no_links(self):
         # the French Bible got its links and its note still said "Its words have no links" (seen on staging, 2026-12-24)
         import build_workspace as bw
-        for t in tl.TEXTS:
+        for t in ["jpnm", *tl.TEXTS]:
             self.assertNotIn("no links", bw.TEXTS[t]["note"]["en"], t)
             self.assertNotIn("対応はありません", bw.TEXTS[t]["note"]["ja"], t)
         page = (ROOT / "frontends" / "home" / "sources.html").read_text(encoding="utf-8")
         part = page[page.index("Louis Segond 1910 (French)"):]
+        self.assertNotIn("no links", part[:part.index("</li>")])
+        part = page[page.index("<h3>Freedom Bible (Japanese)"):]
         self.assertNotIn("no links", part[:part.index("</li>")])
 
     def test_no_link_in_a_chapter_whose_text_is_not_proved(self):
@@ -194,6 +196,44 @@ class FrenchAndUrdu(unittest.TestCase):
 
 
 @unittest.skipUnless((DATA / "links" / "spa").is_dir(), "the workspace data is not built")
+class FreedomBible(unittest.TestCase):
+    """The Japanese links of scripts/jpnm_links.py: every chapter but the four that have none, and the words they show."""
+
+    def test_the_chapters_with_links(self):
+        chapters = {r.rsplit(".", 1)[0] for r in tl.read("jpnm")}
+        self.assertEqual(len(chapters), 1185)
+        self.assertFalse(chapters & {"Mrk.1", "Phm.1", "2Jn.1", "3Jn.1"})
+
+    def test_a_verse_is_found_in_the_text_on_the_page(self):
+        import jpnm_links as jl
+        page = {12: "あいさつを しなさい。 すべての聖徒たちが、あいさつを送ります。", 13: "恵みがありますように。"}
+        self.assertEqual(jl.place("あいさつをしなさい。\n", 13, 12, page), (12, 0))
+        self.assertEqual(jl.place("恵みが ありますように。", 13, 14, page), (13, 0))
+        self.assertIsNone(jl.place("別の本文です。", 13, 12, page))
+
+    def test_known_words(self):
+        for ref, strong, says in (("Gen.1.1", 7225, "初め"), ("Gen.1.1", 430, "神"), ("Psa.23.1", 7462, "羊飼い"), ("Jhn.3.16", 25, "愛"),
+                                  ("2Co.13.13", 5485, "恵み")):
+            with self.subTest(ref=ref, strong=strong):
+                self.assertTrue(any(says in w for w in shown("jpnm", ref, strong)[0]), shown("jpnm", ref, strong))
+
+    def test_a_stretch_is_not_cut_and_holds_no_other_word(self):
+        import jpnm_links as jl
+        for text, stretch, taken, word, near, want in (
+                ("全イスラエルが聞いて", (0, 6), set(), 3478, {3605, 3478}, "イスラエル"), ("全能者は", (0, 3), set(), 7706, {7706}, "全能者"),
+                ("全焼のささげ物を", (0, 7), set(), 5930, {3605, 5930}, "全焼のささげ物"), ("らくだと", (0, 2), set(), 1581, {1581}, "らくだ"),
+                ("行かなければ", (0, 5), set(), 1980, {3808}, "行かなければ"), ("このことを", (0, 2), set(), 3778, {1223}, None),
+                ("このことを", (0, 2), set(), 3778, {3588}, "この")):
+            with self.subTest(text=text):
+                got = jl.neat(text, *stretch, taken, word, near)
+                self.assertEqual(got and text[got[0]:got[1]], want)
+
+    def test_the_faults_the_readers_found_are_gone(self):
+        for ref, strong, says in (("1Sa.27.9", 1581, "らくだ"), ("2Sa.3.21", 3478, "イスラエル"), ("Deu.21.21", 3478, "イスラエル")):
+            with self.subTest(ref=ref):
+                self.assertIn(says, shown("jpnm", ref, strong)[0])
+
+
 class Built(unittest.TestCase):
     def word(self, tid, book, ch, v, says):
         """The Strong's numbers the page opens for the words `says` of a verse."""
@@ -264,8 +304,9 @@ class Built(unittest.TestCase):
 
     def test_every_chapter_has_a_file_and_no_verse_went_stale(self):
         m = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
-        for tid in ["bsb", *tl.TEXTS]:
-            self.assertEqual(m["texts"][tid]["links"], {"path": f"links/{tid}/", "to": ["grc", "hbo"]})
+        for tid in ["bsb", "jpnm", *tl.TEXTS]:
+            none = {"jpnm": ["Mrk/1", "Phm/1", "2Jn/1", "3Jn/1"], "cmn": ["2Sa/19", "Jhn/18"]}.get(tid)
+            self.assertEqual(m["texts"][tid]["links"], dict({"path": f"links/{tid}/", "to": ["grc", "hbo"]}, **({"none": none} if none else {})))
             chapters = {p.relative_to(DATA / "t" / tid) for p in (DATA / "t" / tid).glob("*/*.json")}
             self.assertEqual(chapters, {p.relative_to(DATA / "links" / tid) for p in (DATA / "links" / tid).glob("*/*.json")})
             self.assertEqual(m["stats"]["text_links"][tid], sum(len(l) for _, l in tl.read(tid).values()))
@@ -320,6 +361,15 @@ class Page(unittest.TestCase):
                     self.assertIn("Crée", page.inner_text('.hb-v[data-verse="10"] .hw.hit'))
                     self.assertEqual(page.eval_on_selector_all(".hb-v.cur", "ns => ns.map(n => n.dataset.verse)"), ["10"])
                 page.close()
+
+    def test_the_japanese_page_stays_on_the_freedom_bible_where_it_has_links(self):
+        for ref, words, front in (("Gen.1.1", "jpnm", "jpnm"), ("Jhn.3.16", "jpnm", "jpnm"), ("Mrk.1.1", "kougo", "kougo")):
+            with self.subTest(ref=ref):
+                page = self.browser.new_page(viewport={"width": 1280, "height": 900})
+                self.addCleanup(page.close)
+                page.goto(f"http://127.0.0.1:{self.server.server_port}/?ref={ref}&lang=ja&links=1")
+                page.wait_for_function("window.WS && WS.LT && document.querySelector('#alignLegend').innerText.length > 3", timeout=20000)
+                self.assertEqual(page.evaluate("[WS.LT(), WS.readIn()]"), [words, front])
 
     def test_a_first_tap_in_the_old_testament_does_not_cover_the_bible(self):
         # a new reader on a wide screen, first tap: Hebrew Word Study opened in the tile of the Bible and the small card jumped to the

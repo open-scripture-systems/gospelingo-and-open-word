@@ -370,7 +370,7 @@ class Page(unittest.TestCase):
         self.assertEqual(page.evaluate("WS.store.get('ws.at', null)"), ["Rom", 9, 1])
         page.close()
         # links=1 shows the word links at once, in the text the reader sees, on a phone too; switched off, the address drops it
-        for code, tid in (("en", "bsb"), ("es", "pdt"), ("zh", "ccb"), ("ja", "kougo")):
+        for code, tid in (("en", "bsb"), ("es", "pdt"), ("zh", "ccb"), ("ja", "jpnm")):
             for width in (1280, 375):
                 page = self.open("?ref=Jhn.3.16&links=1&lang=" + code, width)
                 page.locator('[data-text="%s"][data-verse="16"] .jl[data-s="G0025"]' % tid).first.wait_for(state="visible")
