@@ -1,4 +1,87 @@
 lang	word	kind	sense
+ur	خُدا	name	god
+ur	یَاہوِہ	name	god
+ur	یِسوعؔ	name	
+ur	آسمان	noun-m	
+ur	گُناہ	noun-m	debt
+ur	بیٹا	noun-m	son
+ur	بیٹے	noun-m	son
+ur	باپ	noun-m	
+ur	نام	noun-m	
+ur	شریر	noun-m	evil
+ur	کلام	noun-m	
+ur	نُور	noun-m	
+ur	چوپان	noun-m	
+ur	عصا	noun-m	rod
+ur	اِختیار	noun-m	
+ur	آخِر	noun-m	
+ur	آج	noun-m	
+ur	اِبتدا	noun-f	
+ur	زمین	noun-f	earth
+ur	مزدُوری	noun-f	
+ur	موت	noun-f	
+ur	بخشش	noun-f	
+ur	زندگی	noun-f	life
+ur	اَبدی زندگی	noun-f	life
+ur	دُنیا	noun-f	earth
+ur	بادشاہی	noun-f	
+ur	مرضی	noun-f	
+ur	روٹی	noun-f	
+ur	آزمائش	noun-f	evil
+ur	تاریکی	noun-f	
+ur	کمی	noun-f	
+ur	میری جان	noun-f	life
+ur	صداقت	noun-f	
+ur	وادی	noun-f	
+ur	بُلا	noun-f	evil
+ur	چھڑی	noun-f	rod
+ur	رُوح	noun-f	
+ur	قُصُورواروں	noun-op	debt
+ur	قُصُوروں	noun-op	debt
+ur	آدمیوں	noun-op	people
+ur	چراگاہوں	noun-op	
+ur	چشموں	noun-op	
+ur	راہوں	noun-op	
+ur	قوموں	noun-op	people
+ur	خلق کیا	verb-past	create
+ur	مَحَبّت کی	verb-past	
+ur	بخش دیا	verb-past	give
+ur	بھیجا	verb-past	
+ur	پیدا کی گئیں	verb-past	create
+ur	دیا گیا ہے	verb-past	give
+ur	حُکم دیا ہے	verb-past	
+ur	چمکتا ہے	verb-now	
+ur	بِٹھاتے ہیں	verb-now	
+ur	لے جاتے ہیں	verb-now	lead
+ur	بحال کرتے ہیں	verb-now	
+ur	رہنمائی کرتے ہیں	verb-now	lead
+ur	تسلّی بخشتے ہیں	verb-now	
+ur	ایمان لایٔے	verb-may	
+ur	سزا کا حُکم سُنائے	verb-may	
+ur	نَجات بخشے	verb-may	save
+ur	آئے	verb-may	
+ur	پاک مانا جائے	verb-may	holy
+ur	خوف کھاؤں گا	verb-may	
+ur	عَمل کرنے	verb-may	
+ur	دعا کیا کرو	verb-ask	
+ur	دیجئے	verb-ask	give
+ur	مُعاف کیجئے	verb-ask	
+ur	بچائیں	verb-ask	save
+ur	جاؤ	verb-ask	
+ur	شاگرد بناؤ	verb-ask	
+ur	پاک غُسل دو	verb-ask	holy
+ur	تعلیم دو	verb-ask	
+ur	دیکھو	verb-ask	
+ur	اَبدی	adj	life
+ur	پاک	adj	holy
+ur	سبز	adj	
+ur	سکون بخش	adj	
+ur	روز کی	adj	
+ur	مغلُوب	adj	
+ur	ہلاک	adj	
+ur	سَب چیزیں	all	all
+ur	تمام	all	all
+ur	بغیر	small	
 es	Dios	name	god
 es	ʼElohim	name	god
 es	Jesús	name	
@@ -95,6 +178,8 @@ es	Él	small	he
 es	Todas	all	all
 es	Toda	all	all
 es	nada	all	no
+es	cayado	noun-ms	rod
+es	salvo	adj	save
 zh	上帝	name	god
 zh	耶稣	name	
 zh	耶和华	name	god
@@ -178,6 +263,7 @@ zh	日用	adj
 zh	的	small	
 zh	不	small	
 zh	叫	small	give
+zh	世上	noun	world
 en	God	name	god
 en	Jesus	name	
 en	Christ	name	
@@ -266,6 +352,7 @@ en	eternal	adj	life
 en	Holy	adj	holy
 en	daily	adj	
 en	quiet	adj	
+en	green	adj	
 en	without	small	no
 en	nothing	small	no
 en	All	all	all

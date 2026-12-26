@@ -32,7 +32,7 @@
   "rules": [
    {"en": "Short vowels: a, i, u. Long vowels are written twice: aa, ee, oo. The vowels e and o are always long. Two vowels that glide together: ai, au.", "ja": "短い母音は a, i, u。長い母音は二つ重ねて aa, ee, oo。e と o はいつも長い音です。続けて発音する二重の母音は ai, au。"},
    {"en": "A vowel said through the nose has n after it (men, naheen).", "ja": "鼻に抜ける母音は、後ろに n を書きます（men, naheen）。"},
-   {"en": "kh, sh, ch are single sounds. An h after another consonant (bh) is a puff of breath with it.", "ja": "kh, sh, ch はそれぞれ一つの音です。ほかの子音の後ろの h（bh）は、息を強く出して発音するしるしです。"},
+   {"en": "kh, sh, ch are single sounds. An h after another consonant (bh) is a puff of breath with it. q is a k said further back in the mouth.", "ja": "kh, sh, ch はそれぞれ一つの音です。ほかの子音の後ろの h（bh）は、息を強く出して発音するしるしです。q は k よりも口の奥で出す音です。"},
    {"en": "Capital T, D and R are said with the tongue curled back. Every other letter is lower case, names too.", "ja": "大文字の T, D, R は舌を後ろに巻いて発音します。それ以外は、名前も含めてすべて小文字です。"},
    {"en": "A last letter he that is not said as h is written as the vowel that is said (na, ke).", "ja": "語の終わりの he で、h と発音しないものは、発音する母音で書きます（na, ke）。"},
    {"en": "Where the Bible text prints a vowel mark, the spelling follows the mark (mahabbat). Where it prints none, the spelling follows the usual way the word is said.", "ja": "聖書本文に母音のしるしがあるところは、そのしるしに従います（mahabbat）。しるしがないところは、ふつうの発音に従います。"}
@@ -83,28 +83,30 @@
   {"id": "se", "at": ["Jhn.3.16", 5, 5], "meaning": "from, with (here it marks who is loved)"},
   {"id": "ke", "at": ["Jhn.3.16", 10, 10], "meaning": "that"},
   {"id": "jo", "at": ["Jhn.3.16", 17, 17], "meaning": "who, whoever"},
-  {"id": "na", "at": ["Jhn.3.16", 24, 24], "meaning": "not"},
-  {"id": "ho", "at": ["Jhn.3.16", 25, 25], "meaning": "be (may be)"},
+  {"id": "na", "at": ["Jhn.3.16", 24, 24], "meaning": "not (said with a wish or an aim)", "avoid": ["naheen"]},
+  {"id": "ho", "at": ["Jhn.3.16", 25, 25], "meaning": "may be (honaa: to be)"},
   {"id": "par", "at": ["Jhn.3.16", 20, 20], "meaning": "on (here: believe on, in)"},
   {"id": "eemaan", "at": ["Jhn.3.16", 21, 21], "meaning": "faith"},
   {"id": "zindagee", "at": ["Jhn.3.16", 28, 28], "meaning": "life"},
   {"id": "abadee", "at": ["Jhn.3.16", 27, 27], "meaning": "eternal"},
   {"id": "mahabbat", "at": ["Jhn.3.16", 8, 8], "meaning": "love"},
   {"id": "halaak", "at": ["Jhn.3.16", 23, 23], "meaning": "perished, destroyed"},
-  {"id": "bakhsh-diyaa", "at": ["Jhn.3.16", 14, 15], "meaning": "gave, granted"},
+  {"id": "bakhsh-diyaa", "at": ["Jhn.3.16", 14, 15], "meaning": "gave, granted (bakhsh denaa: to grant)"},
   {"id": "iklautaa", "at": ["Jhn.3.16", 12, 12], "meaning": "only (one and only)"},
   {"id": "kyonke", "at": ["Jhn.3.16", 1, 1], "meaning": "because, for", "avoid": ["taake", "balke"]},
   {"id": "taake", "at": ["Jhn.3.16", 16, 16], "meaning": "so that", "avoid": ["ke"]},
   {"id": "balke", "at": ["Jhn.3.16", 26, 26], "meaning": "but rather"},
   {"id": "najaat", "at": ["Jhn.3.17", 29, 29], "meaning": "salvation"},
   {"id": "sazaa", "at": ["Jhn.3.17", 15, 15], "meaning": "punishment"},
-  {"id": "bhejaa", "at": ["Jhn.3.17", 11, 11], "meaning": "sent"}
+  {"id": "bhejaa", "at": ["Jhn.3.17", 11, 11], "meaning": "sent (bhejnaa: to send)"},
+  {"id": "is-qadar", "at": ["Jhn.3.16", 6, 7], "meaning": "so much"},
+  {"id": "naheen", "at": ["Jhn.3.17", 10, 10], "meaning": "not (said with a statement)", "avoid": ["na"]}
  ],
  "lessons": [
   {
    "id": "ur-r1", "verse": "Jhn.3.16",
    "title": {"en": "God and the world", "ja": "神と世"},
-   "why": {"en": "The first two words of the verse, and the first five letters.", "ja": "この節の最初の二つのことばと、最初の五つの文字。"},
+   "why": {"en": "Two words from the start of the verse, and the first five letters.", "ja": "この節の初めのほうにある二つのことばと、最初の五つの文字。"},
    "words": ["khudaa", "dunyaa"],
    "do": ["pieces", "script", "meet", "meaning", "say", "listen"],
    "pieces": [1, 2, 3, 4, 5, 6, 7],
@@ -115,7 +117,7 @@
      {"en": "Short vowels are small marks above or below a letter. Most Urdu print leaves them out; this Bible prints many of them.", "ja": "短い母音は、文字の上か下に付ける小さなしるしです。ウルドゥー語の印刷ではふつう省かれますが、この聖書は多くを印刷しています。"}
     ],
     "letters": [
-     {"letter": "ا", "name": "alif", "sound": {"en": "a or aa", "ja": "a または aa"}},
+     {"letter": "ا", "name": "alif", "sound": {"en": "aa; at the start of a word it can be a, i or u", "ja": "aa。語の初めでは a, i, u にもなる"}},
      {"letter": "د", "name": "daal", "sound": {"en": "d, with the tongue on the teeth", "ja": "d（舌を歯に付ける）"}},
      {"letter": "ن", "name": "noon", "sound": {"en": "n", "ja": "n"}},
      {"letter": "ی", "name": "chhoTee ye", "sound": {"en": "y, or a long vowel", "ja": "y、または長い母音"}},
@@ -135,8 +137,8 @@
    "pieces": [1, 2, 3, 4, 5, 6, 7],
    "script": {
     "points": [
-     {"en": "These three letters share one shape. Only what sits above or below it changes.", "ja": "この三つの文字は同じ形です。違うのは、上か下に付くものだけです。"},
-     {"en": "There are two letters ye. ChhoTee ye is used anywhere in a word. BaRee ye is written only at the end of a word.", "ja": "ye には二つの文字があります。chhoTee ye は語のどこにでも使います。baRee ye は語の終わりにだけ書きます。"}
+     {"en": "Be, pe and Te share one shape. Only what sits above or below it changes.", "ja": "be, pe, Te の三つの文字は同じ形です。違うのは、上か下に付くものだけです。"},
+     {"en": "There are two letters ye. The letter chhoTee ye is used anywhere in a word. The letter baRee ye is written only at the end of a word.", "ja": "ye には二つの文字があります。chhoTee ye は語のどこにでも使います。baRee ye は語の終わりにだけ書きます。"}
     ],
     "letters": [
      {"letter": "ب", "name": "be", "sound": {"en": "b (one dot below)", "ja": "b（下に点が一つ）"}},
@@ -152,13 +154,13 @@
   {
    "id": "ur-r3", "verse": "Jhn.3.16",
    "title": {"en": "The little words that hold it together", "ja": "文をつなぐ小さなことば"},
-   "why": {"en": "Seven small words. In Urdu they come after the word they belong to.", "ja": "七つの小さなことば。ウルドゥー語では、かかることばの後ろに置きます。"},
+   "why": {"en": "Seven small words. Three of them (ne, se, par) come after the word they belong to.", "ja": "七つの小さなことば。そのうち ne, se, par は、かかることばの後ろに置きます。"},
    "words": ["ne", "se", "ke", "jo", "na", "ho", "par"],
    "do": ["pieces", "script", "meet", "gapwords", "listen"],
    "pieces": [1, 2, 3, 4, 5, 6, 7],
    "script": {
     "points": [
-     {"en": "One idea of grammar: many of these small words come after the word they belong to. English says \"on the Son\"; Urdu says \"the Son on\".", "ja": "文法のポイントを一つ：こうした小さなことばの多くは、かかることばの後ろに置きます。英語は on the Son、ウルドゥー語は「御子・on」の順です。"},
+     {"en": "One idea of grammar: three of these small words (ne, se, par) come after the word they belong to. English says \"on the Son\"; Urdu says \"the Son on\".", "ja": "文法のポイントを一つ：この小さなことばのうち三つ（ne, se, par）は、かかることばの後ろに置きます。英語は on the Son、ウルドゥー語は「御子・on」の順です。"},
      {"en": "Waao and re, like alif and daal, do not join to the letter after them.", "ja": "waao と re も、alif や daal と同じく、次の文字につながりません。"}
     ],
     "letters": [
@@ -167,7 +169,7 @@
      {"letter": "ج", "name": "jeem", "sound": {"en": "j", "ja": "j"}},
      {"letter": "و", "name": "waao", "sound": {"en": "w, or the vowels o, oo, au", "ja": "w、または母音 o, oo, au"}},
      {"letter": "ر", "name": "re", "sound": {"en": "r", "ja": "r"}},
-     {"letter": "ہ", "name": "chhoTee he", "sound": {"en": "h; at the end of a word often only a short vowel", "ja": "h。語の終わりでは、短い母音だけになることが多い"}}
+     {"letter": "ہ", "name": "chhoTee he", "sound": {"en": "h; at the end of a word often not said as h, only a vowel (na, ke)", "ja": "h。語の終わりでは h と発音せず、母音だけになることが多い（na, ke）"}}
     ],
     "marks": []
    }
@@ -196,8 +198,8 @@
   {
    "id": "ur-r5", "verse": "Jhn.3.16",
    "title": {"en": "Love, perish, gave", "ja": "愛・滅び・与えた"},
-   "why": {"en": "The words of the first half of the verse, then its first four pieces.", "ja": "節の前半のことば、それから最初の四つの区切り。"},
-   "words": ["mahabbat", "halaak", "bakhsh-diyaa", "iklautaa", "kyonke", "taake", "balke"],
+   "why": {"en": "Eight more words of the verse, then its first four pieces.", "ja": "この節のことばをあと八つ、それから最初の四つの区切り。"},
+   "words": ["mahabbat", "halaak", "bakhsh-diyaa", "iklautaa", "kyonke", "taake", "balke", "is-qadar"],
    "do": ["script", "meet", "pieces", "meaning"],
    "pieces": [1, 2, 3, 4],
    "script": {
@@ -207,10 +209,12 @@
     "letters": [
      {"letter": "ح", "name": "baRee he", "sound": {"en": "h", "ja": "h"}},
      {"letter": "ت", "name": "te", "sound": {"en": "t, with the tongue on the teeth (two dots above)", "ja": "t（舌を歯に付ける。上に点が二つ）"}},
-     {"letter": "ل", "name": "laam", "sound": {"en": "l", "ja": "l"}}
+     {"letter": "ل", "name": "laam", "sound": {"en": "l", "ja": "l"}},
+     {"letter": "ش", "name": "sheen", "sound": {"en": "sh (three dots above)", "ja": "sh（上に点が三つ）"}},
+     {"letter": "ق", "name": "qaaf", "sound": {"en": "q, a k said further back in the mouth", "ja": "q（k よりも口の奥で出す音）"}}
     ],
     "marks": [
-     {"mark": "ّ", "name": "shadda", "sound": {"en": "the letter under it is said twice", "ja": "下の文字を二度発音する"}, "example": ["Jhn.3.16", 8, 8]},
+     {"mark": "ّ", "name": "tashdeed", "sound": {"en": "the letter under it is said twice", "ja": "下の文字を二度発音する"}, "example": ["Jhn.3.16", 8, 8]},
      {"mark": "ٔ", "name": "hamza", "sound": {"en": "a small break between two vowels", "ja": "二つの母音の間の小さな切れ目"}, "example": ["Jhn.3.16", 18, 18]}
     ]
    }
@@ -225,16 +229,17 @@
   {
    "id": "ur-r7", "verse": "Jhn.3.17",
    "title": {"en": "Why the Son came: John 3:17", "ja": "御子が来られた理由：ヨハネ3:17"},
-   "why": {"en": "The next verse, mostly in words you know, and three new ones.", "ja": "次の節。ほとんどが知っていることばで、新しいことばは三つです。"},
-   "words": ["najaat", "sazaa", "bhejaa"],
+   "why": {"en": "The next verse: some words you know, and four new ones to learn first.", "ja": "次の節。知っていることばもあります。まず新しいことばを四つ学びます。"},
+   "words": ["najaat", "sazaa", "bhejaa", "naheen"],
    "do": ["script", "meet", "pieces", "say"],
    "pieces": [1, 2, 3, 4, 5, 6, 7],
    "script": {
     "points": [
-     {"en": "This letter has no sound of its own. Written after a consonant, it adds a puff of breath to it.", "ja": "この文字自体には音がありません。子音の後ろに書くと、その子音に息を強く出す音を加えます。"}
+     {"en": "Do-chashmee he has no sound of its own. Written after a consonant, it adds a puff of breath to it.", "ja": "do-chashmee he 自体には音がありません。子音の後ろに書くと、その子音に息を強く出す音を加えます。"}
     ],
     "letters": [
-     {"letter": "ھ", "name": "do-chashmee he", "sound": {"en": "a puff of breath: b with it is bh", "ja": "息を強く出す音：b に付くと bh"}}
+     {"letter": "ھ", "name": "do-chashmee he", "sound": {"en": "a puff of breath: b with it is bh", "ja": "息を強く出す音：b に付くと bh"}},
+     {"letter": "ں", "name": "noon ghunna", "sound": {"en": "n said through the nose, at the end of a word (a noon with no dot)", "ja": "鼻に抜ける n。語の終わりに書く（点のない noon）"}}
     ],
     "marks": [],
     "example": ["Jhn.3.17", 11, 11]

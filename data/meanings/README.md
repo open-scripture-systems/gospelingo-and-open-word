@@ -28,5 +28,9 @@ The other files:
 - `ja-readings.tsv`: each kanji of the Japanese lessons with the furigana it carries, and a dictionary word that has this reading.
 - `changes-*.md`: every line changed in a review of the lessons, before and after.
 
+Urdu (2026-12-26) has the same rules, both ways, in the same files. An Urdu verb is often a noun and a verb together (خلق کیا, "created"), so a card
+shows both. In `choices.tsv` the kind of an Urdu word is the gender of a noun, a plural as it stands before a postposition (noun-op), or the form
+of the verb. `Psa.23.0` is the heading of the psalm. The sources were read on that day; every line that changed is in `changes-ur-2026-12-26.md`.
+
 A form is shown with its dictionary word in brackets. No meaning here comes from a language model. A native reader has still
 to read them. This folder is adapted from Wiktionary, CC-CEDICT and JMdict and is therefore CC BY-SA 4.0 itself, apart from the code of this repository.
