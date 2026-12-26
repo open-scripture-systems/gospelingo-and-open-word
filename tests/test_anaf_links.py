@@ -76,7 +76,7 @@ class AnafLinks(unittest.TestCase):
         """The verse in pieces draws each piece's words from the learner's own Bible, and nothing under a piece without one."""
         app = open(os.path.join(ROOT, 'frontends', 'learn', 'index.html'), encoding='utf8').read()
         body = app[app.index('function mixLesson'):]
-        step = body[body.index("T('mixPiecesD')"):body.index('var size')]
+        step = body[body.index("'mixPiecesD'"):body.index('var size')]
         self.assertIn('(p.meaning ? ', step)
         self.assertIn('noteHtml(p.meaning, ML)', step)  # noteHtml escapes, and marks words of another language
         self.assertIn('return esc(t).replace(RUN', app)

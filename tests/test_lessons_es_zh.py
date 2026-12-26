@@ -201,7 +201,7 @@ class TestChoices(Built):
             {'el', 'la', 'los', 'las', 'de', 'del', 'a', 'en', 'se', 'me', 'por', 'su', 'mi', 'que'}
         # read one by one: they share a small word of the meaning ("will", "come", "all"), and no question can take one for the other
         apart = {frozenset(x.split('|')) for x in ('voluntad|faltará', 'voluntad|temeré', 'faltará|temeré', 'metas|apagó', 'bautícenlas|Enséñenles', '世人|得罪我们的人', '赐|礼物',
-                                                   '一切|万民', '万物|万民', '所有|万民', '降临|苏醒', '吞灭|苏醒', '苏醒|上前')}
+                                                   '一切|万民', '万物|万民', '所有|万民', '降临|苏醒', '吞灭|苏醒', '苏醒|上前', '降临|让我躺卧')}
         for f, t in PAIRS:
             C, W = self.P['choice'][t], self.words(f, t)
             split = (lambda m: {x for x in re.split('[，、（）/ ]+', m) if x}) if f == 'zh' else (lambda m: {x for x in re.findall(r'\w+', re.sub(r'\([^)]*\)', '', m).lower())} - skip)
