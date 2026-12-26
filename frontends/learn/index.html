@@ -1119,13 +1119,23 @@ window.owsLearn.ready('./', function () {
     var kind = kinds(it).filter(function (k) { return k !== 'order' && !steps.some(function (st) { return st.key === it.id + '/' + k; }); }).pop();
     if (kind) steps.push(question(it, kind));
   }
+  /* Words that would read well in the gap although the verse says another one: "He gave His one and only gift" (John 3:16). */
+  var ALSO_FITS = { 'Jhn.3.16': ['gift'] };
+  function alsoFits(v, t) { return !!v && (ALSO_FITS[v.ref] || []).indexOf(String(t).toLowerCase()) >= 0; }
+  /* A verse shown as one choice of three: a quotation that opens here and closes in a later verse would mark it. */
+  function looseQuote(s) {
+    [['\u201c', '\u201d'], ['\u300c', '\u300d'], ['\u300e', '\u300f'], ['\u00ab', '\u00bb']].forEach(function (q) {
+      if (s.split(q[0]).length !== s.split(q[1]).length) s = s.split(q[0]).join('').split(q[1]).join('');
+    });
+    return s;
+  }
   /* the kind of a word and its sense (data/meanings/choices.tsv): choices of one kind first, and never two words of one sense (救 and 拯救, both to save) */
   function choiceOf(x) { return (((PAIRS && PAIRS.choice) || {})[CODE] || {})[x.x.text.toLowerCase()] || ['', '']; }
   /* The wrong choices for one question. verse: the text on the screen, whose words are never a choice (they would be crossed
      out by looking). only: take these first (the small words of a lesson). */
   function wrongFor(it, kind, verse, only, again) {
     var mine = choiceOf(it);
-    var pool = Object.keys(ITEMS).map(function (id) { return ITEMS[id]; }).filter(function (x) { return x.id !== it.id && !x.alone && !!x.word === !!it.word && (it.x.avoid || []).indexOf(x.id) < 0 && !(mine[1] && choiceOf(x)[1] === mine[1]) && !(verse && times(verse, x.x.text)) &&
+    var pool = Object.keys(ITEMS).map(function (id) { return ITEMS[id]; }).filter(function (x) { return x.id !== it.id && !x.alone && !!x.word === !!it.word && (it.x.avoid || []).indexOf(x.id) < 0 && !(mine[1] && choiceOf(x)[1] === mine[1]) && !(verse && times(verse, x.x.text)) && !(kind === 'gap' && alsoFits(verse, x.x.text)) &&
       !(MORE && it.word && enWords(x.en).some(function (w) { return enWords(it.en).indexOf(w) >= 0; })); });  /* hand-cut words and verse units together: "all" and "All" would both be right */
     var mode = script(), unit = UNITOF[it.group], ring = function (f) { return function () { return pool.filter(f).map(function (x) { return x.id; }); }; };
     var near = it.word ? [6, 4, 2].map(function (n) { return ring(function (x) { return met(x) && closeness(it, x, kind, mode) >= n; }); }) : [];
@@ -1137,7 +1147,7 @@ window.owsLearn.ready('./', function () {
     /* three choices (three good ones are enough); two when a missed question returns, and for a new word while hardly another word has been met */
     var known = pool.filter(met).length > 1 ? 2 : 1;
     var sets = QD.buildOptions({ answer: it.id, seed: it.id + '/' + kind + '/' + said,
-      distinctBy: function (id) { var x = ITEMS[id]; return ['m:' + x.en.toLowerCase(), 't:' + x.x.text.toLowerCase(), 'k:' + kanaOf(x.x)]; },
+      distinctBy: function (id) { var x = ITEMS[id]; return ['m:' + (plainMeaning(x.en) || x.en).toLowerCase(), 't:' + x.x.text.toLowerCase(), 'k:' + kanaOf(x.x)]; },
       tiers: [{ name: 'again', wrongOptions: 1, rings: wide }, { name: 'new', wrongOptions: known, rings: wide }, { name: 'learning', wrongOptions: 2, rings: wide }, { name: 'settled', wrongOptions: 2, rings: near.concat(wide) }] });
     return sets.distractors[again ? 'again' : levelOf(it)].map(function (id) { return ITEMS[id]; });
   }
@@ -1286,9 +1296,9 @@ window.owsLearn.ready('./', function () {
       if (kind === 'listen') base.auto = it.x.text;
       base.options = function (again) {
         /* the note in brackets belongs on the word's card: on one choice of three it would mark the right one. It stays where two choices would read the same without it */
-        var all = [it].concat(wrongFor(it, kind, null, null, again)), cut = all.map(function (x) { return x.word ? plainMeaning(x.en) : x.en; });
+        var all = [it].concat(wrongFor(it, kind, null, null, again)), cut = all.map(function (x) { return x.word ? plainMeaning(x.en) : looseQuote(x.en); });
         var same = cut.some(function (c, i) { return !c || cut.indexOf(c) !== i; });
-        return all.map(function (x, i) { return { k: x.id, h: '<span lang="' + ML + '">' + noteHtml(same ? x.en : cut[i], ML) + '</span>' }; });
+        return all.map(function (x, i) { return { k: x.id, h: '<span lang="' + ML + '">' + noteHtml(same && x.word ? x.en : cut[i], ML) + '</span>' }; });
       };
     }
     return choice(base);
