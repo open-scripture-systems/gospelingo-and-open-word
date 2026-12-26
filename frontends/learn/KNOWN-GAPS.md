@@ -216,3 +216,7 @@ were written with a computer's help and no Spanish speaker has checked them. It 
 
 Left out of both, on purpose: Translating, and Speaking for Chinese (each says "not made yet"), notes on what a listener hears, recorded
 audio, and more units. More units come only after a native speaker has checked unit 1.
+- **The three ways to practice (`play.js`, 2026-12-26)**: their lines in Japanese, Spanish, Chinese and French have not been
+  read by a speaker of the language. "From memory" takes the learner's own word for it; nothing listens. "With a friend" reads
+  the parts of a verse in the order of the language learned, so a part can be a single small word. It has a real conversation
+  only where the lesson has one (Japanese lessons 1 and 3, English lessons 1 and 3).

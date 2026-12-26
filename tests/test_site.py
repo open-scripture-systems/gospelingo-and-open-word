@@ -324,7 +324,7 @@ class SiteTests(unittest.TestCase):
             self.assertNotIn('Open Logos is not affiliated', s)
             self.assertNotIn('Word of God Workshop</a>', s)
         self.assertIn('<h1>Open Word</h1>', shelf)
-        self.assertIn('Formerly Open Logos, Word of God Workshop and Open Word Study.', shelf)
+        self.assertNotIn('Formerly', shelf)   # no old names in public texts (2026-12-25)
         self.assertIn('A free, open source alternative to Logos Bible Software. Not affiliated with Faithlife.', page('sources'))
 
     def test_revival_page_gives_a_source_for_each_claim_and_says_its_limits(self):
@@ -593,8 +593,8 @@ class SiteTests(unittest.TestCase):
         src = open(os.path.join(ROOT, 'scripts', 'build_workspace.py'), encoding='utf8').read()
         i = src.index('SOURCES = ['); ns = {}
         exec(src[i:src.index('\n]\n', i) + 3], ns)
-        ROWS = {'sblgnt': 'SBL Greek New Testament', 'tagnt': 'TAGNT', 'kougo': '口語訳', 'bsb': 'Berean Standard Bible',
-                'bungo': '文語訳', 'web': 'World English Bible', 'denmo': '電網聖書', 'jpnm': 'フリーダム・バイブル',
+        ROWS = {'sblgnt': 'SBL Greek New Testament', 'tagnt': 'TAGNT', 'kougo': 'Kougo-yaku', 'bsb': 'Berean Standard Bible',
+                'bungo': 'Bungo-yaku', 'web': 'World English Bible', 'denmo': 'Denmo Bible', 'jpnm': 'Freedom Bible (Japanese)',
                 'urdoucv': 'Open Urdu Contemporary Version', 'cmn-cu89s': 'Chinese Union Version', 'fraLSG': 'Louis Segond 1910', 'spaRV1909': 'Reina-Valera 1909 (Spanish)', 'cmncbs': 'Open Chinese Contemporary Bible', 'spapddpt': 'Palabra de Dios para ti (Spanish)', 'text-links': 'part-alignments', 'kjv': 'King James Version', 'bsb-tables': 'Berean interlinear tables',
                 'ult-ust': 'unfoldingWord Literal Text', 'dockview': 'dockview',
                 'kougo-align': None}  # the draft word links: described in SOURCES.md and on the workspace's own banner
@@ -949,7 +949,7 @@ class LatinSearchTests(unittest.TestCase):
             # what the pages say about the workspace must match what this build holds
             self.assertEqual('do not cite them as a checked concordance' in ll, m['alignment']['present'])
             self.assertNotIn('machine draft', page('workshop'))  # the tools page says what the workspace is, not how its links were made
-            self.assertEqual('口語訳' in ll, 'kougo' in m['texts'])
+            self.assertEqual('Kougo-yaku' in ll, 'kougo' in m['texts'])
             self.assertEqual('Kougo-yaku' in page('workshop'), 'kougo' in m['texts'])
             self.assertEqual(os.path.exists(os.path.join(SITE, 'workspace', 'data', 't', 'kougo')), 'kougo' in m['texts'])
             self.assertIn(m['ja'], m['texts'])

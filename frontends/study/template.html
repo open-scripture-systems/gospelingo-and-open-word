@@ -452,7 +452,7 @@ async function jaLoad(k) {
 }
 async function showJa(k) {
   const box = $('ja'); box.hidden = true; jaWord = null; jaSel = null;
-  if (HE || DATA.lemmas || !k.startsWith('G')) return;
+  if (HE || DATA.lemmas || !k.startsWith('G') || document.documentElement.lang !== 'ja') return;   // the Japanese ring is for the Japanese page
   const d = await jaLoad(k);
   if (k !== cur || !d) return;
   jaWord = d; box.hidden = false; drawJa();

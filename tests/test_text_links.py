@@ -235,9 +235,17 @@ class Built(unittest.TestCase):
             with self.subTest(text=tid, verse=ref):
                 self.assertIn(says, self.shown(tid, ref).get(strong, []))
 
+    def test_the_english_links_are_the_publishers_own(self):
+        """The Berean Standard Bible: from the publisher's translation tables (scripts/bsb_links.py), not made by a program."""
+        for ref, strong, says in (("Jhn.3.16", 2889, "world"), ("Jhn.3.16", 25, "loved"), ("Gen.1.1", 430, "God"), ("Gen.1.1", 1254, "created"),
+                                  ("Psa.23.1", 7462, "shepherd"), ("Rom.8.28", 4286, "purpose")):
+            with self.subTest(verse=ref, word=says):
+                self.assertIn(says, " ".join(self.shown("bsb", ref).get(strong, [])))
+        self.assertGreater(sum(len(l) for _, l in tl.read("bsb").values()), 377000)
+
     def test_every_chapter_has_a_file_and_no_verse_went_stale(self):
         m = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
-        for tid in tl.TEXTS:
+        for tid in ["bsb", *tl.TEXTS]:
             self.assertEqual(m["texts"][tid]["links"], {"path": f"links/{tid}/", "to": ["grc", "hbo"]})
             chapters = {p.relative_to(DATA / "t" / tid) for p in (DATA / "t" / tid).glob("*/*.json")}
             self.assertEqual(chapters, {p.relative_to(DATA / "links" / tid) for p in (DATA / "links" / tid).glob("*/*.json")})

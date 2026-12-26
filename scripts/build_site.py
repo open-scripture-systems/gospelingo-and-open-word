@@ -109,7 +109,7 @@ LANG_JS = """<script data-home="__HOME__">
      language once its strings are in and in English */
   function globeName(word, comma) {
     var n = LANGS[cur];
-    return (n[0] === n[1] ? n[1] : n[1] + ' (' + n[0] + ')') + (cur === 'en' ? ', Language / 言語' : (word ? comma + word + ' / ' : ', ') + 'Language');
+    return (n[0] === n[1] ? n[1] : n[1] + ' (' + n[0] + ')') + (cur === 'en' ? ', Language' : (word ? comma + word + ' / ' : ', ') + 'Language');
   }
   [].forEach.call(document.querySelectorAll('.owslang-btn[data-lang]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === cur)); });
   /* The globe button opens the list of languages (design/components.md, Header controls): a disclosure, so Tab, Enter and
@@ -583,7 +583,7 @@ def main():
         size = len(gzip.compress(s.encode()))
         weight = f' About {size / 1e6:.1f} MB to download the first time.' if size > 300000 else ''
         loading = (f'<p class="owsload" id="ows-load" role="status">Loading the data for this tool.{weight}</p>\n'
-                   '<noscript><p class="owsload">This tool needs JavaScript turned on. このツールには JavaScript が必要です。</p></noscript>\n')
+                   '<noscript><p class="owsload">This tool needs JavaScript turned on.</p></noscript>\n')
         # Styles go before any content so the page never flashes the wrong colors while the data downloads. Every tool page
         # carries the design system's components (design/components.css, ows- classes only, page rules under .ows-page) so a
         # tool can use the parts of the other pages (2026-12-15, the study pages' request); the ring mark with a letter is one.

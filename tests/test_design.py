@@ -127,7 +127,7 @@ class DesignTests(unittest.TestCase):
         self.assertIn('class="owsglobe" aria-expanded="false" aria-controls="owslang-menu"', c)
         self.assertIn('<ul class="owslang-menu" id="owslang-menu" hidden>', c)
         self.assertIn('translate="no"', c)  # the Japanese layer leaves the language names as they are
-        self.assertIn('aria-label="EN (English), Language / 言語"><svg', c)  # the name starts with what the button shows (WCAG 2.5.3)
+        self.assertIn('aria-label="EN (English), Language"><svg', c)  # the name starts with what the button shows (WCAG 2.5.3)
         self.assertNotIn('owsseg', c + site_parts.CONTROLS_CSS)  # the old EN / JA pill is gone
         self.assertGreaterEqual(len(site_parts.LANGS), 2)
         for code, name, short in site_parts.LANGS:
@@ -176,13 +176,13 @@ class WorkspaceControlTests(unittest.TestCase):
     def test_the_larger_text_button_has_a_name_before_the_script_runs(self):
         """app.js writes the button's label in the reader's language. Until it has run (a slow phone, a busy machine)
         the button was empty: no name for a screen reader (axe button-name, seen on staging 2026-12-09). The page is
-        Japanese by default, so the static label is the Japanese one from app.js."""
+        English by default, so the static label is the English one from app.js."""
         html = open(os.path.join(ROOT, 'frontends', 'workspace', 'index.html'), encoding='utf8').read()
         js = open(os.path.join(ROOT, 'frontends', 'workspace', 'app.js'), encoding='utf8').read()
         m = re.search(r'<button id="bigText"[^>]*>.*?<span class="lbl">([^<]*)</span>', html)
         self.assertTrue(m and m.group(1).strip(), 'the larger text button has no static label')
-        ja = re.search(r"big: \{ en: '[^']*', ja: '([^']*)' \}", js).group(1)
-        self.assertEqual(m.group(1), ja)
+        en = re.search(r"big: \{ en: '([^']*)', ja: '[^']*' \}", js).group(1)
+        self.assertEqual(m.group(1), en)
 
 
 if __name__ == '__main__':

@@ -75,7 +75,7 @@ class TestKougoRubyNote(unittest.TestCase):
         line = ("Its furigana in the Study Workspace, and the romaji made from that furigana, come from the volunteer digital text. "
                 "They may differ from the ruby of the Japan Bible Society's printed edition, so they are a reading aid.")
         self.assertEqual(page.count('<p>' + line + '</p>'), 1)
-        self.assertLess(page.index('Japanese Colloquial Bible (口語訳, 1955)'), page.index(line))
+        self.assertLess(page.index('Japanese Colloquial Bible (Kougo-yaku, 1955)'), page.index(line))
         ja = json.loads(read('frontends', 'i18n', 'ja.json'))
         found = [v for group in ([ja] + [g for g in ja.values() if isinstance(g, dict)]) for k, v in group.items() if k == line]
         self.assertEqual(len(found), 1)

@@ -60,7 +60,7 @@ JPNM_CARDS = os.path.join(ROOT, 'frontends', 'learn', 'cards-jpnm.json')
 # are in the app, and a learner whose saved choice was the 口語訳 is moved to the Freedom Bible. Its cards and this code
 # path stay; to offer it again once the readings are checked against the printed edition, set this to True (one line).
 SHOW_KOUGO = False
-KOUGO_OFF = {'en': '口語訳 (Kougo-yaku, 1955): coming back once its readings are checked against the printed edition.',
+KOUGO_OFF = {'en': 'Kougo-yaku (1955): coming back once its readings are checked against the printed edition.',
              'ja': '口語訳（1955年）：読みがなを紙の版と照らし合わせたあとで、また使えるようにします。'}
 # Courses whose Bible text is kept beside the unit (text-<id>.json): Spanish and Mandarin Chinese, each a machine draft until
 # a native speaker has checked it. Since 2026-12-10 they use modern open Bibles: Spanish the Palabra de Dios para ti
@@ -694,6 +694,10 @@ def fill(s, page='app', verses=True, urdu=None):
                 helper = f.read()
         assert s.count('__PRONOUNCE__') == 1
         s = s.replace('__PRONOUNCE__', helper)
+    if '__PLAY__' in s:  # the app only: three more ways to practice a lesson
+        assert s.count('__PLAY__') == 1
+        with open(os.path.join(ROOT, 'frontends', 'learn', 'play.js'), encoding='utf8') as f:
+            s = s.replace('__PLAY__', f.read().replace('</', '<\\/'))
     assert s.count('__DATA__') == 1 and s.count('__COMMON__') == 1
     s = s.replace('__COMMON__', common.replace('</', '<\\/'))
     s = s.replace('__DATA__', json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
