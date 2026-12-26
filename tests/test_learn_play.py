@@ -98,7 +98,6 @@ class Play(unittest.TestCase):
 
     def to(self, page, hash_):
         page.evaluate('h => { location.hash = h; }', hash_)
-        page.wait_for_function("h => decodeURIComponent(location.hash) === '#' + h", arg=hash_)
         page.wait_for_timeout(120)
 
     def fits(self, page, where):
@@ -669,8 +668,10 @@ class Play(unittest.TestCase):
         self.assertLessEqual(set(offered), {'Rom.6.23', 'Mat.6.10', 'Jhn.1.2', 'Psa.23.1', 'Mat.28.18'}, offered)
         self.done(page, [i for i in self.ids if i not in ('read-Psa.23.4', 'read-Mat.28.20')]); self.to(page, 'next'); self.assertEqual(page.locator('#lp-next a').count(), 2)
         # verses of one passage only, or a single verse: no choice, the list of lessons
-        self.done(page, self.ids[:-2]); self.to(page, 'next'); page.wait_for_timeout(100); self.assertIn('#reading', page.url)
-        self.done(page, self.ids[:-1]); self.to(page, 'next'); page.wait_for_timeout(100); self.assertIn('#reading', page.url)
+        for left in (2, 1):
+            self.done(page, self.ids[:-left]); self.to(page, 'home')
+            page.evaluate("() => { location.hash = 'next'; }"); page.wait_for_function("() => location.hash === '#reading'"); page.wait_for_timeout(100)
+            page.go_back(); page.wait_for_timeout(200); self.assertIn('#home', page.url)  # Back leads out, not round
 
 
 if __name__ == '__main__':

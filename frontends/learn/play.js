@@ -473,7 +473,7 @@ window.owsLearnPlay = function (A) {
   function next() {
     var list = options();
     A.onScript(null);
-    if (list.length < 2) return A.go('#reading');
+    if (list.length < 2) return location.replace('#reading');  /* nothing to choose: in place of this address, so Back does not lead here again */
     page(['#home', A.T('home')], '<h2>' + T('pickT') + '</h2><p>' + T('pickD') + '</p><ul class="ows-steps" id="lp-next">' + list.map(function (o, i) {
       return row('#lesson/' + esc(o.r.id), esc(name(o.x)), esc(B(o.r.why)) + '<br>' + T('pickN', { n: o.fresh, k: o.old }) + (i ? '' : '<br><b>' + T('pickFirst') + '</b>'), '', false);
     }).join('') + '</ul><p><a class="lr-link" href="#reading">' + A.T('backTo') + '</a></p>');
