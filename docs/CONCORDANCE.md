@@ -29,7 +29,8 @@ One word in full (shortened):
 - `words`: the renderings, most used first, each with its count.
 - `places`: `[verse, rendering, [start, end, start, end ...]]`. The first two are positions in `verses` and `words`, from 0. The
   last is where the word stands in the translated verse, in characters from 0. A fourth number is the verse number in that Bible, when it is another one.
-- The verse texts are in `/workspace/data/t/<text>/<Book>/<chapter>.json`; `text` is in `about.json`.
+- The verse texts are in `/workspace/data/t/<text>/<Book>/<chapter>.json`; `text` is in `about.json`, for the words of the New
+  Testament (`G`) and of the Old (`H`). A language takes the first linked Bible of its row; another one stands for a testament where it has half as many links again.
 - Numbers are plain Strong's numbers. STEPBible's extended numbers (H2617A, H2617B) are joined and kept in `senses`.
 
 A flat table instead of JSON, one row a link: `python3 scripts/word_pages.py --table es > es.tsv`

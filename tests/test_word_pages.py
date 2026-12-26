@@ -35,6 +35,15 @@ class Rules(unittest.TestCase):
         self.assertEqual(wp.trimmed('en', 'to the'), 'to the')  # nothing else would be left
         self.assertEqual(wp.trimmed('ja', '愛'), '愛')
 
+    def test_the_bible_of_a_testament(self):
+        """The first by preference, unless a later one has half as many links again."""
+        self.assertEqual(wp.pick([('jpnm', 48207), ('kougo', 89106)]), 'kougo')
+        self.assertEqual(wp.pick([('jpnm', 172858), ('kougo', 0)]), 'jpnm')
+        self.assertEqual(wp.pick([('ccb', 29300), ('cmn', 35596)]), 'ccb')
+        self.assertIsNone(wp.pick([('kougo', 0)]))
+        self.assertEqual(wp.bibles({'bible': {'G': 'A', 'H': 'A'}}), 'A')
+        self.assertEqual(wp.bibles({'bible': {'G': 'A', 'H': 'B'}}), 'A (New Testament), B (Old Testament)')
+
     def test_ten_words_a_file(self):
         self.assertEqual([wp.shard(n) for n in ('G5', 'G26', 'H2617')], ['G000', 'G002', 'H261'])
 
@@ -55,9 +64,9 @@ class Data(unittest.TestCase):
             for a in self.about:
                 for at, rank, spans, *own in e['in'].get(a['code'], {'places': []})['places']:
                     book, ch, v = e['verses'][at].split('.')
-                    key = (a['text'], book, ch)
+                    key = (a['text'][n[0]], book, ch)
                     if key not in chapters:
-                        chapters[key] = load(TEXTS, a['text'], book, ch + '.json')['v']
+                        chapters[key] = load(TEXTS, a['text'][n[0]], book, ch + '.json')['v']
                     verse = wp.plain(chapters[key][str(own[0]) if own else v])
                     cut = [verse[s:t] for s, t in zip(spans[::2], spans[1::2])]
                     self.assertTrue(all(cut), (n, a['code'], e['verses'][at]))
@@ -69,6 +78,10 @@ class Data(unittest.TestCase):
             for t in self.word(n)['in'].values():
                 self.assertEqual(sum(c for _, c in t['words']), len(t['places']))
                 self.assertTrue(all(w.strip() for w, _ in t['words']))
+
+    def test_links_that_are_not_for_reuse_are_not_given_out(self):
+        """SOURCES.md: the Kougo-yaku links are a draft, not for reuse until a person has read them. These files are for reuse."""
+        self.assertNotIn('kougo', [t for a in self.about for t in a['text'].values()])
 
     def test_love_leads_to_agape(self):
         for code, word in (('en', 'love'), ('ja', '愛'), ('es', 'amor'), ('zh', '爱'), ('fr', 'amour')):
@@ -95,7 +108,7 @@ class Data(unittest.TestCase):
         with open(os.path.join(ROOT, 'docs', 'CONCORDANCE.md'), encoding='utf8') as f:
             guide = f.read()
         for a in self.about:
-            self.assertIn('| %s | %s | %s | %s | %s |' % (a['english'], a['bible'], *(format(a[k], ',') for k in ('links', 'greek', 'hebrew'))), guide,
+            self.assertIn('| %s | %s | %s | %s | %s |' % (a['english'], wp.bibles(a), *(format(a[k], ',') for k in ('links', 'greek', 'hebrew'))), guide,
                           'the links changed: put the rows of python3 scripts/word_pages.py --coverage into docs/CONCORDANCE.md')
 
 
@@ -196,6 +209,19 @@ class Page(unittest.TestCase):
         verses = len({p[0] for p in e['places'] if p[1] == 0})
         self.assertIn('of %d verses' % verses, self.page.inner_text('#shown'))
         self.assertEqual(self.page.inner_text('#list mark >> nth=0').lower().split()[-1], 'amor')
+
+    def test_the_bible_is_named_at_the_count_the_verse_and_the_find(self):
+        ja = next(a for a in load(DATA, 'about.json')['languages'] if a['code'] == 'ja')
+        for word, typed in (('G26', '愛'), ('H2617', '慈しみ')):
+            name = ja['bible'][word[0]]
+            self.page.goto(self.at + word)
+            self.see(word)
+            self.assertEqual(self.page.inner_text('#says li:has(#l-ja) h3 small >> nth=0'), name)
+            self.assertIn(name, self.page.inner_text('#one dt:lang(ja)'))
+            self.assertIn(name, self.page.text_content('#bible option[value="ja"]'))
+            self.page.fill('#q', typed)
+            self.page.wait_for_selector('#hits li[data-w="%s"] .why' % word)
+            self.assertIn(name, self.page.inner_text('#hits li[data-w="%s"] .why' % word))
 
     def test_a_number_that_is_no_word_and_a_lost_connection(self):
         self.page.goto(self.at + '?w=G9999')

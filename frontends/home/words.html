@@ -49,6 +49,7 @@
 .oc-side > div { padding: var(--sp-3) 0; border-bottom: 1px solid var(--rule); }
 .oc-side { border-top: 1px solid var(--ink); }
 .oc-side dt { font: 600 var(--fs-sm)/1.4 var(--font-ui), var(--ja-sans); color: var(--ink-2); }
+.oc-side dt small { font-weight: 400; }
 .oc-side dd { margin: 2px 0 0; }
 .oc-text { font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; }
 .oc-text:lang(ja) { font-family: var(--ja-serif); }
@@ -144,6 +145,9 @@
   var ABOUT, LANGS, BOOKS = {}, W = null, bible = null, only = null, count = STEP, run = 0;
   function lang(c) { return LANGS.filter(function (l) { return l.code === c; })[0]; }
   function greek(id) { return id[0] === 'G'; }
+  /* a language may be read from one Bible in the New Testament and another in the Old: text and bible are kept by the letter of the word */
+  function has(l) { return !!l.text[W.id[0]]; }
+  function bibleOf(l, id) { return l.bible[(id || W.id)[0]]; }
   function split(ref) { return ref.split('.'); }
   function named(ref) { var p = split(ref); return BOOKS[p[0]] + ' ' + p[1] + ':' + p[2]; }
 
@@ -192,8 +196,8 @@
     LANGS.forEach(function (l) {
       var li = ul.appendChild(el('li')), h = li.appendChild(el('h3')), t = W.in[l.code];
       tongue(h.appendChild(el('span', null, l.name)), l.code).setAttribute('translate', 'no');
-      var b = h.appendChild(el('small', null, l.bible)); b.setAttribute('translate', 'no'); if (l.code !== 'ur') b.lang = HTML[l.code] || l.code;
-      if (!t) { li.appendChild(el('p', 'oc-none', l.nt_only && !greek(W.id) ? 'Linked in the New Testament only.' : 'No links to this word yet.')); return; }
+      var b = h.appendChild(el('small', null, bibleOf(l) || '')); b.setAttribute('translate', 'no'); if (l.code !== 'ur') b.lang = HTML[l.code] || l.code;
+      if (!t) { li.appendChild(el('p', 'oc-none', !has(l) && !greek(W.id) ? 'Linked in the New Testament only.' : 'No links to this word yet.')); return; }
       var seen = {}; t.places.forEach(function (p) { seen[p[0]] = 1; });
       h.appendChild(el('small', null, 'linked in ' + Object.keys(seen).length + ' of ' + W.verses.length + ' verses'));
       var box = li.appendChild(el('div', 'oc-says')); box.setAttribute('role', 'group'); h.firstChild.id = 'l-' + l.code; box.setAttribute('aria-labelledby', 'l-' + l.code);
@@ -241,7 +245,7 @@
     var l = lang(c), ref = W.verses[i], p = split(ref), n = ownVerse(l, ref), spans = [];
     tongue(box, c);
     (W.in[c] ? W.in[c].places : []).forEach(function (x) { if (x[0] === i) for (var k = 0; k < x[2].length; k += 2) spans.push([x[2][k], x[2][k + 1]]); });
-    return get('../workspace/data/t/' + l.text + '/' + p[0] + '/' + p[1] + '.json').then(function (d) {
+    return get('../workspace/data/t/' + l.text[W.id[0]] + '/' + p[0] + '/' + p[1] + '.json').then(function (d) {
       var t = n && d.v[n]; box.textContent = '';
       if (!t) return missing(box);
       marked(box, typeof t === 'string' ? t : t.map(function (r) { return r[0]; }).join(''), spans);
@@ -262,12 +266,12 @@
   }
   function across(dl, i, but) {
     dl.textContent = '';
-    function row(name, c, fill) {
-      var d = dl.appendChild(el('div')), dt = d.appendChild(el('dt', null, name)), dd = d.appendChild(el('dd', 'oc-text', '…')); dt.setAttribute('translate', 'no'); dd.setAttribute('translate', 'no'); if (c) tongue(dt, c).removeAttribute('dir');
+    function row(name, c, fill, said) {
+      var d = dl.appendChild(el('div')), dt = d.appendChild(el('dt', null, name)), dd = d.appendChild(el('dd', 'oc-text', '…')); dt.setAttribute('translate', 'no'); dd.setAttribute('translate', 'no'); if (c) tongue(dt, c).removeAttribute('dir'); if (said) dt.appendChild(el('small', null, ' ' + said));
       fill(dd).catch(function () { note(dd, 'Could not load this verse.'); });
     }
     row(greek(W.id) ? 'Ἑλληνική' : 'עברית', greek(W.id) ? 'grc' : 'hbo', function (dd) { return original(i, dd); });
-    LANGS.forEach(function (l) { if (l.code !== but && !(l.nt_only && !greek(W.id))) row(l.name, l.code, function (dd) { return verse(l.code, i, dd); }); });
+    LANGS.forEach(function (l) { if (l.code !== but && has(l)) row(l.name, l.code, function (dd) { return verse(l.code, i, dd); }, bibleOf(l)); });
   }
   function side() {
     var hits = W.verses.map(function () { return 0; }), best = W.verses.indexOf(KNOWN[W.id]);
@@ -289,7 +293,7 @@
   }
   function pickers() {
     var s = $('bible'); s.textContent = '';
-    LANGS.forEach(function (l) { if (l.nt_only && !greek(W.id)) return; var o = s.appendChild(tongue(el('option', null, l.name + ' · ' + l.bible), l.code)); o.value = l.code; });
+    LANGS.forEach(function (l) { if (!has(l)) return; var o = s.appendChild(tongue(el('option', null, l.name + ' · ' + bibleOf(l)), l.code)); o.value = l.code; });
     s.value = bible;
     var b = $('book'); b.textContent = ''; b.appendChild(el('option', null, 'All books')).value = '';
     var all = {}; chosen().forEach(function (i) { all[split(W.verses[i])[0]] = 1; });
@@ -396,7 +400,7 @@
         var a = li.appendChild(el('span')); tongue(a.appendChild(el('span', 'oc-word', r.row[1])), r.row[0][0] === 'G' ? 'grc' : 'hbo').dir = 'auto';
         a.appendChild(document.createTextNode(' ' + r.row[2] + ' · ')); a.appendChild(el('span', null, r.row[3])).lang = 'en';
         li.appendChild(el('span', 'oc-num', r.row[0] + ' · ' + r.row[4] + '×'));
-        if (r.c) li.appendChild(el('span', 'why', lang(r.c).name + ' · ' + text.trim() + ' ' + Math.max(1, Math.round(r.n)) + '×'));
+        if (r.c) li.appendChild(el('span', 'why', lang(r.c).name + ', ' + bibleOf(lang(r.c), r.row[0]) + ' · ' + text.trim() + ' ' + Math.max(1, Math.round(r.n)) + '×'));
       });
       if (then && rows.length) { go(rows[0].row[0]); return; }
       box.hidden = !rows.length; q.setAttribute('aria-expanded', String(!!rows.length)); sel = -1; q.removeAttribute('aria-activedescendant');
@@ -416,7 +420,7 @@
   q.addEventListener('blur', function () { setTimeout(shut, 120); });
 
   /* ---------- start ---------- */
-  var MEANS = { en: ['love', 'grace', 'kindness', 'peace'], ja: ['愛', '恵み', 'いつくしみ', '平和'], es: ['amor', 'gracia', 'bondad', 'paz'], zh: ['爱', '恩典', '慈爱', '平安'], fr: ['amour', 'grâce', 'bonté', 'paix'] };
+  var MEANS = { en: ['love', 'grace', 'kindness', 'peace'], ja: ['愛', '恵み', '慈しみ', '平和'], es: ['amor', 'gracia', 'bondad', 'paz'], zh: ['爱', '恩典', '慈爱', '平安'], fr: ['amour', 'grâce', 'bonté', 'paix'] };
   function means() { [].forEach.call(document.querySelectorAll('#tries .g'), function (g, i) { var c = MEANS[code] ? code : 'en'; tongue(g, c).textContent = MEANS[c][i]; }); }
   [['G26', 'ἀγάπη'], ['G5485', 'χάρις'], ['H2617', 'חֶסֶד'], ['H7965', 'שָׁלוֹם']].forEach(function (t) {
     var a = $('tries').appendChild(el('li')).appendChild(el('a', 'ows-chip')); a.href = HERE + '?w=' + t[0]; a.dataset.w = t[0];

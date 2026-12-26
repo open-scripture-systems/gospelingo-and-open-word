@@ -30,11 +30,16 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from text_links import FR, ES, bare  # noqa: E402  (the lists of small words the links were filtered with)
 
 BUILT = ROOT / "frontends" / "workspace" / "data"
-# One Bible stands for a language: the first of its row that has word links in this build. A new language is a new row here
-# once its links are in the workspace (docs/CONCORDANCE.md).
+# One Bible stands for a language in each testament: the first of its row that has word links there, unless a later one has MORE times as
+# many links in that testament. So Spanish and Chinese keep the Bible they open on (the older one has only 1.1 to 1.3 times as many). A new
+# language is a new row here once its links are in the workspace (docs/CONCORDANCE.md).
+# These files are offered to other projects. The Kougo-yaku links are not for reuse until a person has read them (SOURCES.md, decided
+# 2026-11-17 and 2026-12-09), so they are not in the Japanese row. With that decided, "kougo" after "jpnm" gives Japanese the Kougo-yaku
+# in the New Testament (89,106 links to 48,207) and leaves it the Freedom Bible in the Old.
+MORE = 1.5
 LANGUAGES = [  # code, name in its own language, name in English, texts by preference
     ("en", "English", "English", ["bsb"]),
-    ("ja", "日本語", "Japanese", ["jpnm", "kougo"]),
+    ("ja", "日本語", "Japanese", ["jpnm"]),
     ("es", "Español", "Spanish", ["pdt", "spa"]),
     ("zh", "中文", "Chinese", ["ccb", "cmn"]),
     ("fr", "Français", "French", ["fra"]),
@@ -114,14 +119,46 @@ def plain(verse):
     return verse if isinstance(verse, str) else "".join(run[0] for run in verse)
 
 
-def chosen(texts):
-    """[(code, name, English name, text id, path of its links)] for the languages this build has links for."""
-    out = []
+def testament(manifest, book):
+    """The letter of the words of a book: G in the New Testament, H in the Old."""
+    return "H" if manifest["books"][book].get("ot") else "G"
+
+
+def pick(counts):
+    """The text of one testament out of [(text id, links)], by preference; None when none has links."""
+    best = None
+    for tid, n in counts:
+        if n and (best is None or n >= best[1] * MORE):
+            best = (tid, n)
+    return best and best[0]
+
+
+def chosen(manifest, built):
+    """[(code, name, English name, {"G": text id, "H": text id})] for the languages this build has links for."""
+    out, texts = [], manifest["texts"]
     for code, own, english, ids in LANGUAGES:
-        tid = next((t for t in ids if texts.get(t, {}).get("links")), None)
-        if tid:
-            out.append((code, own, english, tid, texts[tid]["links"]["path"]))
+        ids = [t for t in ids if texts.get(t, {}).get("links")]
+        n = {t: Counter() for t in ids}
+        for t in ids:
+            for book in manifest["order"]:
+                for file in (built / texts[t]["links"]["path"] / book).glob("*.json"):
+                    n[t][testament(manifest, book)] += sum(map(len, load(file)["verses"].values()))
+        own_texts = {k: pick([(t, n[t][k]) for t in ids]) for k in "GH"}
+        own_texts = {k: t for k, t in own_texts.items() if t}
+        if own_texts:
+            out.append((code, own, english, own_texts))
     return out
+
+
+def books_of(manifest, tids):
+    """[(book, text id, path of its links)] in Bible order, for the books whose testament has a linked Bible."""
+    return [(b, tids[k], manifest["texts"][tids[k]]["links"]["path"]) for b in manifest["order"] for k in [testament(manifest, b)] if k in tids]
+
+
+def bibles(a):
+    """The Bible or Bibles of a language as the guide names them."""
+    g, h = a["bible"].get("G"), a["bible"].get("H")
+    return g if g == h else ", ".join(f"{b} ({t})" for b, t in ((g, "New Testament"), (h, "Old Testament")) if b)
 
 
 def originals(built, order):
@@ -165,10 +202,10 @@ def names(built, senses):
     return out
 
 
-def renderings(built, lang, tid, path, order):
+def renderings(built, lang, books):
     """{number: [(verse of the original, verse here or None, shown text, trimmed text, places)]} for one language."""
     out = defaultdict(list)
-    for book in order:
+    for book, tid, path in books:
         for file in sorted((built / path / book).glob("*.json"), key=lambda p: int(p.stem)):
             text = load(built / "t" / tid / book / file.name)["v"]
             for v, links in load(file)["verses"].items():
@@ -183,11 +220,11 @@ def renderings(built, lang, tid, path, order):
     return out
 
 
-def renumbered(built, path):
+def renumbered(built, books):
     """{chapter: {verse of the original: verse here}} where a Bible counts the verses of a chapter in its own way (Louis Segond
     counts the title of a Psalm). Where all links of a chapter agree on one step, the key "+" holds it for the other verses."""
     out = {}
-    for file in sorted((built / path).glob("*/*.json")):
+    for file in sorted(f for book, _, path in books for f in (built / path / book).glob("*.json")):
         seen = {str(l["ov"]): int(v) for v, links in load(file)["verses"].items() for l in links if l.get("ov")}
         if seen:
             steps = {here - int(v) for v, here in seen.items()}
@@ -199,15 +236,16 @@ def collect(built=BUILT):
     """The whole concordance: (languages, {number: entry}, {lang: {ordinary word: Counter}}, forms, coverage)."""
     manifest = load(built / "manifest.json")
     order = manifest["order"]
-    langs = chosen(manifest["texts"])
+    langs = chosen(manifest, built)
     verses, times, senses, forms = originals(built, order)
     named = names(built, senses)
     words = {n: {"id": n, "word": w, "latin": x, "gloss": g, "count": times[n],
                  "senses": [s for s, _ in senses[n].most_common()], "verses": verses[n], "in": {}}
              for n, (w, x, g) in named.items()}
     find, about = {}, []
-    for code, own, english, tid, path in langs:
-        rows, back = renderings(built, code, tid, path, order), defaultdict(Counter)
+    for code, own, english, tids in langs:
+        mine = books_of(manifest, tids)
+        rows, back = renderings(built, code, mine), defaultdict(Counter)
         reached, linked = {"G": 0, "H": 0}, 0
         for n, found in rows.items():
             if n not in words:
@@ -237,10 +275,10 @@ def collect(built=BUILT):
                     back[key][n] += c
         find[code] = back
         books = sorted({r[0].split(".")[0] for f in rows.values() for r in f}, key=order.index)
-        about.append({"code": code, "name": own, "english": english, "text": tid, "bible": BIBLES[tid], "links": linked,
+        about.append({"code": code, "name": own, "english": english, "text": tids, "bible": {k: BIBLES[t] for k, t in tids.items()}, "links": linked,
                       "greek": reached["G"], "hebrew": reached["H"], "books": len(books),
                       "chapters": len({r[0].rsplit(".", 1)[0] for f in rows.values() for r in f}),
-                      "nt_only": bool(books) and books[0] == "Mat", "numbers": renumbered(built, path)})
+                      "numbers": renumbered(built, mine)})
     return langs, words, find, forms, about
 
 
@@ -307,12 +345,12 @@ def build(site, url="https://open-scripture-systems.github.io/words/", image="",
 def table(code):
     """One language as rows of verse, number, word as printed, and its place in the verse (characters, from 0)."""
     manifest = load(BUILT / "manifest.json")
-    langs = {l[0]: l for l in chosen(manifest["texts"])}
+    langs = {l[0]: l for l in chosen(manifest, BUILT)}
     if code not in langs:
         sys.exit(f"no links for {code}; there are: {', '.join(langs)}")
-    _, _, _, tid, path = langs[code]
+    mine = books_of(manifest, langs[code][3])
     print("verse\tstrongs\tword\tplace\toriginal_verse")
-    rows = [(ref, here, n, shown, spans) for n, found in renderings(BUILT, code, tid, path, manifest["order"]).items() for ref, here, shown, _, spans in found]
+    rows = [(ref, here, n, shown, spans) for n, found in renderings(BUILT, code, mine).items() for ref, here, shown, _, spans in found]
     book = {b: i for i, b in enumerate(manifest["order"])}
     rows.sort(key=lambda r: (book[r[0].split(".")[0]], [int(x) for x in r[0].split(".")[1:]], r[4]))
     for ref, here, n, shown, spans in rows:
@@ -336,17 +374,18 @@ def coverage(built=BUILT):
     manifest = load(built / "manifest.json")
     langs, _, _, _, about = collect(built)
     rows = []
-    for (_, _, _, tid, path), a in zip(langs, about):
+    for (_, _, _, tids), a in zip(langs, about):
         empty = defaultdict(list)
-        for book in manifest["order"]:
+        for book, tid, path in books_of(manifest, tids):
             for text in (built / "t" / tid / book).glob("*.json"):
                 links = built / path / book / text.name
                 if not links.exists() or not any(load(links)["verses"].values()):
                     empty[book].append(int(text.stem))
         n = sum(map(len, empty.values()))
-        gone = "The whole Old Testament" if a["nt_only"] else "None" if not n else \
+        whole = [t for k, t in (("H", "The whole Old Testament"), ("G", "The whole New Testament")) if k not in tids]
+        gone = whole[0] if whole else "None" if not n else \
             f"{n} chapter{'s' if n > 1 else ''} with no links: " + "; ".join(f"{manifest['books'][b]['en']} {runs(c)}" for b, c in empty.items())
-        rows.append(f"| {a['english']} | {a['bible']} | {a['links']:,} | {a['greek']:,} | {a['hebrew']:,} | {gone} |")
+        rows.append(f"| {a['english']} | {bibles(a)} | {a['links']:,} | {a['greek']:,} | {a['hebrew']:,} | {gone} |")
     return "\n".join(rows)
 
 
