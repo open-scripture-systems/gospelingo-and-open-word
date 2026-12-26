@@ -52,7 +52,7 @@ window.owsLearnPlay = function (A) {
     keep: ['The marked parts are right and stay. Put the others in the empty places.', '印のついた部分は合っています。残りを空いたところに入れましょう。'], place: ['Empty place {n}', '空いたところ{n}'],
     out: ['Skip this one for now', '今はこれをとばす'],
     s0: ['Say it once, as well as you can', 'まず一度、言ってみましょう'], sPart: ['Listen, then say it: {n} of {all}', '聞いてから言いましょう：{all}のうち{n}'], sPartNo: ['Say it aloud: {n} of {all}', '声に出して言いましょう：{all}のうち{n}'],
-    s9: ['Now say all of it again', 'もう一度、全体を言いましょう'], sEnd: ['You said every part', '全部言えました'], sFirst: ['Your first time', '最初の声'], sNow: ['Your voice now', '今の声'],
+    s9: ['Now say all of it again', 'もう一度、全体を言いましょう'], sEnd: ['You went through every part', '全部の部分を練習しました'], sFirst: ['Your first recording', '最初の録音'], sNow: ['Your last recording', '今の録音'],
     t0: ['Read it straight through', '通して読む'], t0d: ['These verses follow one another in the Bible.', 'この聖句は、聖書の中で続いています。'], t1: ['Put the verses in order', '聖句を正しい順に並べる'], toOrder: ['Put them in order', '並べてみる'],
     check: ['Check', '確かめる'], t2: ['All of it. Read it aloud.', '全体です。声に出して読みましょう。'], seeMean: ['Show the meaning', '意味を見る'], noMean: ['Hide the meaning', '意味を隠す']
   };
@@ -300,8 +300,8 @@ window.owsLearnPlay = function (A) {
     var want = tiles.map(function (t) { return t.t; }), mixed = A.shuffle(tiles), fixing = false, shown = false, dir = A.dir(), box = document.createElement('div');
     if (mixed.length > 1 && mixed.every(function (t, i) { return t.t === want[i]; })) mixed.reverse();
     if (wide) box.className = 'lp-wide';
-    box.innerHTML = '<div class="ows-tiles ows-tiles-answer" id="lr-ans" role="group" aria-label="' + A.T('yourAnswer') + '"' + dir + '></div><p class="lr-pairs-say" id="lp-keep" role="status"></p><div class="ows-tiles" id="lr-pool" role="group" aria-label="' + A.T('pool') + '"' + dir + '>' +
-      mixed.map(function (t) { return '<button type="button" class="ows-tile" data-t="' + esc(t.t) + '">' + (typeof t.h === 'function' ? t.h() : t.h) + '</button>'; }).join('') + '</div><div class="lr-say" id="lp-answer"></div>';
+    box.innerHTML = '<div class="ows-tiles ows-tiles-answer" id="lr-ans" role="group" aria-label="' + A.T('yourAnswer') + '"' + dir + '></div><p class="lr-pairs-say" id="lp-keep" role="status"></p><div class="lr-say" id="lp-answer"></div><div class="ows-tiles" id="lr-pool" role="group" aria-label="' + A.T('pool') + '"' + dir + '>' +
+      mixed.map(function (t) { return '<button type="button" class="ows-tile" data-t="' + esc(t.t) + '">' + (typeof t.h === 'function' ? t.h() : t.h) + '</button>'; }).join('') + '</div>';
     el.appendChild(box);
     var ans = box.querySelector('#lr-ans'), pool = box.querySelector('#lr-pool');
     function gap() { var g = document.createElement('span'); g.className = 'lp-gap'; g.setAttribute('role', 'img'); return g; }

@@ -669,6 +669,7 @@ window.owsLearn.ready('./', function () {
   document.addEventListener('change', function (e) {
     if (e.target.id !== 'lr-script') return;
     P.setup = P.setup || {}; P.setup.script = e.target.value; save();
+    C.hush();  /* the screen is drawn again: a recording ends with the old one */
     if (onScript) onScript();
     var s = document.getElementById('lr-script'); if (s) s.focus();
   });

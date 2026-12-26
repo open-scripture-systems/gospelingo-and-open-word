@@ -515,6 +515,36 @@ class Play(unittest.TestCase):
         page.wait_for_timeout(500); page.click('#lr-go'); page.wait_for_timeout(200)
         self.assertEqual(page.evaluate("() => window.__live.filter(t => t.readyState === 'live').length"), 0)
 
+    def test_the_microphone_is_never_left_on(self):
+        """What an independent reader found on 2026-12-26: two taps while the browser still asks, and another script during a recording."""
+        if self.other:
+            self.skipTest('the made-up microphone is Chromium')
+        slow = self.MIC.replace('const s = await g(c);', 'const s = await g(c); await new Promise(r => setTimeout(r, 600));')
+        live = "() => window.__live.filter(t => t.readyState === 'live').length"
+        page = self.open('en', 'ur', init=slow, mic=True)
+        lesson = next(i for i in self.ids if i == 'ur-r2')
+        self.to(page, 'say/' + lesson); page.wait_for_selector('[data-rec]')
+        page.click('[data-rec]'); page.click('[data-rec]')
+        page.wait_for_selector('[data-rec][aria-pressed="true"]'); page.wait_for_timeout(300)
+        self.assertEqual(page.evaluate('() => window.__mic'), 1, 'a second tap asked for a second microphone')
+        page.locator('.lr-bar select').last.select_option(index=1)  # another script: the screen is drawn again
+        page.wait_for_timeout(200)
+        self.assertEqual(page.evaluate(live), 0, 'the microphone stays on after the script has changed')
+        page.click('[data-rec]'); page.click('#lp-go'); page.wait_for_timeout(1000)  # allowed only after the learner went on
+        self.assertEqual(page.evaluate('() => window.__mic'), 2)
+        self.assertEqual(page.evaluate(live), 0, 'the microphone came on behind a screen that is gone')
+        self.assertEqual(self.errors, [])
+
+    def test_the_way_out_of_a_wrong_order_is_in_sight_on_a_phone(self):
+        page = self.open('en', 'ja')
+        self.to(page, 'lesson/read-Gen.1.1'); self.reach(page, '#lr-pool')
+        want = page.evaluate(ORDER_JS)
+        for t in [want[-1]] + want[:-1]:
+            page.evaluate("t => [...document.querySelectorAll('#lr-pool .ows-tile')].find(b => b.dataset.t === t).click()", t)
+        page.click('#lr-go'); page.wait_for_selector('#lp-show'); page.wait_for_timeout(200)
+        self.assertTrue(page.evaluate("""() => { const b = document.getElementById('lp-show'), r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return !!e && b.contains(e); }"""), 'Show the answer lies under the Check bar')
+
     def test_without_a_microphone_or_when_it_is_refused(self):
         page = self.open('en', 'ja', init="Object.defineProperty(navigator, 'mediaDevices', { value: undefined })")
         self.to(page, 'say/read-Gen.1.1'); self.assertEqual(page.locator('[data-rec]').count(), 0)
