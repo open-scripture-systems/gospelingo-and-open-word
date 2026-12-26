@@ -262,19 +262,21 @@ ROMAN = dict(zip("アイウエオカキクケコサシスセソタチツテト�
                  "a i u e o ka ki ku ke ko sa si su se so ta ti tu te to na ni nu ne no ha hi hu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa o n ga gi gu ge go za zi zu ze zo da di du de do ba bi bu be bo pa pi pu pe po vu".split()))
 
 
-def bones(s):
-    """A name as its consonants, one letter a class, so that ベツレヘム and Bethlehem can be compared."""
+def bones(s, drop="aeiouwyh"):
+    """A name as its consonants, one letter a class, so that ベツレヘム and Bethlehem can be compared; drop="h" keeps the vowels."""
     if KANA.match(s):
+        for x, y in (("ファ", "パ"), ("フィ", "ピ"), ("フェ", "ペ"), ("フォ", "ポ"), ("ツィ", "シ"), ("ディ", "ヂ"), ("ティ", "チ"), ("ドゥ", "ヅ"), ("トゥ", "ツ")):
+            s = s.replace(x, y)
         s = "".join(ROMAN.get(c, "") for c in s)
     s = "".join(c for c in unicodedata.normalize("NFD", s.lower()) if "a" <= c <= "z")
     for a, b in (("ph", "p"), ("th", "t"), ("ch", "k"), ("sh", "s"), ("ck", "k"), ("x", "ks"), ("c", "k"), ("q", "k"), ("j", "y")):
         s = s.replace(a, b)
     s = s.translate(str.maketrans("lvfzdgb", "rppstkp"))
-    return re.sub(r"(.)\1+", r"\1", re.sub(r"[aeiouwyh]", "", s))
+    return re.sub(r"(.)\1+", r"\1", re.sub(f"[{drop}]", "", s))
 
 
-def alike(a, b):
-    a, b = bones(a), bones(b)
+def alike(a, b, drop="aeiouwyh"):
+    a, b = bones(a, drop), bones(b, drop)
     if not a or not b:
         return 0.5 if a == b else 0
     row = list(range(len(b) + 1))
@@ -288,7 +290,8 @@ def alike(a, b):
 
 def kana_names(out, groups):
     """(Strong's base) -> katakana in the Freedom Bible: the word that stands in the verses of the name and hardly anywhere
-    else, and sounds like it. Both must hold; a name without such a word gets none."""
+    else, and sounds like it. Both must hold; a name without such a word gets none. Names that stand together in the same few
+    verses (Agur and Ucal, Abagtha and Bigtha) can be equal in both: then the vowels decide, never the order of a set."""
     where, words_at = defaultdict(set), {}
     for path in (out / "t" / "jpnm").glob("*/*.json"):
         book, ch = path.parent.name, int(path.stem)
@@ -301,9 +304,19 @@ def kana_names(out, groups):
     names = {}
     for num, (name, refs) in groups.items():
         c = Counter(w for r in refs for w in words_at.get(r, ()))
-        best = max(((2 * n / (len(refs) + len(where[w])), alike(name, w), w) for w, n in c.items()), key=lambda x: x[0] + x[1], default=None)
+        best = max(((2 * n / (len(refs) + len(where[w])), alike(name, w), w) for w, n in c.items()), key=lambda x: (round(x[0] + x[1], 9), alike(name, x[2], "h"), x[2]), default=None)
         if best and best[0] >= 0.4 and best[1] >= 0.6:
             names[num] = best[2]
+    # one word for two names of one verse (アルモダド for Almodad and for his neighbor Hazarmaveth): it is the closer one's,
+    # unless both are spellings of one number (Joash and Jehoash, ヨアシュ)
+    number = {(num[:5], name) for num, (name, _) in groups.items() if re.match(r"[GH]\d{4}", num)}
+    one = {(a, b) for n, a in number for m, b in number if n == m}
+    near, same = lambda num: alike(groups[num][0], names[num], "h"), defaultdict(list)  # noqa: E731
+    for num, w in names.items():
+        same[w].append(num)
+    for num in [n for nums in same.values() for n in nums if near(n) < 0.7 and any(
+            (groups[o][0], groups[n][0]) not in one and near(o) > near(n) and groups[o][1] & groups[n][1] for o in nums)]:
+        del names[num]
     return names
 
 
@@ -381,7 +394,7 @@ def build(out, tipnr, write):
     for e in ents:
         uses = Counter(s for nums in e["at"].values() for s in nums)
         e["n"], e["f"], known = len(e["at"]), [], {}
-        for s, _ in sorted(uses.items(), key=lambda x: (e["forms"][x[0]] != e["name"], -x[1])):
+        for s, _ in sorted(uses.items(), key=lambda x: (e["forms"][x[0]] != e["name"], -x[1], x[0])):
             e["f"].append(form(e, s))
             known[s] = len(e["f"]) - 1
         e["fi"] = known
