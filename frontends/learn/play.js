@@ -8,12 +8,19 @@
      #friend/<lesson>     with a friend: two people and one screen; one reads, the other answers from memory
      #say/<lesson>        say each part after the voice, and hear yourself if you like
      #story/<unit>        the verses of a unit that follow one another, read as one, then put in order
-   It also holds the parts put in order of every lesson (sorter) and the way out of a question that comes back (out).
+     #listen/<lesson>     hear each part before you see it; without a voice, or with the sound off, read it before you see what it means
+     #next                two or three verses, each the next one of its passage, that fit what the learner knows, to choose the next one from
+   It also holds the parts put in order of every lesson (sorter), the way out of a question that comes back (out), and the cover
+   over a new word for a learner who asked to hear it first (ear).
 
    Why these: pairs is recall with an answer at once. From memory takes the help away step by step (Fiechter and Benjamin 2018,
    "Diminishing-cues retrieval practice"); hiding one half and then the other is the "Alternating" blanks of Verse Mastery
    (src/blanks.js, MIT), here with the parts of a verse in place of words, because Japanese and
    Chinese have no spaces. With a friend is speaking to a person, who is not a machine.
+
+   Hearing before seeing is offered, not set: studies find that the written form helps some learners and disturbs others
+   (Hayes-Harb and Barrios 2021, a review), so the learner decides. Choosing the next verse gives a real choice of few things
+   (Patall, Cooper and Robinson 2008).
 
    Nothing is counted against anybody: no time, no points, no winner. The words of a verse are shown as its Bible has
    them; hiding a part never changes it. Only a verse said from memory is kept, on the review ladder of the app, under
@@ -31,6 +38,13 @@ window.owsLearnPlay = function (A) {
     friend: ['With a friend', '二人で'], friendD: ['Two people, one screen. One reads, the other answers.', '二人で一つの画面を見ます。一人が読み、もう一人が答えます。'],
     say: ['Say it after the voice', '声のあとに言う'], sayD: ['Part by part, then all of it. Hear yourself if you like.', '少しずつ、最後に全体を。自分の声も聞けます。'],
     story: ['Straight through', '通して読む'], storyD: ['Read the verses one after another, then put them in order.', '聖句を続けて読み、そのあと正しい順に並べます。'],
+    listen: ['Hear it first', 'まず聞く'], listenD: ['Hear each part before you see it. Without sound, read it before you see what it means.', '見る前に、一つずつ聞きます。音を出せないときは、意味を見る前に読みます。'],
+    lHear: ['Listen. What do you hear? {n} of {all}', '聞きましょう。何と聞こえますか？ {all}のうち{n}'], lRead: ['Read it aloud. What does it mean? {n} of {all}', '声に出して読みましょう。どういう意味ですか？ {all}のうち{n}'],
+    lHide: ['The words are hidden until you show them.', 'ことばは、見るまで隠れています。'], lHideM: ['The meaning is hidden until you show it.', '意味は、見るまで隠れています。'],
+    lWords: ['Show the words', 'ことばを見る'], lQuiet: ['No sound now: show the words', '音を出せない：ことばを見る'], lLoud: ['Use the sound', '音を使う'], lEnd: ['You went through every part', '全部の部分を練習しました'],
+    ear: ['Hear new words before I see them', '新しいことばは、見る前に聞く'], earShow: ['Show the word', 'ことばを見る'],
+    pick: ['Choose the next verse', '次の聖句を選ぶ'], pickT: ['Choose your next verse', '次の聖句を選びましょう'], pickD: ['These fit what you know now. You can come back to the others.', '今分かることばに合う聖句です。ほかの聖句は、あとで学べます。'],
+    pickFirst: ['Next in order', '順番どおり'], pickN: ['New words: {n}. Words in it you have met: {k}.', '新しいことば：{n}。もう出会ったことば：{k}。'],
     back: ['Other ways to practice', 'ほかの練習'], next: ['Continue', '続ける'], once: ['Once more', 'もう一度'],
     words: ['Words', 'ことば'], meanings: ['Meanings', '意味'], pair: ['Pair', '組'], not: ['Not a pair', '違う組'],
     found: ['A pair. {n} of {all} found.', '合っています。{all}組のうち{n}組。'], tryIt: ['These two are not a pair. Try another.', 'この二つは組ではありません。ほかを試しましょう。'],
@@ -102,7 +116,7 @@ window.owsLearnPlay = function (A) {
   function storyOf(x) { return x.r && x.r.unit && toldBy(x.r.unit) && passage(x.r.unit).some(function (r) { return r.id === x.id; }) ? x.r.unit : 0; }
   function talks(x) { return x.L ? A.DATA.conversations.filter(function (c) { return c.lesson === x.L.id; }) : []; }
   function ways(x) {
-    return [pairSet(x).length > 2 ? 'pairs' : '', 'say', whole(x) ? 'memory' : '', cards(x).length > 1 ? 'friend' : ''].filter(Boolean);
+    return [pairSet(x).length > 2 ? 'pairs' : '', 'listen', 'say', whole(x) ? 'memory' : '', cards(x).length > 1 ? 'friend' : ''].filter(Boolean);
   }
   function memoryDue(id) { var s = P.items['memory:' + id]; return !!s && s.due <= Date.now(); }
 
@@ -397,9 +411,97 @@ window.owsLearnPlay = function (A) {
     draw();
   }
 
-  var SCREENS = { practice: choose, pairs: pairs, say: say, memory: memory, friend: friend };
+  /* ---------- hear it first: each part is heard, thought about, then seen with its meaning. A learner without a voice on the
+     device, or who has the sound off now, reads each part and thinks of its meaning before it is shown: the same way, to the same end. ---------- */
+  var quiet = false;  /* "No sound now", until the page is left */
+  function parted(x) { return whole(x) ? x.v.pieces.map(function (p) { return { x: p, en: p.meaning }; }) : items(x).map(function (it) { return { x: it.x, en: it.en }; }); }
+  function listen(x) {
+    var v = whole(x) ? x.v : null, parts = parted(x), all = parts.length + (v ? 1 : 0), k = 0, open = false;
+    A.tick(true);
+    function draw() {
+      var last = k === parts.length, p = last ? { x: v.whole } : parts[k], ears = A.vc.has() && !quiet, seen = open || !ears;
+      var text = seen ? A.jp(p.x, last ? 'lg' : 'xl') : '', meaning = open ? (last ? A.wholeEn(v) : p.en ? '<p class="lr-en" ' + mean + '>' + esc(p.en) + '</p>' : '') : '';
+      page(up(x), '<h2 class="lr-q">' + T(ears ? 'lHear' : 'lRead', { n: k + 1, all: all }) + '</h2><div class="lr-card' + (v ? ' lr-verse' : '') + '" id="lp-card">' + (last && open ? A.verseLabel(v) : '') + text + meaning +
+        (open ? '' : '<p class="lp-cover">' + T(ears ? 'lHide' : 'lHideM') + '</p>') + (ears ? C.sayButtons(A.vc, last ? v.text : p.x.text) : '') + '</div>',
+        btn('lp-go', T(open ? 'next' : ears ? 'lWords' : 'seeMean'), true), seen, A.vc.has() && !(open && ears) ? btn('lp-quiet', T(quiet ? 'lLoud' : 'lQuiet')) : '');
+      on('lp-go', function () {
+        A.tick();
+        if (!open) { open = true; draw(); return; }
+        open = false; k++; if (k < all) draw(); else end();
+      });
+      on('lp-quiet', function () { quiet = !quiet; draw(); });
+    }
+    function end() {
+      kept(); A.onScript(null);
+      page(up(x), '<h2>' + T('lEnd') + '</h2>' + (v ? '<div class="lr-card lr-verse">' + A.verseLabel(v) + A.jp(v.whole, 'lg') + C.sayButtons(A.vc, v.text) + A.wholeEn(v) + '</div>' : '') + '<div class="lr-act lr-say">' + btn('lp-again', T('once')) + '</div>' + others(x, 'listen'));
+      on('lp-again', function () { listen(x); });
+    }
+    A.onScript(draw);
+    draw();
+  }
+
+  /* ---------- the next verse, chosen by the learner. The verse that comes next in order stands first; beside it, one or two others
+     that ask for the fewest words the learner has not met. A passage keeps its order: of each unit only its next verse is offered
+     (John 1:2 says "he" of the one John 1:1 names). Hand-cut lessons (R1 to R8) build on one another, so there is no choice
+     before they are done. ---------- */
+  function known() {  /* the words met so far, each as it is written */
+    var out = {};
+    Object.keys(A.ITEMS).forEach(function (id) { var it = A.ITEMS[id]; if (it.word && (A.met(it) || (it.group && P.done[it.group]))) out[it.x.text.toLowerCase()] = 1; });
+    A.DATA.reading.forEach(function (r) { if (P.done[r.id]) items(lesson(r.id)).forEach(function (it) { out[it.x.text.toLowerCase()] = 1; }); });
+    return out;
+  }
+  function stands(text, w) {  /* the word stands in the verse as a word; one character of Chinese or Japanese alone says too little */
+    if (!/[\u3040-\u30ff\u3400-\u9fff]/.test(w)) return new RegExp('(^|[^\\p{L}\\p{M}])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^\\p{L}\\p{M}])', 'u').test(text);
+    return w.length > 1 && text.indexOf(w) >= 0;
+  }
+  function options() {
+    var todo = A.DATA.reading.filter(function (r) { return !P.done[r.id]; }), have = known(), first = A.nextLesson(), all;
+    if (todo.length < 2 || todo.some(function (r) { return !!r.words; })) return [];
+    all = todo.map(function (r, i) {
+      var x = lesson(r.id), text = x.v.text.toLowerCase(), own = {}, fresh = 0, old = 0, early = 0;
+      items(x).forEach(function (it) { own[it.x.text.toLowerCase()] = 1; });
+      Object.keys(own).forEach(function (w) { if (have[w]) old++; else fresh++; });
+      Object.keys(have).forEach(function (w) { if (!own[w] && stands(text, w)) old++; });
+      todo.forEach(function (o) { if (o.id !== r.id) items(lesson(o.id)).forEach(function (it) { var w = it.x.text.toLowerCase(); if (!have[w] && !own[w] && stands(text, w)) { own[w] = 1; early++; } }); });  /* a word that another verse teaches */
+      return { r: r, x: x, at: i, fresh: fresh, old: old, cost: fresh + early };
+    });
+    var one = all.filter(function (o) { return first && first.href === '#lesson/' + o.r.id; })[0] || all[0];
+    var seen = {}; seen[one.r.unit] = 1;
+    all = all.filter(function (o) { if (o === one || seen[o.r.unit]) return false; seen[o.r.unit] = 1; return true; });
+    return [one].concat(all.sort(function (a, b) { return a.cost - b.cost || b.old - a.old || a.at - b.at; }).slice(0, 2));
+  }
+  function next() {
+    var list = options();
+    A.onScript(null);
+    if (list.length < 2) return A.go('#reading');
+    page(['#home', A.T('home')], '<h2>' + T('pickT') + '</h2><p>' + T('pickD') + '</p><ul class="ows-steps" id="lp-next">' + list.map(function (o, i) {
+      return row('#lesson/' + esc(o.r.id), esc(name(o.x)), esc(B(o.r.why)) + '<br>' + T('pickN', { n: o.fresh, k: o.old }) + (i ? '' : '<br><b>' + T('pickFirst') + '</b>'), '', false);
+    }).join('') + '</ul><p><a class="lr-link" href="#reading">' + A.T('backTo') + '</a></p>');
+  }
+
+  var SCREENS = { practice: choose, pairs: pairs, listen: listen, say: say, memory: memory, friend: friend };
   return {
     sorter: sorter,
+    ear: function (el, go) {  /* on the card of a new word: a switch, off until the learner turns it on; then the word waits behind a cover */
+      var card = el.querySelector('.lr-card'), shown = 0, box, cover;
+      if (!card || !A.vc.has() || !P.setup) return;  /* no voice on this device: the card is as it was */
+      box = document.createElement('div'); box.className = 'lp-ear';
+      box.innerHTML = btn('lp-ear', T('ear')); card.parentNode.insertBefore(box, card.nextSibling);
+      var sw = box.firstChild, rest = [].filter.call(card.children, function (c) { return !c.classList.contains('lr-say'); }), label = go.textContent;
+      cover = document.createElement('p'); cover.className = 'lp-cover'; cover.textContent = T('lHide'); cover.hidden = true; card.insertBefore(cover, card.firstChild);
+      function set(on) { rest.forEach(function (c) { c.classList.toggle('lp-off', on); }); cover.hidden = !on; go.textContent = on ? T('earShow') : label; }
+      function paint() { sw.setAttribute('aria-pressed', String(!!P.setup.ear)); set(!!P.setup.ear); }
+      sw.addEventListener('click', function () { P.setup.ear = !P.setup.ear; A.save(); paint(); });
+      go.addEventListener('click', function (e) {  /* the first tap shows the word, the next one goes on; two quick taps count as one */
+        if (cover.hidden && !(shown && e.isTrusted && performance.now() - shown < 450)) return;
+        e.stopImmediatePropagation();
+        if (cover.hidden) return;
+        shown = performance.now(); set(false);
+        card.setAttribute('tabindex', '-1'); card.focus({ preventScroll: true });
+      });
+      paint();
+    },
+    pick: function () { return Object.keys(P.done).length && options().length > 1 ? '<a class="ows-btn" href="#next">' + T('pick') + '</a>' : ''; },
     out: function (leave) {  /* under a question that comes back: nobody has to answer it before they may go on */
       var act = app.querySelector('.lr-go'), box = document.createElement('div');
       box.className = 'lr-say'; box.innerHTML = btn('lp-out', T('out'));
@@ -407,15 +509,17 @@ window.owsLearnPlay = function (A) {
       on('lp-out', leave);
     },
     route: function (h) {  /* true when the address is one of these screens; a lesson that is not in this course leads to the list */
-      var m = /^(practice|pairs|say|memory|friend|story)(?:\/(.+))?$/.exec(h), x = m && m[2] ? lesson(m[2]) : null;
+      var m = /^(practice|pairs|listen|say|memory|friend|story|next)(?:\/(.+))?$/.exec(h), x = m && m[2] ? lesson(m[2]) : null;
       if (!m) return false;
       credit = A.UR || !(x && x.L) ? A.creditLine() : '';
-      if (m[1] === 'story') story(+m[2]); else if (x && ways(x).length) SCREENS[m[1]](x); else list();
+      if (m[1] === 'next') next(); else if (m[1] === 'story') story(+m[2]); else if (x && ways(x).length) SCREENS[m[1]](x); else list();
       return true;
     },
     offer: function (id) {  /* at the end of a lesson, above its last row of buttons */
       var x = lesson(id), w = x ? ways(x) : [], acts = app.querySelectorAll('.lr-act'), last = acts[acts.length - 1], box = document.createElement('div');
       C.hush();
+      var after = document.getElementById('lr-next-lesson'), other = x && x.r ? this.pick() : '';
+      if (after && other) after.insertAdjacentHTML('afterend', other);
       if (!w.length || !last) return;
       box.id = 'lp-offer';
       box.innerHTML = '<h3>' + T('more') + '</h3><div class="lr-say">' + w.map(function (k) { return '<a class="ows-btn" href="#' + k + '/' + esc(id) + '">' + T(k) + '</a>'; }).join('') + (storyOf(x) ? '<a class="ows-btn" href="#story/' + storyOf(x) + '">' + T('story') + '</a>' : '') + '</div>';
