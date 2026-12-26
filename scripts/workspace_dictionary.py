@@ -30,31 +30,44 @@ SOURCE = {"id": "aquifer-dictionary", "name": "Aquifer Open Bible Dictionary, En
           "license_url": "https://creativecommons.org/licenses/by-sa/4.0/", "url": "https://github.com/BibleAquifer/AquiferOpenBibleDictionary",
           "credit": "Aquifer Open Bible Dictionary, © 2026 Mission Mutual, an adaptation of the Tyndale Open Bible Dictionary, © 2023 Tyndale House Publishers. Both CC BY-SA 4.0.",
           "changes": "Only articles on people and places. Verse references and names with a page here are links; pointers to other articles are taken out. "
-                     "Articles, and single points of an article, that take a side where churches differ are left out."}
+                     "Articles and single sentences that take a side where churches differ, that hurt a people or that say something wrong are left out."}
 
-# Articles left out, by title: what they say answers a question churches answer differently as if one answer were the only one,
-# or describes peoples in words of another time. A first choice from reading the articles where such words stand; whoever answers
-# for the teaching decides. An article comes back by taking its name out.
+# Every article (2,463: those shown and those a first word search had set aside) was read in full on 2026-12-26 by one of three
+# readers, who marked 247 passages; each marked passage was judged a second time by another reader, who was not told the first
+# verdict. What either of them would not show is out: whole articles here, single sentences in CUT.
+# What only leans one way stays. Whoever answers for the teaching decides; an article or a sentence comes back by taking its line out.
 LEFT_OUT = {
-    # Mary and the brothers of Jesus
-    "Mary", "James (Person)", "Joses", "Jude (Person)", "Brothers of Jesus", "Clopas", "Cleopas", "Alphaeus", "Salome",
-    # women in church offices
-    "Eve", "Phoebe", "Tryphosa", "Tryphena", "Junia", "Julia", "Andronicus", "Priscilla and Aquila", "Prisca, Priscilla", "Aquila",
-    # Peter and the church of Rome
-    "Peter the Apostle", "Cephas", "Linus", "Clement",
-    # Christ, the fall, the powers, the dead
-    "Christ", "Adam (Person)", "Melchizedek", "Satan", "Lucifer", "Sheol", "Hades", "Gehenna", "Abaddon",
-    # election and the end times
-    "Destiny", "Gog", "Magog", "En-Eglaim", "Antichrist",
-    # baptism and the gifts of the Spirit
-    "Cornelius", "Hymenaeus", "Maranatha",
-    # peoples described by race, or the curse of Ham
-    "Ham (Person)", "Canaan, Canaanite", "Cush (Place)", "Cush (Person)", "Egypt, Egyptian", "Phoenicia, Phoenicians", "Sychar", "Ethiopia",
-    # the Sabbath and Sunday; whom Revelation 17 means; the wars of our own time over the land
-    "Sabbath", "Rome (City)", "Judea, Judeans", "Gaza",
-    # other questions of teaching, or of the reliability of a book
-    "Shishak", "Rehoboam", "THEUDAS", "Quirinius",
+    # one church's answer to a question on which churches differ
+    "Peter the Apostle", "Cephas", "Joses", "Sabbath", "Gehenna", "Hades", "Sheol", "Satan", "Lucifer", "Magog", "En-Eglaim", "Rehoboam", "Bel",
+    # words that hurt a people
+    "Egypt, Egyptian", "Canaan, Canaanite", "Cush (Place)", "Ham (Person)", "Phoenicia, Phoenicians", "Sychar",
+    # the point on the mother or the brother of Jesus is taken out below (POINT_OUT), and without it the article misleads
+    "Mary", "James (Person)", "Jude (Person)", "Brothers of Jesus",
+    # the rape of Tamar told as a seduction; Vashti as an example of order at home
+    "Tamar (Person)", "Shethar",
+    # short articles whose main statement is wrong: Ahian and Aniam were of Manasseh, Sodi was not a spy, Shua was the father
+    "Ahian", "Aniam", "Sodi", "Onan",
+    # the wars of our own time over the land; not a person or place
+    "Judea, Judeans", "Gaza", "Christ", "Destiny",
 }
+# Sentences left out: (article, from, to), whole sentences from the one with the first words to the one with the last.
+CUT = [
+    ("3288", "The mistake might be", ""), ("3320", "Abram trusted God", ""), ("3459", "When David heard that", "2 Samuel 15:31"), ("3667", "Apollos did not know about", "become followers of Jesus"),
+    ("3795", "However, during the Middle Ages", ""), ("4127", "Bera was one of five", ""), ("4769", "David probably compiled Book I", ""), ("4878", "This cruel action suggests", ""),
+    ("5025", "The Assyrian king sent", ""), ("5333", "One of the two angels", ""), ("5360", "Hillel's school emphasized", "more important than tradition"), ("5453", "The book of Judges is the first", ""),
+    ("5468", "When Absalom rebelled", ""), ("5537", "Before his own death in 323", ""), ("5558", "The apocryphal book Bel", ""), ("5613", "Haman became angry with", ""),
+    ("6019", "It is certain that, early", "Mar Thoma"), ("6058", "It was this act of faith", ""), ("6058", "Nahor officially engaged", ""), ("6104", "These discoveries show", "allowing communities to grow"),
+    ("6117", "They had the predatory", ""), ("6117", "Both areas were ruled by Philip", ""), ("6153", "Here the canon", ""), ("6315", "His father\u2019s name was Hilkiah", ""),
+    ("6321", "In fact, Jericho is one", ""), ("6321", "They usually report seeing", "West Bank city"), ("6333", "Paleolithic and Mesolithic", ""), ("6363", "Jesus was a chief", ""),
+    ("6429", "The book is primarily", ""), ("6466", "At first, he reigned with", ""), ("6605", "French archaeologists found", "growing crops"), ("7014", "Revelation predicts", ""),
+    ("7086", "Gadite leader registered", ""), ("7215", "Archaeology confirms", ""), ("7335", "Nebuchadnezzar quickly moved", ""), ("7452", "IIt was not because", ""),
+    ("7614", "The Jews had closely followed", "submit to the Jewish law"), ("7674", "This predictive prophecy", ""), ("7696", "The importance the Pharisees", "relaxing the divine standards"),
+    ("7712", "Jews at that time felt", "But Philip was different"), ("7774", "These accounts take the full", "ultimately responsible"), ("7790", "His name, which means", "20th century BC"),
+    ("8025", "He also prophesied", ""), ("8076", "He, as the nearest", ""), ("8224", "He was soon known", ""), ("8266", "However, in like manner", ""), ("8463", "Because Shunem was on", "raised a woman\u2019s son"),
+    ("8624", "The same scriptures predicted", ""), ("8624", "Judaism\u2019s exclusive", ""), ("8821", "Two books from the Apocrypha", ""), ("8950", "Ezekiel\u2019s description of Tyre", "fall of both Satan and Tyre"),
+]
+# People whose own point in an article on several of one name is taken out: they get no article
+NO_ARTICLE = {"G2501G", "G2385I", "G2500G", "G4613H", "G2455I", "G3137G"}
 NOT_A_NAME = re.compile(r", (Book|Books|Letter|Letters|First Letter|Second Letter|Tribe|Gospel)\b|, .* [Oo]f$|\((Month|Animal|Noun|Book|Astronomy)\)")
 POINT_OUT = re.compile(r"[Bb]rothers? of (Jesus|the Lord)|Jesus[’'](s)? (half-)?brother|Lord[’']s brother")
 
@@ -147,6 +160,42 @@ def clean(content, order, page_of):
     return re.sub(r"\s+(</(?:p|li)>)", r"\1", s).strip()
 
 
+SENTENCE = re.compile(r'(?<=[.!?])[\u201d\u2019")\]]*\s+(?=[\u201c\u2018"(]?[A-Z0-9])')
+SHORT = re.compile(r"\b(?:Mt|St|Dr|cf|vv?|c|chs?|vol|Pss?|Sm|Kgs|Chr|Gn|Ex|Dt|Is|Jer|Ez|Dn|Lk|Jn|Rom|Cor|No)\.$|^\s*\d+\.$")
+BLOCK = re.compile(r"(<(?:p|li)>)((?:(?!</?(?:p|li|ul|ol)>).)*)")
+
+
+def cut(body, first, last):
+    """The article without the sentences from the one that holds the words `first` to the one that holds `last` (or that one alone),
+    within one paragraph. Raises ValueError when the words are not there: a new edition of the source needs a new look."""
+    for m in BLOCK.finditer(body):
+        inner, plain, at, i = m.group(2), [], [], 0
+        while i < len(inner):                       # the plain text, and where each of its letters stands in the html
+            if inner[i] == "<":
+                i = inner.index(">", i) + 1
+                continue
+            e = re.match(r"&[#\w]+;", inner[i:])
+            plain.append(html.unescape(e.group(0)) if e else inner[i])
+            at.append(i)
+            i += len(e.group(0)) if e else 1
+        text = "".join(plain)
+        a = text.find(first)
+        b = text.find(last, a) if last else a
+        if a < 0 or b < 0:
+            continue
+        ends = [0] + [x.end() for x in SENTENCE.finditer(text) if not SHORT.search(text[:x.start()])] + [len(text)]
+        start, stop = max(x for x in ends if x <= a), min(x for x in ends if x > b)
+        gone = inner[at[start]:at[stop] if stop < len(at) else len(inner)]
+        tags = "".join(re.findall(r"</?(?:em|strong|span|button)[^>]*>", gone))
+        while True:                                 # tags opened and closed inside the part go with it; a lone one stays
+            less = re.sub(r"<(em|strong|span|button)[^>]*></\1>", "", tags)
+            if less == tags:
+                break
+            tags = less
+        return body[:m.start(2)] + inner[:at[start]] + tags + inner[at[start] + len(gone):] + body[m.end(2):]
+    raise ValueError(f"not in the article: {first} ... {last}")
+
+
 def verses(content, order):
     got = set()
     for a, b in re.findall(r'data-start-ref="(\d{8})" data-end-ref="(\d{8})"', content):
@@ -206,7 +255,7 @@ def build(out, raw, write):
                     best = max(best, (min(hits, 3), -n, hits, a), key=lambda x: x[:3])   # the main name first, once three verses agree
             if best[0]:
                 chosen[i] = follow(best[3], arts, {f[1]["en"].lower() for f in e["f"]})
-    kept = {i: a for i, a in chosen.items() if arts[a]["title"] not in LEFT_OUT}
+    kept = {i: a for i, a in chosen.items() if arts[a]["title"] not in LEFT_OUT and i not in NO_ARTICLE}
     page_of, most = {}, {}
     for shard in shards.values():                       # an article on several people of one name leads to the one named most often
         for i, e in shard.items():
@@ -217,6 +266,11 @@ def build(out, raw, write):
     done = {}
     for a in sorted(set(kept.values())):
         body = clean(arts[a]["content"], order, page_of)
+        for i, first, last in CUT:
+            if i == a:
+                body = cut(body, first, last)
+        for _ in range(2):
+            body = re.sub(r"<(p|li|ul|ol)>\s*</\1>", "", body)
         if len(re.sub("<[^>]+>", "", body)) >= 60:      # what is left of a mere pointer is no article
             done[a] = 1
             write(who / "d" / f"{a}.json", {"t": arts[a]["title"].replace("THEUDAS", "Theudas"), "h": body})
