@@ -21,7 +21,7 @@
    "id": "hello",
    "title": {"en": "Hello and who you are", "ja": "あいさつと自己紹介"},
    "goal": {"en": "Greet someone in English, say your name and where you are from, and ask their name.", "ja": "英語であいさつをして、名前と出身を言い、相手の名前をたずねる。"},
-   "note": {"en": "Say \"Nice to meet you\" only the first time you meet someone; the next time, say \"Good to see you.\" English has no phrase like よろしくお願いします, so after names people often say \"Glad to meet you\" with a smile. \"I'm Sam\" is a sample: say your own name in place of Sam. English speakers use first names soon, and add nothing like さん.", "ja": "「Nice to meet you」は初めて会ったときだけ言います。二回目からは「Good to see you」と言います。英語には「よろしくお願いします」にあたる決まった言い方がないので、名前を言ったあと、笑顔で「Glad to meet you」とよく言います。「I'm Sam」は例なので、Sam のところに自分の名前を入れて言いましょう。英語を話す人はすぐに下の名前で呼び合い、「さん」のようなことばは付けません。"},
+   "note": {"en": "Say \"Nice to meet you\" only the first time you meet someone; the next time, say \"Good to see you.\" English has no phrase like よろしくお願いします, so after names people often say \"Glad to meet you\" with a smile. \"I'm Sam\" is a sample: say your own name in place of Sam. English speakers use first names soon, and usually add nothing like さん (Mr. and Ms. are for formal situations).", "ja": "「Nice to meet you」は初めて会ったときだけ言います。二回目からは「Good to see you」と言います。英語には「よろしくお願いします」にあたる決まった言い方がないので、名前を言ったあと、笑顔で「Glad to meet you」とよく言います。「I'm Sam」は例なので、Sam のところに自分の名前を入れて言いましょう。英語を話す人はすぐに下の名前で呼び合い、「さん」のようなことばはふつう付けません（あらたまった場では Mr. や Ms. を使います）。"},
    "phrases": [
     {"id": "konnichiwa", "text": "Hi there.", "meaning": "こんにちは。", "pronunciation": "", "parts": [["Hi", ""], ["there.", ""]], "checked_by": ""},
     {"id": "hajimemashite", "text": "Nice to meet you.", "meaning": "はじめまして。（初めて会ったときに言います）", "pronunciation": "", "parts": [["Nice", ""], ["to meet", ""], ["you.", ""]], "checked_by": ""},
@@ -65,7 +65,7 @@
   {
    "id": "good-news",
    "title": {"en": "The good news", "ja": "福音（よい知らせ）"},
-   "goal": {"en": "Say in short sentences that God loves us, that Jesus died for our sins and rose again, and that whoever believes has eternal life.", "ja": "神さまがわたしたちを愛していること、イエスさまが罪のために死んでよみがえったこと、信じる人は永遠のいのちを得ることを短い文で言う。"},
+   "goal": {"en": "Say in short sentences that God loves us, that Jesus died for our sins and rose again, and that whoever believes has eternal life.", "ja": "神さまがわたしたちを愛していること、イエスさまがわたしたちの罪のために死んでよみがえったこと、信じる人は永遠のいのちを得ることを短い文で言う。"},
    "note": {"en": "In English it is normal and warm to say \"God loves you\" straight to someone's face. \"Sin\" is a church word, and many English speakers hear it as \"doing bad things\", so say what you mean by it: turning away from the God who made us.", "ja": "英語では、「God loves you（神さまはあなたを愛しています）」と相手に直接言うのは自然で、温かく聞こえます。「sin（罪）」は教会のことばで、英語を話す人の多くは「悪いことをすること」という意味に受け取ります。「造り主である神から離れること」と、意味を説明しましょう。"},
    "phrases": [
     {"id": "aishite-imasu", "text": "God loves you.", "meaning": "神さまはあなたを愛しています。", "pronunciation": "", "parts": [["God", ""], ["loves", ""], ["you.", ""]], "checked_by": ""},
@@ -78,7 +78,7 @@
   {
    "id": "pray",
    "title": {"en": "Praying together, and next time", "ja": "一緒に祈る、また会う"},
-   "goal": {"en": "Offer to pray, ask what to pray for, pray a short prayer, and ask to meet again.", "ja": "祈ってもいいかたずね、何を祈ってほしいか聞き、短く祈り、また会う約束をする。"},
+   "goal": {"en": "Offer to pray, ask what to pray for, pray a short prayer, and ask to meet again.", "ja": "祈ってもいいかをたずね、何を祈ってほしいか聞き、短く祈り、また会えるかたずねる。"},
    "note": {"en": "\"Can I pray for you?\" sounds warm and kind in English, and many people say yes even if they do not go to church. Always ask first, keep it short, and pray for what they told you. Many English prayers begin with \"Heavenly Father\" and end with \"In Jesus' name I pray. Amen.\"", "ja": "英語で「Can I pray for you?（あなたのために祈ってもいいですか）」と言うと、温かく、やさしく聞こえます。教会に行っていない人でも、「はい」と言う人は多くいます。必ず先にたずね、短く、相手が話してくれたことのために祈りましょう。英語の祈りは、よく「Heavenly Father（天のお父さま）」で始まり、「In Jesus' name I pray. Amen.（イエスさまのお名前で祈ります。アーメン）」で終わります。"},
    "phrases": [
     {"id": "inotte-mo", "text": "Can I pray for you?", "meaning": "あなたのために祈ってもいいですか。", "pronunciation": "", "parts": [["Can I", ""], ["pray", ""], ["for you?", ""]], "checked_by": ""},

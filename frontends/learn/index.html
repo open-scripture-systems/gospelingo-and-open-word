@@ -285,7 +285,7 @@ window.owsLearn.ready('./', function () {
         });
         cards.forEach(function (c) {
           var at = tv.alt || say ? tv.text.indexOf(c.form) : -1;  /* the word in traditional characters: the same place in the other edition */
-          words.push({ id: key + ':' + ref + ':' + c.sn, text: c.form, alt: at >= 0 && tv.alt ? tv.alt.substr(at, c.form.length) : null, reading: '', pronunciation: at >= 0 ? sayAt(at, at + c.form.length) : '', meaning: c.mean, own: c.own, strong: c.sn, state: 'open' });
+          words.push({ id: key + ':' + ref + ':' + c.sn, text: c.form, alt: at >= 0 && tv.alt ? tv.alt.substr(at, c.form.length) : null, reading: '', pronunciation: at >= 0 ? sayAt(at, at + c.form.length) : ((PAIRS.sound || {})[t] || {})[c.form] || '', meaning: c.mean, own: c.own, strong: c.sn, state: 'open' });
         });
         if (!WT.length) (PAIRS.strongs[ref] || []).forEach(function (e) {  /* no word-for-word file in this build: the concordance alone */
           var a = e[1][t], b = e[1][f], form;
@@ -353,18 +353,18 @@ window.owsLearn.ready('./', function () {
     sKana: ['Hiragana', 'ひらがな'], sKanaD: ['Kana, with romaji one tap away.', 'かなで読みます。ローマ字はボタン一つで表示できます。'],
     lvRomaji: ['New to Japanese (about N5)', 'はじめて（N5くらい）'], lvRomajiD: ['Romaji first, with the kana shown above.', 'まずローマ字で。かなを上に表示します。'],
     lvKana: ['I can read hiragana', 'ひらがなが読める'], lvKanaD: ['Hiragana, with romaji one tap away.', 'ひらがなで。ローマ字はボタン一つで表示できます。'],
-    lvKanji: ['About N4 and up', 'N4くらいから上'], lvKanjiD: ['Kanji with furigana, as Japanese Bibles are printed.', '漢字とふりがなで。日本語の聖書の印刷と同じ形です。'],
+    lvKanji: ['About N4 and up', 'N4くらい以上'], lvKanjiD: ['Kanji with furigana, as Japanese Bibles are printed.', '漢字とふりがなで。日本語の聖書の印刷と同じ形です。'],
     sKanji: ['Kanji with furigana', '漢字とふりがな'], sKanjiD: ['As Japanese Bibles are printed.', '日本語の聖書の印刷と同じ形です。'],
     q2note: ['This sets which line is large in every exercise. You can change it at any time from the bar above a lesson.', 'どの行を大きく表示するかが決まります。レッスンの上のバーからいつでも変えられます。'],
     q3note: ['Only open-licence texts. A text can be picked once its verses have word helps (pieces, readings and meanings). Making and checking them is where help is needed.', '自由に使える本文だけです。聖句ごとのことばの手引き（区切り、読み、意味）がある本文から選べます。その作成と確認に手伝いが必要です。'],
     minutes: ['minutes', '分'], q4note: ['Used only to tell you "you are done for today".', '「今日の分は終わりです」とお伝えするためだけに使います。'],
     begin: ['Start the first lesson', '最初のレッスンを始める'], notPick: ['cannot be picked yet', 'まだ選べません'],
     /* home */
-    duo: ['Learning this language on another app? Keep that as your main course, and add a few minutes here after your lesson there.', 'ほかのアプリでこの言葉を学んでいますか？ そちらをいつもの学習にして、そのあと数分ここで学んでください。'],
+    duo: ['Learning this language on another app? Keep that as your main course, and add a few minutes here after your lesson there.', 'ほかのアプリでこのことばを学んでいますか？ そちらを中心にして、そのあと数分ここで学んでください。'],
     tracks: ['Three tracks', '三つのコース'], tracksNote: ['The numbers are a suggested order. All three are open from the first day.', '番号はおすすめの順番です。三つとも最初の日から開けます。'],
     reading: ['Reading', '読む'], readingD: ['Scripture, verse by verse: its words, its pieces and the whole verse.', '聖書を一節ずつ。ことばと区切り、そして節全体を。'],
-    speaking: ['Speaking', '話す'], speakingD: ['A first gospel conversation, phrase by phrase.', 'はじめての福音の会話を、フレーズから。'],
-    translating: ['Translating', '翻訳を手伝う'], translatingD: ['Open Bible translations: read a verse beside its meaning and suggest a better wording.', '公開されている聖書翻訳。節を意味と並べて読み、よりよい言い方を提案します。'],
+    speaking: ['Speaking', '話す'], speakingD: ['A first gospel conversation, phrase by phrase.', 'はじめての福音の会話を、フレーズごとに。'],
+    translating: ['Translating', '翻訳を手伝う'], translatingD: ['Open Bible translations: read a verse beside its meaning and suggest a better wording.', '自由に使える聖書翻訳。節を意味と並べて読み、よりよい言い方を提案します。'],
     open: ['Open', '開く'], home: ['Home', 'ホーム'], unit1: ['Unit 1', '第1単元'],
     unitRead: ['The Gospel in four verses', '四つの聖句で知る福音'], unitSpeak: ['A first gospel conversation', 'はじめての福音の会話'],
     moreVerses: ['More verses', 'ほかの聖句'],
@@ -381,15 +381,15 @@ window.owsLearn.ready('./', function () {
     how1: ['Do one lesson a day, in the minutes you chose. Continue takes you to the next one.', '選んだ時間で、一日一つのレッスンをしましょう。「続きから」で次のレッスンに進めます。'],
     how2: ['When words are due, Review comes first: a short round that brings back what you are about to forget.', '復習の日が来たことばがあれば、先に「復習」をしましょう。忘れかけたことばを短く思い出す練習です。'],
     how3: ['Missed a day? Nothing is lost. Come back and go on where you stopped.', '一日休んでも、何も失われません。戻ってきて、止まったところから続けましょう。'],
-    goalBar: ['Minutes today toward your goal', '今日の目標までの時間'], goOn: ['Continue', '続きから'], nextLesson: ['Next lesson', '次のレッスン'],
+    goalBar: ['Minutes today toward your goal', '今日の学習時間と目標'], goOn: ['Continue', '続きから'], nextLesson: ['Next lesson', '次のレッスン'],
     reviewUnit: ['Review this unit', 'この単元を復習する'],
-    reviewSpeak: ['Review your phrases', 'フレーズを復習する'], reviewSpeakD: ['The phrases of the Speaking lessons you have done, due or not.', '終えた話すレッスンのフレーズを、復習の日が来ていなくても練習します。'],
+    reviewSpeak: ['Review your phrases', 'フレーズを復習する'], reviewSpeakD: ['The phrases of the Speaking lessons you have done, due or not.', '終えた「話す」レッスンのフレーズを、復習の日が来ていなくても練習します。'],
     reviewUnitD: ['The words of the lessons you have done in this unit, due or not.', 'この単元で終えたレッスンのことばを、復習の日が来ていなくても練習します。'],
     keep: ['Your progress', 'あなたの進み具合'],
-    keepD: ['Your lessons, review and days are kept only in this browser. Some browsers clear them after a week or two without a visit, and a new phone starts empty. Save a copy now and then, and restore it here or on another device.', 'レッスン、復習、日数は、このブラウザの中だけに保存されています。しばらく開かないと消してしまうブラウザもあり、新しいスマートフォンでは最初からになります。ときどき控えを保存し、ここか別の端末で復元してください。'],
+    keepD: ['Your lessons, review and days are kept only in this browser. Some browsers clear them after a week or two without a visit, and a new phone starts empty. Save a copy now and then, and restore it here or on another device.', 'レッスン、復習、日数は、このブラウザの中だけに保存されています。1、2週間開かないと消してしまうブラウザもあり、新しいスマートフォンでは最初からになります。ときどき控えを保存し、ここか別の端末で復元してください。'],
     keepSave: ['Save a copy', '控えを保存'], keepLoad: ['Restore from a copy', '控えから復元'],
     keepAsk: ['Replace the progress in this browser with the copy saved on ', 'このブラウザの進み具合を、'], keepAsk2: ['?', 'に保存した控えで置き換えますか？'],
-    keepBad: ['This file is not a progress copy from this app, so nothing was changed.', 'このファイルは進み具合の控えではないので、何も変えていません。'],
+    keepBad: ['This file is not a progress copy from this app, so nothing was changed.', 'このファイルはこのアプリの進み具合の控えではないので、何も変えていません。'],
     keepLast: ['Last copy saved: ', '前回の控え：'], keepNever: ['No copy saved yet.', 'まだ控えはありません。'],
     extra: ['Extra: home dialects', '番外：ふるさとの方言'], extraD: ['John 3:14-21 in the Nagoya and the West Mikawa dialect.', 'ヨハネ3:14-21を名古屋弁と西三河弁で。'],
     nagoya: ['Nagoya dialect', '名古屋弁'], mikawa: ['West Mikawa dialect', '西三河弁'],
@@ -406,8 +406,8 @@ window.owsLearn.ready('./', function () {
     whichWord: ['Which word means this?', 'この意味のことばはどれですか？'], say: ['How do you say this in {N}?', '{N}でどう言いますか？'],
     hearQ: ['Listen. What does it mean?', '聞いて、意味を選んでください。'],
     typeQ: ['Type it in {N}.', '{N}で入力してください。'], hearType: ['Listen. Type what you hear.', '聞いて、聞こえたとおりに入力してください。'],
-    typeKana: ['Type in kana. Roman letters turn into kana as you type.', 'かなで入力します。ローマ字で打つと、かなに変わります（kami → かみ）。'],
-    typeRoma: ['Type in romaji or kana.', 'ローマ字でも、かなでも入力できます（kami、かみ）。'],
+    typeKana: ['Type in kana. Roman letters turn into kana as you type.', 'かなで入力します。ローマ字で打つと、かなに変わります。'],
+    typeRoma: ['Type in romaji or kana.', 'ローマ字でも、かなでも入力できます。'],
     order: ['Put the parts in order.', '正しい順に並べてください。'],
     pieces: ['Read the pieces', '区切りごとに読む'], piecesD: ['Each piece of the verse with its meaning. Tap a piece to hear it.', '節の区切りと、その意味です。区切りを押すと音声が聞けます。'],
     build: ['Build the verse: put the pieces in order.', '節を組み立てる：区切りを正しい順に並べてください。'], part: ['Part', 'その'],
@@ -437,12 +437,12 @@ window.owsLearn.ready('./', function () {
     jpCredit: ['Bible text: the Freedom Bible, from eBible.org, public domain. Shown here cut into pieces.', '聖書本文：フリーダム・バイブル（eBible.org、パブリックドメイン）。ここでは区切りに分けています。'],
     sources: ['Sources and licences', '出典とライセンス'],
     greek: ['See the Greek or Hebrew behind this verse in Open Word', 'この節の背後にあるギリシア語・ヘブライ語を、みんなのみことばで見る'],
-    twoM: ['Two measures of this translation', 'この翻訳の二つの見方'], twoMD: ['Side by side, never added into one number.', '並べて示し、一つの数字に足すことはしません。'],
+    twoM: ['Two measures of this translation', 'この翻訳の二つの指標'], twoMD: ['Side by side, never added into one number.', '並べて示し、合計して一つの数字にすることはしません。'],
     natural: ['Natural', '自然さ'], naturalD: ['How easily it reads today', 'いまの読者にとっての読みやすさ'],
     preserves: ['Preserves the original', '原文の保持'], preservesD: ['How closely it follows the Greek and Hebrew', 'ギリシア語とヘブライ語にどれだけ沿っているか'],
     notMeasured: ['not measured', '未計測'], mFoot: ['An automatic measure, for the whole translation.', '翻訳全体についての自動の計測です。'],
     mHow: ['How this is measured', '計測の方法'],
-    mNot: ['Two measures of this translation, how natural it reads and how closely it preserves the original, are not shown yet.', 'この翻訳の二つの見方（読んだときの自然さと、原文をどれだけ保っているか）は、まだ表示していません。'],
+    mNot: ['Two measures of this translation, how natural it reads and how closely it preserves the original, are not shown yet.', 'この翻訳の二つの指標（読んだときの自然さと、原文をどれだけ保っているか）は、まだ表示していません。'],
     suggestion: ['Suggestion for a more natural wording', 'より自然な言い方の提案'],
     /* Urdu: shown only in a build that carries the Urdu unit */
     draftWord: ['draft', '下書き'],
@@ -479,7 +479,7 @@ window.owsLearn.ready('./', function () {
       speak: ['Speaking lessons in {t} are not made yet.', '{t}の「話す」レッスンは、まだ作られていません。'],
       trans: ['The Translating screen for this course is not made yet.', 'このコースの「翻訳を手伝う」画面は、まだ作られていません。'],
       next: ['These are all the units for now.', 'いまある単元はここまでです。'],
-      helpCheck: ['Something wrong or unnatural in the {e}? Tell us', '{e}のおかしな所・不自然な所を知らせる'],
+      helpCheck: ['Something wrong or unnatural in the {e}? Tell us', '{e}のおかしなところ・不自然なところを知らせる'],
       howReview: ['How to send corrections', '訂正の送り方'], showRoman: ['', ''], q2: ['', '']
     }
   };
@@ -487,7 +487,7 @@ window.owsLearn.ready('./', function () {
   var SX = {
     q1x: ['I want to learn', '学びたいことば'],
     mixMore: ['More units are coming for this pair.', 'この組み合わせの単元は、これから増えていきます。'],
-    mixRead: ['Read the verse', 'この節を読む'], ownWord: ['In this verse your Bible says:', 'この節で、あなたの聖書のことばは：'], closing: ['The Bible in the language you are learning has closing words here that your own Bible does not have.', '学んでいることばの聖書には、あなたの聖書にない結びのことばがあります。'], closingOwn: ['Your own Bible has closing words here that the other Bible does not have.', 'あなたの聖書には、もう一方の聖書にない結びのことばがあります。'],
+    mixRead: ['Read the verse', 'この節を読む'], ownWord: ['In this verse your Bible says:', 'この節で、あなたの聖書のことばは：'], closing: ['The Bible in the language you are learning has closing words here that your own Bible does not have.', '学んでいることばの聖書には、あなたのことばの聖書にない結びのことばがあります。'], closingOwn: ['Your own Bible has closing words here that the other Bible does not have.', 'あなたのことばの聖書には、もう一方の聖書にない結びのことばがあります。'],
     headOnly: ['The heading "A Psalm of David" stands in only one of these two Bibles.', '「ダビデの詩」という表題は、この二つの聖書の一方だけにあります。'], mixReadD: ['The verse in the language you are learning, with your own Bible under it. Listen, then read it.', '学んでいることばの節と、その下にあなたのことばの聖書です。聞いてから、読んでみましょう。'],
     mixPiecesD: ['The verse in pieces. Tap a piece to hear it.', '節を区切ったものです。区切りを押すと音声が聞けます。'],
     helpVerse: ['Your own Bible:', 'あなたのことばの聖書：'], helpCredit: ['Beside it', '並べて表示'],
@@ -1263,12 +1263,13 @@ window.owsLearn.ready('./', function () {
   }
   function answerOf(it) { return jp(it.x, 'md') + '<p lang="' + ML + '">' + noteHtml(it.en, ML) + '</p>'; }
   function lazy(x, size) { return UR ? function () { return jp(x, size); } : jp(x, size); }  /* Urdu: drawn when shown, so a change of script in the bar shows at once */
+  function asked(it) { return it.word && plainMeaning(it.en) || it.en; }  /* the dictionary word in brackets, "crear (創造する)", would give the answer away: it stays on the card and in the answer */
   function plainMeaning(t) { return t.replace(/\s*[(\uff08][^()\uff08\uff09]*[)\uff09]/g, '').trim(); }
   function question(it, kind) {  /* the four kinds of the lesson player: meaning, say, listen, order */
     var base = { key: it.id + '/' + kind, item: it.id, answer: UR ? function () { return answerOf(it); } : answerOf(it), speak: it.x.text, check: it.check };
     if (kind === 'type' || kind === 'listentype') {
       base.x = it.x;
-      if (kind === 'type') { base.prompt = T('typeQ'); base.card = '<p class="lr-en" lang="' + ML + '">' + noteHtml(it.en, ML) + '</p>'; }
+      if (kind === 'type') { base.prompt = T('typeQ'); base.card = '<p class="lr-en" lang="' + ML + '">' + noteHtml(asked(it), ML) + '</p>'; }
       else { base.prompt = T('hearType'); base.card = C.sayButtons(vc, it.x.text); base.auto = it.x.text; }
       var t = typed(base);
       t.easier = function () { return question(it, kind === 'type' ? 'say' : 'listen'); };
@@ -1282,7 +1283,7 @@ window.owsLearn.ready('./', function () {
     var opts = function (f) { return function (again) { return [it].concat(wrongFor(it, kind, null, null, again)).map(f); }; };  /* chosen when the question is shown: by then the lesson's words are met */
     base.right = it.id;
     if (kind === 'say') {
-      base.prompt = T(it.word ? 'whichWord' : 'say'); base.card = '<p class="lr-en" lang="' + ML + '">' + noteHtml(it.en, ML) + '</p>';
+      base.prompt = T(it.word ? 'whichWord' : 'say'); base.card = '<p class="lr-en" lang="' + ML + '">' + noteHtml(asked(it), ML) + '</p>';
       base.options = opts(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; });
     } else {
       base.prompt = T(kind === 'listen' ? 'hearQ' : 'meaning');

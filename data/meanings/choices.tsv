@@ -33,18 +33,18 @@ es	prueba	noun-fs
 es	Luz	noun-fs	
 es	oscuridad	noun-fs	
 es	justicia	noun-fs	
-es	vara	noun-fs	
+es	vara	noun-fs	rod
 es	potestad	noun-fs	
 es	consecuencia	noun-fs	
 es	mi alma	noun-fs	
 es	cielos	noun-mp	heaven
 es	deudores	noun-mp	
-es	hombres	noun-mp	
+es	hombres	noun-mp	people
 es	prados	noun-mp	
 es	deudas	noun-fp	
 es	aguas	noun-fp	
 es	sendas	noun-fp	
-es	gentes	noun-fp	
+es	gentes	noun-fp	people
 es	amó	verb-past	love
 es	dio	verb-past	give
 es	creó	verb-past	
@@ -271,3 +271,80 @@ en	nothing	small	no
 en	All	all	all
 en	all things	all	all
 en	everyone	all	all
+es	tenga	verb-present	
+es	cayado	noun-ms	rod
+zh	世界	noun	world
+ja	神	name	god
+ja	主	name	god
+ja	イエス	name	
+ja	キリスト	name	
+ja	初め	noun	
+ja	天	noun	heaven
+ja	地	noun	world
+ja	罪	noun	debt
+ja	負い目	noun	debt
+ja	報酬	noun	
+ja	死	noun	
+ja	賜物	noun	
+ja	永遠	noun	life
+ja	永遠の命	noun	life
+ja	命	noun	life
+ja	世	noun	world
+ja	ひとり子	noun	son
+ja	子	noun	son
+ja	父	noun	
+ja	御名	noun	name
+ja	名	noun	name
+ja	御国	noun	
+ja	御心	noun	
+ja	パン	noun	
+ja	今日	noun	
+ja	誘惑	noun	
+ja	言葉	noun	
+ja	人々	noun	people
+ja	国民	noun	people
+ja	光	noun	
+ja	闇	noun	
+ja	羊飼い	noun	
+ja	緑	noun	
+ja	牧場	noun	
+ja	魂	noun	
+ja	義	noun	
+ja	道	noun	
+ja	谷	noun	
+ja	災い	noun	
+ja	むち	noun	rod
+ja	杖	noun	rod
+ja	権威	noun	
+ja	弟子	noun	
+ja	聖霊	noun	
+ja	バプテスマ	noun	
+ja	終わり	noun	
+ja	すべて	all	all
+ja	信じる	verb-dic	
+ja	滅びる	verb-dic	
+ja	持つ	verb-dic	
+ja	欠ける	verb-dic	
+ja	慰める	verb-dic	
+ja	守る	verb-dic	
+ja	祈りなさい	verb-ask	
+ja	お与えください	verb-ask	give
+ja	お赦しください	verb-ask	
+ja	お救いください	verb-ask	
+ja	教えなさい	verb-ask	
+ja	見よ	verb-ask	
+ja	創造された	verb-past	
+ja	あった	verb-past	be
+ja	おられた	verb-past	be
+ja	命じた	verb-past	
+ja	打ち勝たなかった	verb-past	
+ja	来ます	verb-now	come
+ja	行われている	verb-now	
+ja	輝いている	verb-now	
+ja	与えられている	verb-now	give
+ja	導かれる	verb-now	
+ja	愛し	verb-te	
+ja	伏させ	verb-te	
+ja	生き返らせ	verb-te	
+ja	近づいて来て	verb-te	come
+ja	行って	verb-te	

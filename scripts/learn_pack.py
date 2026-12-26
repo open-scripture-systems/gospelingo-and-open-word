@@ -108,7 +108,7 @@ READING2 = [
 READING3 = [
     ('Jhn.1.1', {'en': 'The Word was God.', 'ja': '言葉は神であった。'},
      {'en': 'Thank Jesus, the Word, that He came to make God known.', 'ja': '言葉であるイエスが神を知らせるために来られたことを感謝しましょう。'}),
-    ('Jhn.1.2', {'en': 'With God from the beginning.', 'ja': '初めから神とともに。'},
+    ('Jhn.1.2', {'en': 'With God in the beginning.', 'ja': '初めに神とともに。'},
      {'en': 'Praise Jesus, who was with the Father before anything was made.', 'ja': '何かが造られる前から父とともにおられたイエスを賛美しましょう。'}),
     ('Jhn.1.3', {'en': 'All things through Him.', 'ja': 'すべてはこの方を通して。'},
      {'en': 'Thank God for one thing He made that you saw today.', 'ja': '今日見た、神が造られたものを一つ挙げて感謝しましょう。'}),
@@ -132,7 +132,7 @@ READING4 = [
 READING5 = [
     ('Mat.28.18', {'en': 'All authority is His.', 'ja': 'すべての権威はこの方に。'},
      {'en': 'Pray that people in Japan would come under the loving rule of Jesus.', 'ja': '日本の人々が、イエスの愛による支配のもとに来るように祈りましょう。'}),
-    ('Mat.28.19', {'en': 'Go and make disciples.', 'ja': '行って弟子とする。'},
+    ('Mat.28.19', {'en': 'Go and make disciples.', 'ja': '行って、弟子としなさい。'},
      {'en': 'Ask God to send workers to Japan, and ask Him where He is sending you.', 'ja': '日本に働き手を送ってくださるように、また自分をどこに遣わされるのかを、神に祈りましょう。'}),
     ('Mat.28.20', {'en': 'I am with you always.', 'ja': 'いつも共にいる。'},
      {'en': 'Thank Jesus that He is with you as you learn Japanese for His sake.', 'ja': 'イエスのために日本語を学ぶあなたと、イエスが共にいてくださることを感謝しましょう。'}),
@@ -148,7 +148,7 @@ CONVERSATIONS = [
     {'id': 'meeting', 'lesson': 'hello', 'title': {'en': 'Meeting someone', 'ja': 'はじめて会う'},
      'turns': [['friend', 'konnichiwa'], ['you', 'konnichiwa'], ['friend', 'hajimemashite'], ['you', 'hajimemashite'],
                ['friend', 'onamae'], ['you', 'watashi-wa'], ['friend', 'yoroshiku'], ['you', 'yoroshiku']],
-     'wrong': ['mata', 'arigatou', 'amen']},  # said when parting: never a reply when people meet
+     'wrong': ['kami-no-ko', 'yomigaeri', 'amen']},  # 'mata' and 'arigatou' can also be said after 'yoroshiku'
     {'id': 'who-is-god', 'lesson': 'questions', 'title': {'en': 'Who is God? Who is Jesus?', 'ja': '神さまはだれ？ イエスさまはだれ？'},
      'turns': [['friend', 'kamisama-dare'], ['you', 'tsukutta-kata'], ['friend', 'iesu-dare'], ['you', 'kami-no-ko']],
      'wrong': ['konnichiwa', 'amerika-kara', 'hajimemashite']},
@@ -187,13 +187,13 @@ def ruby(text, reading):
     if not reading or not re.search('[%s]' % KANJI, text):
         return None
     segs = re.findall('[%s]+|[^%s]+' % (KANJI, KANJI), text)
-    pat = ''
-    for seg in segs:
-        if re.match('[%s]' % KANJI, seg):
-            pat += '(.+?)'
-        else:
-            pat += re.escape(hira(''.join(c for c in seg if c not in PUNCT)))
-    m = re.match('^' + pat + '$', hira(''.join(c for c in reading if c not in PUNCT)))
+    kanji = lambda seg: re.match('[%s]' % KANJI, seg)
+    bare = lambda x: ''.join(c for c in x if c not in PUNCT)
+    m = re.match('^' + ''.join('([^%s]+?)' % re.escape(PUNCT) if kanji(seg) else re.escape(hira(seg)) for seg in segs) + '$', hira(reading))  # the marks hold the reading in place too
+    if not m:
+        if any(not kanji(seg) and not bare(seg) for seg in segs[1:-1]):
+            return None  # 毎週、教会 with a reading that has no mark: nothing says where one word ends (it was 毎[ま], 教会[いしゅうきょうかい])
+        m = re.match('^' + ''.join('(.+?)' if kanji(seg) else re.escape(hira(bare(seg))) for seg in segs) + '$', hira(bare(reading)))
     if not m:
         return None
     got, out = iter(m.groups()), []

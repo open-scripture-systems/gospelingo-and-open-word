@@ -1,4 +1,5 @@
-"""The lessons from English to Spanish and Mandarin and back, read by a machine for the classes of mistake a machine can see
+"""The lessons from English to Spanish and Mandarin and back, and from and to Japanese for speakers of these two (since the second
+review, tests/test_lessons_ja.py has what is only Japanese), read by a machine for the classes of mistake a machine can see
 (2026-12-26): a piece with no meaning or with loose words, a meaning in the wrong language, a "not" that is lost, a doubled word,
 pinyin against a dictionary, the stressed beat of the Spanish say-it line, and a wrong choice that is also right."""
 import csv, json, os, re, shutil, subprocess, sys, tempfile, unittest
@@ -8,8 +9,9 @@ sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import learn_pack  # noqa: E402
 import learn_pairs  # noqa: E402
 
-PAIRS = [('en', 'es'), ('en', 'zh'), ('es', 'en'), ('zh', 'en')]
+PAIRS = [('en', 'es'), ('en', 'zh'), ('es', 'en'), ('zh', 'en'), ('ja', 'es'), ('ja', 'zh'), ('es', 'ja'), ('zh', 'ja')]
 HAN = '[㐀-鿿]'
+KANA = '[ぁ-ヿ]'
 
 
 def read(*p):
@@ -27,9 +29,13 @@ SMALL = {
     'en': 'the a an of in on at to for from by with and but or so as is are am was were be been has have had do does did done not no nothing nor '
           'i you he him his we us our my me your yours it its them their they this that who whom those there what all any every one even just may into through let lets'.split(),
     'es': 'el la los las lo un una de del a al en con por para y o pero sino que se su sus tu tus mi me nos les ha han he hemos sido hagan sea es era como así '
-          'no nada ningún ni él yo mí tú ellos ustedes esa todo toda todas todos sobre hasta porque medio'.split(),
-    'zh': list('的了在是就也都和于他她们你我这那有没不而因为所以中地着与'),
+          'no nada ningún ni él yo mí tú ellos ustedes esa todo toda todas todos sobre hasta porque medio esto ninguno estás también tienen nosotros son tuyos hubo'.split(),
+    'zh': list('的了在是就也都和于他她们你我这那有没不而因为所以中地着与把里对个从往又要'),
 }
+
+
+def f_to_ja(r):
+    return 'ja' in (r['lang'], r['to'])
 
 
 class Built(unittest.TestCase):
@@ -46,7 +52,7 @@ class TestPieceMeanings(Built):
         for r in table('pieces.tsv'):
             yield r['lang'], r['to'], r['ref'], [x.strip() for x in r['pieces'].split(' / ')]
 
-    def test_every_piece_of_the_four_pairs_has_a_phrase(self):
+    def test_every_piece_of_the_pairs_has_a_phrase(self):
         have = {(t, f, ref): p for t, f, ref, p in self.rows()}
         for f, t in PAIRS:
             for ref, v in self.P['verses'][t].items():
@@ -65,7 +71,9 @@ class TestPieceMeanings(Built):
             extra.setdefault((r['lang'], r['to']), []).append(r['meaning'].lower())
         for t, f, ref, p in self.rows():
             pool = self.P['verses'][f][ref]['text'].lower() + ' ' + ' '.join(extra.get((t, f), []))
-            if f == 'zh':
+            if f == 'ja':  # kanji and katakana carry the meaning; hiragana is mostly grammar
+                left = [c for w in re.findall(r'[㐀-鿿々]+|[ァ-ヶー]+', ' '.join(p)) for c in w if c not in pool]
+            elif f == 'zh':
                 left = [c for c in re.findall(HAN, ''.join(p)) if c not in pool and c not in SMALL['zh']]
             else:
                 stems = {w[:4] for w in re.findall(r'\w+', pool)}
@@ -73,8 +81,8 @@ class TestPieceMeanings(Built):
             self.assertEqual(left, [], (t, f, ref))
 
     def test_the_sources_are_named(self):
-        for r in table('piece-words.tsv'):
-            self.assertRegex(r['source'], r'^(Wiktionary, "|CC-CEDICT, "|the words of the verse, \w+\.\d+\.\d+$)', r['word'])
+        for r in table('piece-words.tsv') + [x for x in table('meanings.tsv') if f_to_ja(x)]:
+            self.assertRegex(r['source'], r'^(Wiktionary, (translations of )?"|CC-CEDICT, "|JMdict, "|the words of the verse, \w+\.\d+\.\d+$|word links)', r['word'])
             if r['source'].startswith('Wiktionary'):
                 self.assertRegex(r['link'], r'^https://en\.wiktionary\.org/w/index\.php\?oldid=[1-9]\d+$', r['word'])
 
@@ -91,7 +99,12 @@ class TestPieceMeanings(Built):
     def test_one_language_and_no_doubled_word(self):
         for t, f, ref, p in self.rows():
             whole = ' '.join(p)
-            if f == 'zh':
+            if f == 'ja':
+                self.assertNotRegex(whole, r'[A-Za-z]', (t, ref))
+                self.assertRegex(whole, KANA, (t, ref))
+                self.assertNotRegex(whole, r'([㐀-鿿ァ-ヶ]{2,})\1', (t, ref))
+            elif f == 'zh':
+                self.assertNotRegex(whole, KANA, (t, ref))
                 self.assertNotRegex(whole, r'[A-Za-z]', (t, ref))
                 self.assertNotRegex(whole, r'(%s{2,})\1' % HAN, (t, ref))
             else:
@@ -198,13 +211,13 @@ class TestChoices(Built):
     def test_no_wrong_choice_is_also_right(self):
         """Two words with one meaning ("救" and "拯救": to save) have one sense in choices.tsv, or avoid each other, so they are never offered together."""
         skip = set('to a an the of in on at for from with and or be is it who when one not me us he him i this that as here made were have has give given so'.split()) | \
-            {'el', 'la', 'los', 'las', 'de', 'del', 'a', 'en', 'se', 'me', 'por', 'su', 'mi', 'que'}
+            {'el', 'la', 'los', 'las', 'de', 'del', 'a', 'en', 'se', 'me', 'por', 'su', 'mi', 'que', 'hacer'}
         # read one by one: they share a small word of the meaning ("will", "come", "all"), and no question can take one for the other
         apart = {frozenset(x.split('|')) for x in ('voluntad|faltará', 'voluntad|temeré', 'faltará|temeré', 'metas|apagó', 'bautícenlas|Enséñenles', '世人|得罪我们的人', '赐|礼物',
                                                    '一切|万民', '万物|万民', '所有|万民', '降临|苏醒', '吞灭|苏醒', '苏醒|上前', '降临|让我躺卧')}
         for f, t in PAIRS:
             C, W = self.P['choice'][t], self.words(f, t)
-            split = (lambda m: {x for x in re.split('[，、（）/ ]+', m) if x}) if f == 'zh' else (lambda m: {x for x in re.findall(r'\w+', re.sub(r'\([^)]*\)', '', m).lower())} - skip)
+            split = (lambda m: {x for x in re.split('[，、；/ ]+', re.sub('（[^）]*）', '', m)) if x}) if f in ('zh', 'ja') else (lambda m: {x for x in re.findall(r'\w+', re.sub(r'\([^)]*\)', '', m).lower())} - skip)
             for i, a in enumerate(W):
                 for b in W[i + 1:]:
                     if a['text'].lower() == b['text'].lower() or frozenset((a['text'], b['text'])) in apart or not split(a['meaning']) & split(b['meaning']):
@@ -227,11 +240,12 @@ class TestChoices(Built):
         for f, t in PAIRS:
             for w in self.words(f, t):
                 self.assertTrue(w['meaning'].strip(), (f, t, w['text']))
-                if f == 'zh':
-                    self.assertRegex(w['meaning'], HAN)
-                    self.assertNotRegex(w['meaning'], '[A-Za-z]', w['text'])
+                m = re.sub(r'[(（][^)）]*[)）]', '', w['meaning'])  # the dictionary word of the language learned may stand in brackets
+                if f in ('zh', 'ja'):
+                    self.assertRegex(m, HAN if f == 'zh' else HAN + '|' + KANA)
+                    self.assertNotRegex(m, '[A-Za-z]' if f == 'ja' else '[A-Za-zぁ-ヿ]', w['text'])
                 else:
-                    self.assertNotRegex(w['meaning'], HAN, w['text'])
+                    self.assertNotRegex(m, HAN + '|' + KANA, w['text'])
             for v in self.made[f, t]['verses']:
                 self.assertTrue(all(p['meaning'] for p in v['pieces']), (f, t, v['ref']))
 

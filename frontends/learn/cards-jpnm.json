@@ -17,11 +17,11 @@
     {"ja": "神", "yomi": "かみ", "en": "God"},
     {"ja": "天", "yomi": "てん", "en": "heaven, the heavens"},
     {"ja": "地", "yomi": "ち", "en": "earth, the ground"},
-    {"ja": "創造", "yomi": "そうぞう", "en": "creation, to create"}
+    {"ja": "創造", "yomi": "そうぞう", "en": "creation (創造する: to create)"}
    ],
    "hear": {
     "en": "In everyday Japanese, 神 (かみ) can mean any god or spirit. This verse uses it for the one God who made heaven and earth, so the first verse of the Bible already says which God is meant.",
-    "ja": "ふだんの日本語では、神（かみ）はどんな神や霊のことも指します。この節は、天と地を造ったただひとりの神にこの言葉を使っています。聖書の最初の節が、どの神のことかをすでに伝えています。"
+    "ja": "ふだんの日本語では、「神（かみ）」はどんな神や霊のことも指します。この節は、天と地を造ったただひとりの神にこの言葉を使っています。聖書の最初の節が、どの神のことかをすでに伝えています。"
    }
   },
   {
@@ -43,11 +43,11 @@
     {"ja": "死", "yomi": "し", "en": "death"},
     {"ja": "恵み", "yomi": "めぐみ", "en": "grace, kindness not earned"},
     {"ja": "賜物", "yomi": "たまもの", "en": "a gift, freely given"},
-    {"ja": "永遠", "yomi": "えいえん", "en": "eternal, forever"}
+    {"ja": "永遠", "yomi": "えいえん", "en": "eternity (永遠の: eternal)"}
    ],
    "hear": {
-    "en": "In everyday Japanese, 罪 (つみ) usually means a crime. \"You are a sinner\" can sound like \"you are a criminal\". In this verse it means more: the wrong we do against God, which earns death.",
-    "ja": "ふだんの日本語では、罪（つみ）はたいてい犯罪のことです。「あなたは罪人です」は「あなたは犯罪者です」のように聞こえることがあります。この節の罪はもっと広く、神に対して私たちが犯す悪のことで、その報酬は死です。"
+    "en": "In everyday Japanese, 罪 (つみ) often makes people think of a crime. \"You are a sinner\" can sound like \"you are a criminal\". In this verse it means more: the wrong we do against God, which earns death.",
+    "ja": "ふだんの日本語では、「罪（つみ）」と聞くと犯罪を思い浮かべることがよくあります。「あなたは罪人です」は「あなたは犯罪者です」のように聞こえることがあります。この節の「罪」はもっと広く、神に対して私たちが犯す悪のことで、その報酬は死です。"
    }
   },
   {
@@ -55,25 +55,25 @@
    "checked_by": "",
    "pieces": [
     {"ja": "神は世を", "yomi": "かみはよを", "romaji": "kami wa yo o", "en": "God, the world"},
-    {"ja": "これほどまでに愛し、", "yomi": "これほどまでにあいし", "romaji": "kore hodo made ni aishi", "en": "loved this much, and"},
+    {"ja": "これほどまでに愛し、", "yomi": "これほどまでにあいし", "romaji": "korehodo made ni aishi", "en": "loved this much, and"},
     {"ja": "そのひとり子を", "yomi": "そのひとりごを", "romaji": "sono hitorigo o", "en": "His only Son"},
     {"ja": "お与えになりました。", "yomi": "おあたえになりました", "romaji": "oatae ni narimashita", "en": "gave."},
     {"ja": "それは、", "yomi": "それは", "romaji": "sore wa", "en": "This is"},
-    {"ja": "この方を信じる者が", "yomi": "このかたをしんじるものが", "romaji": "kono kata o shinjiru mono ga", "en": "so that those who believe in Him"},
-    {"ja": "だれも滅びることなく、", "yomi": "だれもほろびることなく", "romaji": "dare mo horobiru koto naku", "en": "none of them perishing,"},
-    {"ja": "永遠の命を持つためです。", "yomi": "えいえんのいのちをもつためです", "romaji": "eien no inochi o motsu tame desu", "en": "would have eternal life."}
+    {"ja": "この方を信じる者が", "yomi": "このかたをしんじるものが", "romaji": "kono kata o shinjiru mono ga", "en": "those who believe in Him,"},
+    {"ja": "だれも滅びることなく、", "yomi": "だれもほろびることなく", "romaji": "dare mo horobiru koto naku", "en": "not one of them perishing,"},
+    {"ja": "永遠の命を持つためです。", "yomi": "えいえんのいのちをもつためです", "romaji": "eien no inochi o motsu tame desu", "en": "so that they may have eternal life."}
    ],
    "words": [
-    {"ja": "世", "yomi": "よ", "en": "the world"},
-    {"ja": "愛", "yomi": "あい", "en": "love"},
-    {"ja": "ひとり子", "yomi": "ひとりご", "en": "only son"},
+    {"ja": "世", "yomi": "よ", "en": "the world; also an age"},
+    {"ja": "愛", "yomi": "あい", "en": "love (愛する: to love)"},
+    {"ja": "ひとり子", "yomi": "ひとりご", "en": "an only child; here the only Son"},
     {"ja": "信じる", "yomi": "しんじる", "en": "to believe"},
     {"ja": "滅びる", "yomi": "ほろびる", "en": "to perish"},
     {"ja": "命", "yomi": "いのち", "en": "life"}
    ],
    "hear": {
-    "en": "お与えになりました is a polite form of 与える (あたえる), to give. Japanese uses such forms to show respect, and this verse uses one for what God did: He gave His only Son.",
-    "ja": "お与えになりましたは、与える（あたえる）の敬語の形です。日本語ではこのような形で敬意を表します。この節は、神がなさったこと、つまりひとり子を与えられたことに、この形を使っています。"
+    "en": "お与えになりました is an honorific form of 与える (あたえる), to give. Japanese uses such forms to show respect, and this verse uses one for what God did: He gave His only Son.",
+    "ja": "「お与えになりました」は、「与える（あたえる）」の尊敬語の形です。日本語ではこのような形で敬意を表します。この節は、神がなさったこと、つまりひとり子を与えられたことに、この形を使っています。"
    }
   },
   {
@@ -88,7 +88,7 @@
     {"ja": "聖なるものとされますように。", "yomi": "せいなるものとされますように", "romaji": "seinaru mono to saremasu you ni", "en": "may it be kept holy."}
    ],
    "words": [
-    {"ja": "祈り", "yomi": "いのり", "en": "prayer, to pray"},
+    {"ja": "祈り", "yomi": "いのり", "en": "prayer (祈る: to pray)"},
     {"ja": "私たち", "yomi": "わたしたち", "en": "we, us"},
     {"ja": "父", "yomi": "ちち", "en": "father"},
     {"ja": "御名", "yomi": "みな", "en": "His name, the name of God"},
@@ -96,7 +96,7 @@
    ],
    "hear": {
     "en": "御 (み) in front of a word is a mark of honor. In the Bible it often marks what belongs to God: 御名 (みな) is His name. The prayer asks that God's name be treated as holy.",
-    "ja": "言葉の前の御（み）は、敬意を表すしるしです。聖書では、神に属するものによく付きます。御名（みな）は神の名です。この祈りは、神の名が聖なるものとして扱われるように願っています。"
+    "ja": "言葉の前の「御（み）」は、敬意を表すしるしです。聖書では、神に属するものによく付きます。「御名（みな）」は神の名です。この祈りは、神の名が聖なるものとして扱われるように願っています。"
    }
   },
   {
@@ -116,8 +116,8 @@
     {"ja": "御心", "yomi": "みこころ", "en": "will (God's will)"}
    ],
    "hear": {
-    "en": "御 (み) in front of a word shows deep respect, and here it marks what belongs to God: 御国 (みくに) is His kingdom and 御心 (みこころ) is His will. A Japanese listener hears that these words are not about a country or a person's feelings.",
-    "ja": "言葉の前の御（み）は深い敬意を表し、ここでは神のものであることを示します。御国（みくに）は神の国、御心（みこころ）は神のみこころです。日本の聞き手には、ふつうの国や人の気持ちの話ではないことが伝わります。"
+    "en": "御 (み) in front of a word shows deep respect, and here it marks what belongs to God: 御国 (みくに) is His kingdom and 御心 (みこころ) is His will. Outside the Bible, みくに is an old, respectful word for Japan, so say that you mean the kingdom of God.",
+    "ja": "言葉の前の「御（み）」は深い敬意を表し、ここでは神のものであることを示します。「御国（みくに）」は神の国、「御心（みこころ）」は神のご意志です。聖書の外では「みくに」は日本を敬って言う古い言葉でもあるので、神の国のことだと説明しましょう。"
    }
   },
   {
@@ -147,10 +147,10 @@
     {"ja": "私たちの", "yomi": "わたしたちの", "romaji": "watashitachi no", "en": "Our"},
     {"ja": "負い目を", "yomi": "おいめを", "romaji": "oime o", "en": "debts"},
     {"ja": "お赦しください。", "yomi": "おゆるしください", "romaji": "oyurushi kudasai", "en": "please forgive."},
-    {"ja": "私たちも、", "yomi": "わたしたちも", "romaji": "watashitachi mo", "en": "as we too"},
+    {"ja": "私たちも、", "yomi": "わたしたちも", "romaji": "watashitachi mo", "en": "we too,"},
     {"ja": "私たちに", "yomi": "わたしたちに", "romaji": "watashitachi ni", "en": "to us"},
     {"ja": "負い目のある者を", "yomi": "おいめのあるものを", "romaji": "oime no aru mono o", "en": "those who are in debt"},
-    {"ja": "赦すのと", "yomi": "ゆるすのと", "romaji": "yurusu no to", "en": "forgive"},
+    {"ja": "赦すのと", "yomi": "ゆるすのと", "romaji": "yurusu no to", "en": "as we forgive,"},
     {"ja": "同じように。", "yomi": "おなじように", "romaji": "onaji you ni", "en": "in the same way."}
    ],
    "words": [
@@ -159,8 +159,8 @@
     {"ja": "同じ", "yomi": "おなじ", "en": "the same"}
    ],
    "hear": {
-    "en": "負い目 (おいめ) is an everyday word for the uneasy feeling of owing someone, so a Japanese listener hears sin as a debt owed. 赦す (ゆるす) is written with 赦, \"to pardon\", not the everyday 許す, \"to allow\".",
-    "ja": "負い目（おいめ）は、人に借りがあると感じる気持ちを表すふだんの言葉なので、日本の聞き手には罪が借りとして聞こえます。赦す（ゆるす）は、ふだんの「許す」（認める）ではなく、「罪をゆるす」の赦の字で書かれています。"
+    "en": "負い目 (おいめ) is a word for owing someone, and for the uneasy feeling that comes with it. 赦す (ゆるす) is written with 赦, \"to pardon\". The everyday spelling 許す can mean both \"to allow\" and \"to forgive\".",
+    "ja": "「負い目（おいめ）」は、人に借りがあることや、そのために感じる重い気持ちを表す言葉です。「赦す（ゆるす）」は、「罪をゆるす」の「赦」の字で書かれています。ふだん使う「許す」には、「許可する」と「罪をゆるす」の両方の意味があります。"
    }
   },
   {
@@ -173,7 +173,7 @@
     {"ja": "お救いください。", "yomi": "おすくいください", "romaji": "osukui kudasai", "en": "please deliver."},
     {"ja": "御国と力と栄光は、", "yomi": "みくにとちからとえいこうは", "romaji": "mikuni to chikara to eikou wa", "en": "The kingdom, the power and the glory"},
     {"ja": "永遠に", "yomi": "えいえんに", "romaji": "eien ni", "en": "forever"},
-    {"ja": "あなたのものだからです。", "yomi": "あなたのものだからです", "romaji": "anata no mono da kara desu", "en": "are Yours."},
+    {"ja": "あなたのものだからです。", "yomi": "あなたのものだからです", "romaji": "anata no mono da kara desu", "en": "for they are Yours."},
     {"ja": "アーメン。』", "yomi": "アーメン", "romaji": "aamen", "en": "Amen."}
    ],
    "words": [
@@ -183,8 +183,8 @@
     {"ja": "アーメン", "yomi": "アーメン", "en": "amen, so be it"}
    ],
    "hear": {
-    "en": "悪い者 (わるいもの) can be heard as \"bad people\" in general; here it is the evil one. アーメン is known in Japan from church weddings and films, often only as the word that ends a prayer.",
-    "ja": "悪い者（わるいもの）は、ふつうは「悪い人たち」とも聞こえますが、ここでは悪い者（悪魔）のことです。アーメンは教会での結婚式や映画で知られていますが、祈りの終わりの言葉としてだけ知られていることが多いです。"
+    "en": "悪い者 (わるいもの) can be heard as \"bad people\" in general; here it is one person, the devil. アーメン is known in Japan from church weddings and films, often only as the word that ends a prayer. This Bible has the ending of the prayer (御国と力と栄光は…); the English Bible here leaves it out.",
+    "ja": "「悪い者（わるいもの）」は、ふつうは「悪い人たち」とも聞こえますが、ここでは悪魔のことです。「アーメン」は教会での結婚式や映画で知られていますが、祈りの終わりの言葉としてだけ知られていることが多いです。この聖書には祈りの結び（御国と力と栄光は…）がありますが、この課の英語の聖書にはありません。"
    }
   },
   {
@@ -202,7 +202,7 @@
    ],
    "hear": {
     "en": "言葉 (ことば) is the everyday word for words and language. Here it is a name for Christ, so a Japanese reader meets a word that is with God and is God: something to ask about.",
-    "ja": "言葉（ことば）は、ふだんは話す言葉や言語のことです。ここではキリストを指す名前なので、日本の読み手は「神とともにあり、神である言葉」に出会い、それは何かと問いたくなります。"
+    "ja": "「言葉（ことば）」は、ふだんは話す言葉や言語のことです。ここではキリストを指す名前なので、日本の読み手は「神とともにあり、神である言葉」に出会い、それは何かと問いたくなります。"
    }
   },
   {
@@ -219,7 +219,7 @@
    ],
    "hear": {
     "en": "この方 (このかた) is a respectful way to say \"this person\", so the reader learns that the Word of verse 1 is a person.",
-    "ja": "この方（このかた）は「この人」の丁寧な言い方なので、読み手は1節の「言葉」が人格を持つ方だとわかります。"
+    "ja": "「この方（このかた）」は「この人」の丁寧な言い方なので、読み手は1節の「言葉」が人格を持つ方だとわかります。"
    }
   },
   {
@@ -231,17 +231,17 @@
     {"ja": "造られた。", "yomi": "つくられた", "romaji": "tsukurareta", "en": "were made."},
     {"ja": "造られたもののうち、", "yomi": "つくられたもののうち", "romaji": "tsukurareta mono no uchi", "en": "Of all that was made,"},
     {"ja": "この方によらずに", "yomi": "このかたによらずに", "romaji": "kono kata ni yorazu ni", "en": "without Him"},
-    {"ja": "造られたものは", "yomi": "つくられたものは", "romaji": "tsukurareta mono wa", "en": "was anything made:"},
-    {"ja": "一つもなかった。", "yomi": "ひとつもなかった", "romaji": "hitotsu mo nakatta", "en": "not one thing."}
+    {"ja": "造られたものは", "yomi": "つくられたものは", "romaji": "tsukurareta mono wa", "en": "anything that was made,"},
+    {"ja": "一つもなかった。", "yomi": "ひとつもなかった", "romaji": "hitotsu mo nakatta", "en": "there was not even one."}
    ],
    "words": [
     {"ja": "すべて", "yomi": "すべて", "en": "all, everything"},
     {"ja": "通して", "yomi": "とおして", "en": "through"},
-    {"ja": "一つ", "yomi": "ひとつ", "en": "one, a single one"}
+    {"ja": "一つ", "yomi": "ひとつ", "en": "one (一つも…ない: not even one)"}
    ],
    "hear": {
-    "en": "造られた (つくられた) is the same idea as Genesis 1:1: everything was made. In many Japanese stories the gods themselves come out of the world; here the world comes from God, through the Word.",
-    "ja": "造られた（つくられた）は創世記1章1節と同じく、すべてが造られたということです。日本の多くの神話では神々が世界の中から生まれますが、ここでは世界が神から、言葉を通して生まれています。"
+    "en": "造られた (つくられた) is the same idea as Genesis 1:1: everything was made. In many Japanese myths the gods themselves come out of the world; here the world is made by God, through the Word.",
+    "ja": "「造られた（つくられた）」は創世記1章1節と同じく、すべてが造られたということです。日本の多くの神話では神々が世界の中から生まれますが、ここでは世界が神によって、言葉を通して造られています。"
    }
   },
   {
@@ -260,7 +260,7 @@
    ],
    "hear": {
     "en": "光 (ひかり) is a common word, and a common name, in Japan. Here the light of people is the life that is in Jesus.",
-    "ja": "光（ひかり）は日本でよく使われる言葉で、名前にもよく使われます。ここでの「人々の光」は、イエスのうちにある命のことです。"
+    "ja": "「光（ひかり）」は日本でよく使われる言葉で、名前にもよく使われます。ここでの「人々の光」は、イエスのうちにある命のことです。"
    }
   },
   {
@@ -279,8 +279,8 @@
     {"ja": "中", "yomi": "なか", "en": "inside, in the middle of"}
    ],
    "hear": {
-    "en": "打ち勝つ (うちかつ) is to win against an opponent. The darkness fought the light and did not win: a Japanese reader hears a struggle with a sure end.",
-    "ja": "打ち勝つ（うちかつ）は相手に勝つという意味です。闇は光と戦い、勝てませんでした。日本の読み手には、結末の決まった戦いとして聞こえます。"
+    "en": "打ち勝つ (うちかつ) is to win against an opponent, or to overcome something hard. The darkness did not win against the light.",
+    "ja": "「打ち勝つ（うちかつ）」は、相手に勝つ、難しいことを乗り越えるという意味です。闇は光に勝てませんでした。"
    }
   },
   {
@@ -290,17 +290,17 @@
     {"ja": "主は", "yomi": "しゅは", "romaji": "shu wa", "en": "The LORD"},
     {"ja": "私の羊飼い。", "yomi": "わたしのひつじかい", "romaji": "watashi no hitsujikai", "en": "is my shepherd."},
     {"ja": "私は", "yomi": "わたしは", "romaji": "watashi wa", "en": "I"},
-    {"ja": "何も", "yomi": "なにも", "romaji": "nani mo", "en": "nothing"},
-    {"ja": "欠けることがない。", "yomi": "かけることがない", "romaji": "kakeru koto ga nai", "en": "shall lack."}
+    {"ja": "何も", "yomi": "なにも", "romaji": "nani mo", "en": "anything"},
+    {"ja": "欠けることがない。", "yomi": "かけることがない", "romaji": "kakeru koto ga nai", "en": "shall not lack."}
    ],
    "words": [
     {"ja": "主", "yomi": "しゅ", "en": "the Lord"},
     {"ja": "羊飼い", "yomi": "ひつじかい", "en": "a shepherd"},
-    {"ja": "欠ける", "yomi": "かける", "en": "to lack, to be missing"}
+    {"ja": "欠ける", "yomi": "かける", "en": "to be lacking, to be missing"}
    ],
    "hear": {
     "en": "Few people in Japan have seen a shepherd at work, so 羊飼い (ひつじかい) may sound like a picture from a storybook. The verse uses it for the Lord who feeds, leads and guards His own.",
-    "ja": "日本で羊飼いが働く様子を見たことのある人は少ないので、羊飼い（ひつじかい）は絵本の中の姿のように聞こえるかもしれません。この節は、自分の羊を養い、導き、守る主のことをこの言葉で表しています。"
+    "ja": "日本で羊飼いが働く様子を見たことのある人は少ないので、「羊飼い（ひつじかい）」は絵本の中の姿のように聞こえるかもしれません。この節は、自分の羊を養い、導き、守る主のことをこの言葉で表しています。"
    }
   },
   {
@@ -321,8 +321,8 @@
     {"ja": "水", "yomi": "みず", "en": "water"}
    ],
    "hear": {
-    "en": "牧場 is usually read ぼくじょう, a farm for cattle. In Bible poetry it is read まきば, a softer word for a meadow where sheep can rest.",
-    "ja": "牧場はふつう「ぼくじょう」と読み、牛などを飼う農場のことです。聖書の詩では「まきば」と読み、羊が休める草地を表す、やわらかい言葉です。"
+    "en": "牧場 is usually read ぼくじょう, a farm for cattle. In Bible poetry it is read まきば, a softer word for a meadow where sheep can rest. 導かれる (みちびかれる) looks like a passive, but here it is an honorific form of 導く, to lead: \"He leads\".",
+    "ja": "「牧場」はふつう「ぼくじょう」と読み、牛などを飼う農場のことです。聖書の詩では「まきば」と読み、羊が休める草地を表す、やわらかい言葉です。「導かれる（みちびかれる）」は受け身の形に見えますが、ここでは「導く」の尊敬語で、「導いてくださる」という意味です。"
    }
   },
   {
@@ -331,7 +331,7 @@
    "pieces": [
     {"ja": "主は", "yomi": "しゅは", "romaji": "shu wa", "en": "The LORD"},
     {"ja": "私の魂を", "yomi": "わたしのたましいを", "romaji": "watashi no tamashii o", "en": "my soul"},
-    {"ja": "生き返らせ、", "yomi": "いきかえらせ", "romaji": "ikikaerase", "en": "restores,"},
+    {"ja": "生き返らせ、", "yomi": "いきかえらせ", "romaji": "ikikaerase", "en": "brings back to life,"},
     {"ja": "御名のために、", "yomi": "みなのために", "romaji": "mina no tame ni", "en": "for the sake of His name"},
     {"ja": "義の道に", "yomi": "ぎのみちに", "romaji": "gi no michi ni", "en": "in paths of righteousness"},
     {"ja": "導かれる。", "yomi": "みちびかれる", "romaji": "michibikareru", "en": "He leads me."}
@@ -343,7 +343,7 @@
    ],
    "hear": {
     "en": "義 (ぎ) is a formal word that is rare in everyday Japanese and can sound old-fashioned or like a word about duty. Here it means what is right in God's eyes.",
-    "ja": "義（ぎ）はかたい言葉で、ふだんの日本語ではあまり使われず、古めかしい言葉や義理の話のように聞こえることがあります。ここでは神の目に正しいことを表しています。"
+    "ja": "「義（ぎ）」はかたい言葉で、ふだんの日本語ではあまり使われず、古めかしい言葉や義理の話のように聞こえることがあります。ここでは神の目に正しいことを表しています。"
    }
   },
   {
@@ -360,7 +360,7 @@
    ],
    "words": [
     {"ja": "谷", "yomi": "たに", "en": "a valley"},
-    {"ja": "災い", "yomi": "わざわい", "en": "evil, harm, disaster"},
+    {"ja": "災い", "yomi": "わざわい", "en": "disaster, harm, trouble"},
     {"ja": "杖", "yomi": "つえ", "en": "a staff, a walking stick"},
     {"ja": "慰める", "yomi": "なぐさめる", "en": "to comfort"}
    ],
@@ -377,7 +377,7 @@
     {"ja": "近づいて来て、", "yomi": "ちかづいてきて", "romaji": "chikazuite kite", "en": "came near"},
     {"ja": "彼らに言われた。", "yomi": "かれらにいわれた", "romaji": "karera ni iwareta", "en": "and said to them,"},
     {"ja": "「天と地における", "yomi": "てんとちにおける", "romaji": "ten to chi ni okeru", "en": "\"in heaven and on earth"},
-    {"ja": "すべての権威が、", "yomi": "すべてのけんいが", "romaji": "subete no ken i ga", "en": "all authority"},
+    {"ja": "すべての権威が、", "yomi": "すべてのけんいが", "romaji": "subete no ken'i ga", "en": "all authority"},
     {"ja": "私に与えられている。", "yomi": "わたしにあたえられている", "romaji": "watashi ni ataerarete iru", "en": "has been given to Me."}
    ],
    "words": [
@@ -386,8 +386,8 @@
     {"ja": "彼ら", "yomi": "かれら", "en": "they, them"}
    ],
    "hear": {
-    "en": "権威 (けんい) is used for experts and officials, someone whose word counts. Jesus says all of it, in heaven and on earth, is His, which a Japanese listener hears as a very large claim.",
-    "ja": "権威（けんい）は、専門家や役所など、その言葉に重みのある人に使われます。イエスは天と地のすべての権威が自分にあると言われ、日本の聞き手にはとても大きな主張として聞こえます。"
+    "en": "権威 (けんい) is used for experts and officials, someone whose word counts. Jesus says that all of it, in heaven and on earth, has been given to Him, which a Japanese listener hears as a very large claim.",
+    "ja": "「権威（けんい）」は、専門家や役人など、その言葉に重みのある人に使われます。イエスは天と地のすべての権威が自分に与えられていると言われ、日本の聞き手にはとても大きな主張として聞こえます。"
    }
   },
   {
@@ -409,8 +409,8 @@
     {"ja": "バプテスマ", "yomi": "バプテスマ", "en": "baptism"}
    ],
    "hear": {
-    "en": "弟子 (でし) is the word for a student who follows a master, as in a craft or a martial art, so a Japanese listener hears a life of following, not only a class. Many Japanese know 洗礼 (せんれい) for baptism; バプテスマ is the church word from Greek.",
-    "ja": "弟子（でし）は、職人や武道などで師匠に従う人のことなので、日本の聞き手には授業だけでなく、ついて行く生き方として聞こえます。洗礼（せんれい）という言葉を知っている人は多く、バプテスマはギリシア語から来た教会の言葉です。"
+    "en": "弟子 (でし) is the word for a student who follows a master, as in a craft or a martial art, so a Japanese listener hears a life of following, not only a class. Many Japanese know 洗礼 (せんれい) for baptism; バプテスマ comes from Greek, and some churches and Bibles use it.",
+    "ja": "「弟子（でし）」は、職人や武道などで師匠に従う人のことなので、日本の聞き手には授業だけでなく、ついて行く生き方として聞こえます。「バプテスマ」はギリシア語から来た言葉で、一部の教会や聖書で使われます。同じことを「洗礼（せんれい）」と言えば、知っている人は多くいます。"
    }
   },
   {
@@ -421,9 +421,9 @@
     {"ja": "私があなたがたに", "yomi": "わたしがあなたがたに", "romaji": "watashi ga anatagata ni", "en": "what I to you"},
     {"ja": "命じたすべてのことを", "yomi": "めいじたすべてのことを", "romaji": "meijita subete no koto o", "en": "all that I commanded"},
     {"ja": "守るように教えなさい。", "yomi": "まもるようにおしえなさい", "romaji": "mamoru you ni oshienasai", "en": "teach them to keep."},
-    {"ja": "見よ、", "yomi": "みよ", "romaji": "mi yo", "en": "Look,"},
-    {"ja": "私は世の終わりまで、", "yomi": "わたしはよのおわりまで", "romaji": "watashi wa yo no owari made", "en": "to the end of the age"},
-    {"ja": "いつもあなたがたと共にいる。」", "yomi": "いつもあなたがたとともにいる", "romaji": "itsumo anatagata to tomo ni iru", "en": "I am with you always.\""},
+    {"ja": "見よ、", "yomi": "みよ", "romaji": "miyo", "en": "Look,"},
+    {"ja": "私は世の終わりまで、", "yomi": "わたしはよのおわりまで", "romaji": "watashi wa yo no owari made", "en": "I, to the end of the age,"},
+    {"ja": "いつもあなたがたと共にいる。」", "yomi": "いつもあなたがたとともにいる", "romaji": "itsumo anatagata to tomo ni iru", "en": "am always with you.\""},
     {"ja": "アーメン。", "yomi": "アーメン", "romaji": "aamen", "en": "Amen."}
    ],
    "words": [
@@ -432,8 +432,8 @@
     {"ja": "いつも", "yomi": "いつも", "en": "always"}
    ],
    "hear": {
-    "en": "共にいる (ともにいる), \"be with\", is the same 共に as in Psalm 23:4. The one who sends is also the one who goes along, to the end.",
-    "ja": "共にいる（ともにいる）の共には、詩篇23篇4節と同じ言葉です。遣わす方が、終わりまで一緒に行ってくださる方でもあります。"
+    "en": "共にいる (ともにいる), \"be with\", is the same 共に as in Psalm 23:4. The one who sends is also the one who goes along, to the end. This Bible ends the verse with アーメン; the English Bible here does not.",
+    "ja": "「共にいる（ともにいる）」の「共に」は、詩篇23篇4節と同じ言葉です。遣わす方が、終わりまで一緒に行ってくださる方でもあります。この聖書では節の終わりに「アーメン」がありますが、この課の英語の聖書にはありません。"
    }
   }
  ]
