@@ -26,6 +26,16 @@ LANGS = ('en', 'es', 'zh', 'ja', 'ur')
 ALL = bool(os.environ.get('LEARN_PLAY_ALL'))  # every pair and every lesson: a few minutes; without it each language once on each side
 PAIRS = [(f, t) for f in LANGS for t in LANGS if f != t] if ALL else [('en', 'ja'), ('es', 'ur'), ('zh', 'en'), ('ja', 'es'), ('ur', 'zh')]
 
+ORDER_JS = '''() => {
+  const D = JSON.parse(document.getElementById('lr-data').textContent);
+  const tiles = [...document.querySelectorAll('#lr-pool .ows-tile')].map(b => b.dataset.t);
+  const key = a => a.slice().sort().join('|');
+  const cands = [];
+  const vs = D.verses.concat(...Object.values(D.courses || {}).map(c => c.verses), ...Object.values((D.pairs || {}).verses || {}).map(o => Object.values(o)));
+  vs.forEach(v => { const t = v.pieces.map(p => p.text); for (let i = 0; i + tiles.length <= t.length; i++) cands.push(t.slice(i, i + tiles.length)); });
+  D.speaking.concat(...Object.values(D.courses || {}).map(c => c.speaking || [])).forEach(L => (L.phrases || []).forEach(p => p.parts && cands.push(p.parts.map(x => x[0]))));
+  return cands.find(c => c.length === tiles.length && key(c) === key(tiles)) || null; }'''
+
 
 class Text(unittest.TestCase):
     def test_no_pressure_no_outside_address_no_long_dash(self):
@@ -202,6 +212,47 @@ class Play(unittest.TestCase):
         if a[0][0] == a[1][0]:
             self.assertLess(a[1][1], a[0][1])
         self.shot(page, 'memory-ur-375')
+
+    def choices_of(self, page, lesson):
+        """Plays a lesson to its end and gives every question answered by choosing: [question, [choice, ...], all the text on the screen]."""
+        self.to(page, 'lesson/' + lesson)
+        out = []
+        for _ in range(150):
+            page.wait_for_timeout(60)
+            quiet_browser.card_seen(page)
+            if not page.query_selector('#lr-go'):
+                return out
+            if quiet_browser.verse_alone(page):
+                continue
+            go = page.locator('#lr-go')
+            if page.query_selector('#lr-pool'):
+                want = page.evaluate(ORDER_JS)
+                self.assertIsNotNone(want, 'the pieces of a verse are not known')  # none left: the answer is in, on to the next step
+                for t in want:
+                    page.evaluate("t => [...document.querySelectorAll('#lr-pool .ows-tile')].find(b => b.dataset.t === t).click()", t)
+            elif page.query_selector('#lr-type'):
+                self.skipTest('a typed answer in ' + lesson)
+            elif page.query_selector('#lr-body .ows-choice'):
+                out.append([page.inner_text('#lr-body .lr-q'), page.eval_on_selector_all('#lr-body .ows-choice', 'els => els.map(e => e.innerText.trim())'), page.inner_text('#lr-body')])
+                page.locator('#lr-body .ows-choice').first.click()
+                go.click(); page.wait_for_timeout(60)
+            go.click()
+        self.fail('the lesson does not end: ' + lesson)
+
+    def test_the_choices_of_a_question_are_fair(self):
+        """What an independent reader found on 2026-12-26: two choices with one meaning, a wrong word that fits, a quotation mark on the right verse only."""
+        plain = lambda t: re.sub(r'\s*[(\uff08][^)\uff09]*[)\uff09]', '', t).strip().lower()
+        for f, t, take in (('en', 'ur', lambda ids: ['ur-r1', 'ur-r2']), ('ja', 'en', lambda ids: ids[:3]), ('zh', 'en', lambda ids: ids[:3])):
+          with self.subTest(pair=f + '>' + t):
+            page = self.open(f, t, done=False)
+            asked = [q for i in take(self.ids) for q in self.choices_of(page, i)]
+            self.assertGreater(len(asked), 8, (f, t))
+            for q, cs, seen in asked:
+                self.assertEqual(len({plain(c) for c in cs}), len(cs), ('two choices mean the same', f, t, q, cs))
+                self.assertFalse('one and only' in seen and 'gift' in [c.lower() for c in cs], ('a wrong word that fits', q, cs))
+                for a, b in ('\u201c\u201d', '\u300c\u300d', '\u300e\u300f'):
+                    self.assertFalse(any(c.count(a) != c.count(b) for c in cs), ('a loose quotation mark', q, cs))
+            self.assertEqual(self.errors, [])
 
     def test_a_first_lesson_ends_with_the_ways_and_the_home_leads_to_them(self):
         page = self.open('es', 'en', done=False)
