@@ -18,7 +18,7 @@ class Read(unittest.TestCase):
     last = staticmethod(lambda b, c: 30)
 
     def test_places_of_a_reference(self):
-        for text, want in (("Isaiah 40:3", [("Isa", 40, 3, 40, 3)]), ("Matthew 26:69–27:2", [("Mat", 26, 69, 27, 2)]), ("Leviticus 13", [("Lev", 13, 1, 13, 30)]),
+        for text, want in (("Isaiah 40:3", [("Isa", 40, 3, 40, 3)]), ("Matthew 26:69\u201327:2", [("Mat", 26, 69, 27, 2)]), ("Leviticus 13", [("Lev", 13, 1, 13, 30)]),
                            ("Deuteronomy 31:6, 8; Joshua 1:5", [("Deu", 31, 6, 31, 6), ("Deu", 31, 8, 31, 8), ("Jos", 1, 5, 1, 5)]),
                            ("Deuteronomy 21:21, 22:24, and 24:7", [("Deu", 21, 21, 21, 21), ("Deu", 22, 24, 22, 24), ("Deu", 24, 7, 24, 7)]),
                            ("3 John 1:2", [("3Jn", 1, 2, 1, 2)])):

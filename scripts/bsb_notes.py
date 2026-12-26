@@ -18,7 +18,7 @@ CODE.update({"Psalm": "Psa", "Song of Songs": "Sng"})
 assert len(NAMES) == len(CODES) == 66
 BOOK = "(" + "|".join(sorted(map(re.escape, CODE), key=len, reverse=True)) + ")"
 # "Isaiah 40:1-5", "Matthew 26:69-27:2", "Deuteronomy 31:6, 8", "Leviticus 13": a book, then one or more places in it
-PLACE = re.compile(BOOK + r" (\d+(?::\d+)?(?:[–-]\d+(?::\d+)?)?(?:,(?: and)? \d+(?::\d+)?(?:[–-]\d+(?::\d+)?)?)*)(?!\d)")
+PLACE = re.compile(BOOK + r" (\d+(?::\d+)?(?:[\u2013-]\d+(?::\d+)?)?(?:,(?: and)? \d+(?::\d+)?(?:[\u2013-]\d+(?::\d+)?)?)*)(?!\d)")
 
 
 def places(text, verses):
@@ -27,7 +27,7 @@ def places(text, verses):
     for m in PLACE.finditer(text):
         book, ch = CODE[m.group(1)], None
         for part in re.split(r",(?: and)? ", m.group(2)):
-            a, _, b = part.replace("–", "-").partition("-")
+            a, _, b = part.replace("\u2013", "-").partition("-")
             if ":" in a:
                 ch, v = map(int, a.split(":"))
             elif ch is None:                                    # a whole chapter, or chapters 36-37
