@@ -12,6 +12,7 @@
     search: { en: 'Search the text', ja: '本文検索' }, s_go: { en: 'Search', ja: '検索' },
     s_word: { en: 'Word or phrase', ja: '語句' }, s_text: { en: 'Bible', ja: '聖書' }, s_scope: { en: 'Where', ja: '範囲' },
     s_book: { en: 'This book', ja: 'この書' }, s_nt: { en: 'All books this text has', ja: 'この本文のすべての書' },
+    s_try: { en: 'Type a word or a few words, for example: living water.', ja: '語を入力してください。読みでも探せます（「めぐみ」で「恵み」）。' },
     s_hint: { en: 'Type a word. Japanese can be typed as it is read: めぐみ finds 恵み.', ja: '語を入力してください。読みでも探せます（「めぐみ」で「恵み」）。' },
     s_busy: { en: 'Searching', ja: '検索中' }, s_verses: { en: 'verses', ja: '節' }, s_none: { en: 'No verse has it.', ja: '見つかりませんでした。' },
     s_more: { en: 'Only the first 300 are listed.', ja: '最初の300節だけを表示しています。' }
@@ -21,6 +22,7 @@
   var MAX = 300;
   function fold(x) { return x.normalize('NFKC').toLowerCase(); }
   function hira(x) { return x.replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }); }
+  function quoted(x) { return /^(ja|both)$/.test(state.lang) ? '「' + x + '」' : state.lang === 'fr' ? '« ' + x + ' »' : '“' + x + '”'; }
   function texts() { return Object.keys(WS.manifest.texts).filter(function (id) { return WS.manifest.texts[id].kind !== 'greek'; }); }
 
   /* One verse against the query: null, or the verse as HTML with the match marked (unmarked when only the reading matches). */
@@ -56,7 +58,7 @@
       var m = WS.manifest, list = '';
       if (!m.texts[S.text]) S.text = WS.own() || WS.ja();
       if (S.hits) {
-        list = '<p class="count" role="status">「' + esc(S.q) + '」 ' + esc(WS.textShort(S.text)) + ' · ' + esc(S.where) + ' · ' +
+        list = '<p class="count" role="status">' + esc(quoted(S.q)) + ' ' + esc(WS.textShort(S.text)) + ' · ' + esc(S.where) + ' · ' +
           (S.busy ? esc(t('s_busy')) + '… ' : '') + S.total + ' ' + esc(t('s_verses')) + '</p>' +
           (!S.busy && !S.total ? '<p>' + esc(t('s_none')) + '</p>' : '') +
           '<ol class="' + WS.textClass(S.text) + '">' + S.hits.map(function (h) {
@@ -70,7 +72,7 @@
           return '<option value="' + id + '"' + (id === S.text ? ' selected' : '') + '>' + esc(WS.textShort(id)) + '</option>'; }).join('') + '</select>' +
         '<select data-k="scope" aria-label="' + esc(t('s_scope')) + '"><option value="book"' + (S.scope === 'book' ? ' selected' : '') + '>' + esc(t('s_book')) +
         '</option><option value="nt"' + (S.scope === 'nt' ? ' selected' : '') + '>' + esc(t('s_nt')) + '</option></select>' +
-        '<button type="submit">' + esc(t('s_go')) + '</button></form>' + (S.hits ? list : '<p class="small">' + esc(t('s_hint')) + '</p>');
+        '<button type="submit">' + esc(t('s_go')) + '</button></form>' + (S.hits ? list : '<p class="small">' + esc(t(WS.textInfo(S.text).lang === 'ja' ? 's_hint' : 's_try')) + '</p>');
       box = el.querySelector('input'); box.value = typed;
       if (had) box.focus();
     }
@@ -108,7 +110,7 @@
       var k = ev.target.dataset && ev.target.dataset.k;
       if (!k) return;
       S[k] = ev.target.value; S.q = el.querySelector('input').value;
-      if (S.q.trim()) run();
+      if (S.q.trim()) run(); else draw();   /* the example is in the language of the Bible that is searched */
     });
     el.addEventListener('click', function (ev) {
       var b = ev.target.closest('.sres');

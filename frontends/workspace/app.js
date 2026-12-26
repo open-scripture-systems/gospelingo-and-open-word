@@ -858,9 +858,12 @@ window.WS = (function () {
     var p = dock.getPanel(id);
     if (p) { if (!p.api.isActive && id !== 'word') p.api.setActive(); else if (id === 'word' && !p.api.isVisible) p.api.setActive(); return p; }
     if (ITEM[id] && ITEM[id].text) picked();
-    var g = dock.activeGroup, w = id === 'hword' && !narrow() && dock.getPanel('word');
-    if (w) g = w.group;  /* Hebrew Word Study goes to the tile where Word Study is: a tapped word does not cover the Bible it stands in */
-    return add(id, id === 'word' && dock.panels.length ? { referencePanel: dock.panels[dock.panels.length - 1].id, direction: narrow() ? 'below' : 'right' } : (g ? { referenceGroup: g.id } : undefined));
+    /* The two word studies share a tile: a tapped word does not cover the Bible it stands in. With neither open they get a tile of their
+     * own at the right (below on a tablet); a phone has one tile for everything. */
+    var study = id === 'word' || id === 'hword', other = study && dock.getPanel(id === 'word' ? 'hword' : 'word');
+    if (other) return add(id, { referenceGroup: other.group.id });
+    if (study && dock.panels.length && !phone()) return add(id, { referencePanel: dock.panels[dock.panels.length - 1].id, direction: narrow() ? 'below' : 'right' });
+    return add(id, dock.activeGroup ? { referenceGroup: dock.activeGroup.id } : undefined);
   }
   /* The original language follows the book. In an Old Testament chapter the Hebrew stands in front where the Greek
    * would, so a reader never lands on the "New Testament only" note first (on a phone the Greek is a tab of the top
@@ -1233,7 +1236,7 @@ window.WS = (function () {
     var full = LT() === J();   /* only the Japanese links have review states and words left unlinked on purpose */
     if (!full) { box.innerHTML = part('m', 'lg_m', c.m || 0); return cue(box); }
     box.innerHTML = part('m', 'lg_m', c.m || 0) + part('q', 'lg_q', c.q || 0) +
-      part('ok', 'lg_ok', c.ok || 0) + (c.un ? part('un', 'lg_un', c.un) : '') + '<span class="lg">' + esc(t('lg_u')) + ' ' + held + '</span>';
+      (c.ok ? part('ok', 'lg_ok', c.ok) : '') + (c.un ? part('un', 'lg_un', c.un) : '') + '<span class="lg">' + esc(t('lg_u')) + ' ' + held + '</span>';
     cue(box);
   }
   function setAlign(onNow) {
