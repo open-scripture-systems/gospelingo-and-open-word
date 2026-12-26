@@ -66,7 +66,7 @@ class Data(unittest.TestCase):
                 self.assertRegex(self.notes[r[11]], r"\b[Ss]ee\b")
 
     def test_the_share_alike_file_stands_apart_with_its_licence(self):
-        self.assertEqual({p.name for p in FILE.parent.iterdir()}, {"quotes.json", "LICENCE.txt"})
+        self.assertEqual({p.name for p in FILE.parent.iterdir()}, {"quotes.json", "gospels.json", "LICENCE.txt"})
         text = (FILE.parent / "LICENCE.txt").read_text(encoding="utf8")
         self.assertIn("United Bible Societies", text)
         self.assertIn("CC BY-SA 4.0", text)

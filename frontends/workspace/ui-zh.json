@@ -707,7 +707,20 @@
   "Every book of the New Testament": "新约各卷",
   "The passage goes on to {r}.": "经文一直到{r}。",
   "This build has no data for this panel.": "本站这个版本没有此面板的数据。",
-  "Which verses belong together: UBS Parallel Passage Database, © 2023 United Bible Societies (CC BY-SA 4.0), and the footnotes of the Berean Standard Bible (public domain).": "哪些经文并列：UBS Parallel Passage Database，© 2023 United Bible Societies（CC BY-SA 4.0），以及 Berean Standard Bible 的脚注（公有领域）。"
+  "Which verses belong together: UBS Parallel Passage Database, © 2023 United Bible Societies (CC BY-SA 4.0), and the footnotes of the Berean Standard Bible (public domain).": "哪些经文并列：UBS Parallel Passage Database，© 2023 United Bible Societies（CC BY-SA 4.0），以及 Berean Standard Bible 的脚注（公有领域）。",
+  "Gospels side by side": "四福音并排",
+  "The Berean Bible names these passages together under its heading. They may tell the same event, a similar one, or only share a theme.": "Berean 圣经在它的标题下把这些经文列在一起。它们可能讲同一件事、相似的事，或只是主题相同。",
+  "Beside it": "并排的福音书",
+  "Marked: the verse you are on, and the verses UBS lists as having similar wording.": "标出：你所在的经文，以及 UBS 列为用语相近的经文。",
+  "Marked: the verse you are on. UBS lists no verse with similar wording in these passages.": "标出：你所在的经文。在这几段经文里，UBS 没有列出用语相近的经文。",
+  "The Berean Bible names no passage of another Gospel under this heading.": "Berean 圣经在这个标题下没有列出其他福音书的经文。",
+  "Similar wording elsewhere in the Gospels": "四福音里别处的相近用语",
+  "Named by UBS Parallel Passages for {r}.": "UBS Parallel Passages 为{r}列出的经文。",
+  "Also under this heading": "这个标题下的其他经文",
+  "Every heading": "全部标题",
+  "Choose a passage in one of the four Gospels.": "请从四福音中选一段经文。",
+  "In the other Gospels": "在其他福音书里",
+  "Which passages belong together: the headings of the Berean Standard Bible (public domain). Verses with similar wording: UBS Parallel Passage Database, © 2023 United Bible Societies (CC BY-SA 4.0).": "哪些经文并列：Berean Standard Bible 的标题（公有领域）。用语相近的经文：UBS Parallel Passage Database，© 2023 United Bible Societies（CC BY-SA 4.0）。"
  },
  "grammar": {
   "noun": "名词",

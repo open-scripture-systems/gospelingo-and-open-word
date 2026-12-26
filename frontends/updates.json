@@ -1,6 +1,11 @@
 [
  {
   "date": "2026-12-28",
+  "en": "Open Word has the Gospels side by side: a passage of Matthew, Mark, Luke or John stands beside the passages of the other Gospels that belong with it, in your own Bible. The verse you are on is marked, and with it the verses that use similar wording.",
+  "ja": "みんなのみことばに「福音書を並べて読む」ができました。マタイ、マルコ、ルカ、ヨハネの箇所を、ほかの福音書の対応する箇所と、読んでいる聖書で並べて読めます。今いる節に印が付き、似た言い方の節にも印が付きます。"
+ },
+ {
+  "date": "2026-12-28",
   "en": "Open Word has Old Testament in the New: for a verse it shows the Old Testament and the New Testament side by side in your own Bible, from either side. Each pair is called a quotation, shared wording or a verse to compare, and names the source that says so. The Passage guide lists them too.",
   "ja": "みんなのみことばに「新約の中の旧約」ができました。一つの節について、旧約と新約を、読んでいる聖書で左右に並べて読めます。どちらの側からでも開けます。それぞれの組に「引用」「同じ言い方」「参照」と、そう挙げている資料の名前が付いています。箇所ガイドにも出ます。"
  },

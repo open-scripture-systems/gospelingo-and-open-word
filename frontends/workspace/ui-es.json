@@ -707,7 +707,20 @@
   "Every book of the New Testament": "Todos los libros del Nuevo Testamento",
   "The passage goes on to {r}.": "El pasaje sigue hasta {r}.",
   "This build has no data for this panel.": "Esta versión del sitio no tiene datos para este panel.",
-  "Which verses belong together: UBS Parallel Passage Database, © 2023 United Bible Societies (CC BY-SA 4.0), and the footnotes of the Berean Standard Bible (public domain).": "Qué versículos van juntos: UBS Parallel Passage Database, © 2023 United Bible Societies (CC BY-SA 4.0), y las notas al pie de la Berean Standard Bible (dominio público)."
+  "Which verses belong together: UBS Parallel Passage Database, © 2023 United Bible Societies (CC BY-SA 4.0), and the footnotes of the Berean Standard Bible (public domain).": "Qué versículos van juntos: UBS Parallel Passage Database, © 2023 United Bible Societies (CC BY-SA 4.0), y las notas al pie de la Berean Standard Bible (dominio público).",
+  "Gospels side by side": "Los Evangelios lado a lado",
+  "The Berean Bible names these passages together under its heading. They may tell the same event, a similar one, or only share a theme.": "La Biblia Berean nombra juntos estos pasajes bajo su título. Pueden contar el mismo suceso, uno parecido o solo compartir un tema.",
+  "Beside it": "Al lado",
+  "Marked: the verse you are on, and the verses UBS lists as having similar wording.": "Marcado: el versículo en que estás y los versículos que UBS señala con palabras parecidas.",
+  "Marked: the verse you are on. UBS lists no verse with similar wording in these passages.": "Marcado: el versículo en que estás. UBS no señala en estos pasajes ningún versículo con palabras parecidas.",
+  "The Berean Bible names no passage of another Gospel under this heading.": "La Biblia Berean no nombra ningún pasaje de otro Evangelio bajo este título.",
+  "Similar wording elsewhere in the Gospels": "Palabras parecidas en otras partes de los Evangelios",
+  "Named by UBS Parallel Passages for {r}.": "Señalado por UBS Parallel Passages para {r}.",
+  "Also under this heading": "También bajo este título",
+  "Every heading": "Todos los títulos",
+  "Choose a passage in one of the four Gospels.": "Elige un pasaje de uno de los cuatro Evangelios.",
+  "In the other Gospels": "En los otros Evangelios",
+  "Which passages belong together: the headings of the Berean Standard Bible (public domain). Verses with similar wording: UBS Parallel Passage Database, © 2023 United Bible Societies (CC BY-SA 4.0).": "Qué pasajes van juntos: los títulos de la Berean Standard Bible (dominio público). Versículos con palabras parecidas: UBS Parallel Passage Database, © 2023 United Bible Societies (CC BY-SA 4.0)."
  },
  "grammar": {
   "noun": "sustantivo",

@@ -29,13 +29,13 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "frontends" / "workspace" / "data"
 REVISION = "cead258c2b143966d9890bbe8e38d375b5fff6a7"
 URL = f"https://raw.githubusercontent.com/ubsicap/ubs-open-license/{REVISION}/parallel%20passages/ParallelPassages.xml"
-UBS = {"id": "ubs-parallel", "name": "UBS Parallel Passages Database", "used": "Old Testament in the New: which verses belong together",
+UBS = {"id": "ubs-parallel", "name": "UBS Parallel Passages Database", "used": "Old Testament in the New: which verses belong together; the Gospels side by side: which verses say the same",
        "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0/", "url": "https://github.com/ubsicap/ubs-open-license",
        "credit": "UBS Parallel Passage Database, © 2023 United Bible Societies.",
        "changes": "Hebrew verse numbers turned into the English ones (by STEPBible TAHOT); the marks on single words left out. The file made from it (data/quotes/) is under the same licence."}
-BSB = {"id": "bsb-notes", "name": "Berean Standard Bible, footnotes and headings", "used": "Old Testament in the New: the places its footnotes name",
+BSB = {"id": "bsb-notes", "name": "Berean Standard Bible, footnotes and headings", "used": "Old Testament in the New: the places its footnotes name; the Gospels side by side: its headings and the passages printed under them",
        "license": "Public domain", "license_url": "https://berean.bible/licensing.htm", "url": "https://bereanbible.com/", "credit": "Berean Standard Bible",
-       "changes": "Only the footnotes that name a place in the Old Testament."}
+       "changes": "Only the footnotes that name a place in the Old Testament, and the headings of the four Gospels."}
 NT = bsb_notes.CODES[39:]
 UPPER = {c.upper(): c for c in bsb_notes.CODES}
 
@@ -133,7 +133,7 @@ def build(out, raw, write):
     folder = out / "quotes"                               # a folder of its own: the UBS data is share-alike
     write(folder / "quotes.json", {"rows": final, "notes": texts})
     (folder / "LICENCE.txt").write_text(f"{UBS['name']}\n{UBS['credit']} {UBS['license']}, {UBS['license_url']}\nSource: {UBS['url']}, revision {REVISION}\n"
-                                        f"Changes: {UBS['changes']}\nThe footnotes in quotes.json are from the Berean Standard Bible (public domain).\n", encoding="utf-8")
+                                        f"Changes: {UBS['changes']}\nquotes.json: the Old Testament in the New. gospels.json: verses of the Gospels with similar wording.\nThe footnotes in quotes.json are from the Berean Standard Bible (public domain).\n", encoding="utf-8")
     return {k: sum(r[9] == k for r in final) for k in "qwc"}
 
 

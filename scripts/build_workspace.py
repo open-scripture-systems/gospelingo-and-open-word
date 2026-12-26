@@ -52,6 +52,7 @@ import text_links  # noqa: E402
 import workspace_books  # noqa: E402
 import workspace_gram  # noqa: E402
 import workspace_quotes  # noqa: E402
+import workspace_gospels  # noqa: E402
 import workspace_people  # noqa: E402
 import workspace_resources as resources  # noqa: E402
 from ows.filters import parse_morph  # noqa: E402
@@ -1469,6 +1470,9 @@ def main():
     if ubs:                           # the Old Testament in the New
         stats["quotes"] = workspace_quotes.build(OUT, ubs.parent.parent, write)
         workspace_quotes.add_sources(manifest)
+        write(OUT / "manifest.json", manifest, indent=1)
+        stats["gospels"] = workspace_gospels.build(OUT, ubs.parent.parent, write)   # and the Gospels side by side
+        workspace_gospels.add_sources(manifest, stats["gospels"])
         write(OUT / "manifest.json", manifest, indent=1)
     print(json.dumps({k: v for k, v in stats.items() if k != "books"}))
     low = {c: f"{b['matched']}/{b['tokens']}" for c, b in stats["books"].items() if b["matched"] < 0.995 * b["tokens"]}

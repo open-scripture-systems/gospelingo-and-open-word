@@ -147,7 +147,8 @@
   "If being known for this could put you or anyone else in danger, please do not use the feedback button. This includes family or friends in another country. We do not have a safe way to receive such a message yet. Please do not send names, places or churches by email either. We do not publish where helpers live or which church they attend.": "<1>如果因这件事为人所知可能让你或其他人陷入危险，请不要使用反馈按钮。</1>这也包括在其他国家的家人或朋友。我们目前还没有安全的方式接收这类信息。也请不要用电子邮件发送人名、地名或教会名称。我们不会公开帮忙的人住在哪里、在哪间教会聚会。",
   "If being known for this could put you or anyone else in danger, please do not use the feedback button. This includes family or friends in another country. We do not have a safe way to receive such a message yet. Please do not send names, places or churches by email either.": "<1>如果因这件事为人所知可能让你或其他人陷入危险，请不要使用反馈按钮。</1>这也包括在其他国家的家人或朋友。我们目前还没有安全的方式接收这类信息。也请不要用电子邮件发送人名、地名或教会名称。",
   "2026-12-26 Open Word has a Passage guide: one page for a verse with the people and places in it, a map, related passages and its key words.": "<1>2026-12-26</1> Open Word 新增了经文指南：用一页展示一节经文中的人物与地点、地图、相关经文和关键词。",
-  "2026-12-28 Open Word has Old Testament in the New: for a verse it shows the Old Testament and the New Testament side by side in your own Bible, from either side.": "<1>2026-12-28</1> Open Word 新增“新约中的旧约”：对一节经文，用你自己的圣经把旧约和新约并排显示，从哪一边都可以开始。"
+  "2026-12-28 Open Word has Old Testament in the New: for a verse it shows the Old Testament and the New Testament side by side in your own Bible, from either side.": "<1>2026-12-28</1> Open Word 新增“新约中的旧约”：对一节经文，用你自己的圣经把旧约和新约并排显示，从哪一边都可以开始。",
+  "2026-12-28 Open Word has the Gospels side by side: a passage of Matthew, Mark, Luke or John stands beside the passages of the other Gospels that belong with it, in your own Bible.": "<1>2026-12-28</1> Open Word 新增“四福音并排”：马太、马可、路加或约翰福音的一段经文，与其他福音书里和它相配的经文并排显示，用的是你自己的圣经。"
  },
  "text": {
   "Spanish, Chinese and French": "西班牙语、中文和法语",
@@ -1511,8 +1512,9 @@
   "Cross references ranked by reader votes. Used in Passage Companion and in Open Word (Passage guide and Cross references).": "按读者投票排序的串珠经文。用于经文伴读 和 Open Word（经文指南和串珠）。",
   "Land, lakes and rivers of the maps in People and Places and in Open Word's Passage guide and People and places. Cut to the region and simplified.": "人物与地点页面以及 Open Word 经文指南和人物与地点中地图的陆地、湖泊和河流。已裁剪到相关地区并简化。",
   "Open Word has Old Testament in the New: for a verse it shows the Old Testament and the New Testament side by side in your own Bible, from either side. Each pair is called a quotation, shared wording or a verse to compare, and names the source that says so. The Passage guide lists them too.": "Open Word 新增“新约中的旧约”：对一节经文，用你自己的圣经把旧约和新约并排显示，从哪一边都可以开始。每一对都标明是引文、相同的用语，还是可以参看的经文，并写明是哪种资料说的。经文指南里也会列出。",
-  "Old Testament in the New, in Open Word: which verses belong together. The Hebrew verse numbers are turned into the English ones and the marks on single words are left out. The file made from it stays under the same licence, in a folder of its own.": "Open Word 的“新约中的旧约”：哪些经文并列。希伯来文圣经的节数已换成英文圣经的节数，没有使用单个词上的标记。由此制成的文件仍用同一许可，放在单独的文件夹里。",
-  "Old Testament in the New, in Open Word: the places its footnotes name, and which of them stand at the end of words it prints as quoted.": "Open Word 的“新约中的旧约”：它的脚注所注明的出处，以及哪些脚注位于它印作引文的话的末尾。"
+  "Open Word has the Gospels side by side: a passage of Matthew, Mark, Luke or John stands beside the passages of the other Gospels that belong with it, in your own Bible. The verse you are on is marked, and with it the verses that use similar wording.": "Open Word 新增“四福音并排”：马太、马可、路加或约翰福音的一段经文，与其他福音书里和它相配的经文并排显示，用的是你自己的圣经。你所在的经文会标出来，用语相近的经文也一起标出。",
+  "Old Testament in the New and Gospels side by side, in Open Word: which verses belong together. The Hebrew verse numbers are turned into the English ones and the marks on single words are left out. The files made from it stay under the same licence, in a folder of their own.": "Open Word 的“新约中的旧约”和“四福音并排”：哪些经文并列。希伯来文圣经的节数已换成英文圣经的节数，没有使用单个词上的标记。由此制成的文件仍用同一许可，放在单独的文件夹里。",
+  "Old Testament in the New, in Open Word: the places its footnotes name, and which of them stand at the end of words it prints as quoted. Gospels side by side: its headings and the passages printed under them.": "Open Word 的“新约中的旧约”：它的脚注所注明的出处，以及哪些脚注位于它印作引文的话的末尾。“四福音并排”：它的标题和印在标题下的经文。"
  },
  "patterns": [
   [
