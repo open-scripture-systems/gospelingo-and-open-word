@@ -13,8 +13,9 @@ Chinese and Spanish. French and Urdu have a section of their own below; a drawn 
 | Text | Open Chinese Contemporary Bible (当代译本), simplified, Biblica (eBible.org cmncbs), CC BY-SA 4.0 | Palabra de Dios para ti (eBible.org spapddpt), CC BY 4.0 | 新标点和合本, Chinese Union Version, simplified (eBible.org cmn-cu89s), marked public domain by eBible.org | Reina-Valera 1909 (eBible.org spaRV1909), public domain |
 | In the workspace | opens first in Chinese | opens first in Spanish | second choice | second choice |
 | Same edition in the dataset | `cmn_cbs` | `spa_pdt` | `cmn_cu1` | `spa_r09` |
-| Chapters with the same text, linked | 1,177 of 1,189 | 1,177 of 1,189 | 1,166 of 1,189 | 1,185 of 1,189 |
-| Links | 115,893 in 29,274 verses | 173,509 in 30,463 verses | 150,058 in 29,877 verses | 194,281 in 30,616 verses |
+| Chapters with the same text | 1,177 of 1,189 | 1,177 of 1,189 | 1,166 of 1,189 | 1,185 of 1,189 |
+| Chapters with the same text but for some words, linked since 2026-12-26 | 12 | 12 | 21 | 4 |
+| Links | 117,087 in 29,554 verses | 175,008 in 30,735 verses | 153,041 in 30,446 verses | 195,023 in 30,744 verses |
 | Kept, of the dataset's links of content words | 43% | 62% | 54% | 68% |
 
 The links are [bcv-commons part-alignments](https://huggingface.co/datasets/bcv-commons/part-alignments) (CC BY 4.0, made by
@@ -25,11 +26,13 @@ The links are [bcv-commons part-alignments](https://huggingface.co/datasets/bcv-
 
 `scripts/text_links.py` makes the files and explains the format. In short:
 
-1. **Same text only** (French and Urdu: see their section). Each chapter's text fingerprint must be the dataset's. Chapters that differ have no links. Contemporary Bible: Gen 2, 2Ki 24,
-   1Ch 9, Sng 1 and 5 to 8, Lam 1, Oba, Luk 9, 2Co 13. Palabra de Dios para ti: Gen 2, Lev 1, Num 22, Sng 2 and 4 to 8, Luk 9, Act 18, 2Co 13. Union Version: 1Sa 25,
-   2Sa 12 and 19, 2Ch 24, Sng 2 and 5 to 8, Isa 9 and 59, Dan 11, Oba, Mic 5, Luk 9, Jhn 12, 16 and 18, Act 9 and 14, 1Co 12,
-   2Co 13, 1Ti 6. Reina-Valera: Deu 31, Psa 22, Jhn 11, 2Co 13. (2 Corinthians 13 is left out because the workspace files its last verses
-   under the Greek's numbers.)
+1. **Same text, or the same but for some words.** Each chapter's text fingerprint must be the dataset's. Where it is not, the text that was linked
+   is read from the [Free Use Bible API](https://bible.helloao.org/) (the same editions under the dataset's own ids; `linked_text()`), the
+   fingerprint proves that it is that text, and a link stays when every word of it stands in both texts (`carried()`). What differs is a speaker's
+   name or a heading inside a verse, a joined word, or the last verses of 2 Corinthians. For 15 chapters of the Union Version the API no
+   longer has the section heading that stood inside a verse; it was found by trying, and counts only because the chapter then has the
+   dataset's fingerprint (`HEADINGS`). Ten of the twelve books concerned were checked with the eight digits of the whole book too.
+   **Without links: 2 Samuel 19 and John 18 of the Union Version**, whose heading was not found.
 2. **The word is found again, not its number.** The dataset counts the words of Nestle 1904; the workspace shows the SBLGNT.
    Greek words are matched by their letters, Hebrew words by their Strong's number, in order. (Taking the ids over as they
    are puts 5,221 Greek words on a wrong neighbour.)
@@ -46,6 +49,20 @@ The links are [bcv-commons part-alignments](https://huggingface.co/datasets/bcv-
    `positive()`. Union Version: 564 links shortened, 316 left out. Contemporary Bible: 391 shortened, 277 left out. No other link changed,
    none was added, and the two Spanish files are the same byte for byte. Among those left out are right ones (坦然无惧, 不多).
 6. **Pinned.** Each verse carries a hash of its text and of its Greek or Hebrew words. If either changes, that verse loses its links.
+
+**Reading of the chapters brought back (2026-12-26, seed 20261226).** 120 links a text, drawn only from the chapters that had none before, each read
+in its verse by an AI model with the English gloss of the Greek or Hebrew. Set `brought back` in `sample.tsv`.
+
+| | chapters | links in them | read | right | partly | wrong |
+|---|---|---|---|---|---|---|
+| Contemporary Bible | 12 | 1,076 | 120 | 115 | 5 | 0 |
+| Union Version | 21 | 2,856 | 120 | 112 | 8 | 0 |
+| Palabra de Dios para ti | 12 | 1,499 | 120 | 117 | 2 | 1 |
+| Reina-Valera 1909 | 4 | 742 | 120 | 120 | 0 | 0 |
+
+Partly: a neighbour's character (神在 for "God") or half of a double name. Wrong: Sng 4:3, *mejillas* on the word for "slice". The Chinese pair counts grew with the new
+chapters, so in the other chapters 277 links of the Union Version and 171 of the Contemporary Bible were added, and 150 and 53 left out, by the same rules.
+The two Spanish files changed in no other chapter.
 
 ## How they were measured (2026-12-23)
 
