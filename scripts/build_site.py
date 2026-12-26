@@ -689,6 +689,9 @@ def main():
         if folder == 'learn':  # when a word comes back for review: ts-fsrs (MIT, frontends/vendor/ts-fsrs)
             shutil.copy(os.path.join(F, 'vendor', 'ts-fsrs', 'ts-fsrs.umd.js'), os.path.join(SITE, folder, 'fsrs.js'))
             shutil.copy(os.path.join(F, 'vendor', 'ts-fsrs', 'LICENSE'), os.path.join(SITE, folder, 'fsrs.LICENSE.txt'))
+            # the choices of a question: quiz-difficulty (MIT, frontends/vendor/quiz-difficulty)
+            shutil.copy(os.path.join(F, 'vendor', 'quiz-difficulty', 'quiz-difficulty.global.js'), os.path.join(SITE, folder, 'choices.js'))
+            shutil.copy(os.path.join(F, 'vendor', 'quiz-difficulty', 'LICENSE'), os.path.join(SITE, folder, 'choices.LICENSE.txt'))
     # The sources and updates pages are plain HTML with no data, built with the same head and footer
     for plain in ('sources', 'updates'):
         s = open(os.path.join(F, 'home', plain + '.html'), encoding='utf8').read()

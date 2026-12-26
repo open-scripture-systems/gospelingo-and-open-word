@@ -272,7 +272,7 @@ def _anaf_ok(link):
 NEGATION = {'en': r'\b(not|no)\b', 'es': r'\b(no|ni)\b', 'ja': r'ない|なかった|ません|ず$', 'zh': r'[不没无]', 'ur': r'(^|\s)(نہیں|نہ)($|\s)'}
 # A piece of a verse that says "not" shows no words of the learner's Bible unless they say it too: "No temeré algún mal" beside
 # "I will fear evil" would turn the verse round. The page reads these (mixCourse in frontends/learn/index.html).
-PIECE_NEGATION = {'en': r'\b(not|no|nothing|never)\b', 'es': r'\b(no|ni|nada|nunca)\b', 'ja': r'ない|なかった|なく|ません|ず(?=[、。]|$)', 'zh': r'[不没无]',
+PIECE_NEGATION = {'en': r'\b(not|cannot|no|nothing|never)\b', 'es': r'\b(no|ni|nada|nunca)\b', 'ja': r'ない|なかった|なく|ません|ず(?=[、。]|$)', 'zh': r'[不没无]',
                   'ur': r'(^|\s)(نہیں|نہ)($|\s)'}
 # Words that only carry grammar: a content word linked to one of these alone is a wrong or cut link ("Give" to "de").
 GRAMMAR_FORMS = {'en': {'a', 'an', 'the', 'of', 'to', 'that', 'in', 'for', 'and'}, 'es': {'a', 'de', 'en', 'por', 'para', 'que', 'y', 'el', 'la', 'los', 'las'},
@@ -293,6 +293,68 @@ def form_ok(lang, form):
     return not re.search(NEGATION[lang], form, flags=re.I) and form.lower() not in GRAMMAR_FORMS.get(lang, ())
 
 
+# What a word card says where the other Bible's word beside it would teach something wrong: a verb form for a
+# noun (شاگرد, 弟子 = "discipulen"), an ending or a pronoun that is not in the word (走 = "ande", 怕 = "I will fear"), or a
+# looser word than the one on the card (temptation = "prueba"). Each row of data/meanings/meanings.tsv names
+# its source (Wiktionary, the word links, or the words of the other Bible): nothing about what a verse means. Not yet read by a native speaker.
+MEANINGS_FILE = os.path.join(ROOT, 'data', 'meanings', 'meanings.tsv')
+
+
+def sourced_meanings():
+    """{language: {word: {language of the meaning: meaning}}} from data/meanings/meanings.tsv, where each row names its source."""
+    out = {}
+    with open(MEANINGS_FILE, encoding='utf8') as f:
+        for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
+            out.setdefault(r['lang'], {}).setdefault(r['word'], {})[r['to']] = r['meaning']
+    return out
+
+
+HAND_MEANINGS = sourced_meanings()
+# What each piece of a verse says, as a whole phrase in its own order. The word links alone gave "will earth" for 愿你的旨意在地上成就,
+# "life is eternal" for "es vida eterna", or nothing. data/meanings/README.md says where the words of these phrases come from.
+PIECES_FILE = os.path.join(ROOT, 'data', 'meanings', 'pieces.tsv')
+CHOICES_FILE = os.path.join(ROOT, 'data', 'meanings', 'choices.tsv')
+
+
+def piece_meanings():
+    """{language learned: {ref: {language of the meaning: [one phrase a piece]}}} from data/meanings/pieces.tsv."""
+    out = {}
+    with open(PIECES_FILE, encoding='utf8') as f:
+        for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
+            out.setdefault(r['lang'], {}).setdefault(r['ref'], {})[r['to']] = [x.strip() for x in r['pieces'].split(' / ')]
+    return out
+
+
+def choice_words():
+    """{language: {word in small letters: [kind of word, sense or '']}} from data/meanings/choices.tsv. The wrong choices of a question are
+    words of the same kind where there are enough, and never a word of the same sense ("救" beside "拯救", both to save)."""
+    out = {}
+    with open(CHOICES_FILE, encoding='utf8') as f:
+        for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
+            out.setdefault(r['lang'], {})[r['word'].lower()] = [r['kind'], r['sense']]
+    return out
+
+
+# One Chinese word for two Greek words: 永生 is "eternal life". A pair with Chinese gets one card for both, or it would have none.
+JOINED = {'G166+G2222': {'en': 'eternal life', 'es': 'vida eterna', 'ja': '永遠の命', 'zh': '永生', 'ur': 'اَبدی زندگی'}}
+# A lesson has six word cards at most. When a verse has more, these come first: the words the Gospel is told with.
+KEY_WORDS = ['G166+G2222', 'G4100', 'G622', 'G166', 'G2222', 'G25', 'G5207', 'G266', 'G2288', 'G5486', 'G2316', 'G3800', 'G5547', 'G2424', 'G2889', 'G1325']
+
+
+# Word links the concordance does not have, or has cut short, added by hand: the word of this Bible that stands for the Greek or Hebrew
+# word. perezca is the word for G622 (apollymi) in John 3:16; the words a verse is about had no card (Perdónanos in "forgive us our
+# debts", apagó in "the darkness has not overcome it"); 正路 and 幽谷 were cut to one letter. What the card says is in meanings.tsv.
+EXTRA_LINKS = {('Jhn.3.16', 'es', 'G622'): 'perezca', ('Rom.6.23', 'es', 'G3800'): 'consecuencia', ('Mat.6.9', 'es', 'G4336'): 'hablen con Dios',
+               ('Mat.6.11', 'es', 'G1325'): 'dánoslo', ('Mat.6.11', 'es', 'G1967'): 'de cada día', ('Mat.6.12', 'es', 'G863'): 'Perdónanos',
+               ('Jhn.1.2', 'es', 'G1510'): 'estaba', ('Jhn.1.5', 'es', 'G2638'): 'apagó', ('Psa.23.3', 'es', 'H7725'): 'Restaura',
+               ('Rom.6.23', 'zh', 'G5486'): '礼物', ('Mat.6.11', 'zh', 'G740'): '饮食', ('Mat.6.9', 'zh', 'G37'): '尊崇', ('Mat.6.12', 'zh', 'G3783'): '罪',
+               ('Mat.6.12', 'zh', 'G3781'): '得罪我们的人', ('Rom.6.23', 'zh', 'G2962'): '主', ('Jhn.1.3', 'zh', 'G1096'): '造', ('Psa.23.2', 'zh', 'H7257'): '让我躺卧',
+               ('Psa.23.2', 'zh', 'H4999'): '草地', ('Psa.23.2', 'es', 'H7257'): 'me hace descansar', ('Psa.23.3', 'zh', 'H7725'): '苏醒',
+               ('Psa.23.4', 'zh', 'H7626'): '杖', ('Psa.23.4', 'zh', 'H4938'): '竿', ('Mat.28.18', 'zh', 'G2980'): '说',
+               ('Jhn.1.5', 'zh', 'G4653'): '黑暗', ('Jhn.1.5', 'zh', 'G5316'): '照',
+               ('Psa.23.3', 'zh', 'H4570'): '正路', ('Psa.23.4', 'zh', 'H1516'): '幽谷'}
+
+
 def word_for_word(verses, langs, out_list=None):
     """{ref: {lang: [[strong, form, piece, source], ...]}}: the content words of each unit verse in each Bible, in the order
     they stand, each with the piece of the verse it is in. source 't' = strongs.tsv, 'a' = bcv-commons (anaf). A word is
@@ -310,6 +372,8 @@ def word_for_word(verses, langs, out_list=None):
                     forms = [x.strip() for x in row[k].split('|') if x.strip()]
                     if forms:
                         own.setdefault((row['ref'], k), {}).setdefault(row['strong'], forms)
+    for (ref, lang, sn), form in EXTRA_LINKS.items():
+        own.setdefault((ref, lang), {}).setdefault(sn, []).append(form)  # after the word the concordance has, which stands unless it is left out
     out = {}
     for lang in langs:
         for ref, v in verses.get(lang, {}).items():
@@ -421,9 +485,57 @@ ZH_ENDS = '，。；：！？、”’」'
 # Verses cut by hand, where the rule parts what is one phrase in the source. Matthew 28:19: one "name" (τὸ ὄνομα) holds the Father, the Son and
 # the Holy Spirit; the rule stopped at the mark 、 and put the Father in one piece and the Son and the Spirit in another.
 HAND_CUTS = {('zh', 'Mat.28.19'): ['所以，', '你们要去使万民做我的门徒，', '奉父、子、圣灵的名', '给他们施洗，']}
+# A cut every five words broke phrases ("para que todo el que / cree en Él", "Jesús" away from "Cristo", a quotation mark alone):
+# these verses are cut where a phrase ends (2026-12-24). Only the places are ours; the words are the edition's, tested to the letter.
+for _r, _t in {
+    'Gen.1.1': '太初，/上帝/创造了天地。', 'Rom.6.23': '因为罪的代价/就是死亡，/而上帝/借着我们的主基督耶稣/赐下的礼物/则是永生。',
+    'Mat.6.11': '求你/今天赐给我们/日用的饮食。',
+    'Mat.6.13': '不要让我们陷入诱惑，/救我们脱离那恶者。/因为国度、权柄、荣耀/都是你的，/直到永远。/阿们！’', 'Psa.23.3': '祂使我的心灵苏醒，/为了自己的名/引导我走正路。', 'Mat.6.12': '饶恕我们的罪，/就像我们饶恕了/得罪我们的人。', 'Jhn.1.2': '祂太初/就与上帝同在。',
+    'Mat.28.18': '耶稣上前/对门徒说：/“天上地下/所有的权柄/都交给我了。', 'Mat.28.20': '教导他们/遵守我吩咐你们的一切。/记住，/我必常与你们同在，/一直到世界的末了。”',
+}.items():
+    HAND_CUTS['zh', _r] = _t.split('/')
+for _r, _t in {
+    'Gen.1.1': 'En un principio/ʼElohim creó/los cielos/y la tierra.',
+    'Rom.6.23': 'Porque la consecuencia del pecado/es muerte,/pero el regalo de Dios/es vida eterna/en Cristo Jesús nuestro Señor.',
+    'Jhn.3.16': 'Dios amó tanto al mundo/que dio/a su Hijo Unigénito,/para que todo el que cree en Él/no perezca,/sino tenga vida eterna.',
+    'Jhn.3.17': 'Porque Dios no envió/a su Hijo al mundo/para juzgar al mundo,/sino para que el mundo/sea salvo/por medio de Él.',
+    'Mat.6.9': 'Por tanto/hablen con Dios así:/Padre nuestro celestial,/santificado sea/tu Nombre.',
+    'Mat.6.11': 'El pan nuestro/de cada día,/dánoslo hoy.', 'Mat.6.12': 'Perdónanos/nuestras deudas,/como también nosotros/ya perdonamos/a nuestros deudores.',
+    'Mat.6.13': 'No nos metas/en prueba,/pero líbranos/del malo.', 'Psa.23.1': 'Yavé/es mi Pastor./Nada me faltará.',
+    'Jhn.1.1': 'En un principio/era el Verbo,/y el Verbo/estaba ante Dios,/y el Verbo/era Dios.', 'Jhn.1.2': 'Él estaba/en el principio/con Dios.',
+    'Jhn.1.3': 'Todas las cosas/fueron hechas/por el Verbo,/y sin Él/nada de lo hecho/fue hecho.', 'Jhn.1.4': 'En Él había Vida,/y la Vida/era la Luz/de los hombres.',
+    'Jhn.1.5': 'La Luz/resplandece/en la oscuridad,/y la oscuridad/no la apagó.',
+    'Psa.23.3': 'Restaura mi alma./Me guía/por sendas de justicia/por amor a su Nombre.',
+    'Mat.28.18': 'Entonces Jesús les habló:/Toda potestad/me fue dada/en el cielo/y sobre la tierra.',
+    'Mat.28.19': 'Vayan, pues,/discipulen/a todas las gentes/y bautícenlas/en el Nombre del Padre,/del Hijo/y del Espíritu Santo.',
+    'Mat.28.20': 'Enséñenles/a guardar todas las cosas/que les he mandado./Y ciertamente/Yo estoy con ustedes/todos los días/hasta el fin de la era.',
+}.items():
+    HAND_CUTS['es', _r] = _t.split('/')
+# The English pieces come from the cards of the English course for Japanese speakers (cards-eng-*.json). In a pair the learner has a phrase
+# of the own language under each piece, so these four verses are cut where that phrase ends ("our daily" had nothing to stand on).
+for _r, _t in {
+    'Mat.6.11': 'Give us/this day/our daily bread.', 'Mat.6.13': 'And lead us not/into temptation,/but deliver us/from the evil one.’',
+    'Jhn.1.2': 'He was/with God/in the beginning.',
+    'Psa.23.3': 'He restores/my soul;/He guides me/in the paths of righteousness/for the sake of His name.',
+}.items():
+    HAND_CUTS['en', _r] = _t.split('/')
+WORD_CUTS = {'ur': {  # how many words each piece holds: the Urdu itself is not typed a second time here
+    'Gen.1.1': '2 2 4 2', 'Rom.6.23': '4 2 4 5 3', 'Jhn.3.16': '5 4 6 7 3 4', 'Jhn.3.17': '5 6 7 3 7 2', 'Mat.6.9': '1 4 3 4 5 3 3',
+    'Mat.6.10': '4 4 5 6', 'Mat.6.11': '4 4', 'Mat.6.12': '5 3 3 4 3 2', 'Mat.6.13': '4 3 5 2 3 5 1', 'Jhn.1.1': '4 6 5', 'Jhn.1.2': '4 4',
+    'Jhn.1.3': '2 5 3 6 4 4', 'Jhn.1.4': '4 3 5', 'Jhn.1.5': '5 3 5', 'Psa.23.2': '2 5 2 2 5 3', 'Psa.23.3': '4 3 5 4 4',
+    'Psa.23.4': '2 6 2 6 4 5 7 4', 'Mat.28.18': '3 4 3 4 2 4', 'Mat.28.19': '4 4 2 2 8 3', 'Mat.28.20': '2 4 5 5 3 2 3 4 4'}}
 
 
-def cut(text, lang):
+def cut(text, lang, ref=''):
+    sep = '' if lang == 'zh' else ' '
+    if (lang, ref) in HAND_CUTS:
+        return HAND_CUTS[lang, ref], sep
+    if ref in WORD_CUTS.get(lang, {}):
+        w, sizes, out = text.split(' '), [int(n) for n in WORD_CUTS[lang][ref].split()], []
+        assert sum(sizes) == len(w), (lang, ref, len(w))
+        for n in sizes:
+            out.append(' '.join(w[:n])); w = w[n:]
+        return out, sep
     if lang == 'zh':
         out, cur = [], ''
         for c in text:
@@ -477,7 +589,7 @@ def pairs(cs, jp, base_language):
 
     eb = dict(en['bible'], changes={'en': 'Shown here cut into pieces.', 'ja': 'ここでは区切りに分けています。'})
     langs['en'] = entry(en['language'], eb, en['scripts'], ' ')
-    verses['en'] = {v['ref']: {'text': v['text'], 'pieces': [{'text': p['text']} for p in v['pieces']]} for v in en['verses']}
+    verses['en'] = {v['ref']: {'text': v['text'], 'pieces': [{'text': p} for p in HAND_CUTS.get(('en', v['ref'])) or [p['text'] for p in v['pieces']]]} for v in en['verses']}
     if jp:
         lang = dict(base_language, direction='ltr')
         jb = {'version': jp['bible']['version'], 'credit': {'en': 'Freedom Bible (フリーダム・バイブル), eBible.org', 'ja': 'フリーダム・バイブル（eBible.org）'},  # the licence is the link beside it
@@ -496,6 +608,7 @@ def pairs(cs, jp, base_language):
                 verses['ja'][r] = {'text': jv[r]['text'], 'pieces': [{'text': p['text'], 'pronunciation': p['pronunciation']} for p in jv[r]['pieces']]}
     with open(PINYIN_FILE, encoding='utf8') as f:
         pinyin = json.load(f)['verses']
+    pinyin.update({v['ref']: ' '.join(p['pronunciation'] for p in v['pieces']) for v in cs.get('zh', {}).get('verses', [])})  # John 3:16-17: the hand-cut unit has its own
     for code in ('es', 'zh', 'ur'):
         if code not in cs or code not in PV:
             continue
@@ -511,14 +624,18 @@ def pairs(cs, jp, base_language):
             if 'open.bible' not in full:
                 b['changes'] = {k: v + (' ' + orig if k == 'en' else ' 原著作物は www.biblica.com と open.bible で無料で公開されています。') for k, v in b['changes'].items()}
         scripts = [s for s in c['scripts'] if s['id'] != 'roman']
-        langs[code] = entry(c['language'], b, scripts, '' if code == 'zh' else ' ')
+        if code == 'zh':  # every pair shows the pinyin line, so the changes name it too
+            b['changes'] = {'en': b['changes']['en'].replace('the verse is cut into pieces.', 'the verse is cut into pieces, and a line of pinyin is shown beside the text.'),
+                            'ja': b['changes']['ja'].replace('節を区切りに分けています。', '節を区切りに分け、ピンインの行を本文のそばに表示しています。')}
+            assert 'pinyin' in b['changes']['en'] and 'ピンイン' in b['changes']['ja']
+        langs[code] = entry(c['language'], b, scripts, '' if code == 'zh' else ' ', c['roman'] if code == 'zh' else None)
         verses[code] = {}
         T = PV[code]
         for r in refs:
             text = T['verses'].get(r)
             if not text:
                 continue
-            ps, join = (HAND_CUTS[code, r], '') if (code, r) in HAND_CUTS else cut(text, code)
+            ps, join = cut(text, code, r)
             assert join.join(ps) == text, (code, r)  # a cut never changes the verse
             v = {'text': text, 'pieces': [{'text': p} for p in ps]}
             alt = (T.get('traditional') or {}).get('verses', {}).get(r)
@@ -528,7 +645,7 @@ def pairs(cs, jp, base_language):
                     p['alt'] = alt[at:at + len(p['text'])]
                     at += len(p['text'])
                 v['alt'] = alt
-            if code == 'zh' and r in pinyin:  # one syllable for each character, in the places of the characters (Mandarin for English speakers)
+            if code == 'zh' and r in pinyin:  # one syllable for each character, in the places of the characters
                 syl = iter(pinyin[r].split(' '))
                 v['say'] = [next(syl) if '\u3400' <= c <= '\u9fff' else '' for c in text]
                 assert next(syl, None) is None, r
@@ -546,9 +663,13 @@ def pairs(cs, jp, base_language):
         'extend': [k for k in EXTEND if k in cs and k in langs and fixed.get('en>' + k) == k],
         'strongs': load_concordance(set(langs)),
         'wfw': word_for_word(verses, set(langs)),
+        'hand': {k: v for k, v in HAND_MEANINGS.items() if k in langs},
+        'phrases': {k: v for k, v in piece_meanings().items() if k in langs},
+        'choice': {k: v for k, v in choice_words().items() if k in langs},
+        'joined': {k: {c: x for c, x in v.items() if c in langs} for k, v in JOINED.items()}, 'key': KEY_WORDS,
         'negation': {k: v for k, v in PIECE_NEGATION.items() if k in langs},
-        'wfw_credit': {'en': 'Word links: bcv-commons part-alignments, made by anaf (CC BY 4.0), on MACULA Greek and Hebrew (Clear Bible, CC BY 4.0), with the Strong\'s concordance of this site.',
-                       'ja': '単語の対応：bcv-commons の part-alignments（anaf 作成、CC BY 4.0）、MACULA ギリシャ語・ヘブライ語（Clear Bible、CC BY 4.0）と、このサイトのストロング番号対照表による。'},
+        'wfw_credit': {'en': 'Word links: bcv-commons part-alignments, made by anaf (CC BY 4.0), on MACULA Greek and Hebrew (Clear Bible, CC BY 4.0), with the Strong\'s concordance of this site. Word meanings: Wiktionary and CC-CEDICT (CC BY-SA 4.0).',
+                       'ja': '単語の対応：bcv-commons の part-alignments（anaf 作成、CC BY 4.0）、MACULA ギリシャ語・ヘブライ語（Clear Bible、CC BY 4.0）と、このサイトのストロング番号対照表による。ことばの意味：Wiktionary と CC-CEDICT（CC BY-SA 4.0）。'},
     }
 
 

@@ -18,7 +18,7 @@ import json, os, re, sys
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from quiet_browser import launch, quiet
+from quiet_browser import launch, quiet, verse_alone
 
 BASE = sys.argv[1].rstrip('/')
 UPDATE = sys.argv[sys.argv.index('--update') + 1] if '--update' in sys.argv else None
@@ -43,6 +43,7 @@ def lesson(page, tag):
         page.wait_for_timeout(100)
         if not page.query_selector('#lr-go'):
             return n
+        if verse_alone(page): continue
         btn = page.query_selector('#lr-go')
         if page.query_selector('#lr-pool'):
             for t in page.evaluate(ORDER_JS) or []:
@@ -164,7 +165,7 @@ def update(site):
         print(tag, 'after the release, first load online shows the new page: %s; caches: %s' % (seen_online, json.dumps(after, ensure_ascii=False)), flush=True)
         if not seen_online: note(tag, 'the first load after a release showed the old page')
         if len(after) != 1 or list(after) == list(before): note(tag, 'the old cache was not replaced')
-        want = {'/learn/', '/learn/check/', '/learn/wanakana.min.js', '/learn/fsrs.js', '/learn/manifest.webmanifest', '/i18n/ja.json'} | {'/learn/' + a for a in learn_pack.ASSETS}
+        want = {'/learn/', '/learn/check/', '/learn/wanakana.min.js', '/learn/fsrs.js', '/learn/choices.js', '/learn/manifest.webmanifest', '/i18n/ja.json'} | {'/learn/' + a for a in learn_pack.ASSETS}
         have = set(sum(after.values(), []))
         if not want <= have: note(tag, 'the new cache lacks %s' % sorted(want - have))
         ctx.set_offline(True)

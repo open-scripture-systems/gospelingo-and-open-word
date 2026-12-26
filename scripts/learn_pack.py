@@ -101,7 +101,7 @@ READING2 = [
      {'en': 'Thank God for what He gave you today, and ask for tomorrow\'s needs.', 'ja': '今日与えられたものを神に感謝し、明日に必要なものを求めましょう。'}),
     ('Mat.6.12', {'en': 'Forgiven and forgiving.', 'ja': '赦され、赦す。'},
      {'en': 'Bring to God someone you need to forgive.', 'ja': '赦す必要のある人のことを神の前に持って行きましょう。'}),
-    ('Mat.6.13', {'en': 'Kept from evil.', 'ja': '悪から守られる。'},
+    ('Mat.6.13', {'en': 'Kept from the evil one.', 'ja': '悪い者から守られる。'},
      {'en': 'Pray the whole Lord\'s Prayer in Japanese, slowly.', 'ja': '主の祈りの全体を、日本語でゆっくり祈りましょう。'}),
 ]
 # Reading, unit 3: John 1:1 to 5, the Word (Freedom Bible only).
@@ -147,9 +147,11 @@ UNIT_REFS.update({'Mat.28.%d' % n: {'en': 'Matthew 28:%d' % n, 'ja': 'マタイ�
 CONVERSATIONS = [
     {'id': 'meeting', 'lesson': 'hello', 'title': {'en': 'Meeting someone', 'ja': 'はじめて会う'},
      'turns': [['friend', 'konnichiwa'], ['you', 'konnichiwa'], ['friend', 'hajimemashite'], ['you', 'hajimemashite'],
-               ['friend', 'onamae'], ['you', 'watashi-wa'], ['friend', 'yoroshiku'], ['you', 'yoroshiku']]},
+               ['friend', 'onamae'], ['you', 'watashi-wa'], ['friend', 'yoroshiku'], ['you', 'yoroshiku']],
+     'wrong': ['mata', 'arigatou', 'amen']},  # said when parting: never a reply when people meet
     {'id': 'who-is-god', 'lesson': 'questions', 'title': {'en': 'Who is God? Who is Jesus?', 'ja': '神さまはだれ？ イエスさまはだれ？'},
-     'turns': [['friend', 'kamisama-dare'], ['you', 'tsukutta-kata'], ['friend', 'iesu-dare'], ['you', 'kami-no-ko']]},
+     'turns': [['friend', 'kamisama-dare'], ['you', 'tsukutta-kata'], ['friend', 'iesu-dare'], ['you', 'kami-no-ko']],
+     'wrong': ['konnichiwa', 'amerika-kara', 'hajimemashite']},
 ]
 # Open-licence Japanese Bibles (SOURCES.md), in the order onboarding lists them. A lesson needs verse cards (word helps).
 # "ready" is worked out by build(): the Freedom Bible when its text is built, the Kougo-yaku when SHOW_KOUGO is on.
@@ -476,7 +478,7 @@ def english_course(data=None):
         by_lesson = {L['id']: S['id'] for L, S in zip(pk['lessons'], speaking)}
         for cv in CONVERSATIONS:  # the Gospel Japanese conversations, by phrase id, turned around
             if cv['lesson'] in by_lesson:
-                conversations.append(dict(cv, id='en-' + cv['id'], lesson=by_lesson[cv['lesson']], state='open', turns=[[who, 'en:' + pid] for who, pid in cv['turns']]))
+                conversations.append(dict(cv, id='en-' + cv['id'], lesson=by_lesson[cv['lesson']], state='open', turns=[[who, 'en:' + pid] for who, pid in cv['turns']], wrong=['en:' + pid for pid in cv['wrong']]))
     return {
         'kind': 'cards', 'language': lang, 'for': JAPANESE, 'check_language': JAPANESE, 'state': 'open', 'join': ' ',
         'bible': {'version': 'Berean Standard Bible', 'credit': {'en': 'Berean Standard Bible', 'ja': 'Berean Standard Bible'}, 'full': X['credit'], 'licence': X['licence'],
@@ -626,6 +628,7 @@ def build(verses=True, urdu=None, kougo=None):
         for who, pid in c['turns']:
             assert who in ('friend', 'you') and pid in phrase_ids, (c['id'], who, pid)  # only phrases that are in the pack
         assert c['lesson'] in {L['id'] for L in speaking}, c['id']
+        assert len(c['wrong']) >= 2 and not set(c['wrong']) & {pid for _, pid in c['turns']} and set(c['wrong']) <= set(phrase_ids), c['id']
         conversations.append(dict(c, state='draft'))  # the arrangement itself has no checked_by yet
         title = next(L['title'] for L in speaking if L['id'] == c['lesson'])
         text = {pid: p for L in speaking for p in L['phrases'] for pid in [p['id']]}
@@ -691,6 +694,10 @@ def fill(s, page='app', verses=True, urdu=None):
                 helper = f.read()
         assert s.count('__PRONOUNCE__') == 1
         s = s.replace('__PRONOUNCE__', helper)
+    if '__PLAY__' in s:  # the app only: three more ways to practice a lesson
+        assert s.count('__PLAY__') == 1
+        with open(os.path.join(ROOT, 'frontends', 'learn', 'play.js'), encoding='utf8') as f:
+            s = s.replace('__PLAY__', f.read().replace('</', '<\\/'))
     assert s.count('__DATA__') == 1 and s.count('__COMMON__') == 1
     s = s.replace('__COMMON__', common.replace('</', '<\\/'))
     s = s.replace('__DATA__', json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))

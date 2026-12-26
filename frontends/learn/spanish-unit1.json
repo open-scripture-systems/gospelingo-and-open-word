@@ -5,7 +5,7 @@
   "What is NOT in this file: the Bible text. The two verses are in text-spa-pdt.json, taken from the Palabra de Dios para ti (eBible.org spapddpt, copyright 2020 Asociacion Biblica Latinoamericana, CC BY 4.0) as its USFM file gives them, with the markup taken off and no word changed. This file points at the words of a verse by number only. A word (token) is a run of characters between spaces, so punctuation stays attached to its word. Nothing of the verses is typed here, so nothing can be mistyped.",
   "Since 2026-12-10 this unit uses the Palabra de Dios para ti. The earlier unit on the Reina-Valera 1909 (public domain) is kept as spanish-unit1-rv1909.json with its text in text-spa.json; to switch back, see OPEN_UNITS in scripts/learn_pack.py.",
   "What IS in this file, all of it made by a computer and unchecked: where each verse is cut into pieces (a count of words for each piece) and the English meaning of each piece; the pronunciation line (one respelled word for each word of the verse, in order); the word list with English meanings; the lessons; the short notes on Spanish spelling and sound.",
-  "The pronunciation line in each verse's 'roman' key is NOT a standard spelling. It is a rough say-it-like-English aid for Latin American pronunciation, lower case ASCII letters and hyphens only. It is a draft for a verifier to change.",
+  "The pronunciation line in each verse's 'roman' key is NOT a standard spelling. It is a rough say-it-like-English aid for Latin American pronunciation, ASCII letters and hyphens only, with the stressed beat in capital letters (tests/test_lessons_es_zh.py works the stress out from the Spanish spelling and compares). It is a draft for a verifier to change.",
   "Every item made from this file gets the state in 'state' below (draft).",
   "Safety (binding): no name, initial, town or church of any helper or checker goes into this file, its history or any page made from it."
  ],
@@ -51,8 +51,8 @@
  },
  "roman": null,
  "pron_note": {
-  "en": "The pronunciation line is a rough aid: read it as if it were English and you will be close to Latin American Spanish. It is not a standard spelling.",
-  "ja": "発音の行は、おおまかな手引きです。英語のつもりで読むと、ラテンアメリカのスペイン語に近い音になります。正式なつづりではありません。"
+  "en": "The pronunciation line is a rough aid: read it as if it were English, with more weight on the beats in capital letters, and you will be close to Latin American Spanish. It is not a standard spelling.",
+  "ja": "発音の行は、おおまかな手引きです。英語のつもりで、大文字の拍を強く読むと、ラテンアメリカのスペイン語に近い音になります。正式なつづりではありません。"
  },
  "scripts": [
   {
@@ -78,15 +78,15 @@
     "en": "John 3:16",
     "ja": "ヨハネによる福音書 3:16"
    },
-   "roman": "dyos ah-moh tahn-toh ahl moon-doh keh dyoh ah soo ee-hoh oo-nee-heh-nee-toh pah-rah keh toh-doh el keh kreh-eh en el noh peh-rehs-kah see-noh ten-gah bee-dah eh-tehr-nah",
+   "roman": "DYOHS ah-MOH TAHN-toh ahl MOON-doh keh DYOH ah soo EE-hoh oo-nee-HEH-nee-toh PAH-rah keh TOH-doh el keh KREH-eh en EL NOH peh-REHS-kah SEE-noh TEHN-gah BEE-dah eh-TEHR-nah",
    "pieces": [
     [
-     2,
-     "God loved"
+     3,
+     "God so loved"
     ],
     [
-     3,
-     "the world so much"
+     2,
+     "the world"
     ],
     [
      2,
@@ -116,7 +116,7 @@
     "en": "John 3:17",
     "ja": "ヨハネによる福音書 3:17"
    },
-   "roman": "por-keh dyos noh en-byoh ah soo ee-hoh ahl moon-doh pah-rah hoos-gahr ahl moon-doh see-noh pah-rah keh el moon-doh seh-ah sahl-boh por meh-dyoh deh el",
+   "roman": "POR-keh DYOHS NOH en-BYOH ah soo EE-hoh ahl MOON-doh PAH-rah hoos-GAHR ahl MOON-doh SEE-noh PAH-rah keh el MOON-doh SEH-ah SAHL-boh por MEH-dyoh deh EL",
    "pieces": [
     [
      1,
@@ -195,7 +195,8 @@
    ],
    "meaning": "that",
    "avoid": [
-    "para-que"
+    "para-que",
+    "el"
    ]
   },
   {
@@ -345,11 +346,21 @@
     "mundo"
    ],
    "do": [
+    "pieces",
     "script",
     "meet",
     "meaning",
     "say",
     "listen"
+   ],
+   "pieces": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
    ],
    "script": {
     "points": [
@@ -362,8 +373,8 @@
       "ja": "ほとんどすべての文字を発音します。母音はそれぞれ一つの音で、ことばによって変わりません。"
      },
      {
-      "en": "When i or u stands next to another vowel, the two glide together into one beat: Dios is one beat, like dyos.",
-      "ja": "i や u がほかの母音の隣にあると、二つが続けて一拍になります。Dios は一拍で、dyos のように発音します。"
+      "en": "When i or u without an accent mark stands next to another vowel, the two usually glide into one beat: Dios is one beat, like dyohs. With an accent mark, í and ú keep a beat of their own.",
+      "ja": "アクセント記号のない i や u がほかの母音の隣にあると、ふつう二つが続けて一拍になります。Dios は一拍で、dyohs のように発音します。記号の付いた í と ú は、それだけで一拍になります。"
      }
     ],
     "letters": [
@@ -427,17 +438,27 @@
     "unigenito"
    ],
    "do": [
+    "pieces",
     "script",
     "meet",
     "meaning",
     "say",
     "listen"
    ],
+   "pieces": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
    "script": {
     "points": [
      {
-      "en": "A word that ends in a vowel, n or s is stressed on the beat before the last: HI-jo, MUN-do. A word that ends in any other consonant is stressed on the last beat.",
-      "ja": "母音、n、s で終わることばは、最後から二番目の拍を強く読みます（HI-jo、MUN-do）。それ以外の子音で終わることばは、最後の拍を強く読みます。"
+      "en": "A word that ends in a vowel, n or s is stressed on the beat before the last: Hijo (EE-hoh), mundo (MOON-doh). A word that ends in any other consonant is stressed on the last beat.",
+      "ja": "母音、n、s で終わることばは、最後から二番目の拍を強く読みます（Hijo は EE-hoh、mundo は MOON-doh）。それ以外の子音で終わることばは、最後の拍を強く読みます。"
      },
      {
       "en": "A written accent shows a stress that breaks this rule: Unigénito is stressed on gé.",
@@ -465,8 +486,8 @@
       "letter": "g",
       "name": "ge",
       "sound": {
-       "en": "before e or i, the same sound as j; before a, o, u, a hard g as in go",
-       "ja": "e と i の前では j と同じ音。a, o, u の前では go の g"
+       "en": "before e or i, the same sound as j; before a, o, u or a consonant, a hard g as in go; in gue and gui the u is silent and the g is hard",
+       "ja": "e と i の前では j と同じ音。a, o, u や子音の前では go の g。gue と gui の u は発音せず、g は go の g"
       }
      }
     ],
@@ -495,8 +516,8 @@
     "ja": "文をつなぐ小さなことば"
    },
    "why": {
-    "en": "Five small words. In Spanish they come before the word they belong to, as in English.",
-    "ja": "五つの小さなことば。スペイン語では英語と同じく、かかることばの前に置きます。"
+    "en": "Five small words. no stands right before the verb: no perezca, would not perish.",
+    "ja": "五つの小さなことば。no は動詞のすぐ前に置きます。no perezca は「滅びない」。"
    },
    "words": [
     "que",
@@ -506,19 +527,29 @@
     "en"
    ],
    "do": [
+    "pieces",
     "script",
     "meet",
     "gapwords",
     "listen"
    ],
+   "pieces": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
    "script": {
     "points": [
      {
-      "en": "One idea of grammar: Spanish joins two small words into one. al is a (to) and el (the) said together: al mundo, to the world.",
-      "ja": "文法のポイントを一つ：スペイン語は二つの小さなことばを一つにまとめます。al は a（〜へ）と el（その）を合わせた形です。al mundo は「世へ」。"
+      "en": "One idea of grammar: Spanish joins two small words into one. al is a and el (the) said together. In amó tanto al mundo, so loved the world, the a only marks who or what is loved, and English leaves it out. envió a su Hijo al mundo, sent his Son into the world, has both: the a of a su Hijo is this mark, and the a in al mundo means to.",
+      "ja": "文法のポイントを一つ：スペイン語は二つの小さなことばを一つにまとめます。al は a と el（定冠詞）を合わせた形です。amó tanto al mundo（世をこれほどに愛した）の a は「〜を」の印です。envió a su Hijo al mundo（御子を世へ遣わした）には両方あります。a su Hijo の a は「〜を」の印、al mundo の a は「〜へ」です。"
      },
      {
-      "en": "The accent on él (he, him) does not change the sound. It only tells it apart from el (the): todo el que cree en Él, everyone who believes in him.",
+      "en": "The accent on él (he, him) does not change the sound. It only tells it apart from el (the): todo el que cree en Él, everyone who believes in him (word for word: all the one who believes in him).",
       "ja": "él（彼）のアクセント記号は音を変えません。el（定冠詞）と区別するためだけのものです。todo el que cree en Él は「彼を信じる人はみな」。"
      },
      {
@@ -537,10 +568,10 @@
      },
      {
       "letter": "r",
-      "name": "ere",
+      "name": "erre",
       "sound": {
-       "en": "one quick tap of the tongue behind the teeth, like the tt in butter said fast",
-       "ja": "舌先で歯ぐきを一度はじく音（日本語のラ行に近い）"
+       "en": "one quick tap of the tongue behind the teeth, like the tt in butter said fast; at the start of a word and when written rr, a rolled r",
+       "ja": "舌先で歯ぐきを一度はじく音（日本語のラ行に近い）。ことばの初めと rr では、舌を何度も震わせる音"
       }
      },
      {
@@ -602,8 +633,8 @@
       "ja": "同じ母音が二つ並ぶときは、それぞれ発音します。cree は cre-e の二拍です。"
      },
      {
-      "en": "Words that describe come after the word they describe: vida eterna is life eternal.",
-      "ja": "説明することばは、説明されることばの後ろに置きます。vida eterna は「いのち・永遠の」の順です。"
+      "en": "Words that describe usually come after the word they describe: vida eterna is, word for word, life eternal.",
+      "ja": "説明することばは、ふつう、説明されることばの後ろに置きます。vida eterna は「いのち・永遠の」の順です。"
      }
     ],
     "letters": [
@@ -611,16 +642,16 @@
       "letter": "v",
       "name": "uve",
       "sound": {
-       "en": "said like b: vida starts like bee",
-       "ja": "b と同じ音：vida は「ビ」で始まる"
+       "en": "the same sound as b: at the start of a phrase, vida starts like bee; between vowels it is softer and the lips almost touch",
+       "ja": "b と同じ音：文の初めの vida は「ビ」で始まる。母音の間ではやわらかく、唇は軽く近づくだけ"
       }
      },
      {
       "letter": "c",
       "name": "ce",
       "sound": {
-       "en": "before e or i, s in Latin America (th as in thin in most of Spain); before a, o, u or a consonant, k",
-       "ja": "e と i の前では、ラテンアメリカでは s（スペインの多くの地域では thin の th）。a, o, u や子音の前では k"
+       "en": "before e or i, s in Latin America (th as in thin in most of Spain); before a, o, u or another consonant, k; ch is as in church",
+       "ja": "e と i の前では、ラテンアメリカでは s（スペインの多くの地域では thin の th）。a, o, u やほかの子音の前では k。ch は church の ch"
       }
      },
      {
@@ -643,8 +674,8 @@
     "ja": "愛した・与えた・滅びる"
    },
    "why": {
-    "en": "The words of the first half of the verse, then its first four pieces.",
-    "ja": "節の前半のことば、それから最初の四つの区切り。"
+    "en": "Four words of the verse, then the pieces they stand in.",
+    "ja": "節の四つのことば、それからそのことばのある区切り。"
    },
    "words": [
     "amo",
@@ -660,9 +691,9 @@
    ],
    "pieces": [
     1,
-    2,
     3,
-    4
+    6,
+    7
    ],
    "script": {
     "points": [
@@ -692,8 +723,8 @@
       "letter": "s",
       "name": "ese",
       "sound": {
-       "en": "s as in sun, never z",
-       "ja": "s（sun の s。z にはならない）"
+       "en": "s as in sun, also between vowels, where English often says z",
+       "ja": "s（sun の s。母音の間でも z にならない）"
       }
      },
      {
@@ -778,8 +809,8 @@
       "ja": "envió はアクセント記号のある最後の拍を強く読み、v は b のように発音します：en-BYOH。"
      },
      {
-      "en": "z is in juzgar and perezca. ñ and ll are not in these two verses, but you will meet them on almost any page of a Spanish Bible.",
-      "ja": "z は juzgar と perezca に出てきます。ñ と ll はこの二つの節には出てきませんが、スペイン語の聖書のほとんどどのページにも出てきます。"
+      "en": "z is in juzgar and perezca. ñ and ll come later in this course: valle (valley) in Psalm 23, Enséñenles (teach them) in Matthew 28.",
+      "ja": "z は juzgar と perezca に出てきます。ñ と ll はこのコースのあとの節に出てきます。詩篇23篇の valle（谷）、マタイ28章の Enséñenles（教えなさい）です。"
      }
     ],
     "letters": [
