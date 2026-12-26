@@ -281,7 +281,6 @@ window.WS = (function () {
   function startAlign() { return own() === 'bsb' && linked('bsb') && store.get('ws.links', true) ? 'bsb' : false; }
   function linksOf(id) { return shows(id) && linked(id) ? cache[linkPath(id)] : null; }
   function flagName() { return t(LT() === J() && !openIds().some(function (id) { return id !== J() && manifest.texts[id].links; }) ? 'flag' : 'flagAny'); }
-  function openIds() { return dock ? ITEMS.filter(function (i) { return i.component === 'bible' && i.text && manifest.texts[i.text] && dock.getPanel(i.id); }).map(function (i) { return i.text; }) : []; }
   /* A Bible a reader reads in (not the Greek or the Hebrew), and the way back to it from a tool that covers it on a phone. */
   function isBible(id) { var d = ITEM[id], x = d && d.component === 'bible' && d.text && manifest.texts[d.text]; return !!x && x.lang !== 'grc' && x.lang !== 'hbo'; }
   function bibles() { return dock ? dock.panels.filter(function (p) { return isBible(p.id) && setOf(p.id) === 'A'; }) : []; }
@@ -293,7 +292,7 @@ window.WS = (function () {
   }
   /* A passage was asked for by name: on a phone, Word Study, the notes or the search in front would hide that it opened. */
   function passageInFront() {
-    var follows = ['parallel', 'greek', 'hebrew', 'sblgnt', 'hover', 'wordtable', 'commentary', 'xrefs'];
+    var follows = ['pguide', 'parallel', 'greek', 'hebrew', 'sblgnt', 'hover', 'wordtable', 'commentary', 'xrefs'];
     if (dock && !dock.panels.some(function (p) { return p.api.isVisible && setOf(p.id) === 'A' && (isBible(p.id) || follows.indexOf(p.id) >= 0); })) showBible();
   }
   function text(id) { return cache[textPath(id)] || null; }
@@ -907,11 +906,12 @@ window.WS = (function () {
     if (was && was !== want && dock.getPanel(was.id) && dock.activePanel !== was) was.api.setActive();
   }
   var DEFAULTS = {
-    /* Start here: one Japanese text, the Greek, one study panel. Everything else is one choice away (the version
+    /* Start here: one Bible, the Greek, one study tile: the Passage guide in front, Word Study behind it until a word is tapped. Everything else is one choice away (the version
      * picker in a text tile, the menus in the rail, the other layouts). */
     start: function () {
       add(JD()); add('greek', { referencePanel: JD(), direction: 'right' });
-      add('word', { referencePanel: 'greek', direction: 'right' });
+      add('pguide', { referencePanel: 'greek', direction: 'right' }); add('word', { referencePanel: 'pguide', direction: 'within' });
+      dock.getPanel('pguide').api.setActive();
       dock.getPanel(JD()).api.setActive();
     },
     nichiei: function () {
@@ -945,7 +945,7 @@ window.WS = (function () {
   /* Phone: the same panels as tabs in two stacked tiles (texts above, study below), as Logos and AndBible do.
    * A phone layout is saved under its own key so it never overwrites the desktop arrangement. */
   var PHONE_ = {
-    start: [['@jd', 'greek'], ['word']],
+    start: [['@jd', 'greek'], ['pguide', 'word']],
     nichiei: [['@ja', 'greek', 'bsb'], ['word', 'notes']],
     passage: [['bsb', '@ja', 'parallel'], ['commentary', 'word', 'notes']],
     word: [['greek', '@ja'], ['word', 'lexicon', 'notes']],
@@ -1007,9 +1007,9 @@ window.WS = (function () {
   /* The rail's four menus. A reader meets the study tools first (open), then the texts, the original languages and
    * the rest; a panel that is not placed here by name goes under "More tools", so a new panel is never lost. */
   var MENUS = ['study', 'texts', 'original', 'more'];
-  var MENU_OF = { word: 'study', lexicon: 'study', xrefs: 'study', parallel: 'study', search: 'study', notes: 'study', copyverses: 'study', guide: 'study', vcard: 'study',
+  var MENU_OF = { pguide: 'study', people: 'study', readplan: 'study', word: 'study', lexicon: 'study', xrefs: 'study', parallel: 'study', search: 'study', notes: 'study', copyverses: 'study', guide: 'study', vcard: 'study',
     greek: 'original', hebrew: 'original', sblgnt: 'original', hover: 'original', wordtable: 'original' };
-  var MENU_ORDER = ['word', 'lexicon', 'xrefs', 'parallel', 'search', 'notes', 'copyverses', 'guide', 'vcard', 'greek', 'hebrew', 'sblgnt', 'hover', 'wordtable'];
+  var MENU_ORDER = ['pguide', 'people', 'word', 'lexicon', 'xrefs', 'parallel', 'search', 'notes', 'readplan', 'copyverses', 'guide', 'vcard', 'greek', 'hebrew', 'sblgnt', 'hover', 'wordtable'];
   function menuOf(d) { return MENU_OF[d.id] || (d.component === 'bible' && d.text ? 'texts' : 'more'); }
   var railOpen = store.get('ws.rail', { study: true });
   /* ---------- the selection bar: every choice that decides what the reader sees, in one row ----------
@@ -1361,10 +1361,8 @@ window.WS = (function () {
     /* on a Spanish or French page with an English Bible in view the words are still most often the page's language */
     return /^(en|es|fr)$/.test(lang) && (lang !== 'en' || !overlaid() || zh) ? now : zh ? 'bsb' : own() || 'bsb';
   }
-  /* A book name alone, a Greek word, an English gloss, or words to search for. */
-  function look(q) {
-    var bookOnly = bookNames()[nameKey(q)];
-    if (bookOnly) { go(bookOnly, 1, 1); return passageInFront(); }
+  /* A Greek word, an English gloss, or words to search for. */
+  function lookWord(q) {
     var nq = bare(q), hits = Object.keys(lex).filter(function (k) {
       var e = lex[k];
       return bare(e.l) === nq || e.g.toLowerCase().split(/[\/,; ]+/).indexOf(nq) >= 0 ||
@@ -1377,6 +1375,13 @@ window.WS = (function () {
     }
     selectWord(state.v, null, hits[0]);
     if (hits.length > 1) say(hits.length + ' ' + t('found') + ' ' + lex[hits[0]].l + ' (' + hits.slice(0, 8).join(', ') + ')');
+  }
+  /* A book name alone, the name of a person or place, or else a word (lookWord). */
+  function look(q) {
+    var bookOnly = bookNames()[nameKey(q)], turn = asked;
+    if (bookOnly) { go(bookOnly, 1, 1); return passageInFront(); }
+    if (!api.who || !api.who.has() || /^[a-z]{1,3}$/.test(q)) return lookWord(q);   /* "so" and "put" are words before they are names */
+    return api.who.exact(q).then(function (id) { if (turn !== asked) return; if (id) api.who.show(id); else lookWord(q); }, function () { lookWord(q); });
   }
 
   /* ---------- a link to a passage ----------
@@ -1558,6 +1563,7 @@ window.WS = (function () {
     window.addEventListener('popstate', stepBack);
     firstWord();
     openFromAddress();
+    api.ready.forEach(function (fn) { fn(); });
   }
   /* A link from another page can open one word: workspace/?word=G746 opens Word Study on it, and #kougo-draft then
    * brings the Kougo-yaku renderings (a draft, labelled) into view once they are drawn. Nothing is saved. */
@@ -1623,7 +1629,7 @@ window.WS = (function () {
     covers: covers, use: use, setOf: setOf, setPanelSet: setPanelSet, links: links, plainJa: plainJa, jaFor: jaFor, linkFor: linkFor, stateText: stateText, refs: refs, lexAlign: function () { return lexAlign; },
     bookName: bookName, textName: textName, textShort: textShort, textInfo: textInfo, textClass: textClass, verseHTML: verseHTML, notSbl: notSbl,
     go: go, goWord: goWord, selectVerse: selectVerse, selectWord: selectWord, selectHebrew: selectHebrew, LT: LT, phone: phone, setAlign: setAlign, command: command, readRef: readRef, verseUrl: verseUrl,
-    panel: panel, ensurePanel: ensurePanel, isBible: isBible, readIn: readIn, showBible: showBible, noteHTML: noteHTML, itemName: itemName, versionPicker: versionPicker, swapText: swapText, layouts: LAYOUTS, say: say, start: start, gram: gram
+    panel: panel, ensurePanel: ensurePanel, isBible: isBible, readIn: readIn, showBible: showBible, item: function (id) { return !!ITEM[id]; }, ready: [], noteHTML: noteHTML, itemName: itemName, versionPicker: versionPicker, swapText: swapText, layouts: LAYOUTS, say: say, start: start, gram: gram
   };
   window.workspace = api;  /* for tests and the console */
   return api;

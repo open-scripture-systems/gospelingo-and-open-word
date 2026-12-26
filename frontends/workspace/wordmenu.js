@@ -57,6 +57,14 @@
       '<button class="btn" data-m="use">' + esc(L('use')) + '</button>' + (set === 'A' ? '<button class="btn" data-m="note">' + esc(L('note')) + '</button>' : '') + '<button class="btn" data-m="copy">' + esc(L('copy')) + '</button></div>') +
       '<p class="small wm-msg" role="status"></p>';
     document.body.appendChild(card);
+    /* a name: the first button leads to the page of that person or place */
+    var mineCard = card;
+    if (WS.who && WS.who.has()) WS.who.named(state.book, state.ch, v, w.s).then(function (n) {
+      if (!n || card !== mineCard) return;
+      var b = document.createElement('button');
+      b.className = 'btn wm-who'; b.dataset.m = 'who'; b.dataset.id = n.id; b.textContent = WS.who.about(n.names);
+      card.querySelector('.wm-a').insertAdjacentElement('afterbegin', b);
+    }, function () { /* no names in this build */ });
     if (WS.phone()) {
       /* phone: the card is a sheet at the bottom (app.css), and the tapped word is brought above it if it would hide */
       card.classList.add('wm-sheet');
@@ -74,6 +82,7 @@
       var b = ev.target.closest('[data-m]'); if (!b) return;
       var k = b.dataset.m;
       if (k === 'x') return closeBack();
+      if (k === 'who') { close(); return WS.who.show(b.dataset.id); }
       WS.use(set, function () { act(k); });
     });
     function act(k) {

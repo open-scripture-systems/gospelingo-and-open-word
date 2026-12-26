@@ -311,7 +311,6 @@
   "Kevin Decker and contributors.": "Kevin Decker と協力者のみなさん。",
   "Open Spaced Repetition.": "Open Spaced Repetition。",
   "Decides when a word or phrase comes back for review (the FSRS method). Used in the learning app.": "語やフレーズを、いつもう一度復習に出すかを決めます（FSRS という方法）。学習アプリで使っています。",
-  "Cross references ranked by reader votes. Used in Passage Companion.": "読者の投票で順位を付けた相互参照。聖書箇所コンパニオンで使っています。",
   "English renderings aligned to the Greek. Used in Word Study, Word Wheel, Passage Workbench and Compare Translations.": "ギリシア語に対応づけた英語の訳語。語句研究、ワードホイール、本文ワークベンチ、翻訳の比較で使っています。",
   "Notes on hard phrases, written to help translators. Used in Passage Companion.": "翻訳者を助けるために書かれた、難しい言い回しについてのノート。聖書箇所コンパニオンで使っています。",
   "English text and renderings aligned to the Greek and Hebrew. Used in every tool that shows English Scripture. The Interlinear Reader is built from these tables alone, with their Nestle base Greek and Westminster Leningrad Codex Hebrew.": "ギリシア語とヘブライ語に対応づけた英語の本文と訳語。英語の聖書本文を表示するすべてのツールで使っています。逐語対訳リーダーは、この表だけで作られています。ギリシア語は表の Nestle 底本、ヘブライ語は Westminster Leningrad Codex です。",
@@ -574,7 +573,6 @@
   "The Kougo-yaku Old Testament (1955) is now in the Study Workspace too, with the same note as its New Testament: public domain in Japan, possibly still protected in the United States, and removed if the rights holder asks.": "スタディ・ワークスペースに口語訳の旧約（1955年）も入れました。新約と同じ注意書きを付けています。日本では保護期間が終わっていますが、米国ではまだ保護されている可能性があり、権利者から求めがあれば取り下げます。",
   "People and Places": "人名・地名事典",
   "Greek words, lemmas, Strong's numbers, morphology, glosses. Used in Word Study, Word Wheel, Passage Workbench, Grammar Lens, Verse Finder, People and Places and Compare Translations.": "ギリシア語の語、見出し語、ストロング番号、形態情報、語釈。語句研究、ワードホイール、本文ワークベンチ、文法レンズ、節の検索、人名・地名事典、翻訳の比較で使っています。",
-  "People, places and things, with their names and references. Used in People and Places, Verse Finder and Passage Companion.": "人物、場所、ものと、その名前と参照箇所。人名・地名事典、節の検索、聖書箇所コンパニオンで使っています。",
   "New Testament People and Places": "新約聖書 人名・地名事典",
   "Plain names: the tool called Factbook is now People and Places in English. Its address stays the same.": "名前をわかりやすくしました。英語で Factbook と呼んでいた道具は、People and Places になりました（日本語は今までどおり人名・地名事典）。アドレスは変わりません。",
   "In the Study Workspace's Greek interlinear, each word now shows its reading in katakana with the Latin letters in brackets, on Japanese screens (a seminary professor asked for this). It follows the Erasmian reading many Japanese seminaries teach beginners and is a reading aid, not the authority on pronunciation; a button hides it.": "スタディ・ワークスペースのギリシア語逐語で、各語の読みをカタカナで表示し、かっこ内にローマ字を添えるようにしました（例：ロゴス (logos)）。日本語の画面だけです（神学校の先生からのご提案です）。日本の神学校で初めに教えることの多いエラスムス式の読みによる、読み上げの助けで、正しい発音を決めるものではありません。ボタンで隠せます。",
@@ -1330,7 +1328,11 @@
   "This is volunteer work, done from home.": "家からできるボランティアの働きです。",
   "Everyone who works on this agrees to this short statement of faith.": "この働きに加わっている人は、みな、この短い信仰告白に同意しています。",
   "Try Gospelingo": "ゴスペリンゴを試す",
-  "Try Open Word": "みんなのみことばを試す"
+  "Try Open Word": "みんなのみことばを試す",
+  "Open Word has a Passage guide: one page for a verse with the people and places in it, a map, related passages and its key words. People and places covers the whole Bible: tap a name to see when a person lived, the family, every verse, or where a place is. The main tools now stand in a bar that is always in view, at the bottom of the screen on a phone.": "みんなのみことばに「箇所ガイド」ができました。一つの節について、出てくる人物と地名、地図、関連する箇所、大切な語を一ページで見られます。「人物と地名」は聖書全体に対応し、名前をタップすると、時代、家族、出てくる節、場所が分かります。主な道具は、いつも見えるバーに並びました（スマートフォンでは画面の下）。",
+  "People, places and things, with their names and references. Used in People and Places, Verse Finder and Passage Companion, and in Open Word's Passage guide and People and places, which use the names, verses, family links and coordinates and not the descriptions.": "人物、地名、事物の名前と出てくる箇所。人名・地名事典、節の検索、聖書箇所コンパニオンと、みんなのみことばの「箇所ガイド」「人物と地名」で使っています。みんなのみことばで使うのは名前、節、家族、座標で、説明文は使っていません。",
+  "Cross references ranked by reader votes. Used in Passage Companion and in Open Word (Passage guide and Cross references).": "読者の投票順に並べた関連箇所。聖書箇所コンパニオンと、みんなのみことば（箇所ガイド、関連箇所）で使っています。",
+  "Land, lakes and rivers of the maps in People and Places and in Open Word's Passage guide and People and places. Cut to the region and simplified.": "人名・地名事典と、みんなのみことばの「箇所ガイド」「人物と地名」の地図の陸、湖、川。必要な地域だけを切り出し、簡略化しています。"
  },
  "patterns": [
   [

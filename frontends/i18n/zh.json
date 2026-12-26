@@ -143,7 +143,8 @@
   "This is not an eBible.org page. Built from open data; see sources and licences.": "这不是 eBible.org 的页面。用开放数据制作；请参阅<1>来源与许可</1>。",
   "Greek New Testament manuscripts differ by a few words in many verses. The Byzantine text follows the majority of later manuscripts; eBible.org says the Freedom Bible follows it. The critical text (Nestle-Aland, NA28) follows a smaller group of older manuscripts; the Kougo-yaku, the Shinkaiyaku and most modern Bibles follow it. Many rows here are places where the Japanese reads like the critical text instead of the Byzantine. The cards mark words found only in one text: a dashed green box is Byzantine only, a struck-through red box is critical text only. That marking comes from STEPBible's tagged Greek (TAGNT).": "新约希腊文抄本在许多经节中有几个词的差异。<1>拜占庭文本</1>依循多数较晚的抄本；eBible.org 说 Freedom Bible 依循它。<2>校勘文本</2>（Nestle-Aland，NA28）依循较少但较古老的抄本；口语译本、新改译和大多数现代圣经依循它。这里很多行是日文读起来像校勘文本而不是拜占庭文本的地方。卡片会标出只在一种文本中出现的词：绿色虚线框表示只在拜占庭文本中，带删除线的红框表示只在校勘文本中。这些标记来自 STEPBible 标注的希腊文（TAGNT）。",
   "If being known for this could put you or anyone else in danger, please do not use the feedback button. This includes family or friends in another country. We do not have a safe way to receive such a message yet. Please do not send names, places or churches by email either. We do not publish where helpers live or which church they attend.": "<1>如果因这件事为人所知可能让你或其他人陷入危险，请不要使用反馈按钮。</1>这也包括在其他国家的家人或朋友。我们目前还没有安全的方式接收这类信息。也请不要用电子邮件发送人名、地名或教会名称。我们不会公开帮忙的人住在哪里、在哪间教会聚会。",
-  "If being known for this could put you or anyone else in danger, please do not use the feedback button. This includes family or friends in another country. We do not have a safe way to receive such a message yet. Please do not send names, places or churches by email either.": "<1>如果因这件事为人所知可能让你或其他人陷入危险，请不要使用反馈按钮。</1>这也包括在其他国家的家人或朋友。我们目前还没有安全的方式接收这类信息。也请不要用电子邮件发送人名、地名或教会名称。"
+  "If being known for this could put you or anyone else in danger, please do not use the feedback button. This includes family or friends in another country. We do not have a safe way to receive such a message yet. Please do not send names, places or churches by email either.": "<1>如果因这件事为人所知可能让你或其他人陷入危险，请不要使用反馈按钮。</1>这也包括在其他国家的家人或朋友。我们目前还没有安全的方式接收这类信息。也请不要用电子邮件发送人名、地名或教会名称。",
+  "2026-12-29 Open Word has a Passage guide: one page for a verse with the people and places in it, a map, related passages and its key words.": "<1>2026-12-29</1> Open Word 新增了经文指南：用一页展示一节经文中的人物与地点、地图、相关经文和关键词。"
  },
  "text": {
   "Spanish, Chinese and French": "西班牙语、中文和法语",
@@ -340,7 +341,6 @@
   "Kevin Decker and contributors.": "Kevin Decker 及贡献者。",
   "Open Spaced Repetition.": "Open Spaced Repetition。",
   "Decides when a word or phrase comes back for review (the FSRS method). Used in the learning app.": "决定一个词或短语何时再次出现供复习（FSRS 方法）。用于学习应用。",
-  "Cross references ranked by reader votes. Used in Passage Companion.": "按读者投票排序的串珠经文。用于经文伴读。",
   "English renderings aligned to the Greek. Used in Word Study, Word Wheel, Passage Workbench and Compare Translations.": "与希腊文对齐的英文译法。用于字词研究、字词轮、经文工作台和译本比较。",
   "Notes on hard phrases, written to help translators. Used in Passage Companion.": "为帮助译者而写的难解短语注释。用于经文伴读。",
   "English text and renderings aligned to the Greek and Hebrew. Used in every tool that shows English Scripture. The Interlinear Reader is built from these tables alone, with their Nestle base Greek and Westminster Leningrad Codex Hebrew.": "与希腊文和希伯来文对齐的英文经文和译法。用于每一个显示英文圣经的工具。逐词对照阅读器完全由这些表格构建，采用其中的 Nestle 底本希腊文和 Westminster Leningrad Codex 希伯来文。",
@@ -603,7 +603,6 @@
   "The Kougo-yaku Old Testament (1955) is now in the Study Workspace too, with the same note as its New Testament: public domain in Japan, possibly still protected in the United States, and removed if the rights holder asks.": "口语译本的旧约（1955）现在也加入了研经工作区，说明与新约相同：在日本属于公有领域，在美国可能仍受保护，如果权利人提出要求就会删除。",
   "People and Places": "人物与地点",
   "Greek words, lemmas, Strong's numbers, morphology, glosses. Used in Word Study, Word Wheel, Passage Workbench, Grammar Lens, Verse Finder, People and Places and Compare Translations.": "希腊文词、原形、斯特朗编号、形态、释义。用于字词研究、字词轮、经文工作台、语法透镜、经节查找、人物与地点和译本比较。",
-  "People, places and things, with their names and references. Used in People and Places, Verse Finder and Passage Companion.": "人物、地点和事物，以及它们的名字和出处。用于人物与地点、经节查找和经文伴读。",
   "New Testament People and Places": "新约人物与地点",
   "Plain names: the tool called Factbook is now People and Places in English. Its address stays the same.": "更直白的名称：原来叫 Factbook 的工具，英文名现在是 People and Places。网址不变。",
   "In the Study Workspace's Greek interlinear, each word now shows its reading in katakana with the Latin letters in brackets, on Japanese screens (a seminary professor asked for this). It follows the Erasmian reading many Japanese seminaries teach beginners and is a reading aid, not the authority on pronunciation; a button hides it.": "在研经工作区的希腊文逐词对照中，日语界面下每个词现在都用片假名显示读音，并在括号中附拉丁字母（这是一位神学院教授提出的请求）。它依照日本许多神学院教初学者的伊拉斯谟式读音，只是阅读的辅助，不是发音的权威；有一个按钮可以隐藏它。",
@@ -1469,7 +1468,11 @@
   "Try Gospelingo": "试用 Gospelingo",
   "Try Open Word": "试用 Open Word",
   "Your note goes to a Google Form, so Google receives it. It is read privately by the project lead and is not published. Please do not write other people's names in it. A number is enough.": "你的留言会发送到一份 Google 表单，所以 Google 会收到它。留言只由项目负责人阅读，不会公开。请不要在里面写出其他人的名字。写人数就够了。",
-  "Your note goes to a Google Form, so Google receives it. It is read privately by the project lead and is not published. Please do not write other people's names in it.": "你的留言会发送到一份 Google 表单，所以 Google 会收到它。留言只由项目负责人阅读，不会公开。请不要在里面写出其他人的名字。"
+  "Your note goes to a Google Form, so Google receives it. It is read privately by the project lead and is not published. Please do not write other people's names in it.": "你的留言会发送到一份 Google 表单，所以 Google 会收到它。留言只由项目负责人阅读，不会公开。请不要在里面写出其他人的名字。",
+  "Open Word has a Passage guide: one page for a verse with the people and places in it, a map, related passages and its key words. People and places covers the whole Bible: tap a name to see when a person lived, the family, every verse, or where a place is. The main tools now stand in a bar that is always in view, at the bottom of the screen on a phone.": "Open Word 新增了经文指南：用一页展示一节经文中的人物与地点、地图、相关经文和关键词。人物与地点涵盖整本圣经：点按一个名字，就能看到这个人生活的时期、家庭和所有出处，或一个地方在哪里。主要工具现在排在一条始终可见的工具栏里，在手机上位于屏幕底部。",
+  "People, places and things, with their names and references. Used in People and Places, Verse Finder and Passage Companion, and in Open Word's Passage guide and People and places, which use the names, verses, family links and coordinates and not the descriptions.": "人物、地点和事物，附名称和出处。用于 人物与地点、经节查找和经文伴读，也用于 Open Word 的经文指南和人物与地点；后两者只用名字、经文、家庭关系和坐标，不用其中的说明文字。",
+  "Cross references ranked by reader votes. Used in Passage Companion and in Open Word (Passage guide and Cross references).": "按读者投票排序的串珠经文。用于经文伴读 和 Open Word（经文指南和串珠）。",
+  "Land, lakes and rivers of the maps in People and Places and in Open Word's Passage guide and People and places. Cut to the region and simplified.": "人物与地点页面以及 Open Word 经文指南和人物与地点中地图的陆地、湖泊和河流。已裁剪到相关地区并简化。"
  },
  "patterns": [
   [
