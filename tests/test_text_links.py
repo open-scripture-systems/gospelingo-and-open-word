@@ -35,6 +35,17 @@ class Files(unittest.TestCase):
         self.assertFalse([r for r in tl.read("cmn") if r.startswith(("Luk.9.", "Jhn.12.", "1Sa.25."))])
         self.assertFalse([r for r in tl.read("spa") if r.startswith(("Psa.22.", "Jhn.11."))])
 
+    def test_every_french_and_urdu_chapter_has_links(self):
+        # 33 French and 25 Urdu chapters had none, because a word or a heading differs from the text that was linked (2026-12-26)
+        for tid in ("fra", "urd"):
+            self.assertEqual(len({r.rsplit(".", 1)[0] for r in tl.read(tid)}), 1189, tid)
+
+    def test_a_word_that_differs_loses_its_link_and_the_others_move(self):
+        old, new = "un songe Il ditl eau vive".split(), "un songe Il dit l eau vive".split()
+        self.assertEqual(tl.carried(old, new), {0: 0, 1: 1, 2: 2, 4: 5, 5: 6})
+        heading = "leur dit Mission des douze Il parcourait".split()
+        self.assertEqual(tl.carried(heading, "leur dit Il parcourait".split()), {0: 0, 1: 1, 5: 2, 6: 3})
+
     def test_a_changed_verse_or_original_changes_the_pin(self):
         self.assertNotEqual(tl.pin("神爱世人", ["a", "b"]), tl.pin("神愛世人", ["a", "b"]))
         self.assertNotEqual(tl.pin("神爱世人", ["a", "b"]), tl.pin("神爱世人", ["a", "c"]))

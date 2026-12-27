@@ -22,8 +22,8 @@ verse loses its links instead of showing them on the wrong words. >n stands wher
 another number of the same chapter: Louis Segond counts the title of a Psalm as a verse, so its Psa.51.3 is Hebrew verse 1.
 
 What is left out, and why (measured in data/text-links/README.md):
-- a chapter whose text is not the one the links were made on (compared by the dataset's chapter fingerprints), 2 Corinthians 13
-  among them, whose last verses the workspace files under the Greek's numbers;
+- a chapter whose text is not the one the links were made on (compared by the dataset's chapter fingerprints). For French and Urdu the
+  text that was linked is read as well, and only the words that differ lose their link (linked_text() and carried() below);
 - function words of the Greek and Hebrew (articles, prepositions, particles), and a link that holds only small words of
   the translation;
 - links the dataset's own signals call weak: another method than the strong ones, a pair of words linked only once, one
@@ -39,6 +39,7 @@ import logging
 import re
 import sys
 import unicodedata
+import urllib.request
 from collections import Counter, defaultdict
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -49,6 +50,7 @@ import workspace_books  # noqa: E402
 
 RAW = ROOT / "data" / "raw" / "text-links"
 OUT = ROOT / "data" / "text-links"
+LINKED = "https://bible.helloao.org/api"   # Free Use Bible API: the text the dataset was made on, by the same edition ids
 BUILT = ROOT / "frontends" / "workspace" / "data"
 DATASET, REVISION = "bcv-commons/part-alignments", "ecf8b10a4893c54e3afebb5790c22ca9b8380315"            # 2026-12-21
 META, META_REVISION = "bcv-commons/part-alignments-meta", "00276fb86eca427cd2110c4ac052ae8146647a5e"     # 2026-12-15
@@ -310,21 +312,26 @@ def whole_words(text, off, linked, trim, small):
     return grow
 
 
-def one_letter(T, ch, verses, want):
-    """The same text but for one capital letter? {verse: text} with one word's first letter changed between capital and small
-    when that gives the dataset's fingerprint `want` of the chapter, else None. The fingerprint covers every verse, so a hit
-    says that all the others are the same, and the words of the changed one keep their places (Jhn 3:19 fra: Et, et)."""
-    lines = {v: T.verse_line(v, t) for v, t in verses.items()}
-    order = [v for v in sorted(verses) if lines[v]]
-    for v in order:
-        toks = T.tokenize(verses[v])
-        for k, w in enumerate(toks):
-            other = (w[0].lower() if w[0] != w[0].lower() else w[0].upper()) + w[1:]
-            if other != w and len(other) == len(w):
-                line = f"{v}:{' '.join(toks[:k] + [other] + toks[k + 1:])}"
-                if hashlib.sha256("\n".join(line if x == v else lines[x] for x in order).encode("utf-8")).hexdigest()[:5] == want:
-                    return v
-    return None
+def linked_text(T, t, u, ch, want):
+    """{verse: text} of a chapter as the links were made on it, or None. Where the workspace shows another text (a joined word set right,
+    a heading that stands inside a verse left out), the one that was linked is read from the Free Use Bible API, which has these editions
+    under the dataset's own ids, headings included. The dataset's fingerprint of the chapter says whether it is really that text."""
+    path = RAW / "linked" / Path(t["folder"]).name / u / f"{ch}.json"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(f"{LINKED}/{Path(t['folder']).name}/{u}/{ch}.json") as r:
+            path.write_bytes(r.read())
+    out = {}
+    for x in json.loads(path.read_text(encoding="utf-8"))["chapter"]["content"]:
+        if x["type"] == "verse":
+            out[x["number"]] = " ".join(c if isinstance(c, str) else c.get("text") or c.get("heading") or "" for c in x["content"])
+    _, fp = T.fingerprints({(ch, v): line for v, line in out.items()})
+    return out if fp.get(ch, "")[:5] == want else None
+
+
+def carried(old, new):
+    """{word of the linked verse: the same word in the verse on the page}, for the words that stand in both, in order."""
+    return {a + k: b + k for a, b, n in SequenceMatcher(None, old, new, autojunk=False).get_matching_blocks() for k in range(n)}
 
 
 def hebrew_verses(lab, heb, texts):
@@ -407,7 +414,7 @@ def candidates(tid):
     t = TEXTS[tid]
     sys.path.insert(0, str(RAW))
     import bcv_tokenize as T
-    rows, same, chapters, differ = [], 0, 0, []
+    rows, same, part, chapters, differ = [], 0, 0, 0, []
     for u, (book, src) in books().items():
         row = prints(t)[u]
         name = f"{u}_{row[0]}"
@@ -417,15 +424,17 @@ def candidates(tid):
         got = {int(p.stem): chapter(tid, book, int(p.stem)) for p in (BUILT / "t" / tid / book).glob("*.json")}
         _, fp = T.fingerprints({(c, v): x for c, g in got.items() for v, x in g[1].items()})
         ok = {c for c, f in enumerate(row[2:], 1) if fp.get(c, "")[:5] == f}
-        ok |= {c for c, f in enumerate(row[2:], 1) if t.get("counted") and c in got and c not in ok and one_letter(T, c, got[c][1], f)}
+        was = {c: linked_text(T, t, u, c, f) for c, f in enumerate(row[2:], 1) if t.get("counted") and c in got and c not in ok}
+        was = {c: x for c, x in was.items() if x}
         texts = {c: g[1] for c, g in got.items()}
         # the Greek is found by its letters under the text's own number, as before
         there = hebrew_verses(lab, load("_index", "verses", HEBREW, f"{u}.json"), texts) if src == "hbo" and t.get("counted") else None
         chapters, same = chapters + len(row[2:]), same + len(ok)
-        differ += [f"{book}.{c}" for c in range(1, len(row[2:]) + 1) if c not in ok]
+        part += len(was)
+        differ += [f"{book}.{c}" for c in range(1, len(row[2:]) + 1) if c not in ok and c not in was]
         for n, (key, entry) in enumerate(index.items()):
             c, _, v = lab[n].partition(":")
-            if not main[n] or not (c.isdigit() and v.isdigit()) or int(c) not in ok:
+            if not main[n] or not (c.isdigit() and v.isdigit()) or not (int(c) in ok or int(c) in was):
                 continue
             c, v = int(c), int(v)
             text = got[c][1].get(v)
@@ -438,6 +447,9 @@ def candidates(tid):
             links = [e.split(":", 1) for e in main[n].split()]
             at = {int(a): k for k, (a, _) in enumerate(links)}
             pos = [positions(s) for _, s in links]
+            if c in was:   # only the links whose every word stands in both texts, at its place in the verse on the page
+                here = carried(T.tokenize(was[c].get(v, "")), toks)
+                pos = [[here[q] for q in p] if all(q in here for q in p) else [] for p in pos]
             whole = None
             if t["words"] == "jieba":
                 mine = {at[e[3]] for e in entry["tokens"] if e[2] and e[3] in at}
@@ -453,6 +465,8 @@ def candidates(tid):
                 if not content or carrier not in at:   # the "stem" fold: a word's links are those of the part that carries its lexeme
                     continue
                 j = at[carrier]
+                if not pos[j]:
+                    continue
                 p = whole(pos[j]) if whole else tidy(t, toks, text, off, pos[j], held) if t.get("counted") else sorted(pos[j])
                 rows.append({"ref": f"{book}.{c}.{v}", "hv": hv, "src": src, "lexeme": lexeme, "word": word.get(k), "p": p, "off": off, "text": text,
                              "toks": toks, "raw": pos[j], "says_no": says_no, "is_no": number(lexeme) in no, "has_no": bool(nos),
@@ -461,7 +475,7 @@ def candidates(tid):
                              "agree": int(meta["conf"][n][j]), "shared": any(held[q] > 1 for q in pos[j]),
                              "small": all((bare(toks[q]) if t.get("counted") else toks[q].lower()) in t["small"] for q in p),
                              "pairs": pairs and pairs[j], "of": lexn and lexn[j], "main": bool(dom and dom[j])})
-    return rows, same, chapters, differ
+    return rows, same, part, chapters, differ
 
 
 def keep(tid, rows):
@@ -538,7 +552,7 @@ def positive(tid, kept, rows):
 
 
 def refresh(tid):
-    rows, same, chapters, differ = candidates(tid)
+    rows, same, part, chapters, differ = candidates(tid)
     kept, repaired, dropped = positive(tid, keep(tid, rows), rows)
     by = defaultdict(list)
     for r in kept:
@@ -564,7 +578,7 @@ def refresh(tid):
                 pins, last = chapter(tid, book, int(c)), (book, c)
             at = away.get(ref)
             f.write(f"{ref}{f'>{at}' if at else ''}\t{pin(pins[1][int(v)], [w['t'] for w in pins[2][at or int(v)]])}\t" + " ".join(f"{i}:{s}" for _, i, s in sorted(by[ref])) + "\n")
-    print(f"{tid}: {same} of {chapters} chapters hold the same text; not linked: {' '.join(differ) or 'none'}")
+    print(f"{tid}: {same} of {chapters} chapters hold the same text, {part} hold it but for some words; not linked: {' '.join(differ) or 'none'}")
     print(f"{tid}: {len(kept)} links kept of {len(rows)} content words linked, in {len(by)} verses")
     if repaired or dropped:
         print(f"{tid}: \"not\" taken off {len(repaired)} links, {len(dropped)} left out because it was not certain")

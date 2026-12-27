@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "frontends" / "workspace"
 DATA = SITE / "data"
 OUT = ROOT / "preview"
-CODE = ["bibleref.js", "app.js", "panels.js", "kana.js", "wordstudy.js", "resources.js", "search.js", "guide.js", "wordmenu.js", "wordtable.js", "xrefs.js", "gsearch.js", "usage.js", "hover.js", "struct.js", "hebrew.js", "hword.js", "hsearch.js", "grammar.js", "copyverses.js", "readplan.js", "plans.json", "vcard.js", "cards.json", "app.css"]
+CODE = ["bibleref.js", "app.js", "panels.js", "kana.js", "wordstudy.js", "resources.js", "search.js", "guide.js", "wordmenu.js", "wordtable.js", "xrefs.js", "gsearch.js", "usage.js", "hover.js", "struct.js", "hebrew.js", "hword.js", "hsearch.js", "grammar.js", "copyverses.js", "readplan.js", "plans.json", "people.js", "passage.js", "quick.js", "vcard.js", "cards.json", "app.css"]
 
 
 def load(rel):

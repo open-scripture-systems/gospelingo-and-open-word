@@ -468,6 +468,65 @@ class Page(unittest.TestCase):
         page.wait_for_selector(wait, state="attached")
         return page
 
+    @needs_draft
+    def test_the_japanese_and_english_layout_brings_the_japanese_links_on_an_english_page(self):
+        """A reader who picks "Japanese and English" gets the Japanese under the Greek and its ring with no special address; the
+        other layouts keep the English links."""
+        under = "() => [...document.querySelectorAll('.iw .j[lang]')].map(n => n.lang)"
+        for width in (1440, 375):
+            page = self.open(width, wait='.vs[data-text="bsb"]', layout=None, lang="en")
+            page.goto(self.url + "?lang=en&ref=Jhn.3.16")
+            page.wait_for_function("window.WS && WS.state.align === 'bsb'")
+            page.select_option("#layoutPick", "nichiei")
+            page.wait_for_function("WS.state.align === true && WS.LT() === 'kougo'")
+            page.evaluate("() => { WS.dock.getPanel('greek').api.setActive(); }")
+            page.wait_for_function("(%s)().includes('ja')" % under)
+            self.assertNotIn("en", page.evaluate(under))
+            page.evaluate("() => { WS.command('G26'); WS.dock.getPanel('word').api.setActive(); }")
+            page.wait_for_selector('svg.rings[data-ring="ja"] path.slice', state="attached")
+            self.assertIn("\u611b", page.text_content(".ws .rend"))
+            self.assertNotIn("links=1", page.evaluate("WS.verseUrl(16)"))    # the layout's own doing does not go into a copied address
+            page.reload()                                                     # a returning reader starts in the layout they left
+            page.wait_for_function("window.WS && WS.state.align === true && WS.LT() === 'kougo'")
+            page.select_option("#layoutPick", "start")
+            page.wait_for_function("WS.state.align === 'bsb' && WS.LT() === 'bsb'")
+            page.evaluate("WS.setAlign(false)")                              # links the reader switched off stay off
+            page.select_option("#layoutPick", "nichiei")
+            page.wait_for_timeout(300)
+            self.assertFalse(page.evaluate("WS.state.align"))
+            page.evaluate("() => { WS.command('G26'); WS.dock.getPanel('word').api.setActive(); }")
+            page.wait_for_selector('.ringcol.off[data-ring="ja"] [data-flag-on]', state="attached")   # and the ring's own place offers them
+            page.evaluate("WS.setAlign(true)")
+            page.wait_for_selector('svg.rings[data-ring="ja"] path.slice', state="attached")
+            self.assertEqual(self.errors, [], width)
+            page.close()
+
+    @needs_draft
+    def test_the_japanese_and_english_layout_in_the_old_testament_and_in_another_language(self):
+        page = self.open(1440, wait='.vs[data-text="bsb"]', layout=None, lang="en")
+        page.goto(self.url + "?lang=en&ref=Gen.1.1")
+        page.wait_for_function("window.WS && WS.state.align === 'bsb'")
+        page.select_option("#layoutPick", "nichiei")
+        page.wait_for_timeout(300)
+        self.assertEqual(page.evaluate("WS.LT()"), "bsb")                    # no Japanese links there: the English ones stay
+        page.evaluate("WS.go('Jhn', 3, 16)")
+        page.wait_for_function("WS.LT() === 'kougo'")
+        pick_lang(page, "es")
+        page.wait_for_function("WS.state.lang === 'es'")
+        self.assertFalse(page.evaluate("WS.state.align"))                    # a Spanish page starts with its links off, as before
+        self.assertEqual(self.errors, [])
+        page.close()
+
+    @needs_draft
+    def test_the_kougo_draft_address_still_brings_the_japanese(self):
+        page = self.open(1440, wait='.vs[data-text="bsb"]', layout=None, lang="en")
+        page.goto("about:blank")
+        page.goto(self.url + "?lang=en&ref=Jhn.3.16&links=1&word=G2316#kougo-draft")
+        page.wait_for_function("window.WS && WS.LT() === 'kougo'")
+        page.wait_for_selector('svg.rings[data-ring="ja"] path.slice', state="attached")
+        self.assertEqual(self.errors, [])
+        page.close()
+
     def lemma(self, page, want):
         """Wait for Word Study to show this lemma (its data loads on demand)."""
         page.wait_for_function("w => { const h = document.querySelector('.ws h2'); return h && h.textContent.normalize('NFC') === w; }",
@@ -499,11 +558,13 @@ class Page(unittest.TestCase):
             page.close()
 
     def test_opens_with_a_word_chosen_and_a_phone_word_card_is_a_sheet(self):
-        """The workspace opens with the Word of John 1:1 already chosen, so Word Study is never an empty tile. On a
+        """The workspace opens with the Word of John 1:1 already chosen, so Word Study, behind the Passage guide, is never an empty tile. On a
         phone a tapped Greek word keeps the text in front and its card is a sheet across the bottom; the card's
         Word Study button brings that tab forward."""
         page = self.open(1440, wait=".vs", layout=None)
         page.wait_for_function("WS.state.strong === 'G3056'")
+        self.assertTrue(page.evaluate("WS.dock.getPanel('pguide').api.isVisible"))
+        page.evaluate("WS.dock.getPanel('word').api.setActive()")
         page.wait_for_function("/λόγος/.test((document.querySelector('.ws') || {}).textContent || '')")
         self.assertEqual(page.locator(".ws [data-open-alt=greek]").count(), 0)
         self.assertEqual(self.errors, [])
@@ -788,11 +849,12 @@ class Page(unittest.TestCase):
         self.assertEqual(page.evaluate("[WS.state.book, WS.state.ch]"), ["Jhn", 3])
 
     def test_a_new_reader_starts_with_three_tiles(self):
-        """Start here: one Japanese text, the Greek, Word Study. The older layouts are one choice away and are kept."""
+        """Start here: one Japanese text, the Greek, and the study tile: Passage guide in front, Word Study behind it. The older layouts are one choice away and are kept."""
         page = self.open(layout=None)
         ja = page.evaluate("WS.manifest.texts.jpnm ? 'jpnm' : WS.ja()")
         self.assertEqual(page.input_value("#layoutPick"), "start")
-        self.assertEqual(page.eval_on_selector_all(".dv-tab", "ns => ns.map(n => n.dataset.tabPanelId)"), [ja, "greek", "word"])
+        self.assertEqual(page.eval_on_selector_all(".dv-tab", "ns => ns.map(n => n.dataset.tabPanelId)"), [ja, "greek", "pguide", "word"])
+        self.assertEqual(page.evaluate("WS.dock.groups.length"), 3)
         self.assertEqual(page.eval_on_selector_all("#layoutPick option", "ns => ns.map(n => n.value)"), ["start", "nichiei", "passage", "word", "guided"])
         # 7 controls in view (it was 9): the language switch is now one globe button, not three buttons in a row, and
         # its six choices (Japanese, English, both, Spanish, Chinese, French) stay in a closed menu until it is pressed
@@ -812,7 +874,7 @@ class Page(unittest.TestCase):
         self.assertEqual(self.errors, [])
         page.close()
         page = self.open(375, wait=".vs", layout=None)                     # phone: the same three, in two tiles
-        self.assertEqual(sorted(page.eval_on_selector_all(".dv-tab", "ns => ns.map(n => n.dataset.tabPanelId)")), sorted([ja, "greek", "word"]))
+        self.assertEqual(sorted(page.eval_on_selector_all(".dv-tab", "ns => ns.map(n => n.dataset.tabPanelId)")), sorted([ja, "greek", "pguide", "word"]))
         self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 375)
         self.assertLess(page.evaluate("document.querySelector('.top').getBoundingClientRect().height"), 160)
         self.assertEqual(self.errors, [])
@@ -866,7 +928,7 @@ class Page(unittest.TestCase):
         page.select_option(".pane [data-version]", "bsb")
         page.wait_for_selector('.vs[data-text="bsb"]')
         self.assertEqual(page.locator('.dv-tab[data-tab-panel-id="%s"]' % first).count(), 0)   # the tile's text changed; no tab was added
-        self.assertEqual(page.locator(".dv-tab").count(), 3)
+        self.assertEqual(page.locator(".dv-tab").count(), 4)
         self.assertEqual(page.eval_on_selector_all(".dv-tab", "ns => ns[0].dataset.tabPanelId"), "bsb")
         self.assertEqual(page.input_value(".pane [data-version]"), "bsb")
         self.assertTrue(page.evaluate("document.activeElement.matches('[data-version]')"))     # the keyboard stays on the picker
@@ -875,7 +937,7 @@ class Page(unittest.TestCase):
         mine = '.pane:has(.vs[data-text="kjv"]) [data-version]'
         page.select_option(mine, "bsb")                                    # already open: brought to the front, picker goes back
         self.assertIn("BSB", page.inner_text("#status"))
-        self.assertEqual(page.locator(".dv-tab").count(), 4)
+        self.assertEqual(page.locator(".dv-tab").count(), 5)
         self.assertTrue(page.is_visible('.vs[data-text="bsb"]'))
         page.click('.dv-tab[data-tab-panel-id="kjv"]')
         self.assertEqual(page.input_value(mine), "kjv")
@@ -930,7 +992,7 @@ class Page(unittest.TestCase):
         self.assertEqual(page.eval_on_selector_all("#rail details[data-menu]", "ns => ns.map(n => n.dataset.menu + ':' + n.open)"),
                          ["study:true", "texts:false", "original:false", "more:false"])
         shown = page.eval_on_selector_all("#rail [data-open]", "ns => ns.filter(n => n.checkVisibility()).map(n => n.dataset.open)")
-        self.assertEqual(shown, ["word", "lexicon", "xrefs", "parallel", "search", "notes", "copyverses", "guide", "vcard"])
+        self.assertEqual(shown, ["pguide", "people", "word", "lexicon", "xrefs", "parallel", "search", "notes", "readplan", "copyverses", "guide", "vcard"])
         every = page.eval_on_selector_all("#rail [data-open]", "ns => ns.map(n => n.dataset.open)")
         for panel in ("kougo", "bsb", "sblgnt", "greek", "hebrew", "grammar", "readplan", "sources", "commentary", "gsearch", "struct"):
             self.assertIn(panel, every)                                    # nothing a reader could open is gone
@@ -992,8 +1054,8 @@ class Page(unittest.TestCase):
             self.skipTest("axe-core not found; set AXE_JS to axe.min.js")
         for scheme, width in (("light", 1440), ("dark", 1440), ("light", 375)):
             page = self.open(width, wait=".vs", color_scheme=scheme)
-            page.evaluate("WS.setAlign(true)")                   # the switch is in the rail, a closed drawer on a phone
-            page.wait_for_selector(".jl")
+            page.evaluate("document.getElementById('alignFlag').click()")   # the switch is in the rail, a closed drawer on a phone; it brings the linked text to the front
+            page.wait_for_selector(".vs .jl")
             if width > 900:
                 page.click(".iw[data-i]")
                 page.wait_for_selector(".ws .rend, .ws .draft")

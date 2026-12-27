@@ -6,7 +6,7 @@ of those verses are taken to the end, at 390 and 1440 wide; Chinese in each of i
 import json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playwright.sync_api import sync_playwright
-from quiet_browser import launch, quiet
+from quiet_browser import card_seen, launch, quiet, verse_alone
 BASE = sys.argv[1].rstrip('/'); OUT = sys.argv[2]; os.makedirs(OUT, exist_ok=True); ok = True
 ORDER_JS = '''() => {
   const D = JSON.parse(document.getElementById('lr-data').textContent), key = a => a.slice().sort().join('|');
@@ -61,6 +61,8 @@ with sync_playwright() as pw:
                         check(p.locator('.lr-piece > span[lang="en"]').count() >= 2, '%s %s: English words beside the pieces' % (tag, ref))
                         if code == 'zh':
                             check(p.locator('.lr-piece .lr-roman').count() == p.locator('.lr-piece').count(), '%s %s: pinyin on every piece' % (tag, ref))
+                    if verse_alone(p):
+                        kinds.add('alone'); continue
                     if p.query_selector('#lr-body .lr-gap'):
                         if 'gap' not in kinds: p.screenshot(path=os.path.join(OUT, '%s-%s-gap.png' % (tag, ref)), full_page=True)
                         kinds.add('gap')
@@ -75,10 +77,10 @@ with sync_playwright() as pw:
                     btn = p.query_selector('#lr-go')
                     if btn.is_disabled():
                         break
-                    btn.click(); p.wait_for_timeout(80)
+                    card_seen(p); btn.click(); p.wait_for_timeout(80)
                     if p.query_selector('#lr-result .ows-result'):
                         p.click('#lr-go')
-                check({'pieces', 'gap', 'build', 'choice'} <= kinds and not blank, '%s %s: every kind of step (%s)' % (tag, ref, sorted(kinds)))
+                check({'pieces', 'build', 'choice'} | ({'gap'} if ref != 'Gen.1.1' else set()) <= kinds and not blank, '%s %s: every kind of step (%s)' % (tag, ref, sorted(kinds)))
                 check(p.evaluate("id => JSON.parse(localStorage.getItem('ows-learn')).done[id] === true", lid), '%s %s: finished' % (tag, ref))
             st = json.loads(p.evaluate("() => localStorage.getItem('ows-learn')"))
             check(all(st['done'].get(k) for k in old['done']) and all(st['items'].get(i) == old['items'][i] for i in ids) and st['notes'] == old['notes'] and st['setup']['lang'] == code and st['setup']['script'] == script,

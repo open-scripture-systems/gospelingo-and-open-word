@@ -30,7 +30,8 @@
   }
   WS.reading = reading;
   function close() { if (card) { card.remove(); card = null; back = null; } }
-  function closeBack() { var b = back; close(); if (b) b(); }
+  var keyed = null;  /* the word whose card was opened from the keyboard: Escape and the close button lead back to it */
+  function closeBack() { var b = back, k = keyed; keyed = null; close(); if (b) b(); if (k && k.isConnected) k.focus({ preventScroll: true }); }
   function open(el) { var s = (el.closest('.pane[data-set]') || { dataset: {} }).dataset.set || 'A'; WS.use(s, function () { openIn(el, s); }); }
   function openIn(el, set) {
     close();
@@ -56,6 +57,14 @@
       '<button class="btn" data-m="use">' + esc(L('use')) + '</button>' + (set === 'A' ? '<button class="btn" data-m="note">' + esc(L('note')) + '</button>' : '') + '<button class="btn" data-m="copy">' + esc(L('copy')) + '</button></div>') +
       '<p class="small wm-msg" role="status"></p>';
     document.body.appendChild(card);
+    /* a name: the first button leads to the page of that person or place */
+    var mineCard = card;
+    if (WS.who && WS.who.has()) WS.who.named(state.book, state.ch, v, w.s).then(function (n) {
+      if (!n || card !== mineCard) return;
+      var b = document.createElement('button');
+      b.className = 'btn wm-who'; b.dataset.m = 'who'; b.dataset.id = n.id; b.textContent = WS.who.about(n.names);
+      card.querySelector('.wm-a').insertAdjacentElement('afterbegin', b);
+    }, function () { /* no names in this build */ });
     if (WS.phone()) {
       /* phone: the card is a sheet at the bottom (app.css), and the tapped word is brought above it if it would hide */
       card.classList.add('wm-sheet');
@@ -73,6 +82,7 @@
       var b = ev.target.closest('[data-m]'); if (!b) return;
       var k = b.dataset.m;
       if (k === 'x') return closeBack();
+      if (k === 'who') { close(); return WS.who.show(b.dataset.id); }
       WS.use(set, function () { act(k); });
     });
     function act(k) {
@@ -92,7 +102,13 @@
   // after the workspace's own click handler has selected the word
   document.addEventListener('click', function (ev) {
     if (card && !card.contains(ev.target)) close();
-    var el = word(ev.target); if (el) setTimeout(function () { open(el); }, 0);
+    var el = word(ev.target); if (el) {
+      var keys = ev.detail === 0 && document.activeElement === el;   /* a click made by Enter or Space */
+      setTimeout(function () { open(el); keyed = keys && card ? el : null; if (keyed) card.querySelector('.wm-a button').focus({ preventScroll: true }); }, 0);
+    }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('.jl[role="button"]')) { ev.preventDefault(); ev.target.click(); }
   });
   document.addEventListener('contextmenu', function (ev) { var el = word(ev.target); if (el) { ev.preventDefault(); open(el); } });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeBack(); });

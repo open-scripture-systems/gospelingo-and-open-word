@@ -195,7 +195,7 @@
   function parallel(el) {
     function cols() {
       var saved = WS.store.get('ws.par.cols', null);
-      var c = saved || (WS.enLike() ? (WS.own() ? [WS.own()] : []).concat(['grc', 'bsb', 'web', 'kjv']) : state.lang === 'ja' ? [WS.ja(), 'kougo', 'bungo', 'grc'] : [WS.ja(), 'kougo', 'bungo', 'bsb', 'web', 'kjv']);
+      var c = saved || (WS.enLike() ? [WS.own(), WS.readIn()].filter(Boolean).concat(['grc', 'bsb', 'web', 'kjv']) : state.lang === 'ja' ? [WS.ja(), 'kougo', 'bungo', 'grc'] : [WS.ja(), 'kougo', 'bungo', 'bsb', 'web', 'kjv']);
       c = ORDER.filter(function (id) { return c.indexOf(id) >= 0 && WS.textInfo(id); });
       return c.length ? c : [WS.ja()];
     }

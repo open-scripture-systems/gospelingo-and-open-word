@@ -138,7 +138,7 @@ SPILL = r"""
 # layout check flagged them (2026-12-15). A button is a target whatever its spacing.
 NARROW = r"""(() => [...document.querySelectorAll('button, [role=button], select')].filter(b => {
   const r = b.getBoundingClientRect(), cs = getComputedStyle(b);
-  return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && (r.width < 23.5 || r.height < 23.5) && !b.closest('[aria-hidden=true]') && !(b instanceof SVGElement);  // a map's or wheel's shapes: axe and the layout check judge those
+  return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && (r.width < 23.5 || r.height < 23.5) && !b.closest('[aria-hidden=true]') && !(b instanceof SVGElement) && !b.matches('.vs .jl');  // a map's or wheel's shapes: axe and the layout check judge those; a linked word of a Bible verse is as high as its line (WCAG 2.5.8, inline)
 }).slice(0, 6).map(b => { const r = b.getBoundingClientRect(); return (b.tagName.toLowerCase() + (b.className ? '.' + String(b.className).split(' ')[0] : '') + (b.dataset.owsKey ? '[' + b.dataset.owsKey + ']' : '') + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); }))()"""
 
 TARGETS = r"""

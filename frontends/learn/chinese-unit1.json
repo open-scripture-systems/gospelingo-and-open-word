@@ -38,7 +38,7 @@
   "version": "Open Chinese Contemporary Bible (当代译本)",
   "year": "2022",
   "note": {
-   "en": "A modern Chinese translation in the Chinese people speak today, under an open licence (CC BY-SA 4.0).",
+   "en": "A modern translation, in the Chinese that people speak today, under an open licence (CC BY-SA 4.0).",
    "ja": "今日話されている中国語で書かれた現代の中国語聖書で、オープンなライセンス（CC BY-SA 4.0）で公開されています。"
   },
   "others": {
@@ -61,19 +61,19 @@
   },
   "rules": [
    {
-    "en": "Every syllable has a tone, and the tone is part of the word. The mark sits on a vowel. First tone (ā): high and level. Second tone (á): rising, like asking \"what?\". Third tone (ǎ): low, dipping. Fourth tone (à): falling sharply, like a firm \"no\".",
-    "ja": "どの音節にも声調があり、声調はことばの一部です。しるしは母音の上に付きます。第一声（ā）：高く平らに。第二声（á）：上がる（「え？」と聞き返す感じ）。第三声（ǎ）：低く抑える。第四声（à）：一気に下がる。"
+    "en": "Almost every syllable has a tone, and the tone is part of the word. The mark sits on a vowel. First tone (ā): high and level. Second tone (á): rising, like asking \"what?\". Third tone (ǎ): low, dipping. Fourth tone (à): falling sharply, like a firm \"no\".",
+    "ja": "ほとんどすべての音節に声調があり、声調はことばの一部です。しるしは母音の上に付きます。第一声（ā）：高く平らに。第二声（á）：上がる（「え？」と聞き返す感じ）。第三声（ǎ）：低く抑える。第四声（à）：一気に下がる。"
    },
    {
     "en": "A syllable with no mark has the neutral tone: short and light (de, men, zi).",
     "ja": "しるしのない音節は軽声です。短く軽く発音します（de, men, zi）。"
    },
    {
-    "en": "一 (yī) and 不 (bù) change tone before a fourth tone. Here they are written as they are said: yí qiè, bú zhì, bú shì.",
-    "ja": "一（yī）と 不（bù）は、第四声の前で声調が変わります。ここでは実際の発音どおりに書いています：yí qiè, bú zhì, bú shì。"
+    "en": "一 is yī when it stands alone or counts (dú yī). Before a fourth tone it is said yí (yí qiè); before any other tone it is said yì (yì zhí). 不 is bù, but bú before a fourth tone (bú zhì, bú shì). Here they are written as they are said. Two third tones together are written as they are, and the first is said like a second tone: yǒng yuǎn sounds like yóng yuǎn.",
+    "ja": "一 は単独や数のときは yī です（dú yī）。第四声の前では yí（yí qiè）、ほかの声調の前では yì（yì zhí）と読みます。不 は bù ですが、第四声の前では bú です（bú zhì, bú shì）。ここでは実際の発音どおりに書いています。第三声が二つ続くときは、書き方は変えず、前の字を第二声のように読みます：yǒng yuǎn は yóng yuǎn のように聞こえます。"
    },
    {
-    "en": "q is like ch in \"cheese\" and x is like sh in \"she\", both with the tongue flat behind the lower teeth. j is like j in \"jeep\", said the same way.",
+    "en": "q is like ch in \"cheese\" and x is like sh in \"she\", both with the tip of the tongue down behind the lower front teeth and the middle of the tongue raised. j is like j in \"jeep\", said the same way.",
     "ja": "q は息を強く出す「チ」、x は「シ」に近い音で、どちらも舌先を下の歯の裏に付けて平らにします。j は息を強く出さない「チ」で、同じ舌の形です。濁った「ジ」ではありません。"
    },
    {
@@ -85,8 +85,8 @@
     "ja": "c は息を強く出す「ツ」の子音（cì）、z は息を強く出さない「ツ」の子音です（zi, zuì）。z も濁った「ヅ」ではありません。z, c, s, zh, ch, sh, r の後ろの i は「イ」ではなく、子音をそのまま伸ばした音です。"
    },
    {
-    "en": "ü is \"ee\" said with rounded lips. After j, q, x and y it is written u without the dots (ju, qu, xu, yu). It does not occur in these two verses.",
-    "ja": "ü は、唇を丸めて「イ」と言う音です。j, q, x, y の後ろでは点を付けずに u と書きます（ju, qu, xu, yu）。この二つの節には出てきません。"
+    "en": "ü is \"ee\" said with rounded lips. After j, q, x and y it is written u without the dots (ju, qu, xu, yu). You meet it in 去 qù, 愿 yuàn and 权 quán.",
+    "ja": "ü は、唇を丸めて「イ」と言う音です。j, q, x, y の後ろでは点を付けずに u と書きます（ju, qu, xu, yu）。去 qù、愿 yuàn、权 quán に出てきます。"
    },
    {
     "en": "One syllable is written for each character, in lower case, with a space between syllables.",
@@ -255,7 +255,7 @@
     11,
     11
    ],
-   "meaning": "he, him (written 祂 when it means God)"
+   "meaning": "he, him (for God or Jesus)"
   },
   {
    "id": "de",
@@ -264,7 +264,7 @@
     14,
     14
    ],
-   "meaning": "marks belonging, like 's (no English word)"
+   "meaning": "links the words before it to the noun after it (often 's or of)"
   },
   {
    "id": "bu",
@@ -273,7 +273,7 @@
     28,
     28
    ],
-   "meaning": "not"
+   "meaning": "not (bù by itself)"
   },
   {
    "id": "gei",
@@ -282,7 +282,7 @@
     18,
     18
    ],
-   "meaning": "to (given to someone)"
+   "meaning": "to (someone)"
   },
   {
    "id": "jiao",
@@ -300,7 +300,7 @@
     24,
     24
    ],
-   "meaning": "believe"
+   "meaning": "to believe"
   },
   {
    "id": "yongsheng",
@@ -318,7 +318,7 @@
     22,
     23
    ],
-   "meaning": "all, everyone"
+   "meaning": "all, every; everything"
   },
   {
    "id": "ai",
@@ -327,7 +327,7 @@
     5,
     5
    ],
-   "meaning": "love"
+   "meaning": "to love"
   },
   {
    "id": "ci",
@@ -336,7 +336,7 @@
     17,
     17
    ],
-   "meaning": "gave as a gift, granted"
+   "meaning": "to give as a gift, to grant"
   },
   {
    "id": "miewang",
@@ -345,7 +345,7 @@
     30,
     31
    ],
-   "meaning": "perish, be destroyed"
+   "meaning": "to perish, to be destroyed"
   },
   {
    "id": "chai",
@@ -354,7 +354,7 @@
     3,
     3
    ],
-   "meaning": "sent (on a task)"
+   "meaning": "to send (on a task)"
   },
   {
    "id": "zui",
@@ -372,7 +372,7 @@
     29,
     30
    ],
-   "meaning": "save, rescue"
+   "meaning": "to save, to rescue"
   }
  ],
  "lessons": [
@@ -392,11 +392,21 @@
     "shiren"
    ],
    "do": [
+    "pieces",
     "script",
     "meet",
     "meaning",
     "say",
     "listen"
+   ],
+   "pieces": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
    ],
    "script": {
     "points": [
@@ -405,8 +415,8 @@
       "ja": "中国語にはアルファベットがありません。一つの漢字が一つの音節で、ほとんどの漢字はそれだけで意味を持ちます。"
      },
      {
-      "en": "There are no spaces between words. A word is one, two or three characters, and the reader finds where it ends.",
-      "ja": "ことばの間に空白はありません。一つのことばは一字から三字で、切れ目は読む人が見つけます。"
+      "en": "There are no spaces between words. Most words are one or two characters, some are longer, and the reader finds where a word ends.",
+      "ja": "ことばの間に空白はありません。ほとんどのことばは一字か二字で、もっと長いものもあります。切れ目は読む人が見つけます。"
      },
      {
       "en": "The tone is part of the word. The same sound with another tone is another word.",
@@ -489,8 +499,8 @@
     "ja": "御子"
    },
    "why": {
-    "en": "Two words about the Son, the way this Bible writes \"he\" for God, and the other two tones.",
-    "ja": "御子についての二つのことば、この聖書が神を指す「彼」をどう書くか、そして残りの二つの声調。"
+    "en": "Two words about the Son, the way this Bible writes \"he\" for God and for Jesus, and the other two tones.",
+    "ja": "御子についての二つのことば、この聖書が神とイエスを指す「彼」をどう書くか、そして残りの二つの声調。"
    },
    "words": [
     "duyi",
@@ -498,11 +508,21 @@
     "ta"
    ],
    "do": [
+    "pieces",
     "script",
     "meet",
     "meaning",
     "say",
     "listen"
+   ],
+   "pieces": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
    ],
    "script": {
     "points": [
@@ -515,8 +535,8 @@
       "ja": "子 は単独では第三声の zǐ です。儿子 では短く軽く発音します：ér zi。"
      },
      {
-      "en": "祂 is said tā, like 他 (he). This Bible writes 祂 when the word means God, out of respect.",
-      "ja": "祂 は 他（彼）と同じく tā と読みます。この聖書は、神を指すときに敬意をこめて 祂 と書きます。"
+      "en": "祂 is said tā, like 他 (he). This Bible writes 祂 for God and for Jesus, out of respect.",
+      "ja": "祂 は 他（彼）と同じく tā と読みます。この聖書は、神とイエスを指すときに敬意をこめて 祂 と書きます。"
      }
     ],
     "letters": [
@@ -548,8 +568,8 @@
       "letter": "祂",
       "name": "tā",
       "sound": {
-       "en": "he, him, when it means God. First tone.",
-       "ja": "彼（神を指すとき）。第一声。"
+       "en": "he, him, for God or Jesus. First tone.",
+       "ja": "彼（神またはイエスを指すとき）。第一声。"
       }
      }
     ],
@@ -591,8 +611,8 @@
     "ja": "文をつなぐ小さなことば"
    },
    "why": {
-    "en": "Four small words of one character each. Chinese words never change their form, so these do much of the work.",
-    "ja": "一字ずつの小さなことばが四つ。中国語のことばは形が変わらないので、こうしたことばが大事な働きをします。"
+    "en": "Four small words of one character each. Chinese words hardly change their form, so these do much of the work.",
+    "ja": "一字ずつの小さなことばが四つ。中国語のことばは形がほとんど変わらないので、こうしたことばが大事な働きをします。"
    },
    "words": [
     "de",
@@ -601,20 +621,30 @@
     "jiao"
    ],
    "do": [
+    "pieces",
     "script",
     "meet",
     "gapwords",
     "listen"
    ],
+   "pieces": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
    "script": {
     "points": [
      {
-      "en": "One idea of grammar: a Chinese word has one form. There are no endings for past, plural or person. Small words and word order show who did what.",
-      "ja": "文法のポイントを一つ：中国語のことばの形は一つです。過去・複数・人称を表す語尾はありません。小さなことばと語順が「だれが何をしたか」を示します。"
+      "en": "One idea of grammar: a Chinese word hardly changes. There are no endings for tense or person, and the plural ending 们 is used mainly with words for people: 他 he, 他们 they. Small words and word order show who did what.",
+      "ja": "文法のポイントを一つ：中国語のことばは形がほとんど変わりません。時制や人称を表す語尾はなく、複数の語尾 们 は、主に人を指すことばに付きます：他（彼）、他们（彼ら）。小さなことばと語順が「だれが何をしたか」を示します。"
      },
      {
-      "en": "的 comes after the owner: 祂的 is \"his\". It has no tone mark because it is said short and light (the neutral tone).",
-      "ja": "的 は持ち主の後ろに置きます。祂的 は「彼の」です。短く軽く発音する（軽声）ので、声調のしるしがありません。"
+      "en": "的 joins what comes before it to the noun after it: 祂的儿子 his Son, 独一的儿子 the only Son, 信祂的人 the people who believe in him. It has no tone mark because it is said short and light (the neutral tone).",
+      "ja": "的 は前のことばを後ろの名詞につなぎます。祂的儿子 は「彼の子」、独一的儿子 は「ただ一人の子」、信祂的人 は「彼を信じる人」です。短く軽く発音する（軽声）ので、声調のしるしがありません。"
      },
      {
       "en": "不 is bù by itself. Before a fourth tone it is said bú, as in this verse.",
@@ -626,8 +656,8 @@
       "letter": "的",
       "name": "de",
       "sound": {
-       "en": "marks belonging. Neutral tone: short and light.",
-       "ja": "持ち主を表します。軽声：短く軽く。"
+       "en": "links what comes before it to the noun after it. Neutral tone: short and light.",
+       "ja": "前のことばを後ろの名詞につなぎます。軽声：短く軽く。"
       }
      },
      {
@@ -642,15 +672,15 @@
       "letter": "给",
       "name": "gěi",
       "sound": {
-       "en": "to give; after another verb, to (someone): 赐给他们, gave to them. Third tone.",
-       "ja": "与える。ほかの動詞の後では「〜に」：赐给他们（彼らに与えた）。第三声。"
+       "en": "to give (給 in traditional characters); after another verb, to (someone): 赐给他们, gave to them. Third tone.",
+       "ja": "与える（繁体字では給）。ほかの動詞の後では「〜に」：赐给他们（彼らに与えた）。第三声。"
       }
      },
      {
       "letter": "叫",
       "name": "jiào",
       "sound": {
-       "en": "to call; here, to cause. j with the tongue flat behind the lower teeth. Fourth tone.",
+       "en": "to call; here, to cause. j with the tip of the tongue down behind the lower front teeth. Fourth tone.",
        "ja": "呼ぶ。ここでは「〜させる」。j は舌先を下の歯の裏に付けます。第四声。"
       }
      }
@@ -687,12 +717,12 @@
    "script": {
     "points": [
      {
-      "en": "x is like sh in \"she\", with the tongue flat behind the lower teeth. It is not the English x.",
+      "en": "x is like sh in \"she\", with the tip of the tongue down behind the lower front teeth and the middle of the tongue raised. It is not the English x.",
       "ja": "x は「シ」に近い音で、舌先を下の歯の裏に付けて平らにします。英語の x の音ではありません。"
      },
      {
-      "en": "一 is yī by itself. Before a fourth tone it is said yí, as in 一切.",
-      "ja": "一 は単独では yī です。第四声の前では yí と発音します（一切）。"
+      "en": "一 is yī by itself. Before a fourth tone it is said yí, as in 一切. Before any other tone it is said yì.",
+      "ja": "一 は単独では yī です。第四声の前では yí と発音します（一切）。ほかの声調の前では yì です。"
      }
     ],
     "letters": [
@@ -716,8 +746,8 @@
       "letter": "一",
       "name": "yī",
       "sound": {
-       "en": "one. First tone, but yí before a fourth tone.",
-       "ja": "一。第一声。ただし第四声の前では yí。"
+       "en": "one. First tone, but yí before a fourth tone and yì before the others.",
+       "ja": "一。第一声。ただし第四声の前では yí、ほかの声調の前では yì。"
       }
      }
     ],
@@ -732,8 +762,8 @@
     "ja": "愛・滅び・与えた"
    },
    "why": {
-    "en": "Three words of the first half of the verse, then its first four pieces.",
-    "ja": "節の前半の三つのことば、それから最初の四つの区切り。"
+    "en": "Three words of the verse, then the pieces they stand in.",
+    "ja": "節の三つのことば、それからそのことばのある区切り。"
    },
    "words": [
     "ai",
@@ -748,9 +778,8 @@
    ],
    "pieces": [
     1,
-    2,
-    3,
-    4
+    4,
+    6
    ],
    "script": {
     "points": [
@@ -768,16 +797,16 @@
       "letter": "爱",
       "name": "ài",
       "sound": {
-       "en": "to love. Fourth tone.",
-       "ja": "愛する。第四声。"
+       "en": "to love (愛 in traditional characters). Fourth tone.",
+       "ja": "愛する（繁体字では愛）。第四声。"
       }
      },
      {
       "letter": "赐",
       "name": "cì",
       "sound": {
-       "en": "to give as a gift, to grant. c is ts, and the i is only a buzz. Fourth tone.",
-       "ja": "賜る、与える。c は息を強く出す「ツ」の子音で、i は子音を伸ばすだけです。第四声。"
+       "en": "to give as a gift, to grant (賜 in traditional characters). c is ts, and the i is only a buzz. Fourth tone.",
+       "ja": "賜る、与える（繁体字では賜）。c は息を強く出す「ツ」の子音で、i は子音を伸ばすだけです。第四声。"
       }
      },
      {
@@ -826,8 +855,8 @@
     "ja": "御子が来られた理由：ヨハネ3:17"
    },
    "why": {
-    "en": "The next verse, mostly in words you know, and three new ones.",
-    "ja": "次の節。ほとんどが知っていることばで、新しいことばは三つです。"
+    "en": "The next verse: three new words, and the pieces show you the rest.",
+    "ja": "次の節。新しいことばを三つ学び、残りは区切りの意味で読みます。"
    },
    "words": [
     "chai",
@@ -869,8 +898,8 @@
       "letter": "罪",
       "name": "zuì",
       "sound": {
-       "en": "sin, guilt. z is dz. Fourth tone.",
-       "ja": "罪。z は息を強く出さない「ツ」の子音です。第四声。"
+       "en": "sin, guilt. z is dz. Fourth tone. 定罪 is to condemn; here the people stand between its two characters: 定世人的罪.",
+       "ja": "罪。z は息を強く出さない「ツ」の子音です。第四声。定罪 は「罪に定める」で、ここでは二字の間に人が入ります：定世人的罪。"
       }
      },
      {

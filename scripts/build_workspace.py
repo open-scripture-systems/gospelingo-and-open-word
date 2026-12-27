@@ -21,6 +21,7 @@ Writes, under frontends/workspace/data/:
         ws-sa/<shard>.json           the same occurrences in the ULT and UST (CC BY-SA 4.0, kept apart)
         ws-align/<shard>.json        UNVERIFIED: the Kougo-yaku rendering of each occurrence
         lx/<shard>.json              Lexicon: the Abbott-Smith (1922) entry of each word
+        who/                         People and places (scripts/workspace_people.py)
         c/<work>/<Book>/<n>.json     Commentary on one chapter (Jamieson-Fausset-Brown 1871, Adam Clarke 1826)
 The alignment files carry a review state per link, and the articles and particles the page shows as unlinked.
 and     data/kougo-align/review/alignment-review-sample-50.csv   review sheet for a person (--review-sheet)
@@ -49,6 +50,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import kougo_align_prep as prep  # noqa: E402  (reuse the TAGNT reader and the book table)
 import text_links  # noqa: E402
 import workspace_books  # noqa: E402
+import workspace_people  # noqa: E402
 import workspace_resources as resources  # noqa: E402
 from ows.filters import parse_morph  # noqa: E402
 
@@ -1442,6 +1444,12 @@ def main():
                 "lexicons": lexicons, "commentaries": commentaries,
                 "alignment": {"status": "unverified", "present": with_draft, "default": "off"}}
     write(OUT / "manifest.json", manifest, indent=1)
+    tipnr = find("raw/tipnr/tipnr.txt", "OWS_DATA", HOME_DATA)
+    if tipnr:                         # People and places, and the names of a verse in the Passage guide
+        stats["people"] = workspace_people.build(OUT, tipnr, write)
+        manifest["who"] = True
+        workspace_people.add_sources(manifest)
+        write(OUT / "manifest.json", manifest, indent=1)
     print(json.dumps({k: v for k, v in stats.items() if k != "books"}))
     low = {c: f"{b['matched']}/{b['tokens']}" for c, b in stats["books"].items() if b["matched"] < 0.995 * b["tokens"]}
     print("books under 99.5% matched:", low or "none")
