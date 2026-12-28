@@ -164,11 +164,11 @@ window.WS = (function () {
     return pair(e);
   }
 
-  /* The language the page opens in: ?lang=<code> wins, then the choice made on any site page (ows-lang, which the site's
+  /* The language the page opens in: ?lang=<code> wins for this visit, then the choice made on any site page (ows-lang, which the site's
    * own early script also hands over as WS_LANG_FORCE), then this page's own choice, then English (Kentaro, 2026-12-25). */
   function startLang() {
     var ok = ['ja', 'en', 'both'].concat(OVERLAY), m = /[?&]lang=([a-z]{2})\b/.exec(location.search), o = null;
-    try { o = localStorage.getItem('ows-lang'); } catch (e) { /* private window */ }
+    try { o = sessionStorage.getItem('ows-lang') || localStorage.getItem('ows-lang'); } catch (e) { /* private window */ }
     var own = store.get('ws.lang', null), want = [m && m[1], window.WS_LANG_FORCE, own === 'both' && o === 'ja' ? 'both' : null, o, own, window.WS_LANG, 'en'];
     for (var i = 0; i < want.length; i++) if (want[i] && ok.indexOf(want[i]) >= 0) return want[i];
     return 'en';
@@ -1237,7 +1237,7 @@ window.WS = (function () {
       state.lang = code; store.set('ws.lang', code);
       if (state.align !== true || jaOn) state.align = startAlign();
       // the other site pages read this key, so the language carries over between them and the workspace
-      try { localStorage.setItem('ows-lang', siteLang()); } catch (e) { /* private window */ }
+      try { localStorage.setItem('ows-lang', siteLang()); sessionStorage.setItem('ows-lang', siteLang()); } catch (e) { /* private window */ }
       followLang(); syncChrome(); retitle(); redrawMax(); emit('lang');
     });
   }

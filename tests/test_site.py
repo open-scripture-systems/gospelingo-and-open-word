@@ -52,13 +52,13 @@ class SiteTests(unittest.TestCase):
         # the three drawings left the page, so the assertions about them left this test.
         self.assertIn('<h1 class="ows-statement-h">A digital software and language ministry group, building open source tools '
                       'to equip the body of Christ to connect across language barriers.</h1>', body)
-        # 2026-12-23: no applications for now, so the main button leads to the products and the link beside it to feedback
-        self.assertIn('<a class="ows-btn ows-btn-main" href="#glance">See what we are building</a><a class="ows-go" href="./join/#form">Send feedback</a>', body)
+        # 2026-12-28: the main button leads to the products and the link beside it to the interest form
+        self.assertIn('<a class="ows-btn ows-btn-main" href="#glance">See what we are building</a><a class="ows-go" href="./join/#form">Would you like to help?</a>', body)
         self.assertLess(body.index('href="#glance"'), body.index('id="glance"'))  # the choice comes first
         self.assertEqual(body.count('<li class="ows-product">'), 2)  # two beta products only
-        self.assertEqual(body.count('class="ows-btn ows-btn-main"'), 2)  # one main action at the top, How to send feedback on the signal band
+        self.assertEqual(body.count('class="ows-btn ows-btn-main"'), 2)  # one main action at the top, Go to the form on the signal band
         self.assertIn('id="projects"', body)
-        for href in ('./learn/', './workspace/', './join/#form', './join/#propose', './sources/'):
+        for href in ('./learn/', './workspace/', './join/#form', './join/#feedback', './join/#propose', './sources/'):
             self.assertIn('href="%s"' % href, body, href)
         self.assertGreater(body.rindex('href="./read/"'), body.index('id="find"'))  # at its end it offers Read
         # each product is shown by a real picture of its own screen, taken from the built site, in the page's language
@@ -239,22 +239,22 @@ class SiteTests(unittest.TestCase):
             self.assertIn('review committee is being formed', s)
             for word in ('Kentaro', 'Vadney', 'Acts 2', 'Acts2', 'Gracepoint', '@gmail', 'mailto:'):
                 self.assertNotIn(word, s, word)
-        for part in ('id="propose"', 'id="decides"', 'id="faith"', 'id="form"', 'the final authority for faith and life',
+        for part in ('id="propose"', 'id="decides"', 'id="faith"', 'id="form"', 'id="feedback"', 'the final authority for faith and life',
                      "Apostles' Creed and the Nicene Creed"):
             self.assertIn(part, join)
-        # 2026-12-23: a small group does the work for now, so the page takes no applications and asks for feedback
+        # 2026-12-28: a small group does the work; people may say that they are interested, and feedback is welcome
         self.assertIn('<p>The work is done by a small group right now.</p>', join)
-        self.assertIn('<p>Use the Feedback button in the corner of any page.</p>', join[join.index('<h2 id="form">Send feedback</h2>'):])
+        self.assertIn('<p>Use the Feedback button in the corner of any page.</p>', join[join.index('<h2 id="feedback">Send feedback</h2>'):])
         for gone in ('__FORM__', 'Open the form', 'フォームを開く', 'form-en', 'form-ja'):
             self.assertNotIn(gone, page('join'), gone)
         self.assertFalse(os.path.exists(os.path.join(ROOT, 'frontends', 'join.json')))
 
     def test_no_page_offers_an_internship_or_takes_an_application(self):
-        # 2026-12-23: closed for now. The address of the application is permanent, so it leads to the Join page
+        # 2026-12-23: closed. The address of the application is permanent, so it leads to the interest form (2026-12-28)
         for code in ('', 'ja/', 'es/', 'zh/', 'fr/'):
             with open(os.path.join(SITE, *(code + 'join/apply/index.html').split('/')), encoding='utf8') as f:
                 s = f.read()
-            self.assertIn('join/' + ('?lang=' + code[:-1] if code else ''), s)
+            self.assertIn('join/' + ('?lang=' + code[:-1] if code else '') + '#form"', s)
             self.assertNotIn('<form', s)
         for folder in ('', 'join', 'read', 'why', 'languages', 'lessons', 'projects', 'revival'):
             body = page(folder).split('<div class="wrap"', 1)[1].split('<footer', 1)[0]
@@ -313,8 +313,8 @@ class SiteTests(unittest.TestCase):
         self.assertIn('<span class="ows-label ows-label-beta">Being built</span>', body)
         self.assertNotIn('unverified', body)
         # one line for other teams, and a button to a contact path that already exists (no address, no promise)
-        self.assertIn('<a class="ows-btn" href="../join/#form">Send feedback</a>', body)
-        self.assertIn('id="form"', page('join'))
+        self.assertIn('<a class="ows-btn" href="../join/#feedback">Send feedback</a>', body)
+        self.assertIn('id="feedback"', page('join'))
         for word in ('partner', 'Advised by', 'advisor', 'Michael'):
             self.assertNotIn(word, body, word)
         # 2026-12-10: LOGOS is Faithlife's trademark, so the product is Open Word (みんなのみことば in Japanese). The

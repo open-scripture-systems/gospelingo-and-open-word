@@ -189,7 +189,8 @@ The language menu and larger text sit together at the top right of the header of
 - **Globe language menu** (replaces the `EN | 日本語` pill, 2026-12-10): one globe button that shows the current language
   (`EN`, `日本語`) and opens a list of the site's languages, each named in its own language (English, 日本語) and the current
   one checked. Choosing one opens the same page in that language (`?lang=ja`) and keeps the choice in `localStorage`
-  (`ows-lang`) on this device, as before. It is a disclosure: a real button with `aria-expanded`, the list of buttons
+  (`ows-lang`) on this device. A `?lang=` address that somebody opens counts for that visit only (`sessionStorage`), so
+  the plain address stays English for everyone who has not picked another language. It is a disclosure: a real button with `aria-expanded`, the list of buttons
   under it, the arrow keys move in the list, Escape or a click elsewhere closes it and focus returns to the globe. The
   languages come from `site_parts.LANGS`, so another language is one more entry there plus its strings file
   (`frontends/i18n/<code>.json`); `tests/test_design.py` checks both.

@@ -2,11 +2,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Join us</title>
 <style>
-/* Layout: a short reading page on the site grid. The goal (.ows-statement), who does the work right now, the two
-   products to try, how to send feedback on a sheet panel, then who decides and what we believe. No applications are
-   taken for now: the application page and the ways to join are in git before 2026-12-23 (README, "Applications").
-   The ids "form" and "propose" stay, because pages and printed cards outside link to them. */
+/* Layout: a short reading page on the site grid. The goal (.ows-statement), the interest form (design/components.md, Form;
+   2026-12-28: short on purpose, a call follows if it fits; there is no open position), how to send
+   feedback on a sheet panel, then who decides and what we believe. The ids "form" and "propose" stay, because pages and
+   printed cards outside link to them. */
 * { box-sizing: border-box; }
+/* a field no person sees or reaches, left empty by people (there is no captcha) */
+.in-web { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 </style>
 
 <body class="ows-page">
@@ -17,10 +19,45 @@
     <p>We build open source scripture software in many languages. Study tools like Logos and lessons like Duolingo are mostly English only today. We are making them for the gospel, in more languages.</p>
   </div>
   <p>The work is done by a small group right now.</p>
+
+  <h2 id="form">Would you like to help?</h2>
+  <p>This is volunteer work, and it is not paid. Tell us a little about you.</p>
+  <div class="ows-note"><p>If being known for this could put you or anyone else in danger, please do not use this form. We do not have a safe way to receive such a message yet.</p></div>
+  <p id="in-done" class="ows-lede" tabindex="-1" hidden>Sent. Thank you for telling us.</p>
+  <form class="ows-form" id="in-form" novalidate>
+    <div class="ows-field"><label for="in-name">Your name</label>
+      <input class="ows-input" id="in-name" name="name" type="text" autocomplete="name" maxlength="200" required></div>
+    <div class="ows-field"><label for="in-email">Email address</label>
+      <input class="ows-input" id="in-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+    <fieldset class="ows-field">
+      <legend>What would you like to help with?</legend>
+      <p class="ows-hint">Choose one or more.</p>
+      <div class="ows-checks">
+        <label class="ows-check"><input type="checkbox" name="help_with" value="design"> Design</label>
+        <label class="ows-check"><input type="checkbox" name="help_with" value="code"> Code</label>
+        <label class="ows-check"><input type="checkbox" name="help_with" value="languages"> Languages</label>
+        <label class="ows-check"><input type="checkbox" name="help_with" value="testing"> Testing</label>
+        <label class="ows-check"><input type="checkbox" name="help_with" value="other"> Something else</label>
+      </div>
+    </fieldset>
+    <div class="ows-field"><label for="in-why">What would you like to do, and why?</label>
+      <textarea class="ows-input" id="in-why" name="what_and_why" maxlength="4000" required></textarea></div>
+    <div class="ows-field"><label for="in-link">A link to your work (optional)</label>
+      <p class="ows-hint" id="in-link-hint">For example a portfolio, a resume or GitHub.</p>
+      <input class="ows-input" id="in-link" name="link" type="url" inputmode="url" maxlength="500" aria-describedby="in-link-hint"></div>
+    <p class="in-web" aria-hidden="true" translate="no"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
+    <div class="ows-panel">
+      <p class="ows-row"><button type="submit" class="ows-btn ows-btn-main" id="in-send">I'm interested</button></p>
+      <p id="in-status" role="status" aria-live="polite"></p>
+      <p>The project lead reads every answer himself and sets up a call if it looks like a good match.</p>
+      <p class="note">Your answers go to a Google Form, so Google receives them. They are read privately by the project lead and are not published.</p>
+      <noscript><p>This form needs JavaScript to send your answers.</p></noscript>
+    </div>
+  </form>
+
+  <h2 id="feedback">Send feedback</h2>
   <p>You can help by trying the tools and telling us what you find.</p>
   <p class="ows-row"><a class="ows-btn" href="../learn/">Go to Gospelingo</a><a class="ows-btn" href="../workspace/">Go to Open Word</a></p>
-
-  <h2 id="form">Send feedback</h2>
   <div class="ows-panel">
     <p>Use the Feedback button in the corner of any page.</p>
     <ul>
@@ -65,3 +102,64 @@
   </ol>
   <p>One example of what this can look like is the <a href="https://acts2.network/way-of-life">Acts2 Network Way of Life</a>, which some of us live by. Yours does not need to match it exactly.</p>
 </div>
+<script>
+(function () {
+  /* The answers go as one note to the store of the Feedback button (site_parts.interest_form); CFG.order is the order of its lines. */
+  var CFG = __INTEREST_CONF__;
+  var form = document.getElementById('in-form'), status = document.getElementById('in-status'), send = document.getElementById('in-send');
+  function all(sel) { return [].slice.call(form.querySelectorAll(sel)); }
+  function value(name) { return form.elements[name].value.trim(); }
+  function helps() { return all('input[name="help_with"]:checked').map(function (i) { return i.value; }); }
+  /* A link may be written without https://, as people do */
+  function link() { var v = value('link'); return v && !/^https?:\/\//i.test(v) ? 'https://' + v : v; }
+  function mark(c, words) {
+    var e = document.createElement('p'), id = 'in-err-' + c.name;
+    e.className = 'ows-error'; e.id = id; e.textContent = words;
+    c.closest('.ows-field').appendChild(e);
+    c.setAttribute('aria-invalid', 'true');
+    c.setAttribute('aria-describedby', (c.id === 'in-link' ? 'in-link-hint ' : '') + id);
+    return c;
+  }
+  /* What is still missing, in the order of the page: the first one gets the focus */
+  function check() {
+    all('.ows-error').forEach(function (e) { e.remove(); });
+    all('[aria-invalid]').forEach(function (c) {
+      c.removeAttribute('aria-invalid');
+      if (c.id === 'in-link') c.setAttribute('aria-describedby', 'in-link-hint'); else c.removeAttribute('aria-describedby');
+    });
+    var bad = [];
+    if (!value('name')) bad.push(mark(form.elements.name, 'Please write your name.'));
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value('email'))) bad.push(mark(form.elements.email, 'Please check this email address.'));
+    if (!helps().length) bad.push(mark(all('input[name="help_with"]')[0], 'Please choose at least one.'));
+    if (!value('what_and_why')) bad.push(mark(form.elements.what_and_why, 'Please write a sentence or two.'));
+    if (link() && !/^https?:\/\/[^\s.]+\.\S+$/i.test(link())) bad.push(mark(form.elements.link, 'Please check this link.'));
+    return bad;
+  }
+  function done() {
+    form.hidden = true;
+    var d = document.getElementById('in-done');
+    d.hidden = false; d.focus();
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var bad = check();
+    if (bad.length) { status.textContent = 'Some questions still need an answer. The first one is marked.'; bad[0].focus(); return; }
+    if (form.elements.website.value) { done(); return; }  /* a field people never see was filled in: nothing is sent */
+    var a = { name: value('name'), email: value('email'), help_with: helps().join(', '), what_and_why: value('what_and_why'), link: link(),
+              page_lang: (/(?:^| )ows-lang-([a-z-]+)/.exec(document.documentElement.className) || [0, 'en'])[1] };
+    var body = new URLSearchParams(), lines = ['Interest form'];
+    CFG.order.forEach(function (k) { if (a[k]) lines.push(k + ': ' + a[k]); });
+    body.set(CFG.fields.message, lines.join('\n'));
+    body.set(CFG.fields.page, CFG.page);
+    body.set(CFG.fields.lang, a.page_lang);
+    body.set(CFG.fields.contact, a.email);
+    status.textContent = 'Sending your answers.';
+    send.disabled = true;
+    /* no-cors: the browser sends the answers and tells the page nothing back, so "Sent" means the request left without a network error */
+    fetch(CFG.endpoint, { method: 'POST', mode: 'no-cors', body: body, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(done, function () {
+      send.disabled = false;
+      status.textContent = 'Could not send. Your answers are still here. Please check your connection and try again.';
+    });
+  });
+})();
+</script>

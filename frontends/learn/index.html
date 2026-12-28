@@ -877,7 +877,7 @@ window.owsLearn.ready('./', function () {
     var SCREENS = ['en', 'ja'].concat(C.FILED), ONLY = [{ code: 'fr', own: 'Français' }].filter(function (x) { return !SRC.some(function (y) { return y.code === x.code; }); });
     var only = ONLY.some(function (x) { return x.code === C.LANG; }) && from0 === 'en' ? C.LANG : '';  /* the screens-only language in use */
     function relang(to) {  /* load the page again with its screens in another language, at this choice */
-      try { sessionStorage.setItem('ows-learn-from', pick.from); localStorage.setItem('ows-lang', to); } catch (e) {}
+      try { sessionStorage.setItem('ows-learn-from', pick.from); localStorage.setItem('ows-lang', to); sessionStorage.setItem('ows-lang', to); } catch (e) {}
       var sp = null; try { sp = new URLSearchParams(location.search); } catch (e) {}
       if (sp && sp.get('lang')) { sp.set('lang', to); location.replace(location.pathname + '?' + sp.toString() + '#start'); return; }  /* ?lang= in the address would bring the old one back */
       location.hash = '#start'; location.reload();
