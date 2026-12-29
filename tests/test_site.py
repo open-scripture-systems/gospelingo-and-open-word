@@ -595,7 +595,7 @@ class SiteTests(unittest.TestCase):
         exec(src[i:src.index('\n]\n', i) + 3], ns)
         ROWS = {'sblgnt': 'SBL Greek New Testament', 'tagnt': 'TAGNT', 'kougo': 'Kougo-yaku', 'bsb': 'Berean Standard Bible',
                 'bungo': 'Bungo-yaku', 'web': 'World English Bible', 'denmo': 'Denmo Bible', 'jpnm': 'Freedom Bible (Japanese)',
-                'urdoucv': 'Open Urdu Contemporary Version', 'cmn-cu89s': 'Chinese Union Version', 'fraLSG': 'Louis Segond 1910', 'spaRV1909': 'Reina-Valera 1909 (Spanish)', 'cmncbs': 'Open Chinese Contemporary Bible', 'spapddpt': 'Palabra de Dios para ti (Spanish)', 'text-links': 'part-alignments', 'kjv': 'King James Version', 'bsb-tables': 'Berean interlinear tables',
+                'urdoucv': 'Open Urdu Contemporary Version', 'cmn-cu89s': 'Chinese Union Version', 'fraLSG': 'Louis Segond 1910', 'spaRV1909': 'Reina-Valera 1909 (Spanish)', 'cmncbs': 'Open Chinese Contemporary Bible', 'spapddpt': 'Palabra de Dios para ti (Spanish)', 'jpnm-links': 'Word links of the Freedom Bible', 'text-links': 'part-alignments', 'kjv': 'King James Version', 'bsb-tables': 'Berean interlinear tables',
                 'ult-ust': 'unfoldingWord Literal Text', 'dockview': 'dockview',
                 'kougo-align': None}  # the draft word links: described in SOURCES.md and on the workspace's own banner
         for row in ns['SOURCES']:

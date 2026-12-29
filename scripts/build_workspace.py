@@ -170,10 +170,10 @@ TEXTS = {
     "kjv": {"short": "KJV", "en": "KJV (English)", "ja": "KJV（英語）", "lang": "en", "kind": "plain", "source": "kjv"},
     # A modern Japanese translation its makers placed in the public domain; a 2002 draft of 13 books only
     "denmo": {"short": "電網", "en": "Denmo Bible (2002 draft)", "ja": "電網聖書（2002年草稿）", "lang": "ja", "kind": "plain", "source": "denmo"},
-    # フリーダム・バイブル (eBible.org jpnm): public domain, a draft its publisher is still improving. No word alignment exists for it.
+    # フリーダム・バイブル (eBible.org jpnm): public domain, a draft its publisher is still improving. Its word links: scripts/jpnm_links.py.
     "jpnm": {"short": "フリーダム", "en": "Freedom Bible", "ja": "フリーダム・バイブル", "lang": "ja", "kind": "plain", "source": "jpnm",
-             "note": {"en": "A public domain translation from eBible.org that is still a draft. Its words have no links to the Greek or Hebrew.",
-                      "ja": "eBible.org が公開しているパブリックドメインの翻訳で、まだ草案です。語とギリシア語・ヘブライ語の対応はありません。"}},
+             "note": {"en": "A public domain translation from eBible.org that is still a draft.",
+                      "ja": "eBible.org が公開しているパブリックドメインの翻訳で、まだ草案です。"}},
 }
 # The Bibles in Chinese, Spanish and French, all from eBible.org, all shown as they are published, each in its own folder (t/<id>).
 # The interface opens on its own language's Bible (Kentaro, 2026-12-17: "do not leave zh/fr opening on Japanese"), and on the modern
@@ -281,12 +281,12 @@ SOURCES = [
      "url": "https://www.cozoh.org/denmo/20020303/den_olb.zip",
      "credit": "電網聖書 http://Denmo.org, a new Japanese translation made from the World English Bible (its foreword says other Japanese translations were consulted)",
      "changes": "None to the wording. Read from Shift_JIS; trailing spaces dropped. Romans to Jude's gaps are the draft's own: those books were not translated."},
-    {"id": "jpnm", "name": "フリーダム・バイブル (Freedom Bible, eBible.org jpnm), all 66 books", "used": "Modern Japanese text, a draft translation, in the parallel panel and on its own. It has no word alignment",
+    {"id": "jpnm", "name": "フリーダム・バイブル (Freedom Bible, eBible.org jpnm), all 66 books", "used": "Modern Japanese text, a draft translation, in the parallel panel and on its own",
      "license": "Public domain: \"この聖書翻訳には著作権が設定されていません。\" and \"Public Domain\" (its copyright page, read 2026-11-25). The publisher calls it a draft and asks for suggestions.",
      "license_url": "https://ebible.org/jpnm/copyright.htm",
      "url": "https://ebible.org/details.php?id=jpnm",
      "credit": "The Holy Bible in the Japanese Language, Freedom Bible translation. Official distribution: eBible.org (jpnm_usfm.zip)",
-     "changes": "None to the wording. Footnotes, cross references, section headings, speaker labels and psalm titles are not shown. No links from its words to the Greek or Hebrew exist."},
+     "changes": "None to the wording. Footnotes, cross references, section headings, speaker labels and psalm titles are not shown. Its word links have a row of their own."},
     {"id": "urdoucv", "name": "Biblica® آزادانہ اردو ہم عصر ترجمہ / Biblica® Open Urdu Contemporary Version™ (eBible.org urdoucv), all 66 books",
      "used": "Urdu text, in the parallel panel and on its own, right to left. Kept in its own folder (t/urd), apart from every other text",
      "license": "CC BY-SA 4.0: \"This work is made available under the Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA).\" (its copyright page, read 2026-12-04). What we publish from it is shared under the same licence.",
@@ -327,6 +327,12 @@ SOURCES = [
      "url": "https://huggingface.co/datasets/bcv-commons/part-alignments",
      "credit": "bcv-commons (part-alignments, made by anaf); source analysis: MACULA Greek and Hebrew, Clear Bible, CC BY 4.0",
      "changes": "Content words only, the weaker links left out, Chinese shown as whole words, and renumbered to the Greek and Hebrew words shown here. The site's sources page says how they were made and measured."},
+    {"id": "jpnm-links", "name": "Word links of the Freedom Bible (Japanese)",
+     "used": "Off until the reader turns the word links on: the Greek or Hebrew word behind a word of the Freedom Bible",
+     "license": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0/",
+     "url": "https://huggingface.co/datasets/bcv-commons/part-alignments",
+     "credit": "bcv-commons (part-alignments, made by anaf); MACULA Hebrew Linguistic Datasets, available at https://github.com/Clear-Bible/macula-hebrew/, and MACULA Greek, https://github.com/Clear-Bible/macula-greek/, Clear Bible, CC BY 4.0; STEPBible TAHOT and TAGNT, Tyndale House Cambridge, www.STEPBible.org, CC BY 4.0",
+     "changes": "Joined with a second alignment (eflomal), the weaker links left out, grown to whole Japanese phrases, and renumbered to the Greek and Hebrew words shown here. Mark 1, Philemon, 2 John and 3 John have none."},
     {"id": "fraLSG", "name": "Louis Segond 1910 (eBible.org fraLSG), all 66 books",
      "used": "French text, the text the workspace opens on when its interface is in French. In the parallel panel and on its own, in its own folder (t/fra)",
      "license": "Public domain: \"This Bible is in the Public Domain. It is not copyrighted.\" (its details page, read 2026-12-17).",
@@ -1427,7 +1433,7 @@ def main():
     # Which texts have word links, where their files are, and which original they point at. The page reads only this.
     if with_draft:
         TEXTS["kougo"]["links"] = {"path": "align/", "to": ["grc"]}
-    for tid in ["bsb", *text_links.TEXTS]:   # the BSB's come from its publisher (scripts/bsb_links.py)
+    for tid in ["bsb", "jpnm", *text_links.TEXTS]:   # the BSB's come from its publisher (scripts/bsb_links.py), the Freedom Bible's from scripts/jpnm_links.py
         if tid not in TEXTS:
             continue
         n, stale = text_links.write_chapters(tid, OUT, write)
@@ -1435,6 +1441,8 @@ def main():
         print("word links of", tid + ":", n, "links;", stale, "verses changed since the links were made and show none")
         if n:
             TEXTS[tid]["links"] = {"path": f"links/{tid}/", "to": ["grc", "hbo"]}
+            if none := text_links.without(tid, OUT):
+                TEXTS[tid]["links"]["none"] = none
     books = dict(ot_books, **books)
     alias = dict(ot_alias, **alias)
     manifest = {"order": list(ot_books) + nt_order, "books": books, "texts": TEXTS,
