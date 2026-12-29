@@ -1360,7 +1360,10 @@
   "Go to the form": "フォームへ",
   "Some questions still need an answer. The first one is marked.": "まだ答えていない質問があります。最初のものに印を付けました。",
   "Could not send. Your answers are still here. Please check your connection and try again.": "送信できませんでした。回答は残っています。接続を確認して、もう一度お試しください。",
-  "Your answers go to a Google Form, so Google receives them. They are read privately by the project lead and are not published.": "回答は Google フォームに送られるため、Google が受け取ります。回答は代表者だけが読み、公開しません。"
+  "Your answers go to a Google Form, so Google receives them. They are read privately by the project lead and are not published.": "回答は Google フォームに送られるため、Google が受け取ります。回答は代表者だけが読み、公開しません。",
+  "Who do you know here, or how did you find us?": "ここにお知り合いはいますか。または、どのように私たちを知りましたか。",
+  "Please write a name, or how you found us.": "お知り合いの名前か、私たちを知ったきっかけをお書きください。",
+  "People are chosen after a call and start with one small task. Sending this form does not promise a role.": "手伝っていただく方は通話のあとで決まり、小さな作業一つから始めます。このフォームを送っても、参加を約束するものではありません。"
  },
  "patterns": [
   [

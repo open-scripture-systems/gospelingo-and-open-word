@@ -1,7 +1,7 @@
 """The interest form of the Join page (frontends/home/join.html, #form; 2026-12-28) and the language of a plain address.
 
-The form is short: name, email, what a person would like to help with, what they would like to do and why, and a link if
-they have one. The answers go as one note to the store of the Feedback button. In these tests nothing leaves the machine:
+The form is short: name, email, what a person would like to help with, what they would like to do and why, who they
+know here or how they found the group, and a link if they have one. The answers go as one note to the store of the Feedback button. In these tests nothing leaves the machine:
 the address of the store is answered by the test itself."""
 import functools
 import http.server
@@ -33,11 +33,11 @@ def source():
 
 
 class Source(unittest.TestCase):
-    def test_it_asks_five_things_and_no_more(self):
+    def test_it_asks_six_things_and_no_more(self):
         s = source()
         names = list(dict.fromkeys(re.findall(r'<(?:input|select|textarea)\b[^>]*\bname="(\w+)"', s)))
-        self.assertEqual(names, ['name', 'email', 'help_with', 'what_and_why', 'link', 'website'])  # website: the field no person sees
-        self.assertEqual(names[:5] + ['page_lang'], list(site_parts.INTEREST_FIELDS))
+        self.assertEqual(names, ['name', 'email', 'help_with', 'what_and_why', 'found_us', 'link', 'website'])  # website: the field no person sees
+        self.assertEqual(names[:6] + ['page_lang'], list(site_parts.INTEREST_FIELDS))
         self.assertEqual(re.findall(r'name="help_with" value="(\w+)"', s), ['design', 'code', 'languages', 'testing', 'other'])
         self.assertIn('id="in-send">I\'m interested</button>', s)
 
@@ -45,6 +45,7 @@ class Source(unittest.TestCase):
         form = source().split('<h2 id="form">', 1)[1].split('<h2 id="feedback">', 1)[0]
         self.assertIn('This is volunteer work, and it is not paid.', form)
         self.assertIn('They are read privately by the project lead and are not published.', form)
+        self.assertIn('People are chosen after a call and start with one small task. Sending this form does not promise a role.', form)
         self.assertLess(form.index('could put you or anyone else in danger'), form.index('<form'))
         for word in ('intern', 'spot', 'within', 'days', 'soon', 'church', 'faith', 'Apply'):
             self.assertNotIn(word, form, word)
@@ -114,7 +115,7 @@ class InABrowser(unittest.TestCase):
         p = self.context().new_page()
         p.goto(self.url + 'join/#form')
         p.click('#in-send')
-        self.assertEqual(p.locator('#in-form .ows-error').count(), 4)
+        self.assertEqual(p.locator('#in-form .ows-error').count(), 5)
         self.assertEqual(p.evaluate('document.activeElement.id'), 'in-name')
         self.assertEqual(self.sent, [])
 
@@ -128,6 +129,7 @@ class InABrowser(unittest.TestCase):
         p.check('input[value="design"]')
         p.check('input[value="testing"]')
         p.fill('#in-why', 'I like clear pages.')
+        p.fill('#in-found', 'A friend')
         p.fill('#in-link', 'example.org/me')
         p.click('#in-send')
         p.wait_for_selector('#in-done:visible')
@@ -135,7 +137,7 @@ class InABrowser(unittest.TestCase):
         self.assertEqual(len(self.sent), 1)
         f = site_parts.feedback_config()['fields']
         self.assertEqual(self.sent[0][f['message']][0], 'Interest form\nname: Test Person\nemail: test@example.org\nhelp_with: design, testing\n'
-                         'what_and_why: I like clear pages.\nlink: https://example.org/me\npage_lang: es')
+                         'what_and_why: I like clear pages.\nfound_us: A friend\nlink: https://example.org/me\npage_lang: es')
         self.assertEqual((self.sent[0][f['page']], self.sent[0][f['lang']], self.sent[0][f['contact']]), (['join'], ['es'], ['test@example.org']))
 
     def test_the_old_address_leads_to_the_form(self):

@@ -1500,7 +1500,10 @@
   "Go to the form": "Ir al formulario",
   "Some questions still need an answer. The first one is marked.": "Algunas preguntas todavía necesitan respuesta. La primera está marcada.",
   "Could not send. Your answers are still here. Please check your connection and try again.": "No se pudo enviar. Tus respuestas siguen aquí. Revisa tu conexión e inténtalo de nuevo.",
-  "Your answers go to a Google Form, so Google receives them. They are read privately by the project lead and are not published.": "Tus respuestas van a un formulario de Google, así que Google las recibe. El responsable del proyecto las lee en privado y no se publican."
+  "Your answers go to a Google Form, so Google receives them. They are read privately by the project lead and are not published.": "Tus respuestas van a un formulario de Google, así que Google las recibe. El responsable del proyecto las lee en privado y no se publican.",
+  "Who do you know here, or how did you find us?": "¿A quién conoces aquí, o cómo nos encontraste?",
+  "Please write a name, or how you found us.": "Escribe un nombre, o cómo nos encontraste.",
+  "People are chosen after a call and start with one small task. Sending this form does not promise a role.": "Las personas se eligen después de una llamada y empiezan con una tarea pequeña. Enviar este formulario no garantiza un puesto."
  },
  "patterns": [
   [

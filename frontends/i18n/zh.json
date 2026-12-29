@@ -1500,7 +1500,10 @@
   "Go to the form": "前往表单",
   "Some questions still need an answer. The first one is marked.": "还有问题没有回答。第一个已经标出。",
   "Could not send. Your answers are still here. Please check your connection and try again.": "发送失败。你的回答还在。请检查网络连接后再试一次。",
-  "Your answers go to a Google Form, so Google receives them. They are read privately by the project lead and are not published.": "你的回答会发送到一份 Google 表单，所以 Google 会收到这些回答。回答只由项目负责人阅读，不会公开。"
+  "Your answers go to a Google Form, so Google receives them. They are read privately by the project lead and are not published.": "你的回答会发送到一份 Google 表单，所以 Google 会收到这些回答。回答只由项目负责人阅读，不会公开。",
+  "Who do you know here, or how did you find us?": "你认识这里的哪一位？或者你是怎么找到我们的？",
+  "Please write a name, or how you found us.": "请写一个名字，或者你是怎么找到我们的。",
+  "People are chosen after a call and start with one small task. Sending this form does not promise a role.": "我们会在通话之后选定人选，并从一项小任务开始。提交这份表单并不代表一定会有职位。"
  },
  "patterns": [
   [

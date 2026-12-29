@@ -153,7 +153,8 @@ time out); the Hebrew lexicon uses a compact encoding for that reason.
   Staging is public, so it follows the same content rules as the live site: no copyrighted text, never a `--preview` or
   `--with` build that a release would not make. Don't submit the feedback button or the interest form there: staging
   is wired to the real endpoints.
-- **Interest form** (2026-12-28): /join/#form asks for a name, an email address, what a person would like to do and why.
+- **Interest form** (2026-12-28): /join/#form asks for a name, an email address, what a person would like to do and why, and
+  who they know here or how they found us.
   The answers go as one note, first line "Interest form", to the store of the Feedback button (`site_parts.interest_form`).
   There is no open internship. The long application page of before 2026-12-23 is in git (commit "Join page: no applications
   for now, ask for feedback" removed it); its permanent address /join/apply/ leads to the form.

@@ -42,6 +42,8 @@
     </fieldset>
     <div class="ows-field"><label for="in-why">What would you like to do, and why?</label>
       <textarea class="ows-input" id="in-why" name="what_and_why" maxlength="4000" required></textarea></div>
+    <div class="ows-field"><label for="in-found">Who do you know here, or how did you find us?</label>
+      <input class="ows-input" id="in-found" name="found_us" type="text" maxlength="300" required></div>
     <div class="ows-field"><label for="in-link">A link to your work (optional)</label>
       <p class="ows-hint" id="in-link-hint">For example a portfolio, a resume or GitHub.</p>
       <input class="ows-input" id="in-link" name="link" type="url" inputmode="url" maxlength="500" aria-describedby="in-link-hint"></div>
@@ -50,6 +52,7 @@
       <p class="ows-row"><button type="submit" class="ows-btn ows-btn-main" id="in-send">I'm interested</button></p>
       <p id="in-status" role="status" aria-live="polite"></p>
       <p>The project lead reads every answer personally and sets up a call if it looks like a good match.</p>
+      <p>People are chosen after a call and start with one small task. Sending this form does not promise a role.</p>
       <p class="note">Your answers go to a Google Form, so Google receives them. They are read privately by the project lead and are not published.</p>
       <noscript><p>This form needs JavaScript to send your answers.</p></noscript>
     </div>
@@ -132,6 +135,7 @@
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value('email'))) bad.push(mark(form.elements.email, 'Please check this email address.'));
     if (!helps().length) bad.push(mark(all('input[name="help_with"]')[0], 'Please choose at least one.'));
     if (!value('what_and_why')) bad.push(mark(form.elements.what_and_why, 'Please write a sentence or two.'));
+    if (!value('found_us')) bad.push(mark(form.elements.found_us, 'Please write a name, or how you found us.'));
     if (link() && !/^https?:\/\/[^\s.]+\.\S+$/i.test(link())) bad.push(mark(form.elements.link, 'Please check this link.'));
     return bad;
   }
@@ -145,7 +149,7 @@
     var bad = check();
     if (bad.length) { status.textContent = 'Some questions still need an answer. The first one is marked.'; bad[0].focus(); return; }
     if (form.elements.website.value) { done(); return; }  /* a field people never see was filled in: nothing is sent */
-    var a = { name: value('name'), email: value('email'), help_with: helps().join(', '), what_and_why: value('what_and_why'), link: link(),
+    var a = { name: value('name'), email: value('email'), help_with: helps().join(', '), what_and_why: value('what_and_why'), found_us: value('found_us'), link: link(),
               page_lang: (/(?:^| )ows-lang-([a-z-]+)/.exec(document.documentElement.className) || [0, 'en'])[1] };
     var body = new URLSearchParams(), lines = ['Interest form'];
     CFG.order.forEach(function (k) { if (a[k]) lines.push(k + ': ' + a[k]); });

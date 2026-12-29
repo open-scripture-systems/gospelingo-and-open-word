@@ -391,7 +391,7 @@ def feedback_config():
 # ---------- The interest form of the Join page (frontends/home/join.html, #form) ----------
 # One line "<name>: <answer>" for each answer given, in this order, under the line "Interest form", as one note in the
 # store of the Feedback button (as the volunteer application did until 2026-12-23).
-INTEREST_FIELDS = ('name', 'email', 'help_with', 'what_and_why', 'link', 'page_lang')
+INTEREST_FIELDS = ('name', 'email', 'help_with', 'what_and_why', 'found_us', 'link', 'page_lang')
 
 
 def interest_store(fb=None):
