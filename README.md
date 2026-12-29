@@ -151,11 +151,13 @@ time out); the Hebrew lexicon uses a compact encoding for that reason.
   every page noindex with a red STAGING bar, force-pushes one commit, waits for Pages, checks every permanent link with
   `check_links.py --site`, then runs the layout check (`scripts/stage_layout.py`: nine widths, English and Japanese).
   Staging is public, so it follows the same content rules as the live site: no copyrighted text, never a `--preview` or
-  `--with` build that a release would not make. Don't submit the feedback button there: staging
+  `--with` build that a release would not make. Don't submit the feedback button or the interest form there: staging
   is wired to the real endpoints.
-- **Applications** are closed for now (2026-12-23): a small group does the work, and /join/ asks for feedback. To bring the
-  ways to join and the application page back, revert the commit "Join page: no applications for now, ask for feedback"; it
-  holds the pages, the code, the tests and every translation. /join/apply/ is a permanent address and leads to /join/ until then.
+- **Interest form** (2026-12-28): /join/#form asks for a name, an email address, what a person would like to do and why, and
+  who they know here or how they found us.
+  The answers go as one note, first line "Interest form", to the store of the Feedback button (`site_parts.interest_form`).
+  There is no open internship. The long application page of before 2026-12-23 is in git (commit "Join page: no applications
+  for now, ask for feedback" removed it); its permanent address /join/apply/ leads to the form.
 - **Production** is one tap from Kentaro after he has seen the staging link and the checks. Then
   `OWS_SHIP=yes make ship` (with the same OWS_* flags as the stage run). The release refuses if the tree is dirty, if
   HEAD is not the commit last staged from this checkout, or if the flags differ; it checks every permanent link live

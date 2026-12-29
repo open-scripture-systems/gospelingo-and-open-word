@@ -14,7 +14,7 @@ window.owsLearn = (function () {
   'use strict';
   var root = document.documentElement, CODES = ['en', 'ja', 'es', 'zh', 'fr'], FILED = ['es', 'zh', 'fr'];
   function code(x) { x = String(x || '').toLowerCase().split(/[-_]/)[0]; return CODES.indexOf(x) >= 0 ? x : ''; }
-  var stored = ''; try { stored = code(localStorage.getItem('ows-lang')); } catch (e) {}
+  var stored = ''; try { stored = code(sessionStorage.getItem('ows-lang') || localStorage.getItem('ows-lang')); } catch (e) {}
   var LANG = code((/[?&]lang=([A-Za-z_-]+)/.exec(location.search) || [])[1]) || code((/[?&]set=(?:ui|site)-([a-z]+)\b/.exec(location.search) || [])[1]) ||
              (root.classList.contains('owsja') ? 'ja' : '') || (code(root.lang) !== 'en' ? code(root.lang) : '') || stored || 'en';
   var JA = LANG === 'ja', U = null;  /* U: the strings file of the language, once it is loaded */

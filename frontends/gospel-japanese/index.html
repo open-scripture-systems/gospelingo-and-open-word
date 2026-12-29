@@ -109,7 +109,7 @@ __PRONOUNCE__<script>
      are put in here by scripts/lesson_pack.py from frontends/learn/ui-<code>.json (the names that start with gj:). */
   var UI = __UI__, CODES = ['en', 'ja'].concat(Object.keys(UI));
   function code(x) { x = String(x || '').toLowerCase().split(/[-_]/)[0]; return CODES.indexOf(x) >= 0 ? x : ''; }
-  var stored = ''; try { stored = code(localStorage.getItem('ows-lang')); } catch (e) {}
+  var stored = ''; try { stored = code(sessionStorage.getItem('ows-lang') || localStorage.getItem('ows-lang')); } catch (e) {}
   var LANG = code((/[?&]lang=([A-Za-z_-]+)/.exec(location.search) || [])[1]) || (root.classList.contains('owsja') ? 'ja' : '') || (code(root.lang) !== 'en' ? code(root.lang) : '') || stored || 'en';
   var JA = LANG === 'ja', U = UI[LANG] || null;
   var DATA = JSON.parse(document.getElementById('gj-lessons').textContent);

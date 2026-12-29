@@ -82,7 +82,8 @@ html.owsbig :is([lang="grc"], [lang="el"], [lang="he"], [lang="hbo"], .gk, .grk,
 """
 # The languages of the interface: the same pages, with every interface string swapped from one strings file per language,
 # frontends/i18n/<code>.json, when the reader picks that language in the globe menu. English stays the default. The choice
-# is kept in localStorage; ?lang=<code> (or the /<code>/ paths, which redirect to it) opens a page in that language.
+# is kept in localStorage; ?lang=<code> (or the /<code>/ paths, which redirect to it) opens a page in that language, for
+# this visit only (sessionStorage, 2026-12-28): one opened ?lang=fr link used to turn every later plain address French.
 # Greek, Hebrew, Strong's numbers and the English translations and glosses are data and stay as they are.
 # The early script knows the codes of this build (site_parts.LANGS): it sets lang and the class ows-lang-<code> on <html>
 # (and owsja for Japanese, which older styles and scripts read), and hides the page until the strings are in (owstr).
@@ -90,7 +91,7 @@ html.owsbig :is([lang="grc"], [lang="el"], [lang="he"], [lang="hbo"], .gk, .grk,
 _OTHER = [c for c in site_parts.CODES if c != 'en']
 LANG_EARLY = ("<script>(function(){try{var L=" + json.dumps(_OTHER, separators=(',', ':')) + ",H=" + json.dumps(site_parts.HTML_LANG, separators=(',', ':')) +
               ",r=document.documentElement,m=/[?&]lang=([a-z-]+)\\b/.exec(location.search),l=m&&(m[1]==='en'||L.indexOf(m[1])>=0)?m[1]:null;"
-              "if(l)localStorage.setItem('ows-lang',l);else l=localStorage.getItem('ows-lang');"
+              "if(l)sessionStorage.setItem('ows-lang',l);else l=sessionStorage.getItem('ows-lang')||localStorage.getItem('ows-lang');"
               "if(L.indexOf(l)>=0){r.classList.add('owstr','ows-lang-'+l);if(l==='ja')r.classList.add('owsja');r.lang=H[l]||l;"
               "setTimeout(function(){r.classList.add('owstr-ready','owsja-ready')},2500)}}"
               "catch(e){}})()</script>\n"
@@ -141,7 +142,7 @@ LANG_JS = """<script data-home="__HOME__">
     if (!b) return;
     var to = b.getAttribute('data-lang') || (cur === 'en' ? 'ja' : 'en'), u = new URL(location.href);
     if (to === cur) { var m = b.closest('.owslang-menu'); if (m) { m.hidden = true; m.parentNode.querySelector('.owsglobe').setAttribute('aria-expanded', 'false'); } return; }
-    try { localStorage.setItem('ows-lang', to); } catch (err) {}
+    try { localStorage.setItem('ows-lang', to); sessionStorage.setItem('ows-lang', to); } catch (err) {}
     u.searchParams.set('lang', to);
     location.href = u.toString();
   });
@@ -328,7 +329,7 @@ LANG_REDIRECT = ('<!doctype html>\n<html lang="{lang}">\n<head>\n<meta charset="
 
 REDIRECT = ('<!doctype html>\n<html>\n<head>\n<meta charset="utf-8">\n<title>Open Scripture Systems</title>\n'
             '<meta name="robots" content="noindex">\n<link rel="canonical" href="{url}">\n<meta http-equiv="refresh" content="0; url={to}">\n'
-            '<script>location.replace("{to}" + location.hash)</script>\n'
+            '<script>location.replace("{to}" + ("{to}".indexOf("#") < 0 ? location.hash : ""))</script>\n'
             '</head>\n<body><p><a href="{to}">Open Scripture Systems</a></p></body>\n</html>\n')
 
 
@@ -442,7 +443,7 @@ DESCRIBE = {  # folder -> what the page says when the link is shared
     'signin': 'What the optional sign-in with YouVersion saves, what it does not, and how to delete it.',
     '': 'Opening up Scripture, for any language. Open Scripture Systems is a digital software language ministry group building open source tools to equip the body of Christ to connect across language barriers. Free and open. We began with Japanese.',
     'workshop': 'Open Word is a free study space for the Bible beside its Greek and Hebrew. No account, no cost. Every source and its licence is listed on the sources page.',
-    'join': 'Open Scripture Systems is the work of a small group right now. Try Gospelingo and Open Word, and send feedback on what you find. With who decides, and what we believe.',
+    'join': 'Would you like to help Open Scripture Systems as a volunteer? Tell us what you would like to do in a short form. With how to send feedback, who decides, and what we believe.',
     'design': 'The design system of Open Scripture Systems: colors, type, header controls and the parts every page is built from.',
     'gospel-japanese': 'Short daily lessons for English speakers with no Japanese: the phrases, Bible verses and questions of a first conversation about Jesus with a Japanese friend. Free, no account. Open to correction.',
     'learn': learn_pack.NAME + ', a free language course that points to Jesus Christ: learn to read Scripture in another language, to talk about the Gospel with a friend in that language, and to help check open Bible translations. No account. Every lesson says who has checked it.',
@@ -642,7 +643,9 @@ def main():
                 mark = '<script id="l%s-data" type="application/json">' % ('c' if folder == 'learn/check' else 'r')
                 assert s.count(mark) == 1, folder  # kept in the page (inert, before its data) and loaded by it only when Urdu is shown; the site audit of 2026-12-09 found it loading for every learner
                 s = s.replace(mark, '<template id="ows-urdu-fonts">' + site_parts.urdu_fonts('../' * (folder.count('/') + 1)) + '</template>\n' + mark)
-        elif folder in ('join', 'revival', 'why', 'languages', 'lessons', 'tract', 'tools', 'projects', 'screen-guide', 'auth', 'signin') or folder in dialect_pages.PAGES:  # plain text with links to its sources; nothing to fill in
+        elif folder == 'join':  # the interest form sends its answers to the Feedback button's store
+            s = site_parts.interest_form(s)
+        elif folder in ('revival', 'why', 'languages', 'lessons', 'tract', 'tools', 'projects', 'screen-guide', 'auth', 'signin') or folder in dialect_pages.PAGES:  # plain text with links to its sources; nothing to fill in
             pass
         elif folder.startswith('lab'):  # the Lab: beta projects, each page marked "under construction" (tests check it)
             assert 'Under construction, beta' in s, plain

@@ -388,6 +388,28 @@ def feedback_config():
         return json.load(f)
 
 
+# ---------- The interest form of the Join page (frontends/home/join.html, #form) ----------
+# One line "<name>: <answer>" for each answer given, in this order, under the line "Interest form", as one note in the
+# store of the Feedback button (as the volunteer application did until 2026-12-23).
+INTEREST_FIELDS = ('name', 'email', 'help_with', 'what_and_why', 'found_us', 'link', 'page_lang')
+
+
+def interest_store(fb=None):
+    """Where the interest form sends its answers. A wrong address stops the build: answers sent there would be lost
+    without anyone seeing it, because the browser is told nothing back (no-cors, as for the Feedback button)."""
+    fb = feedback_config() if fb is None else fb
+    assert re.match(r'^https://docs\.google\.com/forms/d/e/[\w-]+/formResponse$', fb.get('endpoint', '')), 'frontends/feedback.json: endpoint is not a Google Form formResponse address'
+    fields = fb.get('fields', {})
+    assert sorted(fields) == ['contact', 'lang', 'message', 'page'], 'frontends/feedback.json: fields must be message, page, lang and contact'
+    assert all(re.match(r'^entry\.\d+$', v) for v in fields.values()) and len(set(fields.values())) == 4, 'frontends/feedback.json: entry ids'
+    return {'endpoint': fb['endpoint'], 'fields': fields, 'page': 'join', 'order': list(INTEREST_FIELDS)}
+
+
+def interest_form(s):
+    assert s.count('__INTEREST_CONF__') == 1
+    return s.replace('__INTEREST_CONF__', js(interest_store()))
+
+
 FEEDBACK = """<!-- ows-feedback -->
 <style>
 .owsfb-btn { position: fixed; z-index: 50; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px));
@@ -491,9 +513,9 @@ def feedback(page_name, preview=False):
 WS_OVERLAYS = ['es', 'zh', 'fr']
 WS_CODES = '|'.join(['ja', 'en'] + WS_OVERLAYS)
 WS_LANG = ("<script>window.WS_SITE = {home: '../', tools: __TOOLS__, house: __HOUSE__};\n"
-           "// One language choice for the whole site: ?lang= wins, then the choice made on any page (ows-lang), then English.\n"
-           "(function () { try { var m = /[?&]lang=(__CODES__)\\b/.exec(location.search), o = localStorage.getItem('ows-lang'), w = localStorage.getItem('ws.lang');\n"
-           "  if (m) { window.WS_LANG_FORCE = m[1]; localStorage.setItem('ows-lang', m[1]); }\n"
+           "// One language choice for the whole site: ?lang= wins for this visit (sessionStorage), then the choice made on any page (ows-lang), then English.\n"
+           "(function () { try { var m = /[?&]lang=(__CODES__)\\b/.exec(location.search), o = sessionStorage.getItem('ows-lang') || localStorage.getItem('ows-lang'), w = localStorage.getItem('ws.lang');\n"
+           "  if (m) { window.WS_LANG_FORCE = m[1]; sessionStorage.setItem('ows-lang', m[1]); }\n"
            "  else if (o && /^(__CODES__)$/.test(o) && !(o === 'ja' && w === '\"both\"')) window.WS_LANG_FORCE = o;\n"
            "  window.WS_LANG = 'en'; } catch (e) {} })();</script>\n").replace('__CODES__', WS_CODES)
 def early_draft_notice(m):
@@ -653,7 +675,7 @@ def build_workspace(site, draft, preview=False, ja='kougo'):
     rep('<title>Study Workspace (local draft)</title>\n<meta name="robots" content="noindex">',
         '<title>%s</title>\n<meta name="description" content="%s">\n<meta property="og:title" content="%s">\n'
         '<meta property="og:description" content="%s">\n<meta property="og:type" content="website">\n<meta property="og:url" content="%sworkspace/">\n'
-        '<meta name="twitter:card" content="summary_large_image">\n<script>try{var l=(/[?&]lang=(%s)\\b/.exec(location.search)||[])[1]||localStorage.getItem("ows-lang");'
+        '<meta name="twitter:card" content="summary_large_image">\n<script>try{var l=(/[?&]lang=(%s)\\b/.exec(location.search)||[])[1]||sessionStorage.getItem("ows-lang")||localStorage.getItem("ows-lang");'
         'if(/^(ja|%s)$/.test(l))document.documentElement.lang=l;if(l==="ja")document.documentElement.classList.add("owsja")}catch(e){}</script>\n%s'
         % (TITLE['workspace'][0], WS_DESCRIBE, TITLE['workspace'][0], WS_DESCRIBE, SITE_URL, WS_CODES, '|'.join(WS_OVERLAYS), seo('workspace', 'Study Workspace', WS_DESCRIBE)))
     rep('<meta name="twitter:card" content="summary_large_image">\n', '<meta name="twitter:card" content="summary_large_image">\n' + BRAND_HEAD)
@@ -746,7 +768,7 @@ DESCRIBE_JA = {
     'revival': '韓国、中国、ベトナムで教会が急に成長した歴史から、信徒が聖書を学ぶことについて言えること、言えないこと、日本のために作るものへの生かし方をまとめました。どの主張にも出典へのリンクがあります。',
     'design': 'みことば工房のデザインシステム。色、文字、ヘッダーの切り替えボタン、すべてのページに使う部品をまとめています。',
     'workshop': '聖書をギリシア語・ヘブライ語と並べて読むための、無料のスタディ画面です。公開データだけで作っています。アカウント不要、無料、日本語で使えます。',
-    'join': 'みことば工房の働きは、いま小さなグループで進めています。ゴスペリンゴとみんなのみことばを試して、気づいたことをお聞かせください。だれが決めるか、私たちが信じていることも載せています。',
+    'join': 'みことば工房の働きを、ボランティアとして手伝ってみませんか。したいことを短いフォームでお知らせください。ご意見の送り方、だれが決めるか、私たちが信じていることも載せています。',
     'lab': 'みことば工房の下書き段階の取り組みは、ホームのほかの取り組みと一緒に、「下書き」と表示して載せています。',
     'lab/translation-benchmark': '準備中：聖書の翻訳と、聖書を題材にした映画・テレビ作品を、読みやすさ、文脈、忠実さ、教理の面から、公開された確かめられる方法で評価し、それぞれの翻訳の得失を見えるようにする提案です。',
     'lab/translation-system': '準備中：歴史をそのまま保ち、もとの文脈を見えるようにしながら、読み手の言葉と文化に向けて聖書を訳す方法の提案です。決めるのは人です。',
@@ -880,8 +902,10 @@ def seo(folder, page_title, describe_en):
     """Canonical address, the language versions, structured data, and each language's title and description for ?lang=<code>.
 
     A language's view is the same page with ?lang=<code>, so the canonical address of each view is itself: the static tag
-    names the plain address and the script swaps it, the title and the description when the page opens in that language
-    (the class ows-lang-<code> the early script set; owsja alone on a page that sets only that).
+    names the plain address, and the script swaps the title and the description when the page opens in that language
+    (the class ows-lang-<code> the early script set; owsja alone on a page that sets only that). The canonical address and
+    the tags of a link preview are swapped only when ?lang= is in the address: browsers share the canonical address, so a
+    plain page read in French would otherwise be passed on as a French link (2026-12-28).
     """
     url = SITE_URL + (folder + '/' if folder else '')
     en, ja = titles(folder, page_title)
@@ -917,9 +941,9 @@ def seo(folder, page_title, describe_en):
             '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('</', '<\\/') + '</script>\n' + videos +
             '<script>(function(){var r=document.documentElement,m=/(?:^| )ows-lang-([a-z-]+)/.exec(r.className),J=' +
             json.dumps(swap, ensure_ascii=False).replace('</', '<\\/') +
-            ';J=J[m?m[1]:r.classList.contains("owsja")?"ja":""];if(!J)return;function A(){document.title=J.t;var q=function(s){return document.querySelector(s)},c=q(\'link[rel="canonical"]\');if(c)c.href=J.u;'
-            '["meta[name=\\"description\\"]","meta[property=\\"og:description\\"]"].forEach(function(s){var m=q(s);if(m)m.content=J.d});'
-            'var o=q(\'meta[property="og:title"]\');if(o)o.content=J.t;o=q(\'meta[property="og:url"]\');if(o)o.content=J.u;o=q(\'meta[property="og:site_name"]\');if(o)o.content=J.s;o=q(\'meta[property="og:image"]\');if(o)o.content=J.i;'
+            ';J=J[m?m[1]:r.classList.contains("owsja")?"ja":""];if(!J)return;function A(){document.title=J.t;var q=function(s){return document.querySelector(s)},c=q(\'meta[name="description"]\');if(c)c.content=J.d;'
+            'if(!/[?&]lang=/.test(location.search))return;c=q(\'link[rel="canonical"]\');if(c)c.href=J.u;'
+            'var o=q(\'meta[property="og:description"]\');if(o)o.content=J.d;o=q(\'meta[property="og:title"]\');if(o)o.content=J.t;o=q(\'meta[property="og:url"]\');if(o)o.content=J.u;o=q(\'meta[property="og:site_name"]\');if(o)o.content=J.s;o=q(\'meta[property="og:image"]\');if(o)o.content=J.i;'
             '}A();addEventListener("DOMContentLoaded",A)})();</script>\n<!-- /ows-seo -->\n')
 
 
@@ -944,7 +968,7 @@ def write_crawl_files(site, describe_en, with_workspace=True, draft=False, ja='k
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + ''.join(rows) + '</urlset>\n')
     en = {f: e for f, e, _ in TOOLS}
     en['workspace'] = 'Open Word: the Study Workspace'
-    en['workshop'], en['join'] = 'About Open Word, with a demo video', 'Join us: who does the work right now, and how to send feedback'
+    en['workshop'], en['join'] = 'About Open Word, with a demo video', 'Join us: a short form for people who would like to help, and how to send feedback'
     en['languages'] = 'Local languages and dialects: where each one stands, and how to propose one'
     en['languages/nagoya'], en['languages/mikawa'] = 'First draft in the Nagoya dialect', 'First draft in the West Mikawa dialect'
     en['lessons'] = 'Gospel lessons in your language: how to write and propose them'

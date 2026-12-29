@@ -441,7 +441,7 @@ once (use toggle buttons or checkboxes inside a menu) and not for commands (use 
 </form>
 ```
 
-A page of questions a person answers and sends (no page uses it now; the volunteer application did until 2026-12-23). Not for one search box (use
+A page of questions a person answers and sends (the interest form of the Join page). Not for one search box (use
 the filter of the interaction kit) and not for a choice that acts at once (use a select or buttons).
 
 - A question is `ows-field`: a `<div>` with a `<label for>` and its control, or a `<fieldset>` with a `<legend>` and a
