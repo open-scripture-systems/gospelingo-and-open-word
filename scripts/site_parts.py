@@ -202,10 +202,20 @@ FEEDBACK_EN = {
     'btn': 'Feedback', 'title': 'Tell us what you think',
     'lead': 'What helped, what did not, what is missing? A mistake in the data is useful too.',
     'msg': 'Your note', 'contact': 'Email, only if you would like a reply (optional)',
-    'priv': 'Your note goes to a Google Form, so Google receives it, as it does any web request. Sent with it: the name of this page and its language, and your email only if you write one. No account on this site. Your words are read privately and are not published.',
+    'priv': 'Your note goes to a Google Form, so Google receives it, as it does any web request. Sent with it: the name, address and language of this page, the passage you have open, the size of your screen and which browser you use, and your email only if you write one. No account on this site. Your words are read privately and are not published.',
     'send': 'Send', 'close': 'Close', 'empty': 'Please write a few words first.', 'ok': 'Sent. Thank you.',
     'fail': 'Could not send. Your note is still here; please check your connection and try again.',
     'preview': 'Preview only: the form is not connected yet, so nothing was sent.',
+    # the photo (frontends/feedback-photo/photo.js)
+    'shot': 'Include a photo of this screen',
+    'shotCover': 'Cover my notes, my highlights and what I typed',
+    'shotWait': 'Taking the photo.',
+    'shotSee': 'This is the photo that will be sent. It shows only this page. It is seen privately and is not published.',
+    'shotAlt': 'The photo of this page',
+    'shotDrop': 'Remove the photo',
+    'shotFail': 'The photo did not work. You can still send your note without it.',
+    'shotLost': 'Your note was sent, but the photo was not.',
+    'sending': 'Sending.',
 }
 UPDATES_EN = {'label': 'Updates', 'new': 'New updates', 'close': 'Close'}
 DRAFT_EN = {'label': 'Draft', 'text': 'This translation is a draft: speakers of this language have not yet reviewed it.',
@@ -434,6 +444,11 @@ html:not(.ows-tier-landing) body { padding-bottom: 48px; }
 .owsfb button { font: 600 15px system-ui, sans-serif; min-height: 44px; padding: 8px 16px; border-radius: var(--r-ctl, 4px); border: 1px solid var(--ows-panel-ink); background: var(--ows-panel-bg); color: var(--ows-panel-ink); cursor: pointer; }
 .owsfb button.send { background: var(--ows-panel-ink); color: var(--ows-panel-bg); }
 .owsfb .msg { font-weight: 600; color: var(--ows-panel-ink); }
+.owsfb label.tick { display: flex; gap: 10px; align-items: center; min-height: 44px; margin: 4px 0 0; cursor: pointer; }
+.owsfb .tick input { flex: none; width: 20px; height: 20px; margin: 0; padding: 0; }
+.owsfb .tick input:focus-visible { outline: 3px solid var(--ows-fab-focus); outline-offset: 2px; }
+.owsfb .shot img { display: block; box-sizing: border-box; max-width: 100%; max-height: 240px; margin: 4px 0 8px; border: 1px solid var(--ows-panel-line); }
+.owsfb .shot[hidden], .owsfb .shot [hidden] { display: none; }
 /* dark mode: the --ows-* tokens change with the theme (design/tokens.css) */
 </style>
 <script>
@@ -458,6 +473,46 @@ html:not(.ows-tier-landing) body { padding-bottom: 48px; }
   var box = null;
   function close() { if (box) { box.remove(); box = null; btn.hidden = false; btn.focus(); } }
   function esc(x) { return x.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  /* What goes under every note, so a problem can be found again (the panel says so). The address is cut to what names a
+     page and a passage: a shared study, a plan, a reviewer's answers and a search also travel in addresses, and stay here. */
+  function about(shot) {
+    var q = new URLSearchParams(location.search), keep = [], psg = document.getElementById('psg'), at = '';
+    ['lang', 'text', 'bible', 'who', 'word', 'links', 'set', 'course', 'item'].forEach(function (k) { if (/^[\\w.-]{1,40}$/.test(q.get(k) || '')) keep.push(k + '=' + q.get(k)); });
+    if (window.WS && WS.state && WS.state.book) at = WS.state.book + '.' + WS.state.ch + (WS.state.v ? '.' + WS.state.v : '');
+    else if (psg && psg.selectedOptions && psg.selectedOptions[0]) at = psg.selectedOptions[0].textContent.trim().slice(0, 60);
+    return '\\n\\n---\\nAddress: ' + location.origin + location.pathname + (keep.length ? '?' + keep.join('&') : '') + (/^#[\\w.:\\/-]{1,40}$/.test(location.hash) ? location.hash : '') +
+      (at ? '\\nPassage: ' + at : '') + '\\nScreen: ' + innerWidth + ' x ' + innerHeight + ' at ' + (window.devicePixelRatio || 1) + '\\nBrowser: ' + navigator.userAgent.slice(0, 300) + (shot ? '\\nPhoto: ' + shot : '');
+  }
+  /* The photo goes to its own store (feedback.json, photo) under a random name; the note carries that name. Gives the name, or '' when it was not kept. */
+  function sendShot(shot) {
+    if (!shot || !CFG.photo) return Promise.resolve('');
+    var id = Array.from(crypto.getRandomValues(new Uint8Array(8)), function (b) { return (b + 256).toString(16).slice(1); }).join(''), stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, 30000);
+    /* text/plain: no preflight request, which a Google Apps Script cannot answer */
+    return fetch(CFG.photo, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ id: id, page: CFG.page, jpeg: shot.url.split(',')[1] }), credentials: 'omit', referrerPolicy: 'no-referrer', signal: stop.signal })
+      .then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { return j.ok === true ? id : ''; }, function () { return ''; })
+      .then(function (x) { clearTimeout(t); return x; });
+  }
+  function shotPart(box) {
+    var tick = box.querySelector('#owsfb-s'), cover = box.querySelector('#owsfb-v'), part = box.querySelector('.shot'), wait = part.querySelector('.wait'),
+      got = part.querySelector('.got'), img = got.querySelector('img'), now = null, turn = 0;
+    function clear() { turn++; now = null; tick.checked = false; part.hidden = true; got.hidden = true; img.removeAttribute('src'); }
+    function load() {
+      return window.owsPhoto ? Promise.resolve() : new Promise(function (yes, no) {
+        var t = document.createElement('script'); t.src = CFG.home + 'feedback-photo/photo.js'; t.onload = yes; t.onerror = function () { t.remove(); no(); }; document.head.appendChild(t);
+      });
+    }
+    function take() {
+      var mine = ++turn; now = null; part.hidden = false; got.hidden = true; wait.hidden = false; wait.textContent = s('shotWait');
+      load().then(function () { return window.owsPhoto.take({ home: CFG.home, cover: cover.checked }); }).then(function (p) {
+        if (mine !== turn) return;
+        now = p; img.src = p.url; wait.hidden = true; got.hidden = false;
+      }).catch(function () { if (mine !== turn) return; clear(); part.hidden = false; wait.textContent = s('shotFail'); });
+    }
+    tick.addEventListener('change', function () { if (tick.checked) take(); else clear(); });
+    cover.addEventListener('change', take);
+    got.querySelector('.drop').addEventListener('click', function () { clear(); tick.focus(); });
+    return { get: function () { return now; }, clear: clear, taking: function () { return tick.checked && !now; } };
+  }
   btn.addEventListener('click', function () {
     label();
     box = document.createElement('div');
@@ -465,24 +520,33 @@ html:not(.ows-tier-landing) body { padding-bottom: 48px; }
     box.innerHTML = '<h2 id="owsfb-t">' + esc(s('title')) + '</h2><p>' + esc(s('lead')) + '</p>' +
       '<label for="owsfb-m">' + esc(s('msg')) + '</label><textarea id="owsfb-m" maxlength="4000"></textarea>' +
       '<label for="owsfb-c">' + esc(s('contact')) + '</label><input id="owsfb-c" type="email" autocomplete="off" maxlength="200">' +
+      (CFG.shot ? '<label class="tick"><input type="checkbox" id="owsfb-s">' + esc(s('shot')) + '</label><div class="shot" hidden><p class="wait" role="status"></p><div class="got" hidden>' +
+        '<img alt="' + esc(s('shotAlt')) + '"><label class="tick"><input type="checkbox" id="owsfb-v" checked>' + esc(s('shotCover')) + '</label><p>' + esc(s('shotSee')) + '</p>' +
+        '<button type="button" class="drop">' + esc(s('shotDrop')) + '</button></div></div>' : '') +
       '<p style="margin-top:10px">' + esc(s('priv')) + '</p><p class="msg" role="status" aria-live="polite"></p>' +
       '<div class="row"><button type="button" class="x">' + esc(s('close')) + '</button><button type="button" class="send">' + esc(s('send')) + '</button></div>';
     document.body.appendChild(box); btn.hidden = true;
     var m = box.querySelector('#owsfb-m'), c = box.querySelector('#owsfb-c'), out = box.querySelector('.msg');
     m.focus();
     box.querySelector('.x').addEventListener('click', close);
+    var photo = CFG.shot ? shotPart(box) : { get: function () { return null; }, clear: function () {} }, busy = false;
     box.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     box.querySelector('.send').addEventListener('click', function () {
       var text = m.value.trim();
       if (!text) { out.textContent = s('empty'); m.focus(); return; }
       if (!CFG.endpoint) { out.textContent = s('preview'); return; }
-      var body = new URLSearchParams(), f = CFG.fields;
-      body.set(f.message, text); body.set(f.page, CFG.page); body.set(f.lang, lang());
-      if (c.value.trim()) body.set(f.contact, c.value.trim());
-      // no-cors: the browser sends the note and tells the page nothing back, so "Sent" means the request left without a network error
-      fetch(CFG.endpoint, { method: 'POST', mode: 'no-cors', body: body, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function () {
-        out.textContent = s('ok'); m.value = ''; c.value = ''; box.querySelector('.send').hidden = true;
-      }, function () { out.textContent = s('fail'); });
+      if (busy || (photo.taking && photo.taking())) return;
+      busy = true; out.textContent = s('sending');
+      var shot = photo.get();
+      sendShot(shot).then(function (id) {
+        var body = new URLSearchParams(), f = CFG.fields;
+        body.set(f.message, text + about(shot ? id || 'not saved' : '')); body.set(f.page, CFG.page); body.set(f.lang, lang());
+        if (c.value.trim()) body.set(f.contact, c.value.trim());
+        // no-cors: the browser sends the note and tells the page nothing back, so "Sent" means the request left without a network error
+        return fetch(CFG.endpoint, { method: 'POST', mode: 'no-cors', body: body, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function () { return id; });
+      }).then(function (id) {
+        busy = false; out.textContent = s(shot && !id ? 'shotLost' : 'ok'); m.value = ''; c.value = ''; photo.clear(); box.querySelector('.send').hidden = true;
+      }, function () { busy = false; out.textContent = s('fail'); });
     });
   });
   /* A page can open this panel with a text already in it (the learning app's suggestions and the verifier's marks).
@@ -497,12 +561,14 @@ html:not(.ows-tier-landing) body { padding-bottom: 48px; }
 """
 
 
-def feedback(page_name, preview=False):
+def feedback(page_name, preview=False, home='../'):
     """The feedback button for one page. Nothing is emitted while no form is connected, unless this is a preview build."""
     cfg = feedback_config()
     if not cfg['endpoint'] and not preview:
         return ''
-    conf = {'endpoint': cfg['endpoint'], 'fields': cfg['fields'], 'page': page_name}
+    conf = {'endpoint': cfg['endpoint'], 'fields': cfg['fields'], 'page': page_name, 'home': home,
+            # The photo is offered only where it can be kept: no store, no box (a preview build shows it, to look at)
+            'photo': cfg.get('photo', ''), 'shot': bool(cfg.get('photo')) or preview}
     return (FEEDBACK.replace('__CONFIG__', json.dumps(conf, ensure_ascii=False).replace('</', '<\\/'))
             .replace('__S__', js(ui_table('feedback', FEEDBACK_EN))).replace('__HTML_LANG__', js(HTML_LANG)))
 

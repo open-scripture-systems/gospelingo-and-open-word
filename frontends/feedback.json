@@ -1,5 +1,6 @@
 {
- "_readme": "Where the Feedback button sends a note: a Google Form in Kentaro's personal Google account (Kentaro, card k20-1117-bible-18 A, 2026-11-17). Answers go to a private Sheet linked to the form. Edit view: https://docs.google.com/forms/d/18PaGY0ar2Nf2q4Bd38UyHtBJX-BSlOWRHP7ut3wSa50/edit . Sheet: https://docs.google.com/spreadsheets/d/1t7UfB5k1I-bJXdbUrMVY9CT8RDOwjwWbwvTSHu9yaE4/edit . Empty endpoint: the button is left out of public builds.",
+ "_readme": "Where the Feedback button sends a note: a Google Form in Kentaro's personal Google account (Kentaro, card k20-1117-bible-18 A, 2026-11-17). Answers go to a private Sheet linked to the form. Edit view: https://docs.google.com/forms/d/18PaGY0ar2Nf2q4Bd38UyHtBJX-BSlOWRHP7ut3wSa50/edit . Sheet: https://docs.google.com/spreadsheets/d/1t7UfB5k1I-bJXdbUrMVY9CT8RDOwjwWbwvTSHu9yaE4/edit . Empty endpoint: the button is left out of public builds. photo: the address that keeps the photo of the screen (frontends/feedback-photo); empty, so public builds do not offer a photo yet.",
+ "photo": "",
  "endpoint": "https://docs.google.com/forms/d/e/1FAIpQLScbdIFMa6fK2oNm-3XzsN3w24x-2OJOV3LlElWYLEPMZq3wag/formResponse",
  "fields": {
   "message": "entry.1109621352",

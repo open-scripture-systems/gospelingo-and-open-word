@@ -591,7 +591,7 @@ def main():
         s = (HEAD + TEXT_EARLY + LANG_EARLY + meta(folder, title) + ICON + fonts(home) + head + CHROME_CSS + TOOL_BAR_CSS + site_parts.COMPONENTS_STYLE + site_parts.MOTION_STYLE + TEXT_CSS +
              (site_parts.site_bar(home, folder) if folder == 'workshop' else ERROR + site_parts.site_bar(home, folder) + loading) +
              landmark(s[i:]) + site_parts.site_foot(home, by_line(folder), with_ws) + ('' if folder == 'workshop' else FAILSAFE) + TEXT_JS + site_parts.MOTION_JS + LANG_JS.replace('__HOME__', home) +
-             site_parts.feedback(folder, preview) + site_parts.updates_banner(home) + '\n</html>\n')
+             site_parts.feedback(folder, preview, home) + site_parts.updates_banner(home) + '\n</html>\n')
         out = os.path.join(SITE, folder, 'index.html')
         os.makedirs(os.path.dirname(out), exist_ok=True)
         open(out, 'w', encoding='utf8').write(s)
@@ -624,6 +624,11 @@ def main():
     with open(os.path.join(SITE, 'yv', 'config.js'), 'w') as f:
         f.write("/* Filled at deploy time from the repo secret by the Pages workflow; the committed file holds only the placeholder. */\n"
                 "(function () { var k = '__OWS_YVP_APP_KEY__'; if (window.YV && k.indexOf('__OWS') !== 0) window.YV.provider = function () { return { key: k }; }; })();\n")
+    # The photo of the Feedback button: a page loads these two only when a reader ticks the box
+    os.makedirs(os.path.join(SITE, 'feedback-photo'), exist_ok=True)
+    shutil.copy(os.path.join(F, 'feedback-photo', 'photo.js'), os.path.join(SITE, 'feedback-photo', 'photo.js'))
+    for a, b in (('modern-screenshot.js', 'modern-screenshot.js'), ('LICENSE', 'modern-screenshot.LICENSE.txt')):
+        shutil.copy(os.path.join(F, 'vendor', 'modern-screenshot', a), os.path.join(SITE, 'feedback-photo', b))
     # The group's pages: the home page at the site root and Join us. Plain HTML, the same head and footer as the tools.
     for plain, folder in (('group', ''), ('join', 'join')) + LAB + OTHER_PAGES:
         s = dialect_pages.page(folder) if folder in dialect_pages.PAGES else open(os.path.join(ROOT, plain) if plain.endswith('.html') else os.path.join(F, 'home', plain + '.html'), encoding='utf8').read()
@@ -667,7 +672,7 @@ def main():
         i = s.index('<div class="wrap">')
         s = (HEAD + TEXT_EARLY + LANG_EARLY + meta(folder, title) + ICON + fonts(home) + s[:i] + ring_style(home, folder) + CHROME_CSS + site_parts.COMPONENTS_STYLE + site_parts.MOTION_STYLE + TEXT_CSS +
              site_parts.site_bar(home, folder) + landmark(s[i:]) +
-             site_parts.site_foot(home, by_line(folder), with_ws) + TEXT_JS + site_parts.MOTION_JS + LANG_JS.replace('__HOME__', home) + site_parts.feedback(folder or 'home', preview) +
+             site_parts.site_foot(home, by_line(folder), with_ws) + TEXT_JS + site_parts.MOTION_JS + LANG_JS.replace('__HOME__', home) + site_parts.feedback(folder or 'home', preview, home) +
              site_parts.updates_banner(home) + '\n</html>\n')
         os.makedirs(os.path.join(SITE, folder), exist_ok=True)
         open(os.path.join(SITE, folder, 'index.html'), 'w', encoding='utf8').write(s)
