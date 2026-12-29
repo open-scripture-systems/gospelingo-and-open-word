@@ -1,6 +1,6 @@
 """Word links of the Freedom Bible (jpnm) for the Study Workspace: writes data/text-links/jpnm.tsv.
 
-The links are not made here. They are the second version (2026-12-26) of the Freedom Bible with Strong's numbers, 63 books: two programs
+The links are not made here. They are the third version (2026-12-28) of the Freedom Bible with Strong's numbers, 63 books: two programs
 (bcv-commons part-alignments and eflomal) linked each word, and rules took the weak links away. This script only brings them into the
 form of the workspace (scripts/text_links.py): a letter position in the verse on the page, and the number of the Greek or Hebrew word there.
 
