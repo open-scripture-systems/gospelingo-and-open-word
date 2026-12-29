@@ -87,6 +87,9 @@ frontends/workspace/vendor/bcv-parser is bible-passage-reference-parser 4.0.0 by
 https://github.com/openbibleinfo/Bible-Passage-Reference-Parser, MIT licence, copied unchanged with its licence. The Study Workspace reads the
 references people type with it.
 
+frontends/vendor/modern-screenshot is modern-screenshot 4.7.0 by wxm, https://github.com/qq15725/modern-screenshot, MIT licence,
+copied unchanged with its licence. The Feedback button uses it to draw the photo of the screen, only when the reader asks for one.
+
 packages/numbers-names (the number and name checks of the MTS script role) is a Python port of checks in Aquilla,
 https://github.com/genesis-ai-dev/aquilla, Copyright (c) 2026 Frontier R&D, MIT licence, from commit
 07762a685ec32265a5863d7c7c2320cb545247a9: db/shared/bible-checks/greek-numbers.ts, number-match.ts,

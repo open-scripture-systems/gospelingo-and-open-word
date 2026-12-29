@@ -421,7 +421,7 @@
     function drawHandin() {
       var h = handin;
       el.innerHTML = '<h2>' + esc(L(S.hTitle)) + '</h2>' +
-        '<p class="small">' + esc(L(S.hFrom)) + WS.colon() + esc(h.name || '-') + ' · ' + esc(L(S.passage)) + WS.colon() + esc(h.passage) + ' · ' + esc(L(S.hDate)) + WS.colon() + esc(h.date) + '</p>' +
+        '<p class="small ghand-who">' + esc(L(S.hFrom)) + WS.colon() + esc(h.name || '-') + ' · ' + esc(L(S.passage)) + WS.colon() + esc(h.passage) + ' · ' + esc(L(S.hDate)) + WS.colon() + esc(h.date) + '</p>' +
         '<h3>' + esc(L(h.study.title)) + '</h3>' +
         h.study.steps.map(function (s, i) {
           return '<section class="ghand"><h4>' + (i + 1) + '. ' + esc(L(s.h)) + '</h4>' + (L(s.q) ? '<p class="small"><b>' + esc(L(S.q)) + WS.colon() + '</b>' + esc(L(s.q)) + '</p>' : '') +
