@@ -549,7 +549,7 @@ class SiteTests(unittest.TestCase):
             for ref in refs:
                 self.assertTrue(os.path.exists(os.path.join(SITE, ref)), ref)
             # the small film: a visitor's phone and the host's monthly limit both pay for every byte (scripts/small_demo.sh)
-            self.assertIn('width="1280" height="720"', v)
+            self.assertIn('width="1920" height="1080"', v)
             film = os.path.join(SITE, 'demo', 'demo-%s.mp4' % lang)
             self.assertLessEqual(os.path.getsize(film), site_parts.DEMO_MAX_BYTES, film)
             with open(film, 'rb') as f:

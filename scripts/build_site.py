@@ -595,7 +595,7 @@ def main():
         os.makedirs(os.path.dirname(out), exist_ok=True)
         open(out, 'w', encoding='utf8').write(s)
         print('%-12s %8d bytes' % (folder, len(s.encode())))
-    # The demo videos on the Open Word page: posters are in git, the two mp4 files are not (gitignored, 28 MB, made by scripts/small_demo.sh);
+    # The demo videos on the Open Word page: posters are in git, the two mp4 files are not (gitignored, 29 MB, made by scripts/small_demo.sh);
     # a build copies what is there
     if site_parts.SHOW_DEMO:
         shutil.copytree(os.path.join(F, 'home', 'demo'), os.path.join(SITE, 'demo'))
