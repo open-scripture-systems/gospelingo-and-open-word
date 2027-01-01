@@ -23,8 +23,12 @@ The other files:
 - `piece-words.tsv`: the words of those phrases that the learner's own Bible does not have in the verse, each with its dictionary page.
 - `also-fits.tsv`: for each verse the words that are never a wrong choice in one of its gaps: the line would be true too ("The LORD is my light"), or it would
   say something false about God ("He created His one and only Son"). Every possible gap was read one by one on 2026-12-31.
+- `also-order.tsv`: for a phrase of the Speaking lessons, each other order of its parts that is good language and says the same (聖書で一緒に, 一緒に聖書で). It counts
+  as right. A verse of the Bible is never in this list: its order is the one its Bible has. All 214 exercises with parts to order were read on 2027-01-01.
 - `choices.tsv`: for each taught word its kind (noun, verb, for Spanish also gender and number, for Japanese the form of the verb) and, where two words mean the same,
   a sense. Wrong choices are of the same kind where there are enough, and never of the same sense.
+  English verbs: `verb-past` (gave), `verb-done` (given), `verb-ed` and `verb-done-ed` (created, commanded: the same word for both), `verb-s` (leads). Urdu: `verb-please` is the polite
+  form for God (دیجئے), `verb-ask` the one for friends (جاؤ).
   In a verse with a gap the form is the same too; where too few words have it, the word is asked by ear instead.
   Two senses have a rule of their own in a verse with a gap: `divine` (the names of God) and `dark` (sin, death, evil, to condemn) are never a wrong choice there, because
   the verse would say something false about God. `good` (life, righteousness, to believe) is never a wrong choice where the missing word is dark: "lead us not into

@@ -465,6 +465,59 @@ class Play(unittest.TestCase):
         self.assertEqual(page.locator('.lp-gap').count(), len(want) - 1)
         page.click('#lp-show'); self.assertEqual(page.locator('.ows-result.is-wrong').count(), 1); self.assertEqual(page.locator('#lp-show').count(), 0)
 
+    def test_a_verse_to_build_is_named_and_can_be_looked_at(self):
+        """More than one order is good grammar: the learner is told which verse of which Bible is asked for, and can read it again without a voice."""
+        for f, t, i in (('en', 'ja', 'read-Gen.1.1'), ('en', 'ur', 'ur-r6'), ('ja', 'en', None), ('es', 'zh', None)):
+            page = self.open(f, t, init="Object.defineProperty(window, 'speechSynthesis', { value: undefined });")
+            self.to(page, 'lesson/' + (i or self.ids[0])); self.reach(page, '#lr-pool')
+            self.assertEqual(page.locator('#lr-body > p .ows-label-scripture').count(), 1); self.assertEqual(page.locator('#lr-body [data-say]:not([disabled])').count(), 0)
+            right = self.order(page)
+            self.assertFalse(page.evaluate("() => document.querySelector('.lr-look').open"))
+            page.focus('.lr-look summary'); page.keyboard.press('Enter')
+            self.assertTrue(page.locator('.lr-look .lr-verse').is_visible()); self.fits(page, 'the verse to look at')
+            self.put(page, right[:1]); self.assertFalse(page.evaluate("() => document.querySelector('.lr-look').open"), 'it closes when the learner goes on')
+            self.put(page, right[1:]); page.click('#lr-go')
+            self.assertEqual(page.locator('.ows-result.is-right').count(), 1)
+
+    def test_after_a_miss_the_verse_and_its_bible_are_shown(self):
+        page = self.open('en', 'ja')
+        self.to(page, 'lesson/read-Gen.1.1'); self.reach(page, '#lr-type')
+        page.fill('#lr-type', 'x'); page.click('#lr-go')
+        box = page.locator('.ows-result.is-wrong')
+        self.assertIn('Genesis 1:1', box.inner_text()); self.assertEqual(box.locator('.lr-from .lr-verse').count(), 1)
+        self.fits(page, 'after a miss')
+
+    def test_another_order_of_a_phrase_that_is_right_counts(self):
+        import learn_pairs
+        for f, t, phrase in (('en', 'ja', 'juujika'), ('ja', 'en', 'en:juujika')):
+            page, other = self.open(f, t), learn_pairs.also_order()[t][phrase][0]
+            lesson = page.evaluate("""id => { const D = JSON.parse(document.getElementById('lr-data').textContent); return D.speaking.concat(...Object.values(D.courses || {}).map(x => x.speaking || [])).find(L => L.phrases.some(q => q.id === id)).id; }""", phrase)
+            for _ in range(25):  # which kind of question a phrase gets is drawn by lot
+                self.to(page, 'practice'); self.to(page, 'lesson/' + lesson)
+                for _ in range(40):
+                    found = sorted(page.eval_on_selector_all('#lr-pool .ows-tile', 'els => els.map(e => e.dataset.t)')) == sorted(other)
+                    if found or not page.query_selector('#lr-go'):
+                        break
+                    for x in page.eval_on_selector_all('#lr-pool .ows-tile', 'els => els.map(e => e.dataset.t)'):
+                        self.put(page, [x])
+                    if page.query_selector('#lr-pool'):
+                        page.click('#lr-go')
+                        if page.query_selector('#lp-show'):
+                            page.click('#lp-show')
+                    elif page.query_selector('#lr-body .ows-choice'):
+                        page.locator('#lr-body .ows-choice').first.click(); page.click('#lr-go')
+                    page.wait_for_timeout(20 if page.query_selector('.ows-result') else 480); page.click('#lr-go'); page.wait_for_timeout(20)
+                if found:
+                    break
+            self.assertTrue(found, phrase)
+            good = learn_pairs.also_order()[t][phrase]; usual = page.evaluate("""id => { const D = JSON.parse(document.getElementById('lr-data').textContent); return D.speaking.concat(...Object.values(D.courses || {}).map(x => x.speaking || [])).flatMap(L => L.phrases).find(q => q.id === id).parts.map(x => x[0]); }""", phrase)
+            turned = [other[k:] + other[:k] for k in range(1, len(other)) if other[k:] + other[:k] not in good + [usual]][-1]
+            self.put(page, turned); page.click('#lr-go')  # not right yet: what stands as in the nearest right order stays
+            self.assertEqual(page.locator('.is-kept').count(), len(other) - 1)
+            self.put(page, page.eval_on_selector_all('#lr-pool .ows-tile', 'els => els.map(e => e.dataset.t)')); page.click('#lr-go')
+            self.assertEqual(page.locator('.ows-result.is-right').count(), 1)
+            self.assertIn(page.eval_on_selector_all('#lr-ans .ows-tile', 'els => els.map(e => e.dataset.t)'), good)
+
     def test_a_question_that_comes_back_can_be_left(self):
         page = self.open('en', 'es')
         self.to(page, 'lesson/es-r1')

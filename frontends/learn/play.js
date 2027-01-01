@@ -296,9 +296,11 @@ window.owsLearnPlay = function (A) {
     for (i = 0, j = 0; i < n && j < m;) { if (want[i] === got[j]) out[i++] = j++; else if (d[i + 1][j] >= d[i][j + 1]) i++; else j++; }
     return out;
   }
-  function sorter(el, ctl, tiles, go, wide) {
-    var want = tiles.map(function (t) { return t.t; }), mixed = A.shuffle(tiles), fixing = false, shown = false, dir = A.dir(), box = document.createElement('div');
+  function sorter(el, ctl, tiles, go, wide, also) {  /* also: other orders that are right too */
+    var want = tiles.map(function (t) { return t.t; }), goods = [want].concat(also || []), mixed = A.shuffle(tiles), fixing = false, shown = false, dir = A.dir(), box = document.createElement('div');
     if (mixed.length > 1 && mixed.every(function (t, i) { return t.t === want[i]; })) mixed.reverse();
+    function same(g, w) { return g.length === w.length && g.every(function (v, i) { return v === w[i]; }); }
+    function kept(w, g) { return rightOnes(w, g).filter(function (i) { return i >= 0; }).length; }
     if (wide) box.className = 'lp-wide';
     box.innerHTML = '<div class="ows-tiles ows-tiles-answer" id="lr-ans" role="group" aria-label="' + A.T('yourAnswer') + '"' + dir + '></div><p class="lr-pairs-say" id="lp-keep" role="status"></p><div class="lr-say" id="lp-answer"></div><div class="ows-tiles" id="lr-pool" role="group" aria-label="' + A.T('pool') + '"' + dir + '>' +
       mixed.map(function (t) { return '<button type="button" class="ows-tile" data-t="' + esc(t.t) + '">' + (typeof t.h === 'function' ? t.h() : t.h) + '</button>'; }).join('') + '</div>';
@@ -308,7 +310,7 @@ window.owsLearnPlay = function (A) {
     function count() { [].forEach.call(ans.children, function (c, i) { if (c.className === 'lp-gap') c.setAttribute('aria-label', T('place', { n: i + 1 })); }); ctl.ready(pool.children.length === 0); }
     function got() { return [].slice.call(ans.querySelectorAll('.ows-tile')); }
     function text(b) { return b.getAttribute('data-t'); }
-    function right() { var g = got().map(text); return g.length === want.length && g.every(function (v, i) { return v === want[i]; }); }
+    function right() { var g = got().map(text); return goods.some(function (w) { return same(g, w); }); }
     box.addEventListener('click', function (e) {
       var t = e.target.closest && e.target.closest('.ows-tile'), free;
       if (!t || ctl.done() || t.classList.contains('is-kept')) return;
@@ -320,7 +322,9 @@ window.owsLearnPlay = function (A) {
       check: function () { return !shown && right(); },
       fix: function () {  /* true when it was wrong and the learner goes on with it */
         if (shown || right()) return false;
-        var mine = got(), at = fixing ? want.map(function (w, i) { return text(mine[i]) === w ? i : -1; }) : rightOnes(want, mine.map(text));
+        var mine = got();
+        if (!fixing) goods.forEach(function (w) { if (kept(w, mine.map(text)) > kept(want, mine.map(text))) want = w; });  /* the right order nearest to the learner's own */
+        var at = fixing ? want.map(function (w, i) { return text(mine[i]) === w ? i : -1; }) : rightOnes(want, mine.map(text));
         fixing = true; ans.textContent = '';
         at.forEach(function (j) { if (j < 0) return ans.appendChild(gap()); mine[j].classList.add('is-kept'); mine[j].setAttribute('aria-disabled', 'true'); ans.appendChild(mine[j]); });
         A.shuffle(mine.filter(function (b, j) { return at.indexOf(j) < 0; })).forEach(function (b) { pool.appendChild(b); });
@@ -333,6 +337,15 @@ window.owsLearnPlay = function (A) {
         return true;
       }
     };
+  }
+
+  /* The verse to look at again while its parts are put in order: what hearing it gives, for somebody who cannot hear it now. It stands under
+     the parts, so they do not move, and closes when a part is tapped. */
+  function look(el, h) {
+    var d = document.createElement('details');
+    d.className = 'ows-more lr-look'; d.innerHTML = '<summary>' + T('verse') + '</summary><div class="lr-verse">' + h + '</div>';
+    el.appendChild(d);
+    el.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.ows-tile')) d.open = false; });
   }
 
   /* ---------- say each part after the voice ---------- */
@@ -399,7 +412,7 @@ window.owsLearnPlay = function (A) {
 
   var SCREENS = { practice: choose, pairs: pairs, say: say, memory: memory, friend: friend };
   return {
-    sorter: sorter,
+    sorter: sorter, look: look,
     out: function (leave) {  /* under a question that comes back: nobody has to answer it before they may go on */
       var act = app.querySelector('.lr-go'), box = document.createElement('div');
       box.className = 'lr-say'; box.innerHTML = btn('lp-out', T('out'));
