@@ -87,6 +87,10 @@ class EveryPage(unittest.TestCase):
             b, c, n = ref.split('.')
             found[b, int(c), int(n)] = v if isinstance(v, str) else v.get('text', v.get('t'))
         self.same(found, want, 20)
+        for name in ('cards-eng-1.json', 'cards-eng-2.json'):
+            for card in load('frontends', 'learn', name)['cards']:
+                b, c, n = card['ref'].split('.')
+                self.assertEqual(' '.join(p['text'] for p in card['pieces']), want[b, int(c), int(n)], card['ref'])
 
     def test_the_tract(self):
         code = dict(zip(OSIS[39:], BOOKS))
