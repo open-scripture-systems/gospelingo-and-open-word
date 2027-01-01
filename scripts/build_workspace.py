@@ -185,8 +185,8 @@ TEXTS["ccb"] = {"short": "当代译本", "en": "Open Chinese Contemporary Bible 
                 "note": {"en": "Open Chinese Contemporary Bible (当代译本), copyright © 1979, 2005, 2007, 2011, 2022 by Biblica, Inc. CC BY-SA 4.0. Footnotes and headings are not shown. Many of its words are linked to the Greek and Hebrew.",
                          "ja": "当代訳本（Open Chinese Contemporary Bible）、著作権 © 1979, 2005, 2007, 2011, 2022 Biblica, Inc.。CC BY-SA 4.0。脚注と見出しは表示していません。多くの語にギリシア語・ヘブライ語との対応があります。"}}
 TEXTS["cmn"] = {"short": "CUV", "en": "Chinese Union Version (simplified)", "ja": "新標点和合本（簡体字）", "lang": "zh", "kind": "plain", "source": "cmn-cu89s",
-                "note": {"en": "新标点和合本, the Chinese Union Version in simplified characters, from eBible.org (public domain). Footnotes and headings are not shown. Many of its words are linked to the Greek and Hebrew.",
-                         "ja": "eBible.org の新標点和合本（簡体字、パブリックドメイン）です。脚注と見出しは表示していません。多くの語にギリシア語・ヘブライ語との対応があります。"}}
+                "note": {"en": "新标点和合本, the Chinese Union Version in simplified characters: the 1988 edition with new punctuation, from eBible.org, which labels it public domain. bible.com names the Hong Kong Bible Society as its copyright agent, so please check before you reuse it. Footnotes and headings are not shown. Many of its words are linked to the Greek and Hebrew.",
+                         "ja": "eBible.org の新標点和合本（簡体字）で、句読点を新しくした1988年の版です。eBible.org はパブリックドメインと表示していますが、bible.com は香港聖書公会を著作権の代理人としています。再利用の前にご確認ください。脚注と見出しは表示していません。多くの語にギリシア語・ヘブライ語との対応があります。"}}
 TEXTS["fra"] = {"short": "LSG", "en": "Louis Segond 1910 (French)", "ja": "ルイ・スゴン訳 1910（フランス語）", "lang": "fr", "kind": "plain", "source": "fraLSG",
                 "note": {"en": "The Louis Segond Bible of 1910, from eBible.org (public domain). Footnotes and headings are not shown. Many of its words are linked to the Greek and Hebrew.",
                          "ja": "eBible.org のルイ・スゴン訳 1910 年（パブリックドメイン）です。脚注と見出しは表示していません。多くの語にギリシア語・ヘブライ語との対応があります。"}}
@@ -311,7 +311,7 @@ SOURCES = [
      "changes": "None to the wording of the verses. Footnotes, cross references, section headings and psalm titles, the red letters and the italics of added words are not shown. Its word links are described in the row on word links. Its translators do not necessarily endorse this page."},
     {"id": "cmn-cu89s", "name": "新标点和合本 Chinese Union Version, simplified script (eBible.org cmn-cu89s), all 66 books",
      "used": "Chinese text, a second choice beside the Open Chinese Contemporary Bible. In the parallel panel and on its own, in its own folder (t/cmn)",
-     "license": "Public domain: \"Public Domain\" (its copyright page, read 2026-12-17).",
+     "license": "The translation (1919) is public domain. This is the 1988 edition with new punctuation: eBible.org labels it \"Public Domain\" (its copyright page, read 2026-12-17), bible.com names the Hong Kong Bible Society as its copyright agent (https://www.bible.com/versions/48, read 2026-12-31). Please check before you reuse it.",
      "license_url": "https://ebible.org/cmn-cu89s/copyright.htm",
      "url": "https://ebible.org/details.php?id=cmn-cu89s",
      "credit": "新标点和合本 Chinese Union Version (simplified). Official distribution: eBible.org (cmn-cu89s_usfm.zip)",
