@@ -1164,7 +1164,7 @@ class TestFreedomBible(unittest.TestCase):
             for p in c['pieces']:
                 self.assertEqual(set(p), {'ja', 'yomi', 'romaji', 'en'}, c['ref'])
                 self.assertTrue(re.fullmatch('[぀-ゟ゠-ヿ・ー]+', p['yomi']), (c['ref'], p['yomi']))  # all kana, no punctuation
-                self.assertTrue(re.fullmatch('[a-z ]+', p['romaji']), (c['ref'], p['romaji']))
+                self.assertTrue(re.fullmatch("(?:[a-z ]|(?<=n)'(?=[aiueoy]))+", p['romaji']), (c['ref'], p['romaji']))
                 if re.search('[%s]' % learn_pack.KANJI, p['ja']):
                     self.assertIsNotNone(learn_pack.ruby(p['ja'], p['yomi']), (c['ref'], p['ja']))  # the reading fits the text
             for w in c['words']:

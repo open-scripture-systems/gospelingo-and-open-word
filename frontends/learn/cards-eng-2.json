@@ -12,11 +12,11 @@
     },
     {
      "text": "was the Word,",
-     "meaning": "ことばがあった。"
+     "meaning": "言葉があった。"
     },
     {
      "text": "and the Word",
-     "meaning": "そして、ことばは"
+     "meaning": "そして、言葉は"
     },
     {
      "text": "was with God,",
@@ -24,7 +24,7 @@
     },
     {
      "text": "and the Word",
-     "meaning": "そして、ことばは"
+     "meaning": "そして、言葉は"
     },
     {
      "text": "was God.",
@@ -34,7 +34,7 @@
    "words": [
     {
      "text": "Word",
-     "meaning": "ことば（キリストを指す名前）"
+     "meaning": "言葉（キリストを指す名前）"
     },
     {
      "text": "with",
@@ -42,7 +42,7 @@
     }
    ],
    "note": {
-    "ja": "Word は大文字で始まっているので、ふつうの「単語」ではなく、キリストを指す名前です。the Word で「（あの）ことば」という一人の方を表します。",
+    "ja": "Word は大文字で始まっているので、ふつうの「単語」ではなく、キリストを指す名前です。the Word で「（あの）言葉」という一人の方を表します。",
     "en": "Word starts with a capital letter, so it is not an ordinary word here but a name for Christ. \"The Word\" points to one person."
    }
   },
@@ -56,7 +56,7 @@
     },
     {
      "text": "was",
-     "meaning": "いた"
+     "meaning": "おられた"
     },
     {
      "text": "with God",
@@ -70,7 +70,7 @@
    "words": [
     {
      "text": "He",
-     "meaning": "彼、この方（ここでは「ことば」を指す）"
+     "meaning": "彼、この方（ここでは「言葉」を指す）"
     },
     {
      "text": "was",
@@ -78,7 +78,7 @@
     }
    ],
    "note": {
-    "ja": "この訳では、神やキリストを指す He は文の途中でも大文字で書かれます。ここの He は1節の「ことば」のことです。",
+    "ja": "この訳では、神やキリストを指す He は文の途中でも大文字で書かれます。ここの He は1節の「言葉」のことです。",
     "en": "This translation writes He with a capital letter when it means God or Christ, even in the middle of a sentence. Here He is the Word of verse 1."
    }
   },
@@ -136,11 +136,11 @@
     },
     {
      "text": "was life,",
-     "meaning": "いのちがあった。"
+     "meaning": "命があった。"
     },
     {
      "text": "and that life",
-     "meaning": "そして、そのいのちは"
+     "meaning": "そして、その命は"
     },
     {
      "text": "was the light",
@@ -316,27 +316,19 @@
     },
     {
      "text": "my soul;",
-     "meaning": "私のたましいを。"
+     "meaning": "私の魂を。"
     },
     {
      "text": "He guides me",
-     "meaning": "主は私を連れて行く、"
+     "meaning": "主は私を導かれる、"
     },
     {
-     "text": "in the paths",
-     "meaning": "道へ、"
+     "text": "in the paths of righteousness",
+     "meaning": "義の道に、"
     },
     {
-     "text": "of righteousness",
-     "meaning": "義の"
-    },
-    {
-     "text": "for the sake of",
-     "meaning": "〜のために、"
-    },
-    {
-     "text": "His name.",
-     "meaning": "ご自分の名の。"
+     "text": "for the sake of His name.",
+     "meaning": "ご自分の名のために。"
     }
    ],
    "words": [
@@ -346,11 +338,11 @@
     },
     {
      "text": "soul",
-     "meaning": "たましい"
+     "meaning": "魂"
     },
     {
      "text": "guides",
-     "meaning": "案内する"
+     "meaning": "導く、案内する"
     },
     {
      "text": "righteousness",
@@ -362,7 +354,7 @@
     }
    ],
    "note": {
-    "ja": "for the sake of 〜 は「〜のために」というまとまった言い方です。ここでは、主がご自分の名にかけて私を導いてくださる、という意味です。",
+    "ja": "for the sake of 〜 は「〜のために」というまとまった言い方です。ここでは、主がご自分の名のために私を導いてくださる、という意味です。",
     "en": "\"For the sake of\" is a set phrase meaning for the good of or because of. Here the LORD guides me because of His own name."
    }
   },
@@ -384,11 +376,11 @@
     },
     {
      "text": "I will fear no evil,",
-     "meaning": "私はわざわいを恐れない。"
+     "meaning": "私は災いを恐れない。"
     },
     {
      "text": "for You are with me;",
-     "meaning": "あなたが私とともにおられるからです。"
+     "meaning": "あなたが私と共におられるからだ。"
     },
     {
      "text": "Your rod and Your staff,",
@@ -396,7 +388,7 @@
     },
     {
      "text": "they comfort me.",
-     "meaning": "それが私を慰めます。"
+     "meaning": "それが私を慰める。"
     }
    ],
    "words": [
@@ -422,8 +414,8 @@
     }
    ],
    "note": {
-    "ja": "Even though は「たとえ〜でも」という意味で、つらいことがあっても、という気持ちを表します。for You are with me の for は「なぜなら」という意味です。",
-    "en": "\"Even though\" means \"even if it is true that\", for hard times. In \"for You are with me\", for means because."
+    "ja": "Even though はふつう「〜だけれども」と事実を言うときに使いますが、ここでは even if と同じで「たとえ〜でも」という意味です。for You are with me の for は「〜からだ」と理由を表します。",
+    "en": "\"Even though\" usually states a fact, but here it means \"even if\". In \"for You are with me\", for means because."
    }
   },
   {
@@ -452,7 +444,7 @@
     },
     {
      "text": "to Me.",
-     "meaning": "わたしに。"
+     "meaning": "私に。"
     }
    ],
    "words": [
@@ -534,7 +526,7 @@
     }
    ],
    "note": {
-    "ja": "go and make は命令の形で、「行って、〜しなさい」という意味です。make disciples of all nations は「あらゆる国の人々を弟子にする」と読みます。",
+    "ja": "go and make は命令の形で、「行って、〜しなさい」という意味です。make disciples of all nations は「あらゆる国の人々を弟子にする」という意味です。",
     "en": "\"Go and make\" is a command: go, and do this. \"Make disciples of all nations\" means to make people of every nation into disciples."
    }
   },
@@ -552,7 +544,7 @@
     },
     {
      "text": "that I have commanded you.",
-     "meaning": "わたしがあなたがたに命じたことの。"
+     "meaning": "私があなたがたに命じたことの。"
     },
     {
      "text": "And surely",
@@ -560,7 +552,7 @@
     },
     {
      "text": "I am with you always,",
-     "meaning": "わたしはいつもあなたがたとともにいます、"
+     "meaning": "私はいつもあなたがたと共にいます、"
     },
     {
      "text": "even to the end",

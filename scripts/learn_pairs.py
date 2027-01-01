@@ -314,6 +314,7 @@ HAND_MEANINGS = sourced_meanings()
 # "life is eternal" for "es vida eterna", or nothing. data/meanings/README.md says where the words of these phrases come from.
 PIECES_FILE = os.path.join(ROOT, 'data', 'meanings', 'pieces.tsv')
 CHOICES_FILE = os.path.join(ROOT, 'data', 'meanings', 'choices.tsv')
+SOUNDS_FILE = os.path.join(ROOT, 'data', 'meanings', 'ja-words.tsv')
 
 
 def piece_meanings():
@@ -322,6 +323,16 @@ def piece_meanings():
     with open(PIECES_FILE, encoding='utf8') as f:
         for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
             out.setdefault(r['lang'], {}).setdefault(r['ref'], {})[r['to']] = [x.strip() for x in r['pieces'].split(' / ')]
+    return out
+
+
+def word_sounds():
+    """{language: {word as it stands in the verse: how it is said}} from data/meanings/ja-words.tsv: the romaji of a Japanese word card.
+    The pieces have their romaji on the cards of the course; a word alone had none, so 創造された stood there with nothing to read."""
+    out = {}
+    with open(SOUNDS_FILE, encoding='utf8') as f:
+        for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
+            out.setdefault('ja', {})[r['word']] = r['romaji']
     return out
 
 
@@ -352,7 +363,22 @@ EXTRA_LINKS = {('Jhn.3.16', 'es', 'G622'): 'perezca', ('Rom.6.23', 'es', 'G3800'
                ('Psa.23.2', 'zh', 'H4999'): '草地', ('Psa.23.2', 'es', 'H7257'): 'me hace descansar', ('Psa.23.3', 'zh', 'H7725'): '苏醒',
                ('Psa.23.4', 'zh', 'H7626'): '杖', ('Psa.23.4', 'zh', 'H4938'): '竿', ('Mat.28.18', 'zh', 'G2980'): '说',
                ('Jhn.1.5', 'zh', 'G4653'): '黑暗', ('Jhn.1.5', 'zh', 'G5316'): '照',
-               ('Psa.23.3', 'zh', 'H4570'): '正路', ('Psa.23.4', 'zh', 'H1516'): '幽谷'}
+               ('Psa.23.3', 'zh', 'H4570'): '正路', ('Psa.23.4', 'zh', 'H1516'): '幽谷',
+               ('Jhn.3.16', 'ja', 'G5207'): 'ひとり子', ('Mat.6.12', 'ja', 'G3783'): '負い目', ('Jhn.1.2', 'ja', 'G1510'): 'おられた', ('Jhn.1.5', 'ja', 'G2638'): '打ち勝たなかった',
+               ('Psa.23.1', 'ja', 'H2637'): '欠ける', ('Psa.23.2', 'ja', 'H4999'): '牧場', ('Psa.23.4', 'ja', 'H7626'): 'むち', ('Psa.23.4', 'ja', 'H4938'): '杖'}
+
+# An Urdu verb is often a noun and a verb together: خلق کیا (made creation) is "created", and خلق alone is "creation". The whole verb stands here.
+EXTRA_LINKS.update({('Gen.1.1', 'ur', 'H1254'): 'خلق کیا', ('Jhn.3.16', 'ur', 'G25'): 'مَحَبّت کی', ('Jhn.3.16', 'ur', 'G4100'): 'ایمان لایٔے',
+                    ('Jhn.3.16', 'ur', 'G1325'): 'بخش دیا', ('Jhn.3.17', 'ur', 'G2919'): 'سزا کا حُکم سُنائے', ('Jhn.3.17', 'ur', 'G4982'): 'نَجات بخشے',
+                    ('Mat.6.9', 'ur', 'G4336'): 'دعا کیا کرو', ('Mat.6.9', 'ur', 'G37'): 'پاک مانا جائے', ('Mat.6.11', 'ur', 'G1967'): 'روز کی',
+                    ('Mat.6.11', 'ur', 'G1325'): 'دیجئے', ('Mat.6.12', 'ur', 'G863'): 'مُعاف کیجئے', ('Mat.6.12', 'ur', 'G3783'): 'قُصُوروں',
+                    ('Mat.6.12', 'ur', 'G3781'): 'قُصُورواروں', ('Jhn.1.3', 'ur', 'G3956'): 'سَب چیزیں', ('Jhn.1.3', 'ur', 'G1096'): 'پیدا کی گئیں',
+                    ('Jhn.1.5', 'ur', 'G5316'): 'چمکتا ہے', ('Psa.23.2', 'ur', 'H1877'): 'سبز', ('Psa.23.2', 'ur', 'H4496'): 'سکون بخش',
+                    ('Psa.23.2', 'ur', 'H7257'): 'بِٹھاتے ہیں', ('Psa.23.2', 'ur', 'H5095'): 'لے جاتے ہیں', ('Psa.23.3', 'ur', 'H5315'): 'میری جان',
+                    ('Psa.23.3', 'ur', 'H7725'): 'بحال کرتے ہیں', ('Psa.23.3', 'ur', 'H5148'): 'رہنمائی کرتے ہیں', ('Psa.23.4', 'ur', 'H3372'): 'خوف کھاؤں گا',
+                    ('Psa.23.4', 'ur', 'H5162'): 'تسلّی بخشتے ہیں', ('Mat.28.18', 'ur', 'G1325'): 'دیا گیا ہے', ('Mat.28.19', 'ur', 'G3100'): 'شاگرد بناؤ',
+                    ('Mat.28.19', 'ur', 'G907'): 'پاک غُسل دو', ('Mat.28.20', 'ur', 'G5083'): 'عَمل کرنے', ('Mat.28.20', 'ur', 'G1321'): 'تعلیم دو',
+                    ('Mat.28.20', 'ur', 'G1781'): 'حُکم دیا ہے'})
 
 
 def word_for_word(verses, langs, out_list=None):
@@ -663,13 +689,14 @@ def pairs(cs, jp, base_language):
         'extend': [k for k in EXTEND if k in cs and k in langs and fixed.get('en>' + k) == k],
         'strongs': load_concordance(set(langs)),
         'wfw': word_for_word(verses, set(langs)),
-        'hand': {k: v for k, v in HAND_MEANINGS.items() if k in langs},
-        'phrases': {k: v for k, v in piece_meanings().items() if k in langs},
+        'hand': {k: {w: {c: x for c, x in by.items() if c in langs} for w, by in v.items()} for k, v in HAND_MEANINGS.items() if k in langs},
+        'phrases': {k: {r: {c: x for c, x in by.items() if c in langs} for r, by in v.items()} for k, v in piece_meanings().items() if k in langs},  # no Urdu in a build without it
         'choice': {k: v for k, v in choice_words().items() if k in langs},
+        'sound': {k: v for k, v in word_sounds().items() if k in langs},
         'joined': {k: {c: x for c, x in v.items() if c in langs} for k, v in JOINED.items()}, 'key': KEY_WORDS,
         'negation': {k: v for k, v in PIECE_NEGATION.items() if k in langs},
-        'wfw_credit': {'en': 'Word links: bcv-commons part-alignments, made by anaf (CC BY 4.0), on MACULA Greek and Hebrew (Clear Bible, CC BY 4.0), with the Strong\'s concordance of this site. Word meanings: Wiktionary and CC-CEDICT (CC BY-SA 4.0).',
-                       'ja': '単語の対応：bcv-commons の part-alignments（anaf 作成、CC BY 4.0）、MACULA ギリシャ語・ヘブライ語（Clear Bible、CC BY 4.0）と、このサイトのストロング番号対照表による。ことばの意味：Wiktionary と CC-CEDICT（CC BY-SA 4.0）。'},
+        'wfw_credit': {'en': 'Word links: bcv-commons part-alignments, made by anaf (CC BY 4.0), on MACULA Greek and Hebrew (Clear Bible, CC BY 4.0), with the Strong\'s concordance of this site. Word meanings: Wiktionary, CC-CEDICT and JMdict (EDRDG), all CC BY-SA 4.0.',
+                       'ja': '単語の対応：bcv-commons の part-alignments（anaf 作成、CC BY 4.0）、MACULA ギリシャ語・ヘブライ語（Clear Bible、CC BY 4.0）と、このサイトのストロング番号対照表による。ことばの意味：Wiktionary、CC-CEDICT、JMdict（EDRDG）、いずれも CC BY-SA 4.0。'},
     }
 
 

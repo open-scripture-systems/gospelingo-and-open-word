@@ -1,4 +1,20 @@
 ref	strong	lang	form	reason
+Jhn.3.16	G25	ur	مَحَبّت	cut short: مَحَبّت کی
+Jhn.3.16	G4100	ur	ایمان	cut short: ایمان لایٔے
+Jhn.3.16	G1325	ur	دیا	cut short: بخش دیا
+Mat.6.12	G863	ur	مُعاف	cut short: مُعاف کیجئے
+Mat.28.18	G1325	ur	دیا	cut short: دیا گیا ہے
+Mat.28.19	G3100	ur	شاگرد	cut short: شاگرد بناؤ
+Mat.6.9	G4336	ur	دعا	cut short: دعا کیا کرو
+Mat.6.9	G37	ur	پاک	cut short: پاک مانا جائے
+Mat.28.20	G5083	ur	عَمل	cut short: عَمل کرنے
+Mat.28.20	G1321	ur	تعلیم	cut short: تعلیم دو
+Mat.28.20	G1781	ur	حُکم	cut short: حُکم دیا ہے
+Jhn.3.17	G2919	ur	سزا	cut short: سزا کا حُکم سُنائے
+Jhn.3.17	G4982	ur	نَجات	cut short: نَجات بخشے
+Mat.6.11	G1967	ur	روز	cut short: روز کی
+Jhn.1.3	G3956	ur	سَب	cut short: سَب چیزیں
+Jhn.1.5	G5316	ur	چمکتا	cut short: چمکتا ہے
 Gen.1.1	H776	zh	天地	both words, heaven and earth, for "earth"
 Rom.6.23	G5547	zh	主基督	holds "Lord" as well as "Christ"
 Rom.6.23	G166	zh	永生	holds "life" as well as "eternal"
@@ -10,7 +26,6 @@ Jhn.3.16	G3956	ur	کویٔی	cut short: alone it means "someone"
 Mat.6.9	G37	ja	聖	cut short: 聖なるものとされます
 Mat.6.12	G3781	zh	得罪	cut short: 得罪我们的人, the verb without the person
 Mat.6.13	G4190	ja	悪い	cut short: 悪い者
-Psa.23.2	H4999	ja	穏	part of 穏やか (quiet), not "pastures"
 Psa.23.2	H4496	ja	導かれる	means "leads", not "quiet"
 Psa.23.2	H4325	ja	水のほとり	holds "beside" as well as "water"
 Psa.23.3	H6664	zh	正	cut short: one letter of 正路
@@ -19,7 +34,6 @@ Psa.23.4	H6757	es	muerte	cut short: sombra de muerte
 Psa.23.4	H6757	zh	幽	cut short: one letter of 幽谷
 Psa.23.4	H6757	ja	陰	cut short: 死の陰
 Psa.23.4	H6757	ur	تاریک	cut short: "dark" without "death"
-Psa.23.4	H4938	ja	あなたのむちと杖	means "your rod and staff" for "staff"
 Psa.23.4	H1992	es	estás	means "you are", not "they"
 Mat.28.18	G4334	es	fue	means "was" of "was given", not "came to"
 Mat.28.19	G907	ur	غُسل	cut short: پاک غُسل
@@ -30,3 +44,5 @@ Psa.23.2	H1877	zh	青草	means "grass", where the other Bibles have "green"
 Mat.28.20	G2400	en	surely	the word is "look", which this Bible gives as "surely"
 Mat.28.20	G2400	zh	记住	means "remember", for a word that means "look"
 Mat.28.20	G165	en	age	the other Bibles have "world" here
+Jhn.3.16	G5207	ja	子	cut short: ひとり子
+Jhn.1.4	G1510	ja	あり	a form of ある, which is taught with あった in John 1:1

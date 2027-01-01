@@ -35,20 +35,22 @@ class TestWordCards(unittest.TestCase):
                 self.assertTrue(by and all(x.strip() for x in by.values()), (code, form))
 
     def test_every_meaning_names_its_source(self):
-        """Wiktionary with a link to the page as it was read, CC-CEDICT, a word link, or the words of the other Bible in that verse."""
+        """Wiktionary with a link to the page as it was read, CC-CEDICT, JMdict, a word link, or the words of the other Bible in that verse."""
         rows = [x.split('\t') for x in read('data', 'meanings', 'meanings.tsv').strip().split('\n')[1:]]
         self.assertGreater(len(rows), 100)
         V = learn_pack.build()['pairs']['verses']
         for lang, word, to, meaning, source, link in rows:
             if source.startswith('Wiktionary'):
                 self.assertRegex(link, r'^https://en\.wiktionary\.org/w/index\.php\?oldid=[1-9]\d+$', (word, to))
+            elif source.startswith('JMdict, "'):
+                self.assertIn('ja', (lang, to), (word, to))
             elif source.startswith('CC-CEDICT, "'):
                 self.assertIn('zh', (lang, to), (word, to))
             elif source.startswith('the words of the verse, '):
                 ref = source.rsplit(' ', 1)[1]
                 squash = lambda t: ''.join(t.split()).lower()
                 if to in V:  # the ending may be the dictionary form (授ける for 授けなさい)
-                    self.assertIn(squash(meaning)[:3], squash(V[to][ref]['text']), (word, to))
+                    self.assertIn(squash(re.split('[(（]', meaning)[0])[:3], squash(V[to][ref]['text']), (word, to))
             else:
                 self.assertRegex(source, r'^word links \(data/concordance\), [GH]\d+ in \w+\.\d+\.\d+$', (word, to))
 

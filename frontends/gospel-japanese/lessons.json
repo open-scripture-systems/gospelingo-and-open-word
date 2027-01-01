@@ -40,14 +40,14 @@
    "id": "hello",
    "title": {"en": "Hello and who you are", "ja": "あいさつと自己紹介"},
    "goal": {"en": "Greet someone, say your name and where you are from, and ask their name.", "ja": "あいさつをして、名前と出身を言い、相手の名前をたずねる。"},
-   "note": {"en": "Japanese adds さん (san) after other people's names, never after your own. Using someone's name with san is warmer than あなた (anata, \"you\"), which can sound distant or even rude to a new friend.", "ja": "日本語では相手の名前に「さん」を付け、自分の名前には付けません。初対面の人に「あなた」と言うと距離を感じさせることがあるので、名前に「さん」を付けて呼ぶほうが温かく聞こえます。"},
+   "note": {"en": "Japanese adds さん (san) after other people's names, never after your own. Using someone's name with san is warmer than あなた (anata, \"you\"), which can sound distant or even rude to a new friend.", "ja": "日本語では相手の名前に「さん」を付け、自分の名前には付けません。初対面の人に「あなた」と言うと、距離を感じさせたり、失礼に聞こえたりすることがあるので、名前に「さん」を付けて呼ぶほうが温かく聞こえます。"},
    "phrases": [
-    {"id": "konnichiwa", "text": "こんにちは。", "reading": "こんにちは。", "pronunciation": "Konnichiwa.", "meaning": "Hello.", "parts": [["こんにちは。", "Konnichiwa."]], "checked_by": ""},
+    {"id": "konnichiwa", "text": "こんにちは。", "reading": "こんにちは。", "pronunciation": "Konnichiwa.", "meaning": "Hello. (said in the daytime)", "parts": [["こんにちは。", "Konnichiwa."]], "checked_by": ""},
     {"id": "hajimemashite", "text": "はじめまして。", "reading": "はじめまして。", "pronunciation": "Hajimemashite.", "meaning": "Nice to meet you. (said the first time you meet)", "parts": [["はじめまして。", "Hajimemashite."]], "checked_by": ""},
     {"id": "watashi-wa", "text": "わたしはサムです。", "reading": "わたしはサムです。", "pronunciation": "Watashi wa Samu desu.", "meaning": "I am Sam. (put your own name in place of Sam)", "parts": [["わたしは", "Watashi wa"], ["サム", "Samu"], ["です。", "desu."]], "checked_by": ""},
-    {"id": "amerika-kara", "text": "アメリカから来ました。", "reading": "アメリカからきました。", "pronunciation": "Amerika kara kimashita.", "meaning": "I came from America.", "parts": [["アメリカから", "Amerika kara"], ["来ました。", "kimashita."]], "checked_by": ""},
+    {"id": "amerika-kara", "text": "アメリカから来ました。", "reading": "アメリカからきました。", "pronunciation": "Amerika kara kimashita.", "meaning": "I am from America. (word for word: I came from America)", "parts": [["アメリカから", "Amerika kara"], ["来ました。", "kimashita."]], "checked_by": ""},
     {"id": "onamae", "text": "お名前は何ですか。", "reading": "おなまえはなんですか。", "pronunciation": "Onamae wa nan desu ka.", "meaning": "What is your name?", "parts": [["お名前は", "Onamae wa"], ["何ですか。", "nan desu ka."]], "checked_by": ""},
-    {"id": "yoroshiku", "text": "よろしくお願いします。", "reading": "よろしくおねがいします。", "pronunciation": "Yoroshiku onegai shimasu.", "meaning": "I am glad to know you. (said after introducing yourself)", "parts": [["よろしく", "Yoroshiku"], ["お願いします。", "onegai shimasu."]], "checked_by": ""}
+    {"id": "yoroshiku", "text": "よろしくお願いします。", "reading": "よろしくおねがいします。", "pronunciation": "Yoroshiku onegai shimasu.", "meaning": "I look forward to getting to know you. (said after introducing yourself)", "parts": [["よろしく", "Yoroshiku"], ["お願いします。", "onegai shimasu."]], "checked_by": ""}
    ],
    "verses": []
   },
@@ -55,7 +55,7 @@
    "id": "open",
    "title": {"en": "Starting a conversation about faith", "ja": "信仰の話を始める"},
    "goal": {"en": "Say that you are a Christian, and ask gentle questions about church, the Bible and God.", "ja": "自分がクリスチャンだと伝え、教会・聖書・神さまについてやさしくたずねる。"},
-   "note": {"en": "Fewer than one in a hundred people in Japan go to church, and many have never met a Christian. Asking a question and listening first is usually better than a long explanation. 神 (kami) can mean any god or spirit, so Christians often say 神さま (kami-sama) and explain who they mean.", "ja": "日本で教会に通う人は百人に一人もいません。クリスチャンに会ったことがない人も多くいます。長く説明するより、まず質問して聞くほうがよいことが多いです。「神」はどの神や霊のことも指せるので、クリスチャンはよく「神さま」と言い、どの神のことか説明します。"},
+   "note": {"en": "Fewer than one in a hundred people in Japan go to church, and many have never met a Christian. Asking a question and listening first is usually better than a long explanation. 神 (kami) can mean any god or spirit, so Christians often say 神さま (kamisama) and explain who they mean.", "ja": "日本で教会に通う人は百人に一人もいません。クリスチャンに会ったことがない人も多くいます。長く説明するより、まず質問して聞くほうがよいことが多いです。「神」はどの神や霊のことも指せるので、クリスチャンはよく「神さま」と言い、どの神のことか説明します。"},
    "phrases": [
     {"id": "kurisuchan", "text": "わたしはクリスチャンです。", "reading": "わたしはクリスチャンです。", "pronunciation": "Watashi wa kurisuchan desu.", "meaning": "I am a Christian.", "parts": [["わたしは", "Watashi wa"], ["クリスチャン", "kurisuchan"], ["です。", "desu."]], "checked_by": ""},
     {"id": "maishuu", "text": "毎週、教会に行っています。", "reading": "まいしゅう、きょうかいにいっています。", "pronunciation": "Maishuu, kyoukai ni itte imasu.", "meaning": "I go to church every week.", "parts": [["毎週、", "Maishuu,"], ["教会に", "kyoukai ni"], ["行っています。", "itte imasu."]], "checked_by": ""},
@@ -84,7 +84,7 @@
   {
    "id": "good-news",
    "title": {"en": "The good news", "ja": "福音（よい知らせ）"},
-   "goal": {"en": "Say in short sentences that God loves us, that Jesus died for our sins and rose again, and that whoever believes has eternal life.", "ja": "神さまがわたしたちを愛していること、イエスさまが罪のために死んでよみがえったこと、信じる人は永遠のいのちを得ることを短い文で言う。"},
+   "goal": {"en": "Say in short sentences that God loves us, that Jesus died for our sins and rose again, and that whoever believes has eternal life.", "ja": "神さまがわたしたちを愛していること、イエスさまがわたしたちの罪のために死んでよみがえったこと、信じる人は永遠のいのちを得ることを短い文で言う。"},
    "note": {"en": "Read the notes under each verse. 罪 (tsumi, sin) sounds like \"crime\" to many Japanese listeners, so say what you mean by it: turning away from the God who made us.", "ja": "各聖句の下の説明を読んでください。「罪」は多くの日本人に「犯罪」と聞こえるので、「造り主である神から離れること」と意味を説明しましょう。"},
    "phrases": [
     {"id": "aishite-imasu", "text": "神さまはあなたを愛しています。", "reading": "かみさまはあなたをあいしています。", "pronunciation": "Kamisama wa anata o aishite imasu.", "meaning": "God loves you.", "parts": [["神さまは", "Kamisama wa"], ["あなたを", "anata o"], ["愛しています。", "aishite imasu."]], "checked_by": ""},
@@ -97,7 +97,7 @@
   {
    "id": "pray",
    "title": {"en": "Praying together, and next time", "ja": "一緒に祈る、また会う"},
-   "goal": {"en": "Offer to pray, ask what to pray for, pray a short prayer, and ask to meet again.", "ja": "祈ってもいいかたずね、何を祈ってほしいか聞き、短く祈り、また会う約束をする。"},
+   "goal": {"en": "Offer to pray, ask what to pray for, pray a short prayer, and ask to meet again.", "ja": "祈ってもいいかをたずね、何を祈ってほしいか聞き、短く祈り、また会えるかたずねる。"},
    "note": {"en": "Many people in Japan are glad to be prayed for, even if they do not believe. Always ask first, keep it short, and pray for what they told you.", "ja": "信仰を持っていなくても、祈ってもらうことを喜ぶ日本人は多くいます。必ず先にたずね、短く、相手が話してくれたことのために祈りましょう。"},
    "phrases": [
     {"id": "inotte-mo", "text": "あなたのために祈ってもいいですか。", "reading": "あなたのためにいのってもいいですか。", "pronunciation": "Anata no tame ni inotte mo ii desu ka.", "meaning": "May I pray for you?", "parts": [["あなたのために", "Anata no tame ni"], ["祈っても", "inotte mo"], ["いいですか。", "ii desu ka."]], "checked_by": ""},

@@ -8,8 +8,8 @@
    "pieces": [
     {"text": "In the beginning", "meaning": "初めに"},
     {"text": "God created", "meaning": "神は創造された"},
-    {"text": "the heavens", "meaning": "天を"},
-    {"text": "and the earth.", "meaning": "そして地を。"}
+    {"text": "the heavens", "meaning": "天と"},
+    {"text": "and the earth.", "meaning": "地を。"}
    ],
    "words": [
     {"text": "beginning", "meaning": "初め、始まり"},
@@ -81,10 +81,10 @@
     {"text": "send", "meaning": "遣わす、送る"},
     {"text": "condemn", "meaning": "罪に定める"},
     {"text": "save", "meaning": "救う"},
-    {"text": "through", "meaning": "～を通して、～によって"}
+    {"text": "through", "meaning": "〜を通して、〜によって"}
    ],
    "note": {
-    "ja": "to condemn と to save の to は「～するために」という目的を表します。not ... but ～ は「…ではなく～」という形です。",
+    "ja": "to condemn と to save の to は「〜するために」という目的を表します。not ... but 〜 は「…ではなく〜」という形です。",
     "en": "The to in to condemn and to save shows purpose: in order to. Not ... but means not this one, but that one."
    }
   },
@@ -126,7 +126,7 @@
     {"text": "done", "meaning": "行われる、なされる"}
    ],
    "note": {
-    "ja": "Your kingdom come は comes ではなく come です。これも「来ますように」という願いの形だからです。ここの will は未来を表す will ではなく、「意志、御心」という名詞です。",
+    "ja": "Your kingdom come は comes ではなく come です。「来ますように」という願いの形だからです。ここの will は未来を表す will ではなく、「意志、御心」という名詞です。",
     "en": "Your kingdom come uses come, not comes, because it is a wish: may it come. Here will is a noun for what someone wants, not the will of the future."
    }
   },
@@ -136,8 +136,7 @@
    "pieces": [
     {"text": "Give us", "meaning": "私たちに与えてください"},
     {"text": "this day", "meaning": "今日"},
-    {"text": "our daily", "meaning": "私たちの日ごとの"},
-    {"text": "bread.", "meaning": "パンを。"}
+    {"text": "our daily bread.", "meaning": "私たちの日ごとのパンを。"}
    ],
    "words": [
     {"text": "Give", "meaning": "与える"},
@@ -173,8 +172,8 @@
    "ref": "Mat.6.13",
    "checked_by": "",
    "pieces": [
-    {"text": "And lead us", "meaning": "そして私たちを導いて"},
-    {"text": "not into temptation,", "meaning": "誘惑に陥らせないでください。"},
+    {"text": "And lead us", "meaning": "そして、私たちを"},
+    {"text": "not into temptation,", "meaning": "誘惑に導かないでください。"},
     {"text": "but deliver us", "meaning": "むしろ私たちを救い出してください"},
     {"text": "from the evil one.’", "meaning": "悪い者から。"}
    ],
@@ -185,8 +184,8 @@
     {"text": "evil", "meaning": "悪い、悪"}
    ],
    "note": {
-    "ja": "lead us not into は古い語順で、今の英語なら do not lead us into と言います。the evil one は「悪い者」で、one がつくと人を指します。",
-    "en": "Lead us not into is an old word order; today we say do not lead us into. The evil one means a person: the one who is evil."
+    "ja": "lead us not into は古い語順で、今の英語なら do not lead us into と言います。the evil one は「悪い者」で、この one は「者」という意味です。",
+    "en": "Lead us not into is an old word order; today we say do not lead us into. In the evil one, one stands for a person: the one who is evil."
    }
   }
  ]
