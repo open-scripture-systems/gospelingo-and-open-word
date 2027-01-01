@@ -1555,6 +1555,7 @@ window.WS = (function () {
       cueAll();
     });
     syncChrome();
+    opened();
     applyLayout(currentLayout);
 
     $('draftClose').addEventListener('click', function () { shut('draft', $('draftText').textContent, true); syncNotices(); $('draftChip').focus(); });
@@ -1654,6 +1655,12 @@ window.WS = (function () {
       } else if (++tries > 60) clearInterval(timer);
     }, 200);
   }
+  /* The line "Opening the Bible" goes when a tile has something to show. */
+  function opened() {
+    var line = $('opening'), box = $('dock'); if (!line) return;
+    var look = new MutationObserver(function () { if (box.querySelector('.pane > *')) { look.disconnect(); line.remove(); } });
+    look.observe(box, { childList: true, subtree: true });
+  }
   function start() {
     Promise.all([getJSON('manifest.json'), getJSON('lex.json'), getJSON('morph.json'), loadLang(state.lang)]).then(function (r) {
       manifest = r[0]; lex = r[1]; morph = r[2];
@@ -1663,6 +1670,7 @@ window.WS = (function () {
       linked0 = r;
       begin();
     }).catch(function (e) {
+      if ($('opening')) $('opening').remove();
       say(pick(T.noData) + ' (' + (e.message || e) + ')');
     });
   }

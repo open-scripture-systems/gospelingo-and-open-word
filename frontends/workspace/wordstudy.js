@@ -216,7 +216,7 @@
       b = ev.target.closest('[data-label]');
       if (b) { sel = isSel(b.dataset.kind, b.dataset.label) ? null : { kind: b.dataset.kind, label: b.dataset.label }; limit = 60; draw(); return; }
       b = ev.target.closest('[data-scope]');
-      if (b) { scope = b.dataset.scope; limit = 60; draw(); return; }
+      if (b) { scope = b.dataset.scope; limit = 60; draw(); if (ev.detail) showRings(); return; }
       b = ev.target.closest('[data-strong]');
       if (b) { WS.selectWord(state.v, null, b.dataset.strong); return; }
       if (ev.target.closest('[data-more]')) { limit += 200; draw(); return; }
@@ -228,6 +228,13 @@
       if (p && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); p.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
     });
 
+    /* After a tap on a book the rings are what changed: they come into view if the list of books fills the tile (a phone).
+     * From the keyboard nothing scrolls: the focus stays on the book. */
+    function showRings() {
+      var ring = el.querySelector('svg.rings'), pane = el.closest('.pane'); if (!ring || !pane) return;
+      var r = ring.getBoundingClientRect(), p = pane.getBoundingClientRect(), mid = (r.top + r.bottom) / 2;
+      if (mid < p.top + 60 || mid > p.bottom - 60) ring.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
     /* Every choice draws the tile again: the control the keyboard stands on, as a selector, so that it gets the focus back. */
     function heldFocus() {
       var f = document.activeElement;

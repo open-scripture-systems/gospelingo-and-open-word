@@ -135,6 +135,42 @@ class Visitor(unittest.TestCase):
                 page.wait_for_timeout(200)
                 self.assertTrue(page.evaluate("s => document.activeElement.matches(s)", to), gone)
 
+    def test_while_it_opens_the_page_says_so(self):
+        """On a slow connection the first seconds show a line of words: no empty notice, no empty menu lying over the page."""
+        for width in (1280, 375):
+            with self.subTest(width=width):
+                held, page = [], self.browser.new_page(viewport={"width": width, "height": 800}, locale="en-US")
+                self.addCleanup(page.close)
+                page.route("**/manifest.json", lambda r: held.append(r))
+                page.goto(f"http://127.0.0.1:{self.server.server_port}/", wait_until="commit")
+                page.locator("#opening").wait_for()
+                page.wait_for_function("window.WS && document.readyState === 'complete'")
+                self.assertEqual(page.inner_text("#opening"), "Opening the Bible\u2026")
+                self.assertFalse(page.is_visible("#draftBanner"))
+                self.assertFalse(page.is_visible("#selbar"))
+                if width == 375:
+                    self.assertFalse(page.is_visible("#rail"))
+                while held:
+                    held.pop().continue_()
+                page.locator(".pane .vs").first.wait_for()
+                page.locator("#opening").wait_for(state="detached")
+
+    def test_no_page_shows_an_empty_notice_first(self):
+        built = ROOT / "site" / "workspace" / "index.html"
+        if built.exists():
+            self.assertNotIn("getElementById('draftBanner').hidden = false", built.read_text(encoding="utf-8"))
+
+    def test_choosing_a_book_shows_the_rings_change(self):
+        """On a phone the list of books fills the screen: a tap on John brings the rings into view."""
+        for width in (375, 1280):
+            with self.subTest(width=width):
+                page = self.page(width, "?ref=Jhn.3.16&lang=en")
+                page.evaluate("WS.dock.getPanel('word').api.setActive()")
+                page.locator('.chips.books [data-scope="Jhn"]').click()
+                page.wait_for_timeout(900)
+                self.assertTrue(page.evaluate("""() => { const c = document.querySelector('.center-n').getBoundingClientRect(), p = document.querySelector('.ws').closest('.pane').getBoundingClientRect();
+                    return c.top >= p.top && c.bottom <= Math.min(p.bottom, innerHeight); }"""))
+
     def test_the_verse_does_not_wait_for_the_big_list(self):
         """The list of every Japanese rendering (1.7 MB) is for one part of Word Study: the verse and its links are on the page before it."""
         held, page = [], self.browser.new_page(viewport={"width": 1280, "height": 800})
