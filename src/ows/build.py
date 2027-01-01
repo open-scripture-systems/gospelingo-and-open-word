@@ -165,9 +165,10 @@ def bsb_items():
 
 
 def bsb_verses():
-    """The New Testament of the one BSB text (src/ows/bsb.py), as (book, number of the book, chapter, verse, text)."""
+    """The New Testament of the one BSB text (src/ows/bsb.py), as (book, number of the book, chapter, verse, text), for the
+    comparison page, which writes a comma for a dash."""
     from . import bsb
-    return [(b, BOOKS.index(b), c, v, t) for (b, c, v), t in bsb.verses().items() if b in BOOKS]
+    return [(b, BOOKS.index(b), c, v, re.sub(r'\s*\u2014\s*', ', ', t).rstrip()) for (b, c, v), t in bsb.verses().items() if b in BOOKS]
 
 
 SCHEMA = '''

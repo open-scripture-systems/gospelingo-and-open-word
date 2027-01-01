@@ -21,6 +21,11 @@ def load(*path):
         return json.load(f)
 
 
+def comma(verses):
+    """The comparison page writes a comma for a dash; nothing else may differ."""
+    return {k: re.sub(r'\s*\u2014\s*', ', ', t).rstrip() for k, t in verses.items()}
+
+
 class TheEdition(unittest.TestCase):
     def test_the_record_names_source_date_and_licence(self):
         e = bsb.edition()
@@ -69,7 +74,7 @@ class EveryPage(unittest.TestCase):
     def test_the_database_of_the_tool_pages(self):
         con = sqlite3.connect(DB)
         self.same({(b, c, v): t for b, c, v, t in con.execute('SELECT book, ch, vs, text FROM bsb')}, bsb.verses(OSIS), 31086)
-        self.same({(b, c, v): t for b, c, v, t in con.execute('SELECT book, ch, vs, text FROM verse_text')}, bsb.verses(), 7900)
+        self.same({(b, c, v): t for b, c, v, t in con.execute('SELECT book, ch, vs, text FROM verse_text')}, comma(bsb.verses()), 7900)
 
     @unittest.skipUnless(os.path.exists(os.path.join(ROOT, 'frontends', 'compare', 'data', 'index.json')), 'run make pages first')
     def test_the_comparison_page(self):
@@ -78,7 +83,7 @@ class EveryPage(unittest.TestCase):
             b, c = os.path.basename(path)[:-5].split('.')
             with open(path, encoding='utf8') as f:
                 got.update({(b, int(c), v[0]): v[1] for v in json.load(f)['v']})
-        self.same(got, bsb.verses(), 7900)
+        self.same(got, comma(bsb.verses()), 7900)
 
     def test_the_learning_app(self):
         want = bsb.verses()
