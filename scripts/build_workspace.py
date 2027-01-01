@@ -406,11 +406,10 @@ def read_kougo_ruby(data):
     return read_osis(data / "raw" / "jpn-kougo" / "jpn-kougo.osis.xml")
 
 
-# Typing mistakes in the two Japanese files of open-bibles: signs that belong to no Bible. No word changes. tests/test_stray_marks.py
-# 2 Samuel 19:32 (Kougo-yaku); the others are in the Bungo-yaku: 2 Samuel 6:13, 1 Samuel 31:4, 2 Chronicles 11:7, Exodus 32:11 and 19,
-# Jeremiah 8:13, a \\ in Genesis 26:8 and Amos 9:11, a ` in the furigana of five verses
-OSIS_REPAIRS = (("八十{<w", "八十<w"), ("行](ゆき)}たる", '<w gloss="ゆき">行</w>たる'), ("がえｈん", "がえん"), ("ベテズル｀シヨコ", "ベテズル、シヨコ"),
-                ("モ−セ", "モーセ"), ("つかはす.", "つかはす。"), ("\\", ""), ("`", ""))
+# Typing mistakes in the two Japanese files of open-bibles: signs that belong to no Bible. Each verse was compared with a second source, which
+# is named beside it in tests/test_stray_marks.py: the publisher's own text (Kougo-yaku) or a scan of the printed Bible of 1937 (Bungo-yaku).
+OSIS_REPAIRS = (("八十{<w", "八十<w"), ("行](ゆき)}たる", '<w gloss="ゆき">行</w>たる'), ("がえｈん", "がへん"), ("ベテズル｀シヨコ", "ベテズル、シヨコ"),
+                ("モ−セ", "モーセ"), ("つかはす.", "つかはす"), ("\\", ""), ("`", ""))
 
 
 def read_osis(path, ruby=True):

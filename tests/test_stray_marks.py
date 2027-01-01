@@ -22,6 +22,15 @@ HALF = re.compile(r"[?!.,;:\"']")
 AS_PRINTED = {("cmn", "Exo 32:32"), ("denmo", "Jhn 1:49")}        # "......" and one half-width comma, both in the publishers' own files
 READING = re.compile(r"[ぁ-ゖァ-ヺーゝゞヽヾ　]*")
 
+# The 14 verses whose typing mistakes the builder corrects, as the second source has them. Kougo-yaku: the text search of the Japan Bible
+# Society, https://www.bible.or.jp/read/vers_search.html. Bungo-yaku: 舊新約聖書, 日本聖書協會, 1937, in the National Diet Library of Japan, public
+# domain, https://dl.ndl.go.jp/pid/3456426 (the number is the frame of the scan). All read 2027-01-01. text, verse, frame, (words, reading)
+CHECKED = (("kougo", "2Sa 19:32", None, ("で八十", "")), ("bungo", "Gen 24:38", 19, ("族", "ぞく")), ("bungo", "Gen 26:8", 21, ("牖", "まど")),
+           ("bungo", "Exo 32:11", 66, ("モーセその", "")), ("bungo", "Exo 32:19", 66, ("てモーセ", "")), ("bungo", "Lev 21:10", 89, ("長", "をさ")),
+           ("bungo", "1Sa 28:8", 222, ("間", "ま")), ("bungo", "1Sa 31:4", 224, ("肯", "がへん")), ("bungo", "2Sa 6:13", 228, ("行", "ゆき")),
+           ("bungo", "2Ch 11:7", 322, ("ベテズル、シヨコ、アドラム", "")), ("bungo", "Neh 6:6", 352, ("是", "かく")), ("bungo", "Neh 12:37", 359, ("上", "うへ")),
+           ("bungo", "Jer 8:13", 513, ("らにつかはす", "")), ("bungo", "Amo 9:11", 610, ("傾圯", "くづれ")))
+
 
 def strays(tid, text):
     """The signs of one verse that belong to no Bible."""
@@ -63,6 +72,10 @@ class EveryText(unittest.TestCase):
                 self.assertEqual(bad[:10], [])
                 self.assertEqual([p for p, k in open_.items() if k], [])
         self.assertGreater(len(seen), 9, seen)
+
+    def test_the_corrected_verses_stand_as_in_the_second_source(self):
+        for tid, ref, _, part in CHECKED:
+            self.assertIn(list(part), dict(verses(tid))[ref], (tid, ref))
 
     def test_no_stray_sign_in_the_greek_and_hebrew(self):
         for tid in ("grc", "hbo"):
