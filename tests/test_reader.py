@@ -47,6 +47,27 @@ class Reader(unittest.TestCase):
             self.assertIsNotNone(row, ref)
             self.assertEqual(letters(' '.join(w[0] for w in verse(ref, v))), letters(row[0]), ref)
 
+    @unittest.skipUnless(os.path.exists(os.path.join(ROOT, 'data', 'raw', 'bsb.tsv')), 'needs data/raw/bsb.tsv')
+    def test_every_verse_reads_as_the_bsb_with_every_mark(self):
+        """The English words of a verse, put together as the page's copy button does, are the verse. Until 2026-12-31 the marks
+        on rows without an English word were dropped, and about 7,000 verses missed a comma, a period or a closing quote."""
+        sys.path.insert(0, os.path.join(ROOT, 'src'))
+        from ows.build import BOOKS
+        from ows.hebrew import OT
+        from ows.passage import OSIS, _bsb_all
+        code = dict(zip(OSIS, OT + BOOKS))
+        want = {(code[b], c, v): t for b, c, v, t in _bsb_all()}
+        got = {}
+        for path in glob.glob(os.path.join(DATA, '*.*.json')):
+            b, c = os.path.basename(path)[:-5].split('.')
+            for v, rows, _order in chapter('%s.%s' % (b, c))['v']:
+                t = ' '.join(w[0] for w in rows if w[0])
+                t = re.sub(r'([\u2018\u201c(])\s+', r'\1', re.sub(r'\s+([,.;:!?\u2019\u201d)])', r'\1', t))
+                got[(b, int(c), v)] = re.sub(r'\s*\u2014\s*', '\u2014', t)
+        self.assertGreater(len(got), 31000)
+        self.assertEqual([(k, t, want.get(k, '')) for k, t in sorted(got.items()) if t != want.get(k, '')][:5], [])
+        self.assertEqual(set(want) - set(got), set())
+
     def test_hesed_links_to_hebrew_word_study(self):
         with open(os.path.join(ROOT, 'frontends', 'hlexicon.json'), encoding='utf8') as f:
             lem = json.load(f)['lemmas']

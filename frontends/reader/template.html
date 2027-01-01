@@ -408,7 +408,7 @@ function lexBrief(k, he) {
 // "John 3:16 (BSB)", the verse in English (the BSB words in English order), and the address of this verse here
 function citation(v) {
   const b = book(cur.b), row = data.v.find(x => x[0] === v);
-  const text = row ? row[1].map(w => w[0]).filter(Boolean).join(' ').replace(/\s+([,.;:!?\u2019\u201d)])/g, '$1').replace(/([\u2018\u201c(])\s+/g, '$1') : '';
+  const text = row ? row[1].map(w => w[0]).filter(Boolean).join(' ').replace(/\s+([,.;:!?\u2019\u201d)])/g, '$1').replace(/([\u2018\u201c(])\s+/g, '$1').replace(/\s*\u2014\s*/g, '\u2014') : '';
   const url = location.href.split('#')[0].split('?')[0] + `#${cur.b}.${cur.c}.${v}`;
   return `${b.n === 'Psalms' ? 'Psalm' : b.n} ${cur.c}:${v} (BSB)\n${text}\n${url}`;
 }
