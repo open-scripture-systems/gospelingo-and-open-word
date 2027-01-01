@@ -224,13 +224,13 @@ class TestChoices(Built):
                 for b in W[i + 1:]:
                     if a['text'].lower() == b['text'].lower() or frozenset((a['text'], b['text'])) in apart or not split(a['meaning']) & split(b['meaning']):
                         continue
-                    sa, sb = C[a['text'].lower()][1], C[b['text'].lower()][1]
-                    kept_apart = sa and sa == sb or any(y['id'] in (x.get('avoid') or []) or y['id'].split(':')[-1] in (x.get('avoid') or []) for x, y in ((a, b), (b, a)))
+                    sa, sb = (set(filter(None, C[x['text'].lower()][1].split(','))) for x in (a, b))  # a word can have several senses
+                    kept_apart = sa & sb or any(y['id'] in (x.get('avoid') or []) or y['id'].split(':')[-1] in (x.get('avoid') or []) for x, y in ((a, b), (b, a)))
                     self.assertTrue(kept_apart, (f, t, a['text'], a['meaning'], b['text'], b['meaning']))
 
     def test_the_page_uses_kind_and_sense(self):
         app = read('frontends', 'learn', 'index.html')
-        self.assertIn('!(mine[1] && choiceOf(x)[1] === mine[1])', app)
+        self.assertIn('!sameSense(it, x)', app)  # tests/test_questions.py asks the page itself
         self.assertIn('choiceOf(x)[0] === mine[0]', app)
 
     def test_a_question_does_not_print_its_answer(self):

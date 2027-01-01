@@ -1,15 +1,15 @@
 lang	word	kind	sense
-ur	خُدا	name	god
-ur	یَاہوِہ	name	god
-ur	یِسوعؔ	name	
+ur	خُدا	name	god,divine
+ur	یَاہوِہ	name	god,divine
+ur	یِسوعؔ	name	divine
 ur	آسمان	noun-m	
 ur	گُناہ	noun-m	debt
-ur	بیٹا	noun-m	son
-ur	بیٹے	noun-m	son
-ur	باپ	noun-m	
+ur	بیٹا	noun-m	son,divine
+ur	بیٹے	noun-m	son,divine
+ur	باپ	noun-m	divine
 ur	نام	noun-m	
 ur	شریر	noun-m	evil
-ur	کلام	noun-m	
+ur	کلام	noun-m	divine
 ur	نُور	noun-m	
 ur	چوپان	noun-m	
 ur	عصا	noun-m	rod
@@ -35,7 +35,7 @@ ur	صداقت	noun-f
 ur	وادی	noun-f	
 ur	بُلا	noun-f	evil
 ur	چھڑی	noun-f	rod
-ur	رُوح	noun-f	
+ur	رُوح	noun-f	divine
 ur	قُصُورواروں	noun-op	debt
 ur	قُصُوروں	noun-op	debt
 ur	آدمیوں	noun-op	people
@@ -44,7 +44,7 @@ ur	چشموں	noun-op
 ur	راہوں	noun-op	
 ur	قوموں	noun-op	people
 ur	خلق کیا	verb-past	create
-ur	مَحَبّت کی	verb-past	
+ur	مَحَبّت کی	verb-past	love
 ur	بخش دیا	verb-past	give
 ur	بھیجا	verb-past	
 ur	پیدا کی گئیں	verb-past	create
@@ -56,8 +56,8 @@ ur	لے جاتے ہیں	verb-now	lead
 ur	بحال کرتے ہیں	verb-now	
 ur	رہنمائی کرتے ہیں	verb-now	lead
 ur	تسلّی بخشتے ہیں	verb-now	
-ur	ایمان لایٔے	verb-may	
-ur	سزا کا حُکم سُنائے	verb-may	
+ur	ایمان لایٔے	verb-may	believe
+ur	سزا کا حُکم سُنائے	verb-may	condemn
 ur	نَجات بخشے	verb-may	save
 ur	آئے	verb-may	
 ur	پاک مانا جائے	verb-may	holy
@@ -82,24 +82,24 @@ ur	ہلاک	adj
 ur	سَب چیزیں	all	all
 ur	تمام	all	all
 ur	بغیر	small	
-es	Dios	name	god
-es	ʼElohim	name	god
-es	Jesús	name	
-es	Cristo	name	
-es	Yavé	name	god
-es	Señor	name	god
+es	Dios	name	god,divine
+es	ʼElohim	name	god,divine
+es	Jesús	name	divine
+es	Cristo	name	divine
+es	Yavé	name	god,divine
+es	Señor	name	god,divine
 es	mundo	noun-ms	
-es	Hijo	noun-ms	
+es	Hijo	noun-ms	divine
 es	Unigénito	noun-ms	
 es	principio	noun-ms	
 es	pecado	noun-ms	
 es	regalo	noun-ms	
-es	Padre	noun-ms	
+es	Padre	noun-ms	divine
 es	Nombre	noun-ms	
 es	reino	noun-ms	
 es	cielo	noun-ms	heaven
 es	pan	noun-ms	
-es	Verbo	noun-ms	
+es	Verbo	noun-ms	divine
 es	malo	noun-ms	evil
 es	Pastor	noun-ms	
 es	reposo	noun-ms	rest
@@ -107,8 +107,8 @@ es	valle	noun-ms
 es	mal	noun-ms	evil
 es	fin	noun-ms	
 es	Santo	noun-ms	holy
-es	Espíritu	noun-ms	
-es	vida	noun-fs	
+es	Espíritu	noun-ms	divine
+es	vida	noun-fs	life
 es	tierra	noun-fs	
 es	muerte	noun-fs	
 es	voluntad	noun-fs	
@@ -152,7 +152,7 @@ es	estaba	verb-past2	be
 es	fueron hechas	verb-past2	be
 es	juzgar	verb-inf	
 es	guardar	verb-inf	
-es	hablen con Dios	verb-inf	
+es	hablen con Dios	verb-inf	pray,god
 es	faltará	verb-future	
 es	temeré	verb-future	
 es	líbranos	verb-us	
@@ -164,7 +164,7 @@ es	Vayan	verb-command
 es	discipulen	verb-command	
 es	dada	part	give
 es	santificado	part	holy
-es	eterna	adj	
+es	eterna	adj	eternal
 es	de cada día	adj	daily
 es	que	small-link	that
 es	para que	small-link	that
@@ -180,33 +180,33 @@ es	Toda	all	all
 es	nada	all	no
 es	cayado	noun-ms	rod
 es	salvo	adj	save
-zh	上帝	name	god
-zh	耶稣	name	
-zh	耶和华	name	god
-zh	基督	name	
-zh	祂	name	he
+zh	上帝	name	god,divine
+zh	耶稣	name	divine
+zh	耶和华	name	god,divine
+zh	基督	name	divine
+zh	祂	name	he,divine
 zh	世人	noun	world
-zh	儿子	noun	son
-zh	子	noun	son
+zh	儿子	noun	son,divine
+zh	子	noun	son,divine
 zh	永生	noun	life
 zh	生命	noun	life
-zh	罪	noun	
+zh	罪	noun	debt
 zh	太初	noun	
 zh	代价	noun	
-zh	死亡	noun	
+zh	死亡	noun	die
 zh	天上	noun	heaven
-zh	父	noun	
+zh	父	noun	divine
 zh	国度	noun	
 zh	旨意	noun	
 zh	地上	noun	earth
 zh	诱惑	noun	evil
 zh	那恶者	noun	evil
-zh	道	noun	way
+zh	道	noun	way,divine
 zh	正路	noun	way
 zh	光	noun	
 zh	溪水	noun	
 zh	牧者	noun	
-zh	主	noun	god
+zh	主	noun	god,divine
 zh	草地	noun	
 zh	竿	noun	rod
 zh	心灵	noun	
@@ -216,7 +216,7 @@ zh	杖	noun	rod
 zh	权柄	noun	
 zh	万民	noun	
 zh	门徒	noun	
-zh	圣灵	noun	
+zh	圣灵	noun	divine
 zh	今天	noun	
 zh	礼物	noun	
 zh	黑暗	noun	
@@ -226,7 +226,7 @@ zh	尊崇	verb
 zh	造	verb	make
 zh	苏醒	verb	
 zh	说	verb	
-zh	得罪我们的人	verb	
+zh	得罪我们的人	noun	debt
 zh	信	verb	
 zh	爱	verb	
 zh	赐	verb	give
@@ -241,13 +241,13 @@ zh	创造	verb	make
 zh	祷告	verb	
 zh	降临	verb	come
 zh	上前	verb	come
-zh	去	verb	
+zh	去	verb	go
 zh	饶恕	verb	
 zh	吞灭	verb	
 zh	缺	verb	
 zh	领	verb	lead
 zh	引导	verb	lead
-zh	走	verb	
+zh	走	verb	go
 zh	怕	verb	
 zh	安慰	verb	
 zh	施洗	verb	
@@ -264,19 +264,19 @@ zh	的	small
 zh	不	small	
 zh	叫	small	give
 zh	世上	noun	world
-en	God	name	god
-en	Jesus	name	
-en	Christ	name	
-en	LORD	name	god
+en	God	name	god,divine
+en	Jesus	name	divine
+en	Christ	name	divine
+en	LORD	name	god,divine
 en	beginning	noun	
 en	sin	noun	evil
 en	death	noun	
 en	gift	noun	
 en	life	noun	life
-en	eternal life	noun	life
+en	eternal life	noun	life,eternal
 en	world	noun	earth
-en	Son	noun	
-en	Father	noun	
+en	Son	noun	divine
+en	Father	noun	divine
 en	name	noun	name
 en	kingdom	noun	nations
 en	heaven	noun	heaven
@@ -285,19 +285,18 @@ en	debts	noun
 en	debtors	noun	
 en	temptation	noun	evil
 en	evil one	noun	evil
-en	Word	noun	
+en	Word	noun	divine
 en	light	noun	
 en	darkness	noun	
 en	shepherd	noun	
-en	my soul	noun	
+en	my soul	noun	soul
 en	righteousness	noun	
 en	valley	noun	
 en	evil	noun	evil
 en	rod	noun	rod
 en	staff	noun	rod
 en	authority	noun	
-en	Spirit	noun	
-en	Lord	noun	god
+en	Spirit	noun	divine
 en	end	noun	
 en	wages	noun	
 en	earth	noun	earth
@@ -309,13 +308,13 @@ en	waters	noun
 en	men	noun	nations
 en	heavens	noun	heaven
 en	pastures	noun	
-en	created	verb-ed	
+en	created	verb-ed	make
 en	loved	verb-ed	love
 en	gave	verb-ed	give
 en	given	verb-ed	give
 en	said	verb-ed	
 en	hallowed be	verb-ed	holy
-en	have commanded	verb-ed	
+en	have commanded	verb-ed	command
 en	believes	verb-s	
 en	leads	verb-s	lead
 en	guides	verb-s	lead
@@ -323,10 +322,10 @@ en	shines	verb-s
 en	restores	verb-s	
 en	am	verb-s	be
 en	was	verb-s	be
-en	were made	verb-s	be
+en	were made	verb-s	be,make
 en	are with me	verb-s	be
-en	be done	verb-s	be
-en	makes me lie down	verb	
+en	be done	verb-s	be,done
+en	makes me lie down	verb	lie
 en	perish	verb	
 en	send	verb	go
 en	condemn	verb	
@@ -339,8 +338,8 @@ en	want	verb
 en	walk	verb	go
 en	fear	verb	
 en	go	verb	go
-en	make disciples	verb	
-en	to obey	verb	
+en	make disciples	verb	disciple
+en	to obey	verb	obey
 en	forgive	verb	
 en	Give	verb	give
 en	pray	verb	
@@ -348,7 +347,7 @@ en	overcome	verb
 en	comfort	verb	
 en	baptizing	verb-ing	
 en	teaching	verb-ing	
-en	eternal	adj	life
+en	eternal	adj	eternal
 en	Holy	adj	holy
 en	daily	adj	
 en	quiet	adj	
@@ -359,12 +358,11 @@ en	All	all	all
 en	all things	all	all
 en	everyone	all	all
 es	tenga	verb-present	
-es	cayado	noun-ms	rod
 zh	世界	noun	world
-ja	神	name	god
-ja	主	name	god
-ja	イエス	name	
-ja	キリスト	name	
+ja	神	name	god,divine
+ja	主	name	god,divine
+ja	イエス	name	divine
+ja	キリスト	name	divine
 ja	初め	noun	
 ja	天	noun	heaven
 ja	地	noun	world
@@ -372,22 +370,22 @@ ja	罪	noun	debt
 ja	負い目	noun	debt
 ja	報酬	noun	
 ja	死	noun	
-ja	賜物	noun	
+ja	賜物	noun	gift
 ja	永遠	noun	life
 ja	永遠の命	noun	life
 ja	命	noun	life
 ja	世	noun	world
-ja	ひとり子	noun	son
-ja	子	noun	son
-ja	父	noun	
+ja	ひとり子	noun	son,divine
+ja	子	noun	son,divine
+ja	父	noun	divine
 ja	御名	noun	name
 ja	名	noun	name
 ja	御国	noun	
 ja	御心	noun	
 ja	パン	noun	
-ja	今日	noun	
+ja	今日	noun	day
 ja	誘惑	noun	
-ja	言葉	noun	
+ja	言葉	noun	divine
 ja	人々	noun	people
 ja	国民	noun	people
 ja	光	noun	
@@ -402,9 +400,9 @@ ja	谷	noun
 ja	災い	noun	
 ja	むち	noun	rod
 ja	杖	noun	rod
-ja	権威	noun	
+ja	権威	noun	power
 ja	弟子	noun	
-ja	聖霊	noun	
+ja	聖霊	noun	divine
 ja	バプテスマ	noun	
 ja	終わり	noun	
 ja	すべて	all	all
@@ -414,13 +412,13 @@ ja	持つ	verb-dic
 ja	欠ける	verb-dic	
 ja	慰める	verb-dic	
 ja	守る	verb-dic	
-ja	祈りなさい	verb-ask	
+ja	祈りなさい	verb-ask	pray
 ja	お与えください	verb-ask	give
-ja	お赦しください	verb-ask	
+ja	お赦しください	verb-ask	forgive
 ja	お救いください	verb-ask	
 ja	教えなさい	verb-ask	
 ja	見よ	verb-ask	
-ja	創造された	verb-past	
+ja	創造された	verb-past	make
 ja	あった	verb-past	be
 ja	おられた	verb-past	be
 ja	命じた	verb-past	
@@ -430,8 +428,68 @@ ja	行われている	verb-now
 ja	輝いている	verb-now	
 ja	与えられている	verb-now	give
 ja	導かれる	verb-now	
-ja	愛し	verb-te	
+ja	愛し	verb-te	love
 ja	伏させ	verb-te	
 ja	生き返らせ	verb-te	
 ja	近づいて来て	verb-te	come
 ja	行って	verb-te	
+ja	創造	noun	make
+ja	恵み	noun	gift
+ja	愛	noun	love
+ja	祈り	noun	pray
+ja	力	noun	power
+ja	栄光	noun	
+ja	一つ	noun	
+ja	中	noun	
+ja	水	noun	
+ja	方	noun	people
+ja	私たち	pron	
+ja	彼ら	pron	
+ja	聖なる	adj	
+ja	同じ	adj	
+ja	赦す	verb-dic	forgive
+ja	日ごと	small	day
+ja	アーメン	small	
+ja	ともに	small	
+ja	通して	small	
+ja	いつも	small	
+ur	ایمان	noun-m	believe
+ur	مَحَبّت	noun-f	love
+ur	نَجات	noun-f	save
+ur	سزا	noun-f	condemn
+ur	اِکلوتا	adj	
+ur	اَپنا	adj	
+ur	ہو	verb-may	
+ur	اِس قدر	small	
+ur	بَلکہ	small	
+ur	تاکہ	small	that
+ur	جو	small	
+ur	سے	small	
+ur	نہ	small	no
+ur	نہیں	small	no
+ur	نے	small	
+ur	پر	small	
+ur	کہ	small	that
+ur	کیونکہ	small	
+en	things	noun	all
+en	Psalm	noun	
+en	soul	noun	soul
+en	sake	noun	
+en	shadow	noun	
+en	disciples	noun	disciple
+en	age	noun	earth
+en	done	verb-ed	done
+en	made	verb-ed	make
+en	commanded	verb-ed	command
+en	lie	verb	lie
+en	obey	verb	obey
+en	hallowed	adj	holy
+en	through	small	
+en	with	small	
+en	He	small	
+en	beside	small	
+en	Then	small	
+en	Therefore	small	
+en	surely	small	
+en	always	small	
+es	vida eterna	noun-fs	life,eternal

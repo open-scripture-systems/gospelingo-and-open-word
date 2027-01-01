@@ -95,7 +95,7 @@ class TestJapanese(unittest.TestCase):
         sound = self.D['pairs']['sound']['ja'] if self.D.get('pairs') else self.skipTest('a build without the Bible texts')
         rows = {r['word']: r for r in table('ja-words.tsv')}
         self.assertEqual(sound, {w: r['romaji'] for w, r in rows.items()})
-        self.assertEqual(set(rows), set(r['word'] for r in table('choices.tsv') if r['lang'] == 'ja'))
+        self.assertLessEqual(set(rows), set(r['word'] for r in table('choices.tsv') if r['lang'] == 'ja'))  # that file also has the words of the course's own cards, which carry their reading
         for w, r in rows.items():
             self.assertRegex(r['romaji'].replace(' ', ''), '^' + romaji(r['reading']) + '$', w)
             at = [p for _, p in self.lines if w in p['text']]

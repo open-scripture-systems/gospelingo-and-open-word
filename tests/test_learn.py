@@ -645,12 +645,13 @@ class TestOpenCourses(unittest.TestCase):
 
     def test_a_gap_is_not_solved_by_looking(self):
         """A wrong option never stands in the verse on the screen (486 of 1,430 gaps had all three there, 2026-12-24)."""
-        self.assertIn('!(verse && times(verse, x.x.text))', APP)
+        self.assertIn('!(verse && (times(verse, x.x.text) || heardIn(verse, x.x)))', APP)
         self.assertEqual(APP.count("wrongFor(it, 'gap', "), 4)  # the three questions and gapOr
         # and only when it is fair: two wrong choices the learner has met, the answer nowhere else on the screen (77 of 3,240 were not)
-        self.assertIn('if (wrong.length > 1 && wrong.every(met) && !readable(v, it)) return steps.push(make());', APP)
+        self.assertIn('if (wrong.length > 1 && wrong.every(function (x) { return met(x) && family(x) === family(it); }) &&', APP)
+        self.assertIn('!readable(v, it)) return steps.push(make());', APP)
         self.assertEqual(APP.count('gapOr(steps, v, it, '), 4)  # the function and its three uses
-        self.assertEqual(APP.count('gapWords(v, '), 3)  # the function and its two uses
+        self.assertEqual(APP.count('gapWords(v, '), 4)  # the function and its three uses
 
     def test_the_verse_stands_alone_at_the_end(self):
         """The last step hides the learner's own Bible until they ask for it, tells nobody they are wrong, and sets the review day."""
@@ -671,11 +672,11 @@ class TestOpenCourses(unittest.TestCase):
     def test_the_choices_come_from_the_library_and_grow_with_memory(self):
         """quiz-difficulty, unchanged: three choices, then three close ones, two when a missed question returns; a word not met only when nothing else is left."""
         self.assertIn('QD.buildOptions(', APP)
-        for t in ("{ name: 'again', wrongOptions: 1,", "{ name: 'new', wrongOptions: known,", "{ name: 'learning', wrongOptions: 2,", "{ name: 'settled', wrongOptions: 2, rings: near.concat(wide) }"):
+        for t in ("{ name: 'again', wrongOptions: 1,", "{ name: 'new', wrongOptions: known,", "{ name: 'learning', wrongOptions: 2,", "{ name: 'settled', wrongOptions: 2, rings: near.concat(rings) }"):
             self.assertIn(t, APP)
         self.assertIn("sets.distractors[again ? 'again' : levelOf(it)]", APP)  # a missed question comes back with two choices
         self.assertIn("question(it, kind === 'type' ? 'say' : 'listen')", APP)  # and typing comes back as choosing
-        ring = APP[APP.index('    var wide = ['):]
+        ring = APP[APP.index('    var rings = ['):]
         ring = ring[:ring.index('];')]
         self.assertLess(ring.rindex('met(x)'), ring.index('ring(met)'))
         self.assertTrue(ring.endswith('ring(function () { return true; })'))
