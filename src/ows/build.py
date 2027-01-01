@@ -158,8 +158,8 @@ def bsb_items():
                     ch, vs = int(m.group(2)), int(m.group(3))
             if not book or p[4] != 'Greek' or not p[11]:
                 continue
-            eng = p[18].strip()
-            if eng in ('', '-', '. . .', 'vvv'):
+            eng = re.sub(r'\bvvv\b', '', p[18]).strip()  # the table's marker for "no English word here": vvv, or ( vvv
+            if eng in ('', '-', '. . .', '('):
                 continue
             yield book, ch, vs, strong_key('G' + p[11].strip()), eng
 
@@ -187,8 +187,10 @@ def bsb_verses():
                 eng = ''
             eng = re.sub(r'\bvvv\b', '', eng)  # the table's marker for "no English word here" also sits inside brackets: ( vvv
             # The End text column closes a quotation or sets a dash after the word. The dash is written as a comma here.
-            end = re.sub(r'<[^>]*>|[\[\]]', '', p[22]).strip().replace('\u2014', ',')
-            piece = (p[17].strip() + eng.replace('[', '').replace(']', '').replace('{', '').replace('}', '') + p[19].strip() + p[20].strip() + end).strip()
+            # [\u2019\u2019] there marks a chapter that ends inside a speech (the BSB prints no mark), and [\u201c] in the opening
+            # column one that begins inside a speech (the BSB prints the mark, without the brackets: John 15:1).
+            end = re.sub(r'<[^>]*>|\[\u2019+\]', '', p[22]).strip().replace('\u2014', ',')
+            piece = re.sub(r'[\[\]{}]', '', p[17].strip() + eng + p[19].strip() + p[20].strip() + end).strip()
             if piece:
                 verses.setdefault((book, ch, vs), []).append((int(p[2]), piece))
     out = []

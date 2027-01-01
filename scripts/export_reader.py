@@ -32,9 +32,37 @@ def clean(s):
 
 
 def english(p):
-    """The word as printed: opening quote, word, punctuation; the tables' editorial brackets are dropped, as in the verse text."""
-    word = clean(p[18]).replace('[', '').replace(']', '').replace('{', '').replace('}', '').strip()
-    return ''.join((clean(p[17]), word, clean(p[19]), clean(p[20]))).strip()
+    """The word as printed, in three parts: opening mark, word, closing marks. The tables' editorial brackets are dropped,
+    as in the verse text (src/ows/passage.py). The last column closes a quotation after a comma or a period, and in a few
+    rows it carries words of the verse (Exodus 38:28, "of silver"); [\u2019\u2019] there marks a chapter that ends inside a
+    speech, where the BSB prints no mark. A row with no English of its own can still carry a mark of the verse."""
+    word = '' if clean(p[18]) in NO_ENGLISH else re.sub(r'\bvvv\b\s*', '', clean(p[18]))
+    end = re.sub(r'\[\u2019+\]', '', clean(p[22]))
+    if re.match(r'\[?\w', end):
+        end = ' ' + end
+    plain = [re.sub(r'\s+', ' ', re.sub(r'[\[\]{}]', '', x)) for x in (clean(p[17]), word, clean(p[19]) + clean(p[20]) + end)]
+    return plain[0], plain[1].strip(), plain[2]
+
+
+def with_marks(rows):
+    """The rows of one verse in English order, each (place, (opening, word, closing), ...) -> the same rows with the English
+    as one string. The marks of a row that has no English word go to the word they stand beside: a closing mark to the
+    word before it, an opening mark to the word after it (the period after "above" in Genesis 1:7 stands on such a row)."""
+    out, opening, last = [], '', None
+    for place, (before, word, after), *rest in rows:
+        if word:
+            out.append([place, opening + before + word + after, *rest])
+            opening, last = '', len(out) - 1
+            continue
+        out.append([place, '', *rest])
+        opening += before
+        if last is None:
+            opening += after
+        elif after:
+            out[last][1] += after
+    if opening and last is not None:
+        out[last][1] += opening
+    return out
 
 
 def hebrew_keys():
@@ -85,7 +113,7 @@ def main():
                 else:
                     key = heb.get('H%04d' % int(num))
             own = (p[1] if greek_word else p[0]).strip()  # the word's place in the Greek or Hebrew text
-            eng = '' if clean(p[18]) in NO_ENGLISH else english(p)
+            eng = english(p)
             orig = p[5].strip()
             tr = p[7].strip() if greek_word else hebrew_letters.get((orig, translit.plain(p[9])), p[7].strip())
             chapters[(book, ch)]['verses'][vs].append((int(p[2]), eng, orig, tr, p[9].strip(), key, int(own) if own.isdigit() else int(p[2])))
@@ -98,8 +126,8 @@ def main():
             parses, seen, verses = [], {}, []
             for v in sorted(data['verses']):
                 rows, place = [], []
-                for _, eng, orig, tr, parse, key, own in sorted(data['verses'][v]):
-                    if not orig:
+                for _, eng, orig, tr, parse, key, own in with_marks(sorted(data['verses'][v])):
+                    if not orig and not eng:
                         continue
                     if parse not in seen:
                         seen[parse] = len(parses)

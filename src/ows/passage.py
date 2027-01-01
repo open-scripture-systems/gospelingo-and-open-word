@@ -49,11 +49,15 @@ def _bsb_all():
             eng = p[18].strip()
             if eng in ('-', 'vvv', '. . .'):
                 eng = ''
+            eng = re.sub(r'\bvvv\b\s*', '', eng)  # the same marker inside a bracket: ( vvv meaning (Acts 4:36)
             # The End text column (22) closes a quotation whenever the mark follows a comma, period or question mark
             # (Matthew 9:9, "Follow Me,"). Leaving it out lost about 1,950 closing marks (2026-12-14). [’’] there
-            # marks a chapter that ends inside a speech, where the BSB prints no mark.
+            # marks a chapter that ends inside a speech, where the BSB prints no mark. [“] in the opening column marks a
+            # chapter that begins inside one: there the BSB prints the mark, without the brackets (John 15:1).
             end = re.sub(r'<[^>]*>|\[\u2019+\]', '', p[22]).strip()
-            piece = (p[17].strip() + eng.replace('[', '').replace(']', '').replace('{', '').replace('}', '') + p[19].strip() + p[20].strip() + end).strip()
+            if re.match(r'\[?\w', end):
+                end = ' ' + end  # a few rows carry words of the verse here (Exodus 38:28, "of silver")
+            piece = re.sub(r'[\[\]{}]', '', p[17].strip() + eng + p[19].strip() + p[20].strip() + end).strip()
             if piece:
                 verses.setdefault((book, ch, vs), []).append((int(p[2]), piece))
     for (b, c, v), parts in verses.items():
@@ -61,6 +65,7 @@ def _bsb_all():
         t = re.sub(r'<span class=\|reftext\|>.*?</span>|<[^>]*>', '', t)  # the tables carry display markup
         t = re.sub(r'\s+([,.;:!?’”)])', r'\1', t)
         t = re.sub(r'([‘“(])\s+', r'\1', t)
+        t = re.sub(r'\s*\u2014\s*', '\u2014', t)  # the BSB prints a dash without spaces (Genesis 1:5)
         yield b, c, v, re.sub(r'\s+', ' ', t).strip()
 
 

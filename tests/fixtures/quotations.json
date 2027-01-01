@@ -1,0 +1,38 @@
+{
+ "about": "The quotations typed by hand on the pages and the whole verses they come from: tests/test_quotations.py. bsb: Berean Standard Bible (public domain), from the Berean tables. kougo: Kougo-yaku, New Testament 1954, as in the Study Workspace (see SOURCES.md).",
+ "verses": {
+  "bsb": {
+   "1Co 3:7": "So neither he who plants nor he who waters is anything, but only God, who makes things grow.",
+   "Act 2:36": "Therefore let all Israel know with certainty that God has made this Jesus, whom you crucified, both Lord and Christ!”",
+   "Act 2:38": "Peter replied, “Repent and be baptized, every one of you, in the name of Jesus Christ for the forgiveness of your sins, and you will receive the gift of the Holy Spirit.",
+   "Act 4:12": "Salvation exists in no one else, for there is no other name under heaven given to men by which we must be saved.”",
+   "Act 4:16": "“What shall we do with these men?” they asked. “It is clear to everyone living in Jerusalem that a remarkable miracle has occurred through them, and we cannot deny it.",
+   "Act 4:20": "For we cannot stop speaking about what we have seen and heard.”",
+   "Act 5:29": "But Peter and the other apostles replied, “We must obey God rather than men.",
+   "Jhn 1:14": "The Word became flesh and made His dwelling among us. We have seen His glory, the glory of the one and only Son from the Father, full of grace and truth.",
+   "Jhn 20:29": "Jesus said to him, “Because you have seen Me, you have believed; blessed are those who have not seen and yet have believed.”",
+   "Rut 1:20": "“Do not call me Naomi,” she replied. “Call me Mara, because the Almighty has dealt quite bitterly with me."
+  },
+  "kougo": {
+   "1Co 3:7": "だから、植える者も水をそそぐ者も、ともに取るに足りない。大事なのは、成長させて下さる神のみである。",
+   "Jhn 1:1": "初めに言があった。言は神と共にあった。言は神であった。",
+   "Jhn 1:14": "そして言は肉体となり、わたしたちのうちに宿った。わたしたちはその栄光を見た。それは父のひとり子としての栄光であって、めぐみとまこととに満ちていた。"
+  }
+ },
+ "quoted": [
+  ["bsb", "1Co 3:7", ["1 Corinthians 3:7"], "So neither he who plants nor he who waters is anything, but only God, who makes things grow."],
+  ["bsb", "Act 2:36", ["2:36"], "both Lord and Christ"],
+  ["bsb", "Act 2:38", ["2:38"], "Repent and be baptized, every one of you, in the name of Jesus Christ for the forgiveness of your sins"],
+  ["bsb", "Act 4:12", ["4:12"], "Salvation exists in no one else"],
+  ["bsb", "Act 4:16", ["4:16"], "a remarkable miracle has occurred through them, and we cannot deny it"],
+  ["bsb", "Act 4:20", ["4:20"], "we cannot stop speaking about what we have seen and heard"],
+  ["bsb", "Act 5:29", ["5:29"], "We must obey God rather than men"],
+  ["bsb", "Jhn 1:14", ["Jean 1:14", "John 1:14", "Juan 1:14", "约翰福音 1:14"], "The Word became flesh and made His dwelling among us."],
+  ["bsb", "Jhn 20:29", ["John 20:29"], "blessed are those who have not seen and yet have believed"],
+  ["bsb", "Rut 1:20", ["Ruth 1:20"], "Call me Mara"],
+  ["kougo", "1Co 3:7", ["コリント人への第一の手紙 3:7"], "だから、植える者も水をそそぐ者も、ともに取るに足りない。大事なのは、成長させて下さる神のみである。"],
+  ["kougo", "Jhn 1:1", ["John 1:1"], "初めに言があった。"],
+  ["kougo", "Jhn 1:1", ["John 1:1"], "初めに言があった。言は神と共にあった。言は神であった。"],
+  ["kougo", "Jhn 1:14", ["ヨハネ 1:14"], "そして言は肉体となり、わたしたちのうちに宿った。"]
+ ]
+}
