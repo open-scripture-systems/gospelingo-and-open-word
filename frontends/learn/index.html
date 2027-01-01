@@ -1139,9 +1139,10 @@ window.owsLearn.ready('./', function () {
   /* The kind of a word and its senses (data/meanings/choices.tsv). One family: a name is a noun, and a participle is used as an adjective. */
   function choiceOf(x) { return (((PAIRS && PAIRS.choice) || {})[CODE] || {})[x.x.text.toLowerCase()] || ['', '']; }
   function family(x) { var k = choiceOf(x)[0].split('-')[0]; return k === 'name' ? 'noun' : k === 'part' ? 'adj' : k; }
-  function sameSense(a, b) { var s = choiceOf(a)[1].split(','); return choiceOf(b)[1].split(',').some(function (w) { return !!w && s.indexOf(w) >= 0; }); }  /* 救 and 拯救, both to save */
+  function sameSense(a, b) { var s = choiceOf(a)[1].split(','); return choiceOf(b)[1].split(',').some(function (w) { return !!w && w !== 'dark' && s.indexOf(w) >= 0; }); }  /* 救 and 拯救, both to save */
   /* The sense "divine" is on every name of God, of His Son and of His Spirit: they are never choices against each other, and never a wrong choice in
-     a gap. "Jesus" crossed out where the verse says "LORD" would teach something false. */
+     a gap. "Jesus" crossed out where the verse says "LORD" would teach something false. "dark" (sin, death, evil, to condemn) is never a wrong choice in a gap
+     either: "the evil of God is eternal life" is a line nobody should read here. */
   /* Does this word stand in the text? Whole words only, where the writing has spaces: "en" does not stand in "enviar". */
   function stands(text, w) {
     w = String(w).toLowerCase(); text = String(text || '').toLowerCase();
@@ -1163,7 +1164,7 @@ window.owsLearn.ready('./', function () {
   function wrongFor(it, kind, verse, only, again) {
     var mine = choiceOf(it), long = shownLength(it, kind);
     var pool = Object.keys(ITEMS).map(function (id) { return ITEMS[id]; }).filter(function (x) { return x.id !== it.id && !x.alone && !!x.word === !!it.word && !!x.whole === !!it.whole && (it.x.avoid || []).indexOf(x.id) < 0 && (x.x.avoid || []).indexOf(it.id) < 0 && !sameSense(it, x) && !(verse && (times(verse, x.x.text) || heardIn(verse, x.x))) &&
-      !(kind === 'gap' && (alsoFits(verse, x.x.text) || choiceOf(x)[1].split(',').indexOf('divine') >= 0 || stands(labelText(verse), x.x.text))) &&
+      !(kind === 'gap' && (alsoFits(verse, x.x.text) || /(^|,)(divine|dark)(,|$)/.test(choiceOf(x)[1]) || stands(labelText(verse), x.x.text))) &&
       !(MORE && it.word && enWords(x.en).some(function (w) { return enWords(it.en).indexOf(w) >= 0; })); });  /* hand-cut words and verse units together: "all" and "All" would both be right */
     var mode = script(), unit = UNITOF[it.group], ring = function (f) { return function () { return pool.filter(f).map(function (x) { return x.id; }); }; };
     var fits = function (x) { return alike(long, shownLength(x, kind)); }, kin = function (x) { return !!mine[0] && family(x) === family(it); }, cousin = function (x) { return !/^(noun|verb)?$/.test(family(it)) && !/^(noun|verb)?$/.test(family(x)); }, twin = function (x) { return !!mine[0] && choiceOf(x)[0] === mine[0]; };
@@ -1218,7 +1219,8 @@ window.owsLearn.ready('./', function () {
   }
   function order(o) {  /* o: prompt, hint, tiles [{h, t}], item, answer, speak, check; right when the texts read in order. In Urdu script the rows run right to left. */
     var me = { key: o.key, item: o.item, answer: o.answer, speak: o.speak, check: o.check, render: function (el, ctl) {
-      el.innerHTML = '<h2 class="lr-q">' + o.prompt + '</h2>' + (o.hint ? (o.hintLabel ? '<p class="lr-step">' + o.hintLabel + '</p>' : '') + '<p class="lr-en" lang="' + ML + '" dir="auto">' + esc(o.hint) + '</p>' : '');
+      el.innerHTML = '<h2 class="lr-q">' + o.prompt + '</h2>' + (o.hint ? (o.hintLabel ? '<p class="lr-step">' + o.hintLabel + '</p>' : '') + '<p class="lr-en" lang="' + ML + '" dir="auto">' + esc(o.hint) + '</p>' : '') +
+        (o.speak && vc.has() ? C.sayButtons(vc, o.speak) : '');  /* more than one order can be good grammar: the verse can be heard, so that one order is the answer */
       var s = PL.sorter(el, ctl, o.tiles, 'lr-go');  /* the two rows of tiles; a wrong order keeps the parts that are right (play.js) */
       me.fix = s.fix;
       return s.check;
@@ -1293,6 +1295,14 @@ window.owsLearn.ready('./', function () {
   }
   function answerOf(it) { return jp(it.x, 'md') + '<p lang="' + ML + '">' + noteHtml(it.en, ML) + '</p>'; }
   function lazy(x, size) { return UR ? function () { return jp(x, size); } : jp(x, size); }  /* Urdu: drawn when shown, so a change of script in the bar shows at once */
+  /* The choices of a gap are all written the way the verse writes the missing word: "has not ? it" with "Give" among the choices (it opens its own verse) would be out at a glance. */
+  function filling(it) {
+    var w = it.x.text, first = (w.match(/\p{Lu}|\p{Ll}/u) || [''])[0], low = first.toLowerCase(), up = first.toUpperCase();
+    return function (x) {
+      var t = x.x.text, c = low === up || x === it ? t : w.length > 1 && w === w.toUpperCase() ? t.toUpperCase() : t.replace(/\p{Lu}|\p{Ll}/u, function (l) { return first === up ? l.toUpperCase() : l.toLowerCase(); });
+      return { k: x.id, h: lazy(c === t ? x.x : Object.assign({}, x.x, { text: c }), 'md') };
+    };
+  }
   function asked(it) { return it.word && plainMeaning(it.en) || it.en; }  /* the dictionary word in brackets, "crear (創造する)", would give the answer away: it stays on the card and in the answer */
   function plainMeaning(t) { return t.replace(/\s*[(\uff08][^()\uff08\uff09]*[)\uff09]/g, '').trim(); }
   /* Two languages can write a word alike: 死亡 and 死, pan and パン said pan. With the one on the card the other is found by looking, so the word
@@ -1488,7 +1498,7 @@ window.owsLearn.ready('./', function () {
   function wholeEn(v) {
     if (v.line) return '<p class="lr-en" lang="' + esc(v.line.lang) + '" dir="auto">' + esc(v.line.text) + ' <span class="lr-small">' + esc(B(v.line.credit)) + '</span></p>' + (endsAmen(v.text) !== endsAmen(v.line.text) ? '<p class="lr-small">' + T(endsAmen(v.text) ? 'closing' : 'closingOwn') + '</p>' : '') + (psalmHead(v.text) !== psalmHead(v.line.text) ? '<p class="lr-small">' + T('headOnly') + '</p>' : '');  /* a card course: the verse in the learner's language */
     return v.english ? '<p class="lr-en" lang="en">' + esc(v.english) + ' <span class="lr-small">' + T('bsb') + '</span></p>'
-                     : '<p class="lr-en" lang="' + ML + '">' + esc(v.pieces.map(function (p) { return p.meaning; }).join(' ')) + '</p>';
+                     : '<p class="lr-en" lang="' + ML + '">' + esc(v.pieces.map(function (p) { return plainMeaning(p.meaning); }).join(' ')) + '</p>';  /* a note in brackets belongs to a piece, not in the sentence */
   }
   /* ---------- a verse unit of a pair with no course of its own: the verse with the learner's own Bible beside it, its words
      where the concordance has them in both languages, the pieces, the verse built back, the verse told from the others,
@@ -1516,7 +1526,7 @@ window.owsLearn.ready('./', function () {
     if (wrongFor(vi, 'meaning').length) { var told = question(vi, 'meaning'); told.item = null; steps.push(told); }  /* the review day of the verse is set by the last step, the verse alone */
     gapWords(v, words.filter(function (it) { return v.pieces.some(function (p) { return p.text.indexOf(it.x.text) >= 0; }); })).forEach(function (it) {
       gapOr(steps, v, it, function () { return choice({ key: it.id + '/gap', verse: true, prompt: T('gap'), card: function () { return label + gapLine(v, it) + wholeEn(v); },
-        options: function (again) { return [it].concat(wrongFor(it, 'gap', v, null, again)).map(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; }); }, right: it.id, answer: function () { return answerOf(it); }, speak: v.text }); });
+        options: function (again) { return [it].concat(wrongFor(it, 'gap', v, null, again)).map(filling(it)); }, right: it.id, answer: function () { return answerOf(it); }, speak: v.text }); });
     });
     steps.push(aloudStep(v, null), aloneStep(v, null));
     run({ id: r.id, title: B(v.reference), back: '#reading', verse: true, steps: steps, end: function (el, st) {
@@ -1544,7 +1554,7 @@ window.owsLearn.ready('./', function () {
     gapWords(v, words).forEach(function (it) {
       gapOr(steps, v, it, function () { return choice({ key: it.id + '/gap', check: ck, verse: true, prompt: T('gap'),
         card: label + gapLine(v, it) + wholeEn(v),
-        options: function (again) { return [it].concat(wrongFor(it, 'gap', v, null, again)).map(function (x) { return { k: x.id, h: jp(x.x, 'md') }; }); }, right: it.id, answer: answerOf(it), speak: v.text }); });
+        options: function (again) { return [it].concat(wrongFor(it, 'gap', v, null, again)).map(filling(it)); }, right: it.id, answer: answerOf(it), speak: v.text }); });
     });
     /* 6 read it aloud, then the verse alone */
     steps.push(aloudStep(v, ck), aloneStep(v, ck));
@@ -1580,7 +1590,7 @@ window.owsLearn.ready('./', function () {
       }
       return verseLabel(v) + urLines(u.join(CUR.join), ro.join(' '), 'lg') + '<p class="lr-en" lang="' + ML + '">' + esc(pool ? p.meaning : v.pieces.map(function (x) { return x.meaning; }).join(' ')) + '</p>';
     };
-    return choice({ key: it.id + '/gap', check: ck, verse: true, prompt: T(pool ? 'gapSmall' : 'gap'), card: card, options: function (again) { return [it].concat(wrongFor(it, 'gap', pool ? p : v, pool, again)).map(function (x) { return { k: x.id, h: lazy(x.x, 'md') }; }); },
+    return choice({ key: it.id + '/gap', check: ck, verse: true, prompt: T(pool ? 'gapSmall' : 'gap'), card: card, options: function (again) { return [it].concat(wrongFor(it, 'gap', pool ? p : v, pool, again)).map(filling(it)); },
       right: it.id, answer: function () { return answerOf(it); }, speak: pool ? p.text : v.text });
   }
   function urduLesson(r) {
@@ -1611,7 +1621,7 @@ window.owsLearn.ready('./', function () {
       var last = r.pray, h;
       if (words.length) h = '<h2>' + T('youCanWords') + '</h2>' + urFlag() + '<ul class="lr-pieces">' + words.map(function (it) {
         return '<li><button type="button" class="lr-piece" data-say="' + esc(it.x.text) + '"' + (vc.has() ? '' : ' disabled') + '>' + jp(it.x, 'md') + '<span lang="' + ML + '">' + noteHtml(it.en, ML) + '</span></button></li>'; }).join('') + '</ul>';
-      else h = '<h2>' + T('youCanRead') + '</h2>' + urFlag() + '<div class="lr-card lr-verse">' + verseLabel(v) + jp(v.whole, 'lg') + '<p class="lr-en" lang="' + ML + '">' + esc(v.pieces.map(function (p) { return p.meaning; }).join(' ')) + '</p></div>';
+      else h = '<h2>' + T('youCanRead') + '</h2>' + urFlag() + '<div class="lr-card lr-verse">' + verseLabel(v) + jp(v.whole, 'lg') + '<p class="lr-en" lang="' + ML + '">' + esc(v.pieces.map(function (p) { return plainMeaning(p.meaning); }).join(' ')) + '</p></div>';
       el.innerHTML = h + (st.asked ? '<p>' + st.first + ' / ' + st.asked + ' ' + T('firstTime') + '</p>' : '') +
         (last ? '<div class="lr-hear"><p><b>' + T('pray') + '</b></p><p>' + esc(B(last)) + '</p></div>' + (CODE === 'ur' ? '<p><a class="lr-link" href="../workspace/">' + T('studyUrdu') + '</a></p>' : '') + '<p><a class="lr-link" href="../workspace/">' + T('workshop') + '</a></p>' : '') +
         creditFull() + endButtons('#reading', true) + foot(words.length ? { id: 'word:' + words[0].id, state: r.state } : ck);

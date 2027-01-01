@@ -23,6 +23,8 @@ The other files:
 - `piece-words.tsv`: the words of those phrases that the learner's own Bible does not have in the verse, each with its dictionary page.
 - `choices.tsv`: for each taught word its kind (noun, verb, for Spanish also gender and number, for Japanese the form of the verb) and, where two words mean the same,
   a sense. Wrong choices are of the same kind where there are enough, and never of the same sense.
+  Two senses have a rule of their own in a verse with a gap: `divine` (the names of God) and `dark` (sin, death, evil, to condemn) are never a wrong choice there, because
+  the verse would say something false about God.
 - `cedict-words.tsv`: the pinyin CC-CEDICT gives for the words of the 21 Chinese verses, for the test of the pinyin line.
 - `ja-words.tsv`: how each taught Japanese word is read and written in our letters, with its dictionary word and that word's reading.
 - `ja-readings.tsv`: each kanji of the Japanese lessons with the furigana it carries, and a dictionary word that has this reading.

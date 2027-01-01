@@ -40,6 +40,15 @@ def parts(meaning):
     return {re.sub(r'^(to|the|a|an) ', '', x.strip()) for x in re.split('[,;/\u060c\u3001\uff0c\uff1b]', m) if x.strip()}
 
 
+def capital(t):
+    """Is the first letter a capital? None in a writing without capitals."""
+    c = next((x for x in t if x.lower() != x.upper()), None)  # not the mark before \u02bcElohim
+    return c and c == c.upper()
+
+
+BELIEF = ('kami-no-ko', 'yomigaeri', 'tsukutta-kata', 'amen')  # a reply that does not fit is marked "Not this one": never a true word about God
+
+
 def faults(pair, d):
     """{rule: [what is wrong]} for one pair of languages."""
     f, t = pair.split('-')
@@ -55,12 +64,14 @@ def faults(pair, d):
         for b in (I[x] for x in pool):
             if parts(a['en']) & parts(b['en']) if a['word'] else a['en'] == b['en']:
                 hit('a wrong choice is also right', key, a['text'], a['en'], b['text'], b['en'])
-            if a['sense'] and set(a['sense'].split(',')) & set(b['sense'].split(',')):
+            if (set(a['sense'].split(',')) & set(b['sense'].split(','))) - {'', 'dark'}:
                 hit('a wrong choice is also right', key, a['text'], b['text'], a['sense'])
             if kind == 'listen' and a['sound'] == b['sound']:
                 hit('two choices sound alike', key, a['text'], b['text'])
             if kind == 'gap' and 'divine' in b['sense'].split(','):
                 hit('a name of God as a wrong choice in a verse', key, b['text'])
+            if kind == 'gap' and 'dark' in b['sense'].split(','):  # "the evil of God is eternal life"
+                hit('a dark word as a wrong choice in a verse', key, b['text'])
     for i, a in I.items():
         if a['word'] and not a['kind']:
             hit('a word without a kind', i, a['text'])
@@ -74,6 +85,8 @@ def faults(pair, d):
         if q['type'] == 'order':
             if len(q['tiles']) < 2 or not q['hint'].strip():
                 hit('nothing to order, or no help', q['key'])
+            if not q['heard']:  # two orders can both be good grammar (kami wa hajime ni, hajime ni kami wa): the one meant is heard
+                hit('more than one order can be right', q['key'])
             continue
         if q['type'] == 'typed':
             same = [x['text'] for x in I.values() if x['word'] and x['text'] != q['item']['text'] and parts(x['en']) == parts(q['item']['en'])]
@@ -94,6 +107,10 @@ def faults(pair, d):
         lr, lw = wide(r['shown']), [wide(o['shown']) for o in wrong]
         if lw and q.get('near', 1) and (lr > 1.8 * max(lw) and lr - max(lw) > 6 or lr * 1.8 < min(lw) and min(lw) - lr > 6):
             hit('the length gives it away', *show)
+        if q.get('prompt2'):  # a reply in a conversation
+            for o in wrong:
+                if o['id'].rsplit(':', 1)[-1] in BELIEF:
+                    hit('what we believe is marked as wrong', *show)
         if kind in ('meaning', 'listen'):
             for o in ops:
                 if any(re.search(x, o['shown']) for x in OTHER[f]):
@@ -107,6 +124,8 @@ def faults(pair, d):
                 hit('no gap in the verse', q['key'])
             if stands(q['card'], r['text']):
                 hit('the answer is on the screen', r['text'], q['card'][:120])
+            if len({capital(o['shown']) for o in ops}) > 1:
+                hit('a capital letter gives it away', *show)
             for o in wrong:
                 if stands(own, o['text']):
                     hit('a wrong choice is on the screen', o['text'], own[:120])
@@ -207,7 +226,7 @@ class TestTheRules(unittest.TestCase):
         base = {'where': 'x', 'level': 'new', 'script': 's', 'type': 'choice', 'prompt': '', 'right': 'a', 'near': 2, 'met': 2}
         self.d['questions'] = [dict(base, key='a/meaning', card='vida', options=[opt('a', 'life'), opt('b', 'light'), opt('c', 'lowland')]),
                                dict(base, key='a/gap', card='John 1:4 En Él estaba la ? In Him was life', options=[opt('a', 'vida'), opt('b', 'luz'), opt('c', 'valle')]),
-                               dict(base, key='v/build0', type='order', hint='In Him was life', tiles=[{'t': 'En Él'}, {'t': 'la vida'}]),
+                               dict(base, key='v/build0', type='order', hint='In Him was life', heard=True, tiles=[{'t': 'En Él'}, {'t': 'la vida'}]),
                                dict(base, key='a/type', type='typed', item=self.d['items']['a'])]
 
     def found(self, change):
@@ -233,12 +252,15 @@ class TestTheRules(unittest.TestCase):
                 ('a wrong choice is also right', lambda d: (item('a', sense='live')(d), item('b', sense='be,live')(d))),
                 ('two choices sound alike', item('b', sound='vida')),
                 ('a name of God as a wrong choice in a verse', lambda d: d['pools']['a/gap'].append('g')),
+                ('a dark word as a wrong choice in a verse', item('b', sense='dark')),
                 ('a word without a kind', item('c', kind='')),
                 ('the verse does not have the word', item('c', text='monte')),
                 ('the pieces are not the verse', lambda d: d['verses']['Jhn.1.4']['pieces'].pop()),
                 ('nothing to order, or no help', q(2, hint='')),
+                ('more than one order can be right', q(2, heard=False)),
                 ('two words could be typed', item('c', en='the life')),
                 ('not one right answer', q(0, right='z')),
+                ('what we believe is marked as wrong', lambda d: (q(0, prompt2='Pick your reply.')(d), option(0, 1, id='phrase:kami-no-ko')(d))),
                 ('two choices read the same, or one is empty', option(0, 1, shown='lowland')),
                 ('two choices read the same, or one is empty', option(0, 1, shown='')),
                 ('not three choices', lambda d: d['questions'][0]['options'].pop()),
@@ -249,6 +271,7 @@ class TestTheRules(unittest.TestCase):
                 ('no gap in the verse', q(1, card='John 1:4')),
                 ('the answer is on the screen', q(1, card='John 1:4 En la vida ? la')),
                 ('a wrong choice is on the screen', q(1, card='John 1:4 luz ?')),
+                ('a capital letter gives it away', option(1, 1, shown='Luz')),
                 ('the kind of word gives it away', option(1, 1, kind='verb'))):
             self.assertIn(rule, self.found(change))
 
