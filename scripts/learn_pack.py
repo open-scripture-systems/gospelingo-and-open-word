@@ -148,10 +148,10 @@ CONVERSATIONS = [
     {'id': 'meeting', 'lesson': 'hello', 'title': {'en': 'Meeting someone', 'ja': 'はじめて会う'},
      'turns': [['friend', 'konnichiwa'], ['you', 'konnichiwa'], ['friend', 'hajimemashite'], ['you', 'hajimemashite'],
                ['friend', 'onamae'], ['you', 'watashi-wa'], ['friend', 'yoroshiku'], ['you', 'yoroshiku']],
-     'wrong': ['kami-no-ko', 'yomigaeri', 'amen']},  # 'mata' and 'arigatou' can also be said after 'yoroshiku'
+     'wrong': ['kami-no-ko', 'yomigaeri', 'amen', 'ten-no', 'kamisama-dare', 'maishuu']},  # 'mata' and 'arigatou' can also be said after 'yoroshiku'
     {'id': 'who-is-god', 'lesson': 'questions', 'title': {'en': 'Who is God? Who is Jesus?', 'ja': '神さまはだれ？ イエスさまはだれ？'},
      'turns': [['friend', 'kamisama-dare'], ['you', 'tsukutta-kata'], ['friend', 'iesu-dare'], ['you', 'kami-no-ko']],
-     'wrong': ['konnichiwa', 'amerika-kara', 'hajimemashite']},
+     'wrong': ['konnichiwa', 'amerika-kara', 'hajimemashite', 'maishuu']},
 ]
 # Open-licence Japanese Bibles (SOURCES.md), in the order onboarding lists them. A lesson needs verse cards (word helps).
 # "ready" is worked out by build(): the Freedom Bible when its text is built, the Kougo-yaku when SHOW_KOUGO is on.
