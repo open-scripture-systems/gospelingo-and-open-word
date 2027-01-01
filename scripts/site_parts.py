@@ -27,6 +27,8 @@ HOUSE = '<svg class="a2ico" viewBox="0 0 24 24" width="18" height="18" aria-hidd
 # 2026-11-25 that nothing in them is a problem, so they are back (Kentaro, 2026-11-25). They sit on the Open Word
 # page (workshop/), the tool shelf they were made for. False takes the two figures, the files and the structured data off.
 SHOW_DEMO = True
+# The most one film may weigh: the small films are 14 and 15 MB (scripts/small_demo.sh), the originals 29 and 31 MB.
+DEMO_MAX_BYTES = 16_000_000
 
 # The Open Scripture Systems ring logo (frontends/brand, chosen 2026-11-23). Icons and the link-preview image sit at the
 # site root, where browsers and link previews look for them; the marks are in brand/. Dark mode swaps the mark.
