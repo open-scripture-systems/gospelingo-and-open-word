@@ -95,7 +95,9 @@ def main():
             f.write(r.rstrip('\n') + '\n' + README)
     # the home page's demo videos must be on the live site after a release (the mp4 files are only in a build made on a Mac that holds them)
     for v in ('demo/demo-en.mp4', 'demo/demo-ja.mp4', 'demo/demo-en-poster.jpg', 'demo/demo-ja-poster.jpg') if site_parts.SHOW_DEMO else ():
-        assert os.path.exists(os.path.join(live, v)), ('demo file missing: ' + v + ' (copy the mp4 files into frontends/home/demo/ first)')
+        assert os.path.exists(os.path.join(live, v)), ('demo file missing: ' + v + ' (make them with scripts/small_demo.sh first)')
+        size = os.path.getsize(os.path.join(live, v))
+        assert size <= site_parts.DEMO_MAX_BYTES, ('demo file too big: %s, %d bytes (make the small ones with scripts/small_demo.sh)' % (v, size))
     after = files(live)
     gone = sorted(x for x in before - after if not x.startswith('workspace' + os.sep))
     assert not gone, ('files would be deleted', gone[:5])

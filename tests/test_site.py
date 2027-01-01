@@ -548,6 +548,13 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(len(refs), 2, (lang, refs))  # the poster and the mp4, one folder up from workshop/
             for ref in refs:
                 self.assertTrue(os.path.exists(os.path.join(SITE, ref)), ref)
+            # the small film: a visitor's phone and the host's monthly limit both pay for every byte (scripts/small_demo.sh)
+            self.assertIn('width="1280" height="720"', v)
+            film = os.path.join(SITE, 'demo', 'demo-%s.mp4' % lang)
+            self.assertLessEqual(os.path.getsize(film), site_parts.DEMO_MAX_BYTES, film)
+            with open(film, 'rb') as f:
+                head = f.read(4_000_000)
+            self.assertIn(b'moov', head, 'the index comes first, so the film starts before it is all loaded')
 
     def test_theme_comes_before_the_data(self):
         for t in TOOLS:
