@@ -28,16 +28,9 @@ COLUMNS = ["no", "ref", "sample", "part", "kind", "greek_words", "lemma", "stron
 
 def bsb_verses():
     """TAGNT-style ref -> BSB verse text for the 27 New Testament books."""
-    path = Path(os.environ["OWS_BSB"]) if os.environ.get("OWS_BSB") else bw.HOME_BSB
+    from ows import bsb
     books, _ = bw.workspace_books.table()
-    src = json.loads(path.read_text(encoding="utf-8"))["books"]
-    out = {}
-    for n, code in enumerate(books):
-        for ch in src[39 + n]["chapters"]:
-            for v in ch["verses"]:
-                if v["text"].strip():
-                    out[f"{code}.{ch['chapter']}.{v['verse']}"] = v["text"].strip()
-    return out
+    return {"%s.%d.%d" % k: t for k, t in bsb.verses([None] * 39 + list(books)).items() if k[0]}
 
 
 def sheet_row(ref, link, no, sample, part, tagnt, align, bsb):

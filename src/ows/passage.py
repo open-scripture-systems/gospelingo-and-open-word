@@ -30,43 +30,9 @@ REF = re.compile(r'^(\w+)\.(\d+)\.(\d+)$')
 
 
 def _bsb_all():
-    by_name = dict(zip(BSB_NAMES, OSIS))
-    by_name['Psalms'] = 'Ps'
-    path = os.path.join(RAW, 'bsb.tsv')
-    verses, book, ch, vs = {}, None, 0, 0
-    with open(path, encoding='utf8') as f:
-        f.readline()
-        for line in f:
-            p = line.rstrip('\n').split('\t')
-            p += [''] * (23 - len(p))
-            if p[12]:
-                m = re.match(r'(.+) (\d+):(\d+)$', p[12].strip())
-                if m:
-                    book = by_name.get(m.group(1))
-                    ch, vs = int(m.group(2)), int(m.group(3))
-            if not book or not p[2].strip().isdigit():
-                continue
-            eng = p[18].strip()
-            if eng in ('-', 'vvv', '. . .'):
-                eng = ''
-            eng = re.sub(r'\bvvv\b\s*', '', eng)  # the same marker inside a bracket: ( vvv meaning (Acts 4:36)
-            # The End text column (22) closes a quotation whenever the mark follows a comma, period or question mark
-            # (Matthew 9:9, "Follow Me,"). Leaving it out lost about 1,950 closing marks (2026-12-14). [’’] there
-            # marks a chapter that ends inside a speech, where the BSB prints no mark. [“] in the opening column marks a
-            # chapter that begins inside one: there the BSB prints the mark, without the brackets (John 15:1).
-            end = re.sub(r'<[^>]*>|\[\u2019+\]', '', p[22]).strip()
-            if re.match(r'\[?\w', end):
-                end = ' ' + end  # a few rows carry words of the verse here (Exodus 38:28, "of silver")
-            piece = re.sub(r'[\[\]{}]', '', p[17].strip() + eng + p[19].strip() + p[20].strip() + end).strip()
-            if piece:
-                verses.setdefault((book, ch, vs), []).append((int(p[2]), piece))
-    for (b, c, v), parts in verses.items():
-        t = ' '.join(x for _, x in sorted(parts))
-        t = re.sub(r'<span class=\|reftext\|>.*?</span>|<[^>]*>', '', t)  # the tables carry display markup
-        t = re.sub(r'\s+([,.;:!?’”)])', r'\1', t)
-        t = re.sub(r'([‘“(])\s+', r'\1', t)
-        t = re.sub(r'\s*\u2014\s*', '\u2014', t)  # the BSB prints a dash without spaces (Genesis 1:5)
-        yield b, c, v, re.sub(r'\s+', ' ', t).strip()
+    """Every verse of the one BSB text (src/ows/bsb.py), as (book, chapter, verse, text)."""
+    from . import bsb
+    return [(b, c, v, t) for (b, c, v), t in bsb.verses(OSIS).items()]
 
 
 def _clean_note(s):

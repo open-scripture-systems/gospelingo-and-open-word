@@ -8,8 +8,8 @@
  },
  "licence": "Public domain",
  "licence_url": "https://berean.bible/terms.htm",
- "source_url": "https://berean.bible",
- "retrieved": "2026-12-10",
+ "source_url": "https://bereanbible.com/bsb.txt",
+ "retrieved": "2026-12-31",
  "credit": {
   "en": "Berean Standard Bible, public domain",
   "ja": "Berean Standard Bible（パブリックドメイン）"
@@ -34,7 +34,7 @@
   "Psa.23.3": "He restores my soul; He guides me in the paths of righteousness for the sake of His name.",
   "Psa.23.4": "Even though I walk through the valley of the shadow of death, I will fear no evil, for You are with me; Your rod and Your staff, they comfort me.",
   "Mat.28.18": "Then Jesus came to them and said, “All authority in heaven and on earth has been given to Me.",
-  "Mat.28.19": "Therefore go and make disciples of all nations, baptizing them in the name of the Father, and of the Son, and of the Holy Spirit,",
+  "Mat.28.19": "Therefore go and make disciples of all nations, baptizing them in the name of the Father and of the Son and of the Holy Spirit,",
   "Mat.28.20": "and teaching them to obey all that I have commanded you. And surely I am with you always, even to the end of the age.”",
   "Jhn.3.17": "For God did not send His Son into the world to condemn the world, but to save the world through Him."
  }

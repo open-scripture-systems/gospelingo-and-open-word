@@ -6,6 +6,7 @@
 set -e
 cd "$(dirname "$0")/.."
 # --draft-alignment puts the unverified Kougo-yaku alignment into the data, for this machine only.
-python3 scripts/build_workspace.py --review-sheet --draft-alignment
+PYTHONPATH=src python3 -m ows.bsb   # the one BSB text, in the shape the next step reads
+OWS_BSB=data/raw/bsb/BSB.json python3 scripts/build_workspace.py --review-sheet --draft-alignment
 echo "Open http://127.0.0.1:${PORT:-8777}/  (Ctrl-C to stop)"
 exec python3 -m http.server "${PORT:-8777}" --bind 127.0.0.1 --directory frontends/workspace

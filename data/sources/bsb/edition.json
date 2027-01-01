@@ -1,0 +1,14 @@
+{
+  "name": "Berean Standard Bible (BSB), 4th printing",
+  "url": "https://bereanbible.com/bsb.txt",
+  "listed_at": "https://berean.bible/downloads.htm",
+  "listed_as": "Current, updated to 4th Printing",
+  "file_date": "2026-07-31",
+  "retrieved": "2026-12-31",
+  "sha256": "2ac3af1de52d4e68261cba91d85c320b7eadc6560e830d99e591767b8ff5ca96",
+  "verses": 31102,
+  "verses_without_text": 16,
+  "licence": "Public domain",
+  "licence_url": "https://berean.bible/terms.htm",
+  "licence_note": "Dedicated to the public domain on 2023-04-30; the terms page adds on 2026-12-01 that this holds for every file offered for download there."
+}
