@@ -463,7 +463,7 @@ DESCRIBE = {  # folder -> what the page says when the link is shared
     'lab/translation-system': 'Under construction: a proposal for translating the Bible for a reader\'s language and culture that keeps the history, makes the context visible, and leaves decisions to people.',
     'word-study': 'Any Greek New Testament word: where it appears, its forms, and how open English translations render it.',
     'hebrew': 'Any Hebrew Old Testament word: where it appears, its forms, and how open English renderings carry it.',
-    'wheel': 'One Greek or Hebrew word, every occurrence, one ring per open English translation.',
+    'wheel': 'One Greek or Hebrew word, every occurrence: one ring per open English translation, and STEPBible glosses innermost.',
     'companion': 'Read any chapter of the Bible with cross references and, in the New Testament, notes on hard phrases, people and places.',
     'workbench': 'Any New Testament chapter word by word: rare words, repeated words, and where Greek editions differ.',
     'lens': 'Color the commands, the participles, or one word through any chapter of the Bible to see its shape, in Greek or Hebrew.',

@@ -81,7 +81,7 @@ MEASURE = r"""
     if (el.tagName === 'INPUT' && !/^(|text|search|number|email|url|tel)$/.test(t)) continue;
     if ((el.innerText || '').trim().includes('\n') || el.querySelector('p, div, li, h2, h3, h4, img, svg:not(.owsglobe-ic):not(.ows-ic)') && el.getBoundingClientRect().height > 60) continue;
     const fixed = getComputedStyle(el).position === 'fixed';
-    out.ctl.push([name(el) + ' "' + (el.innerText || el.value || el.getAttribute('aria-label') || '').trim().slice(0, 24) + '"', el.getBoundingClientRect().height, fixed]);
+    out.ctl.push([name(el) + ' "' + (el.innerText || el.value || el.getAttribute('aria-label') || '').trim().slice(0, 24) + '"', Math.max(...[...el.getClientRects()].map(r => r.height)), fixed]);   // line by line: two linked words of a verse may stand on two lines
   }
   return out;
 })()

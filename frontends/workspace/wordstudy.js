@@ -26,7 +26,9 @@
     thisForm: { en: 'This form', ja: 'この語形' }, forms: { en: 'Forms', ja: '語形' },
     byBook: { en: 'By book', ja: '書ごとの出現数' },
     rings: { en: 'How it is translated', ja: '訳し方' },
-    ringsHint: { en: 'Each ring is one translation. Pick a slice to see where.', ja: '輪は訳ごと。区分を選ぶと該当箇所を表示します。' },
+    ringsHint: { en: 'Each ring is one translation, except TAGNT. Pick a slice to see where.', ja: '輪は訳ごと（TAGNT を除く）。区分を選ぶと該当箇所を表示します。' },
+    ringNames: { en: 'From the outside in: BSB (Berean Standard Bible), ULT (unfoldingWord Literal Text), UST (unfoldingWord Simplified Text), TAGNT (word-by-word glosses by STEPBible, not a translation).',
+      ja: '外側から：BSB（Berean Standard Bible）、ULT（unfoldingWord Literal Text）、UST（unfoldingWord Simplified Text）、TAGNT（STEPBible による一語ごとの語釈で、訳ではありません）。' },
     ringEn: { en: 'English', ja: '英語' }, ringJa: { en: 'Japanese', ja: '日本語' },
     scopeNT: { en: 'New Testament', ja: '新約全体' },
     every: { en: 'Every occurrence', ja: 'すべての出現箇所' },
@@ -181,7 +183,7 @@
           '<span class="tag">' + JA + ' · ' + esc(t('draftTag')) + '</span><p class="small">' + esc(t('noRend')) + '</p></div>';
       }
       return '<div class="ringcol' + (ja ? ' draft' : '') + '" data-ring="' + kind + '" role="group" aria-label="' + name + '">' + head +
-        (ja ? '<span class="tag">' + JA + ' · ' + esc(t('draftTag')) + '</span>' : '') +
+        (ja ? '<span class="tag">' + JA + ' · ' + esc(t('draftTag')) + '</span>' : '<p class="small ringnames">' + esc(t('ringNames')) + '</p>') +
         '<svg class="rings" data-ring="' + kind + '" viewBox="0 0 440 440" role="group" aria-label="' + name + ': ' + esc(t('rings')) + '"></svg>' +
         legendHTML(kind, cm[kind], ix, names) + '</div>';
     }
@@ -226,6 +228,15 @@
       if (p && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); p.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
     });
 
+    /* Every choice draws the tile again: the control the keyboard stands on, as a selector, so that it gets the focus back. */
+    function heldFocus() {
+      var f = document.activeElement;
+      if (!f || !el.contains(f)) return '';
+      if (f.id) return '#' + f.id;
+      var d = Object.keys(f.dataset).filter(function (k) { return /^(scope|kind|label|occ|strong|more|clear)$/.test(k); });
+      if (!d.length) return '';
+      return f.tagName.toLowerCase() + d.map(function (k) { return '[data-' + k + '="' + CSS.escape(f.dataset[k]) + '"]'; }).join('');
+    }
     function draw() {
       var s = state.strong, e = s && WS.lex[s];
       if (!e || !data || data.s !== s) {
@@ -265,7 +276,8 @@
       }
       html += '<section id="kougo-draft" tabindex="-1"' + (WS.manifest.alignment.present && WS.LT() === WS.ja() ? '' : ' hidden') + '><h3>' + esc(t('rend')) + '</h3>';  /* #kougo-draft: the address other pages link to (app.js, openFromAddress) */
       var all = WS.lexAlign(), la = state.align && all && all[s];
-      if (!state.align) html += '<p>' + esc(t('rendOff')) + '</p><button class="btn" data-flag-on="1">' + esc(t('flag')) + '</button>';
+      if (state.align && !all && WS.LT() === WS.ja()) WS.loadLexAlign().then(draw, function () {});   /* drawn again when the list is here */
+      else if (!state.align) html += '<p>' + esc(t('rendOff')) + '</p><button class="btn" data-flag-on="1">' + esc(t('flag')) + '</button>';
       else if (!la || !la.r.length) html += '<div class="draft"><span class="tag">' + esc(t('draftTag')) + '</span> · ' + esc(t('noRend')) + (la && la.held ? ' ' + esc(t('heldN')) + ' ' + la.held : '') + '</div>';
       else {
         var max = la.r[0].n;
@@ -275,9 +287,12 @@
           }).join('') + '</div></div>';
       }
       html += '</section><section><h3>' + esc(t('forms')) + ' (' + e.f.length + ')</h3><div class="chips">' + e.f.map(function (code) { return '<span class="chip" title="' + esc(formText(code)) + '">' + esc(code) + '</span>'; }).join('') + '</div></section>';
+      var held = heldFocus();
       el.innerHTML = html;
       drawRings('en', ix, names, cm);
       drawRings('ja', ix, names, cm);
+      if (held) held = el.querySelector(held) || el.querySelector(held.indexOf('data-more') > 0 ? '.occwrap' : '[data-scope][aria-pressed="true"]');   /* a button that is gone once it is used */
+      if (held) held.focus({ preventScroll: true });
     }
 
     return {

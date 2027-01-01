@@ -260,10 +260,12 @@ window.WS = (function () {
       var ls = (ids || []).concat(LT()).filter(function (id, n, all) { return linked(id) && shows(id) && covers(id) && all.indexOf(id) === n; });
       ls.forEach(function (id) { jobs.push(getJSON(linkPath(id)), getJSON(textPath(id))); });
       if (ls.length) jobs.push(getJSON(textPath(original())));   /* the words the links point at, for the card of a tapped word */
-      if (ls.indexOf(J()) >= 0 && !lexAlign) jobs.push(getJSON('lex.align.json').then(function (d) { lexAlign = d.strongs; }));
+      if (ls.indexOf(J()) >= 0 && !lexAlign) return Promise.all(jobs).then(function (r) { loadLexAlign().catch(function () {}); return r; });
     }
     return Promise.all(jobs);
   }
+  /* Every Japanese rendering of every word (1.7 MB), for one part of Word Study and the command box: the verse never waits for it. */
+  function loadLexAlign() { return lexAlign ? Promise.resolve(lexAlign) : getJSON('lex.align.json').then(function (d) { return (lexAlign = d.strongs); }); }
   /* ---------- word links: one path for every language ----------
    * A text of the manifest that has links says where its files are and which original they point at:
    * "links": { "path": "links/spa/", "to": ["grc", "hbo"] }. Every file has the same shape: { verses: { v: [{ g: word
@@ -1140,7 +1142,7 @@ window.WS = (function () {
     syncNotices();
     var lay = $('layoutPick');   /* not "pick": that is the helper that chooses a string's language, used above */
     /* "Japanese and English" comes last unless the page is in Japanese */
-    lay.innerHTML = (enLike() ? LAYOUTS.filter(function (n) { return n !== 'nichiei'; }).concat('nichiei') : LAYOUTS).map(function (n) { return '<option value="' + n + '">' + esc(t('L_' + n)) + '</option>'; }).join('');
+    lay.innerHTML = '<optgroup label="' + esc(t('layout')) + '">' + (enLike() ? LAYOUTS.filter(function (n) { return n !== 'nichiei'; }).concat('nichiei') : LAYOUTS).map(function (n) { return '<option value="' + n + '">' + esc(t('L_' + n)) + '</option>'; }).join('') + '</optgroup>';   /* the name of the menu, where the bar has no room for it */
     lay.value = currentLayout;
     var b = manifest.books[state.book], chs = '';
     for (var c = 1; c <= b.chapters; c++) chs += '<option value="' + c + '"' + (c === state.ch ? ' selected' : '') + '>' + c + '</option>';
@@ -1493,6 +1495,8 @@ window.WS = (function () {
     if (!DEFAULTS[currentLayout]) currentLayout = 'start';        /* a name this build does not know */
     var at = store.get('ws.at', null);
     if (at && manifest.books[at[0]] && at[1] <= manifest.books[at[0]].chapters) { state.book = at[0]; state.ch = at[1]; state.v = at[2] || 1; }
+    /* A first visit opens at John 3:16, the verse the videos and the guides start from. An address that opens one word keeps John 1:1. */
+    else if (!/[?&]word=/.test(location.search) && inBuild({ book: 'Jhn', ch: 3, v: 16 })) { state.ch = 3; state.v = 16; }
     if (linked0) { state.book = linked0.book; state.ch = linked0.ch; state.v = linked0.v; }   /* the passage of the link */
     ['B', 'C'].forEach(function (k) {
       var o = store.get('ws.set.' + k, null);
@@ -1607,8 +1611,8 @@ window.WS = (function () {
   }
   /* A link from another page can open one word: workspace/?word=G746 opens Word Study on it, and #kougo-draft then
    * brings the Kougo-yaku renderings (a draft, labelled) into view once they are drawn. Nothing is saved. */
-  /* The workspace opens with a word already chosen, so Word Study is never an empty tile: the Word (G3056) in
-   * John 1:1, and in any other New Testament verse its first noun. The chapter's Greek is read first; nothing is saved. */
+  /* The workspace opens with a word already chosen, so Word Study is never an empty tile: the first noun of the verse
+   * (God in John 3:16), and the Word (G3056) where the verse has it, as John 1:1. The chapter's Greek is read first; nothing is saved. */
   function firstWord() {
     if (state.strong || !dock.getPanel('word')) return;   /* a reader who closed Word Study does not get it back */
     load(['grc']).then(function () {
@@ -1666,7 +1670,7 @@ window.WS = (function () {
   var api = {
     ja: J, own: own, state: state, store: store, T: T, t: t, pick: pick, pair: pair, tr: tr, enLike: enLike, siteLang: siteLang, setLang: setLang, colon: colon, on: on, emit: emit, esc: esc, $: $, narrow: narrow,
     getJSON: getJSON, load: load, text: text, verse: verse, label: label, pointer: pointer, lastVerse: lastVerse,
-    covers: covers, use: use, setOf: setOf, setPanelSet: setPanelSet, links: links, plainJa: plainJa, jaFor: jaFor, linkFor: linkFor, stateText: stateText, refs: refs, lexAlign: function () { return lexAlign; },
+    covers: covers, use: use, setOf: setOf, setPanelSet: setPanelSet, links: links, plainJa: plainJa, jaFor: jaFor, linkFor: linkFor, stateText: stateText, refs: refs, lexAlign: function () { return lexAlign; }, loadLexAlign: loadLexAlign,
     bookName: bookName, textName: textName, textShort: textShort, textInfo: textInfo, textClass: textClass, verseHTML: verseHTML, notSbl: notSbl,
     go: go, goWord: goWord, selectVerse: selectVerse, selectWord: selectWord, selectHebrew: selectHebrew, LT: LT, phone: phone, setAlign: setAlign, command: command, readRef: readRef, verseUrl: verseUrl,
     panel: panel, ensurePanel: ensurePanel, isBible: isBible, readIn: readIn, showBible: showBible, newSpot: newSpot, focusBible: focusBible, item: function (id) { return !!ITEM[id]; }, ready: [], noteHTML: noteHTML, itemName: itemName, versionPicker: versionPicker, swapText: swapText, layouts: LAYOUTS, say: say, start: start, gram: gram

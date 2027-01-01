@@ -24,7 +24,8 @@ button { cursor: pointer; }
 .icon:hover { background: var(--accent-soft); }
 #cmd { flex: 1 1 160px; min-width: 140px; }
 .lay .ows-select { max-width: 13em; }
-@media (max-width: 1439px) { #layLabel, #brandSub { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media (max-width: 1199px) { #layLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media (max-width: 1439px) { #brandSub { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 #cmdBox { width: 100%; height: var(--ctl); padding: 0 var(--sp-3); border: 1px solid var(--field-line); border-radius: var(--r-sm); background: var(--panel); font-size: var(--fs-base); }
 .chap { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 600; }
 /* The language and text-size controls sit at the right end of the top bar, as on every page of the site (design/). */

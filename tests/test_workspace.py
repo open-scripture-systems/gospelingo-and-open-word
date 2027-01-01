@@ -47,6 +47,9 @@ def pick_lang(page, code):
 # A new reader now starts on the simpler "Start here" layout, so the tests name the layout they are about.
 CLASSIC = "try { if (!localStorage.getItem('ws.layoutName')) localStorage.setItem('ws.layoutName', '\"nichiei\"'); } catch (e) {}"
 
+# a reader whose own place is John 1:1, where most walks here start; without one the page opens at John 3:16
+AT_JOHN_1 = "try { if (!localStorage.getItem('ws.at')) localStorage.setItem('ws.at', '[\"Jhn\",1,1]'); } catch (e) {}"
+
 
 def load(rel):
     return json.loads((DATA / rel).read_text(encoding="utf-8"))
@@ -450,8 +453,8 @@ class Page(unittest.TestCase):
         cls.pw.stop()
         cls.httpd.shutdown()
 
-    def open(self, width=1440, wait=".il .iw", layout="nichiei", lang="ja", **ctx):
-        """lang: the language an earlier visit chose (most tests here are about the Japanese page); None is a first visit."""
+    def open(self, width=1440, wait=".il .iw", layout="nichiei", lang="ja", at=AT_JOHN_1, **ctx):
+        """lang: the language an earlier visit chose (most tests here are about the Japanese page); None is a first visit. at: the script that sets the reader's own place; None is a first visit."""
         ctx.setdefault("reduced_motion", "reduce")  # measure sizes at rest: a tile that rises in (design/motion.css) is mid-move for 150 ms
         page = self.browser.new_page(viewport={"width": width, "height": 900 if width > 900 else 740}, **ctx)
         page.add_init_script(SILENT)  # no sound from tests: see SILENT
@@ -459,6 +462,8 @@ class Page(unittest.TestCase):
             page.add_init_script("try { if (localStorage.getItem('ows-lang') === null) localStorage.setItem('ows-lang', '%s'); } catch (e) {}" % lang)
         if layout == "nichiei":
             page.add_init_script(CLASSIC)
+        if at:
+            page.add_init_script(at)
         self.errors = []
         self.requests = []
         page.on("pageerror", lambda e: self.errors.append(str(e)))
@@ -558,19 +563,19 @@ class Page(unittest.TestCase):
             page.close()
 
     def test_opens_with_a_word_chosen_and_a_phone_word_card_is_a_sheet(self):
-        """The workspace opens with the Word of John 1:1 already chosen, so Word Study, behind the Passage guide, is never an empty tile. On a
+        """The workspace opens at John 3:16 on a first visit, with a word already chosen (God), so Word Study, behind the Passage guide, is never an empty tile. On a
         phone a tapped Greek word keeps the text in front and its card is a sheet across the bottom; the card's
         Word Study button brings that tab forward."""
-        page = self.open(1440, wait=".vs", layout=None)
-        page.wait_for_function("WS.state.strong === 'G3056'")
+        page = self.open(1440, wait=".vs", layout=None, at=None)
+        page.wait_for_function("WS.state.strong === 'G2316'")
         self.assertTrue(page.evaluate("WS.dock.getPanel('pguide').api.isVisible"))
         page.evaluate("WS.dock.getPanel('word').api.setActive()")
-        page.wait_for_function("/λόγος/.test((document.querySelector('.ws') || {}).textContent || '')")
+        page.wait_for_function("/θεός/.test((document.querySelector('.ws') || {}).textContent || '')")
         self.assertEqual(page.locator(".ws [data-open-alt=greek]").count(), 0)
         self.assertEqual(self.errors, [])
         page.close()
-        page = self.open(375, wait=".vs", layout=None)
-        page.wait_for_function("WS.state.strong === 'G3056'")
+        page = self.open(375, wait=".vs", layout=None, at=None)
+        page.wait_for_function("WS.state.strong === 'G2316'")
         self.assertEqual(page.evaluate("document.querySelectorAll('.dv-groupview').length"), 1)
         self.assertFalse(page.is_visible(".il .iw"))          # the Japanese text is in front, the Greek is a tab behind it
         page.click('.dv-tab[data-tab-panel-id="greek"]')
