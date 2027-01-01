@@ -406,6 +406,13 @@ def read_kougo_ruby(data):
     return read_osis(data / "raw" / "jpn-kougo" / "jpn-kougo.osis.xml")
 
 
+# Typing mistakes in the two Japanese files of open-bibles: signs that belong to no Bible. No word changes. tests/test_stray_marks.py
+# 2 Samuel 19:32 (Kougo-yaku); the others are in the Bungo-yaku: 2 Samuel 6:13, 1 Samuel 31:4, 2 Chronicles 11:7, Exodus 32:11 and 19,
+# Jeremiah 8:13, a \\ in Genesis 26:8 and Amos 9:11, a ` in the furigana of five verses
+OSIS_REPAIRS = (("八十{<w", "八十<w"), ("行](ゆき)}たる", '<w gloss="ゆき">行</w>たる'), ("がえｈん", "がえん"), ("ベテズル｀シヨコ", "ベテズル、シヨコ"),
+                ("モ−セ", "モーセ"), ("つかはす.", "つかはす。"), ("\\", ""), ("`", ""))
+
+
 def read_osis(path, ruby=True):
     """(OSIS id -> content, OSIS id -> the id whose verse holds its words).
 
@@ -415,6 +422,8 @@ def read_osis(path, ruby=True):
     the 1954 Kougo-yaku); the words are filed under the first number and the second number points at it.
     """
     xml = path.read_text(encoding="utf-8")
+    for wrong, right in OSIS_REPAIRS if ruby else ():
+        xml = xml.replace(wrong, right)
     out, merged = {}, {}
     pos = 0
     while True:
@@ -474,7 +483,10 @@ def read_vpl(path):
 
 
 def read_denmo(path):
-    """電網聖書, one file per book, Shift_JIS, lines 'ch:v text' -> {TAGNT-style ref: verse}. Missing: an empty dict."""
+    """電網聖書, one file per book, Shift_JIS, lines 'ch:v text' -> {TAGNT-style ref: verse}. Missing: an empty dict.
+
+    This file has a "?" wherever the makers' other edition (dengbf.zip) has a full-width space, 170 times in 155 verses. It has no other "?".
+    """
     out = {}
     if not path:
         return out
@@ -483,7 +495,7 @@ def read_denmo(path):
         for line in f.read_bytes().decode("shift_jis", "replace").splitlines():
             m = re.match(r"^(\d+):(\d+) (.*)$", line.strip())
             if m and m.group(3).strip():
-                out[f"{code}.{int(m.group(1))}.{int(m.group(2))}"] = m.group(3).strip()
+                out[f"{code}.{int(m.group(1))}.{int(m.group(2))}"] = m.group(3).replace("?", "\u3000").strip()
     return out
 
 
