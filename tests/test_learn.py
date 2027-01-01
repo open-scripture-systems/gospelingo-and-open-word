@@ -648,7 +648,7 @@ class TestOpenCourses(unittest.TestCase):
         self.assertIn('!(verse && (times(verse, x.x.text) || heardIn(verse, x.x)))', APP)
         self.assertEqual(APP.count("wrongFor(it, 'gap', "), 4)  # the three questions and gapOr
         # and only when it is fair: two wrong choices the learner has met, the answer nowhere else on the screen (77 of 3,240 were not)
-        self.assertIn('if (wrong.length > 1 && wrong.every(function (x) { return met(x) && family(x) === family(it); }) &&', APP)
+        self.assertIn('if (wrong.length > 1 && wrong.every(function (x) { return met(x) && sameForm(it, x); }) &&', APP)
         self.assertIn('!readable(v, it)) return steps.push(make());', APP)
         self.assertEqual(APP.count('gapOr(steps, v, it, '), 4)  # the function and its three uses
         self.assertEqual(APP.count('gapWords(v, '), 4)  # the function and its three uses

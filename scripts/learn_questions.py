@@ -52,7 +52,7 @@ HOOK = r'''
           pools[s.key] = Object.assign(pools[s.key] || {}, all);  /* the same question in another script or on another day has the same key */
         }
         q.auto = o.auto || '';
-      } else if (s.type === 'order') { q.hint = o.hint || ''; q.tiles = o.tiles.map(function (t) { return { t: t.t, shown: plain(h(t.h)) }; }); }
+      } else if (s.type === 'order') { q.hint = o.hint || ''; var box = document.createElement('div'); s.render(box, { done: function () {}, ready: function () {} }); q.heard = !!box.querySelector('[data-say]'); q.tiles = o.tiles.map(function (t) { return { t: t.t, shown: plain(h(t.h)) }; }); }
       else { q.item = item(s.item); q.auto = o.auto || ''; }
       out.push(q);
     }

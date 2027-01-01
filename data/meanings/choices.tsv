@@ -2,170 +2,170 @@ lang	word	kind	sense
 ur	خُدا	name	god,divine
 ur	یَاہوِہ	name	god,divine
 ur	یِسوعؔ	name	divine
-ur	آسمان	noun-m	
-ur	گُناہ	noun-m	debt
+ur	آسمان	noun-m	good
+ur	گُناہ	noun-m	debt,dark,evil
 ur	بیٹا	noun-m	son,divine
 ur	بیٹے	noun-m	son,divine
 ur	باپ	noun-m	divine
-ur	نام	noun-m	
-ur	شریر	noun-m	evil
+ur	نام	noun-m	good
+ur	شریر	noun-m	evil,dark
 ur	کلام	noun-m	divine
-ur	نُور	noun-m	
+ur	نُور	noun-m	good
 ur	چوپان	noun-m	
 ur	عصا	noun-m	rod
-ur	اِختیار	noun-m	
+ur	اِختیار	noun-m	will,good
 ur	آخِر	noun-m	
-ur	آج	noun-m	
+ur	آج	noun-m	day
 ur	اِبتدا	noun-f	
 ur	زمین	noun-f	earth
 ur	مزدُوری	noun-f	
-ur	موت	noun-f	
-ur	بخشش	noun-f	
-ur	زندگی	noun-f	life
-ur	اَبدی زندگی	noun-f	life
-ur	دُنیا	noun-f	earth
-ur	بادشاہی	noun-f	
-ur	مرضی	noun-f	
+ur	موت	noun-f	dark
+ur	بخشش	noun-f	good
+ur	زندگی	noun-f	life,soul,good
+ur	اَبدی زندگی	noun-f	life,good
+ur	دُنیا	noun-f	earth,people
+ur	بادشاہی	noun-f	nation,good
+ur	مرضی	noun-f	will,good
 ur	روٹی	noun-f	
-ur	آزمائش	noun-f	evil
-ur	تاریکی	noun-f	
-ur	کمی	noun-f	
-ur	میری جان	noun-f	life
-ur	صداقت	noun-f	
+ur	آزمائش	noun-f	evil,dark
+ur	تاریکی	noun-f	dark
+ur	کمی	noun-f	dark
+ur	میری جان	noun-f	life,soul,good
+ur	صداقت	noun-f	good
 ur	وادی	noun-f	
-ur	بُلا	noun-f	evil
+ur	بُلا	noun-f	evil,dark
 ur	چھڑی	noun-f	rod
-ur	رُوح	noun-f	divine
-ur	قُصُورواروں	noun-op	debt
-ur	قُصُوروں	noun-op	debt
+ur	رُوح	noun-f	divine,soul
+ur	قُصُورواروں	noun-op	debt,dark
+ur	قُصُوروں	noun-op	debt,dark
 ur	آدمیوں	noun-op	people
 ur	چراگاہوں	noun-op	
 ur	چشموں	noun-op	
 ur	راہوں	noun-op	
-ur	قوموں	noun-op	people
-ur	خلق کیا	verb-past	create
-ur	مَحَبّت کی	verb-past	love
+ur	قوموں	noun-op	people,nation
+ur	خلق کیا	verb-past	create,good
+ur	مَحَبّت کی	verb-past	love,good
 ur	بخش دیا	verb-past	give
 ur	بھیجا	verb-past	
-ur	پیدا کی گئیں	verb-past	create
+ur	پیدا کی گئیں	verb-past	create,good
 ur	دیا گیا ہے	verb-past	give
 ur	حُکم دیا ہے	verb-past	
-ur	چمکتا ہے	verb-now	
+ur	چمکتا ہے	verb-now	good
 ur	بِٹھاتے ہیں	verb-now	
 ur	لے جاتے ہیں	verb-now	lead
-ur	بحال کرتے ہیں	verb-now	
+ur	بحال کرتے ہیں	verb-now	restore,good
 ur	رہنمائی کرتے ہیں	verb-now	lead
-ur	تسلّی بخشتے ہیں	verb-now	
-ur	ایمان لایٔے	verb-may	believe
-ur	سزا کا حُکم سُنائے	verb-may	condemn
-ur	نَجات بخشے	verb-may	save
+ur	تسلّی بخشتے ہیں	verb-now	rest,restore,good
+ur	ایمان لایٔے	verb-may	believe,good
+ur	سزا کا حُکم سُنائے	verb-may	condemn,dark
+ur	نَجات بخشے	verb-may	save,restore,good
 ur	آئے	verb-may	
-ur	پاک مانا جائے	verb-may	holy
-ur	خوف کھاؤں گا	verb-may	
-ur	عَمل کرنے	verb-may	
+ur	پاک مانا جائے	verb-may	holy,good
+ur	خوف کھاؤں گا	verb-may	dark
+ur	عَمل کرنے	verb-may	good
 ur	دعا کیا کرو	verb-ask	
 ur	دیجئے	verb-ask	give
-ur	مُعاف کیجئے	verb-ask	
-ur	بچائیں	verb-ask	save
+ur	مُعاف کیجئے	verb-ask	good
+ur	بچائیں	verb-ask	save,restore,good
 ur	جاؤ	verb-ask	
-ur	شاگرد بناؤ	verb-ask	
+ur	شاگرد بناؤ	verb-ask	teach
 ur	پاک غُسل دو	verb-ask	holy
-ur	تعلیم دو	verb-ask	
+ur	تعلیم دو	verb-ask	teach
 ur	دیکھو	verb-ask	
-ur	اَبدی	adj	life
-ur	پاک	adj	holy
+ur	اَبدی	adj	life,good,always
+ur	پاک	adj	holy,good
 ur	سبز	adj	
-ur	سکون بخش	adj	
-ur	روز کی	adj	
-ur	مغلُوب	adj	
-ur	ہلاک	adj	
+ur	سکون بخش	adj	rest
+ur	روز کی	adj	day,always
+ur	مغلُوب	adj	dark
+ur	ہلاک	adj	dark
 ur	سَب چیزیں	all	all
 ur	تمام	all	all
-ur	بغیر	small	
+ur	بغیر	small	no
 es	Dios	name	god,divine
 es	ʼElohim	name	god,divine
 es	Jesús	name	divine
 es	Cristo	name	divine
 es	Yavé	name	god,divine
 es	Señor	name	god,divine
-es	mundo	noun-ms	
-es	Hijo	noun-ms	divine
-es	Unigénito	noun-ms	
+es	mundo	noun-ms	earth,people
+es	Hijo	noun-ms	divine,son
+es	Unigénito	noun-ms	son
 es	principio	noun-ms	
-es	pecado	noun-ms	
-es	regalo	noun-ms	
+es	pecado	noun-ms	dark,debt,evil
+es	regalo	noun-ms	good
 es	Padre	noun-ms	divine
-es	Nombre	noun-ms	
-es	reino	noun-ms	
-es	cielo	noun-ms	heaven
+es	Nombre	noun-ms	good
+es	reino	noun-ms	nation,good
+es	cielo	noun-ms	heaven,good
 es	pan	noun-ms	
 es	Verbo	noun-ms	divine
-es	malo	noun-ms	evil
+es	malo	noun-ms	evil,dark
 es	Pastor	noun-ms	
-es	reposo	noun-ms	rest
+es	reposo	noun-ms	rest,good
 es	valle	noun-ms	
-es	mal	noun-ms	evil
-es	fin	noun-ms	
-es	Santo	noun-ms	holy
-es	Espíritu	noun-ms	divine
-es	vida	noun-fs	life
-es	tierra	noun-fs	
-es	muerte	noun-fs	
-es	voluntad	noun-fs	
-es	prueba	noun-fs	
-es	Luz	noun-fs	
-es	oscuridad	noun-fs	
-es	justicia	noun-fs	
+es	mal	noun-ms	evil,dark
+es	fin	noun-ms	end
+es	Santo	noun-ms	holy,good
+es	Espíritu	noun-ms	divine,soul
+es	vida	noun-fs	life,soul,good
+es	tierra	noun-fs	earth
+es	muerte	noun-fs	dark
+es	voluntad	noun-fs	good
+es	prueba	noun-fs	dark,evil
+es	Luz	noun-fs	good
+es	oscuridad	noun-fs	dark
+es	justicia	noun-fs	good
 es	vara	noun-fs	rod
 es	potestad	noun-fs	
-es	consecuencia	noun-fs	
-es	mi alma	noun-fs	
-es	cielos	noun-mp	heaven
-es	deudores	noun-mp	
+es	consecuencia	noun-fs	end
+es	mi alma	noun-fs	life,soul,good
+es	cielos	noun-mp	heaven,good
+es	deudores	noun-mp	dark,debt
 es	hombres	noun-mp	people
 es	prados	noun-mp	
-es	deudas	noun-fp	
+es	deudas	noun-fp	dark,debt
 es	aguas	noun-fp	
 es	sendas	noun-fp	
-es	gentes	noun-fp	people
-es	amó	verb-past	love
+es	gentes	noun-fp	people,nation
+es	amó	verb-past	love,good
 es	dio	verb-past	give
-es	creó	verb-past	
+es	creó	verb-past	make,good
 es	envió	verb-past	send
-es	habló	verb-past	
-es	apagó	verb-past	
+es	habló	verb-past	say
+es	apagó	verb-past	dark
 es	me hace descansar	verb-present	rest
-es	cree	verb-present	
-es	resplandece	verb-present	
+es	cree	verb-present	good
+es	resplandece	verb-present	good
 es	conduce	verb-present	lead
 es	guía	verb-present	lead
-es	Restaura	verb-present	
-es	ande	verb-present	
-es	estoy	verb-present	be
-es	sea salvo	verb-present	
-es	Venga	verb-present	
-es	se haga	verb-present	
-es	perezca	verb-present	
-es	metas	verb-present	
+es	Restaura	verb-present	restore,good
+es	ande	verb-may	go
+es	estoy	verb-be	be
+es	sea salvo	verb-may	save,restore,good
+es	Venga	verb-may	
+es	se haga	verb-may	make
+es	perezca	verb-may	dark
+es	metas	verb-you	lead
 es	era	verb-past2	be
 es	estaba	verb-past2	be
-es	fueron hechas	verb-past2	be
-es	juzgar	verb-inf	
-es	guardar	verb-inf	
-es	hablen con Dios	verb-inf	pray,god
-es	faltará	verb-future	
-es	temeré	verb-future	
-es	líbranos	verb-us	
-es	Perdónanos	verb-us	
+es	fueron hechas	verb-past2	be,make,good
+es	juzgar	verb-inf	dark
+es	guardar	verb-inf	good
+es	hablen con Dios	verb-inf	pray,god,say
+es	faltará	verb-future	dark
+es	temeré	verb-future	dark
+es	líbranos	verb-us	save,restore,good
+es	Perdónanos	verb-us	good
 es	dánoslo	verb-us	give
-es	Enséñenles	verb-us	
+es	Enséñenles	verb-us	teach
 es	bautícenlas	verb-us	
-es	Vayan	verb-command	
-es	discipulen	verb-command	
+es	Vayan	verb-command	go
+es	discipulen	verb-command	teach
 es	dada	part	give
-es	santificado	part	holy
-es	eterna	adj	eternal
-es	de cada día	adj	daily
+es	santificado	part	holy,good
+es	eterna	adj	eternal,good,always
+es	de cada día	adj	daily,day,always
 es	que	small-link	that
 es	para que	small-link	that
 es	sino	small-link	
@@ -173,93 +173,93 @@ es	no	small	no
 es	sin	small	no
 es	en	small	
 es	conmigo	small	
-es	hoy	small	
+es	hoy	small	day
 es	Él	small	he
 es	Todas	all	all
 es	Toda	all	all
 es	nada	all	no
 es	cayado	noun-ms	rod
-es	salvo	adj	save
+es	salvo	adj	save,good
 zh	上帝	name	god,divine
 zh	耶稣	name	divine
 zh	耶和华	name	god,divine
 zh	基督	name	divine
 zh	祂	name	he,divine
-zh	世人	noun	world
+zh	世人	noun	world,people
 zh	儿子	noun	son,divine
 zh	子	noun	son,divine
-zh	永生	noun	life
-zh	生命	noun	life
-zh	罪	noun	debt
+zh	永生	noun	life,good
+zh	生命	noun	life,soul,good
+zh	罪	noun	debt,dark,evil
 zh	太初	noun	
 zh	代价	noun	
-zh	死亡	noun	die
-zh	天上	noun	heaven
+zh	死亡	noun	die,dark
+zh	天上	noun	heaven,good
 zh	父	noun	divine
-zh	国度	noun	
-zh	旨意	noun	
-zh	地上	noun	earth
-zh	诱惑	noun	evil
-zh	那恶者	noun	evil
+zh	国度	noun	nation,good
+zh	旨意	noun	good
+zh	地上	noun	earth,world
+zh	诱惑	noun	evil,dark
+zh	那恶者	noun	evil,dark
 zh	道	noun	way,divine
-zh	正路	noun	way
-zh	光	noun	
+zh	正路	noun	way,good
+zh	光	noun	good
 zh	溪水	noun	
 zh	牧者	noun	
 zh	主	noun	god,divine
 zh	草地	noun	
 zh	竿	noun	rod
-zh	心灵	noun	
-zh	名	noun	
+zh	心灵	noun	soul,life,good
+zh	名	noun	good
 zh	幽谷	noun	
 zh	杖	noun	rod
-zh	权柄	noun	
-zh	万民	noun	
-zh	门徒	noun	
-zh	圣灵	noun	divine
-zh	今天	noun	
-zh	礼物	noun	
-zh	黑暗	noun	
+zh	权柄	noun	good
+zh	万民	noun	world,people,nation
+zh	门徒	noun	good
+zh	圣灵	noun	divine,soul
+zh	今天	noun	day
+zh	礼物	noun	good
+zh	黑暗	noun	dark
 zh	饮食	noun	
 zh	让我躺卧	verb	
-zh	尊崇	verb	
-zh	造	verb	make
-zh	苏醒	verb	
-zh	说	verb	
-zh	得罪我们的人	noun	debt
-zh	信	verb	
-zh	爱	verb	
+zh	尊崇	verb	good
+zh	造	verb	make,good
+zh	苏醒	verb	save,restore,good
+zh	说	verb	say
+zh	得罪我们的人	noun	debt,dark
+zh	信	verb	good
+zh	爱	verb	good
 zh	赐	verb	give
 zh	赐给	verb	give
 zh	交给	verb	give
 zh	给	verb	give
-zh	灭亡	verb	die
+zh	灭亡	verb	die,dark
 zh	差	verb	
-zh	拯救	verb	save
-zh	救	verb	save
-zh	创造	verb	make
-zh	祷告	verb	
+zh	拯救	verb	save,restore,good
+zh	救	verb	save,restore,good
+zh	创造	verb	make,good
+zh	祷告	verb	say,good
 zh	降临	verb	come
 zh	上前	verb	come
 zh	去	verb	go
-zh	饶恕	verb	
-zh	吞灭	verb	
-zh	缺	verb	
+zh	饶恕	verb	good
+zh	吞灭	verb	dark
+zh	缺	verb	dark
 zh	领	verb	lead
 zh	引导	verb	lead
 zh	走	verb	go
-zh	怕	verb	
-zh	安慰	verb	
+zh	怕	verb	dark
+zh	安慰	verb	restore,good
 zh	施洗	verb	
-zh	教导	verb	
-zh	遵守	verb	
-zh	吩咐	verb	
-zh	照	verb	
+zh	教导	verb	teach
+zh	遵守	verb	good
+zh	吩咐	verb	say,teach
+zh	照	verb	good
 zh	一切	all	all
 zh	所有	all	all
 zh	万物	all	all
 zh	独一	adj	
-zh	日用	adj	
+zh	日用	adj	day
 zh	的	small	
 zh	不	small	
 zh	叫	small	give
@@ -269,87 +269,87 @@ en	Jesus	name	divine
 en	Christ	name	divine
 en	LORD	name	god,divine
 en	beginning	noun	
-en	sin	noun	evil
-en	death	noun	
-en	gift	noun	
-en	life	noun	life
-en	eternal life	noun	life,eternal
-en	world	noun	earth
+en	sin	noun	evil,dark,debt
+en	death	noun	dark
+en	gift	noun	good
+en	life	noun	life,soul,good
+en	eternal life	noun	life,eternal,good
+en	world	noun	earth,people
 en	Son	noun	divine
 en	Father	noun	divine
-en	name	noun	name
-en	kingdom	noun	nations
-en	heaven	noun	heaven
-en	will	noun	
-en	debts	noun	
-en	debtors	noun	
-en	temptation	noun	evil
-en	evil one	noun	evil
+en	name	noun	name,good
+en	kingdom	noun	nations,nation,good
+en	heaven	noun	heaven,good
+en	will	noun	good
+en	debts	noun	dark,debt
+en	debtors	noun	dark,debt
+en	temptation	noun	evil,dark
+en	evil one	noun	evil,dark
 en	Word	noun	divine
-en	light	noun	
-en	darkness	noun	
+en	light	noun	good
+en	darkness	noun	dark,shade
 en	shepherd	noun	
-en	my soul	noun	soul
-en	righteousness	noun	
+en	my soul	noun	soul,life,good
+en	righteousness	noun	good
 en	valley	noun	
-en	evil	noun	evil
+en	evil	noun	evil,dark
 en	rod	noun	rod
 en	staff	noun	rod
 en	authority	noun	
-en	Spirit	noun	divine
-en	end	noun	
+en	Spirit	noun	divine,life,soul
+en	end	noun	end
 en	wages	noun	
 en	earth	noun	earth
 en	bread	noun	
-en	nations	noun	nations
-en	this day	noun	
+en	nations	noun	nations,people,nation
+en	this day	noun	day,always
 en	paths	noun	
 en	waters	noun	
-en	men	noun	nations
-en	heavens	noun	heaven
+en	men	noun	nations,people
+en	heavens	noun	heaven,good
 en	pastures	noun	
-en	created	verb-ed	make
-en	loved	verb-ed	love
+en	created	verb-ed	make,good
+en	loved	verb-ed	love,good
 en	gave	verb-ed	give
 en	given	verb-ed	give
-en	said	verb-ed	
-en	hallowed be	verb-ed	holy
-en	have commanded	verb-ed	command
-en	believes	verb-s	
+en	said	verb-ed	say
+en	hallowed be	verb-ed	holy,good
+en	have commanded	verb-ed	command,say
+en	believes	verb-s	good
 en	leads	verb-s	lead
 en	guides	verb-s	lead
-en	shines	verb-s	
-en	restores	verb-s	
-en	am	verb-s	be
-en	was	verb-s	be
-en	were made	verb-s	be,make
-en	are with me	verb-s	be
-en	be done	verb-s	be,done
+en	shines	verb-s	good
+en	restores	verb-s	restore,good
+en	am	verb-be	be
+en	was	verb-ed	be
+en	were made	verb-ed	be,make,good
+en	are with me	verb-be	be,near
+en	be done	verb-be	be,done,make
 en	makes me lie down	verb	lie
-en	perish	verb	
+en	perish	verb	dark
 en	send	verb	go
-en	condemn	verb	
-en	save	verb	save
-en	deliver	verb	save
+en	condemn	verb	dark
+en	save	verb	save,restore,good
+en	deliver	verb	save,restore,good
 en	come	verb	come
 en	came to	verb	come
 en	lead	verb	lead
-en	want	verb	
+en	want	verb	dark
 en	walk	verb	go
-en	fear	verb	
+en	fear	verb	dark
 en	go	verb	go
 en	make disciples	verb	disciple
-en	to obey	verb	obey
-en	forgive	verb	
+en	to obey	verb	obey,good
+en	forgive	verb	good
 en	Give	verb	give
-en	pray	verb	
-en	overcome	verb	
-en	comfort	verb	
+en	pray	verb	say,good
+en	overcome	verb	dark
+en	comfort	verb	restore,good
 en	baptizing	verb-ing	
-en	teaching	verb-ing	
-en	eternal	adj	eternal
-en	Holy	adj	holy
-en	daily	adj	
+en	teaching	verb-ing	disciple
+en	eternal	adj	eternal,end,good,always
+en	Holy	adj	holy,good
+en	daily	adj	day,always
 en	quiet	adj	
 en	green	adj	
 en	without	small	no
@@ -357,106 +357,106 @@ en	nothing	small	no
 en	All	all	all
 en	all things	all	all
 en	everyone	all	all
-es	tenga	verb-present	
+es	tenga	verb-may	
 zh	世界	noun	world
 ja	神	name	god,divine
 ja	主	name	god,divine
 ja	イエス	name	divine
 ja	キリスト	name	divine
 ja	初め	noun	
-ja	天	noun	heaven
+ja	天	noun	heaven,good
 ja	地	noun	world
-ja	罪	noun	debt
-ja	負い目	noun	debt
+ja	罪	noun	debt,dark,evil
+ja	負い目	noun	debt,dark
 ja	報酬	noun	
-ja	死	noun	
-ja	賜物	noun	gift
-ja	永遠	noun	life
-ja	永遠の命	noun	life
-ja	命	noun	life
-ja	世	noun	world
+ja	死	noun	dark
+ja	賜物	noun	gift,good
+ja	永遠	noun	life,good,always
+ja	永遠の命	noun	life,good
+ja	命	noun	life,soul,good
+ja	世	noun	world,people
 ja	ひとり子	noun	son,divine
 ja	子	noun	son,divine
 ja	父	noun	divine
-ja	御名	noun	name
-ja	名	noun	name
-ja	御国	noun	
-ja	御心	noun	
+ja	御名	noun	name,good
+ja	名	noun	name,good
+ja	御国	noun	nation,good
+ja	御心	noun	good
 ja	パン	noun	
 ja	今日	noun	day
-ja	誘惑	noun	
+ja	誘惑	noun	dark,evil
 ja	言葉	noun	divine
 ja	人々	noun	people
-ja	国民	noun	people
-ja	光	noun	
-ja	闇	noun	
+ja	国民	noun	people,nation
+ja	光	noun	light,good
+ja	闇	noun	dark
 ja	羊飼い	noun	
 ja	緑	noun	
 ja	牧場	noun	
-ja	魂	noun	
-ja	義	noun	
+ja	魂	noun	soul,life,good
+ja	義	noun	good
 ja	道	noun	
 ja	谷	noun	
-ja	災い	noun	
+ja	災い	noun	dark,evil
 ja	むち	noun	rod
 ja	杖	noun	rod
-ja	権威	noun	power
-ja	弟子	noun	
-ja	聖霊	noun	divine
+ja	権威	noun	power,good
+ja	弟子	noun	good
+ja	聖霊	noun	divine,soul
 ja	バプテスマ	noun	
 ja	終わり	noun	
 ja	すべて	all	all
-ja	信じる	verb-dic	
-ja	滅びる	verb-dic	
+ja	信じる	verb-dic	good
+ja	滅びる	verb-dic	dark
 ja	持つ	verb-dic	
-ja	欠ける	verb-dic	
-ja	慰める	verb-dic	
-ja	守る	verb-dic	
+ja	欠ける	verb-dic	dark
+ja	慰める	verb-dic	restore,good
+ja	守る	verb-dic	save,good
 ja	祈りなさい	verb-ask	pray
 ja	お与えください	verb-ask	give
-ja	お赦しください	verb-ask	forgive
-ja	お救いください	verb-ask	
+ja	お赦しください	verb-ask	forgive,good
+ja	お救いください	verb-ask	save,restore,good
 ja	教えなさい	verb-ask	
 ja	見よ	verb-ask	
-ja	創造された	verb-past	make
+ja	創造された	verb-past	make,good
 ja	あった	verb-past	be
 ja	おられた	verb-past	be
 ja	命じた	verb-past	
-ja	打ち勝たなかった	verb-past	
+ja	打ち勝たなかった	verb-past	dark
 ja	来ます	verb-now	come
-ja	行われている	verb-now	
-ja	輝いている	verb-now	
+ja	行われている	verb-now	make
+ja	輝いている	verb-now	good
 ja	与えられている	verb-now	give
 ja	導かれる	verb-now	
-ja	愛し	verb-te	love
+ja	愛し	verb-te	love,good
 ja	伏させ	verb-te	
-ja	生き返らせ	verb-te	
+ja	生き返らせ	verb-te	restore,good
 ja	近づいて来て	verb-te	come
 ja	行って	verb-te	
 ja	創造	noun	make
-ja	恵み	noun	gift
-ja	愛	noun	love
-ja	祈り	noun	pray
-ja	力	noun	power
-ja	栄光	noun	
+ja	恵み	noun	gift,good,love
+ja	愛	noun	love,good
+ja	祈り	noun	pray,good
+ja	力	noun	power,good
+ja	栄光	noun	light,good
 ja	一つ	noun	
 ja	中	noun	
 ja	水	noun	
 ja	方	noun	people
 ja	私たち	pron	
 ja	彼ら	pron	
-ja	聖なる	adj	
+ja	聖なる	adj	good
 ja	同じ	adj	
-ja	赦す	verb-dic	forgive
-ja	日ごと	small	day
+ja	赦す	verb-dic	forgive,good
+ja	日ごと	small	day,always
 ja	アーメン	small	
-ja	ともに	small	
-ja	通して	small	
-ja	いつも	small	
-ur	ایمان	noun-m	believe
-ur	مَحَبّت	noun-f	love
-ur	نَجات	noun-f	save
-ur	سزا	noun-f	condemn
+ja	ともに	small	near
+ja	通して	small	near
+ja	いつも	small	always
+ur	ایمان	noun-m	believe,good
+ur	مَحَبّت	noun-f	love,good
+ur	نَجات	noun-f	save,good
+ur	سزا	noun-f	condemn,dark
 ur	اِکلوتا	adj	
 ur	اَپنا	adj	
 ur	ہو	verb-may	
@@ -473,23 +473,23 @@ ur	کہ	small	that
 ur	کیونکہ	small	
 en	things	noun	all
 en	Psalm	noun	
-en	soul	noun	soul
+en	soul	noun	soul,life,good
 en	sake	noun	
-en	shadow	noun	
-en	disciples	noun	disciple
+en	shadow	noun	shade,dark
+en	disciples	noun	disciple,good
 en	age	noun	earth
-en	done	verb-ed	done
-en	made	verb-ed	make
-en	commanded	verb-ed	command
-en	lie	verb	lie
-en	obey	verb	obey
-en	hallowed	adj	holy
-en	through	small	
-en	with	small	
+en	done	verb-ed	done,make
+en	made	verb-ed	make,good
+en	commanded	verb-ed	command,say
+en	lie	verb	lie,dark
+en	obey	verb	obey,good
+en	hallowed	adj	holy,good
+en	through	small	near
+en	with	small	near
 en	He	small	
-en	beside	small	
-en	Then	small	
-en	Therefore	small	
+en	beside	small	near
+en	Then	small	then
+en	Therefore	small	then
 en	surely	small	
-en	always	small	
-es	vida eterna	noun-fs	life,eternal
+en	always	small	always
+es	vida eterna	noun-fs	life,eternal,good

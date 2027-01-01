@@ -21,8 +21,14 @@ The other files:
   between two pieces, in the order of the cut (HAND_CUTS in scripts/learn_pairs.py). The words of a phrase are the words of the
   learner's own Bible in that verse, or a word of `meanings.tsv` or `piece-words.tsv`; a test compares them.
 - `piece-words.tsv`: the words of those phrases that the learner's own Bible does not have in the verse, each with its dictionary page.
+- `also-fits.tsv`: for each verse the words that are never a wrong choice in one of its gaps: the line would be true too ("The LORD is my light"), or it would
+  say something false about God ("He created His one and only Son"). Every possible gap was read one by one on 2026-12-31.
 - `choices.tsv`: for each taught word its kind (noun, verb, for Spanish also gender and number, for Japanese the form of the verb) and, where two words mean the same,
   a sense. Wrong choices are of the same kind where there are enough, and never of the same sense.
+  In a verse with a gap the form is the same too; where too few words have it, the word is asked by ear instead.
+  Two senses have a rule of their own in a verse with a gap: `divine` (the names of God) and `dark` (sin, death, evil, to condemn) are never a wrong choice there, because
+  the verse would say something false about God. `good` (life, righteousness, to believe) is never a wrong choice where the missing word is dark: "lead us not into
+  righteousness". Apart from `dark` and `good`, a shared sense means that a learner could defend either word (万民, all peoples, and 世人, the people of the world).
 - `cedict-words.tsv`: the pinyin CC-CEDICT gives for the words of the 21 Chinese verses, for the test of the pinyin line.
 - `ja-words.tsv`: how each taught Japanese word is read and written in our letters, with its dictionary word and that word's reading.
 - `ja-readings.tsv`: each kanji of the Japanese lessons with the furigana it carries, and a dictionary word that has this reading.

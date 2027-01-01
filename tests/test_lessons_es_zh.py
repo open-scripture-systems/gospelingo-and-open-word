@@ -225,7 +225,7 @@ class TestChoices(Built):
                     if a['text'].lower() == b['text'].lower() or frozenset((a['text'], b['text'])) in apart or not split(a['meaning']) & split(b['meaning']):
                         continue
                     sa, sb = (set(filter(None, C[x['text'].lower()][1].split(','))) for x in (a, b))  # a word can have several senses
-                    kept_apart = sa & sb or any(y['id'] in (x.get('avoid') or []) or y['id'].split(':')[-1] in (x.get('avoid') or []) for x, y in ((a, b), (b, a)))
+                    kept_apart = (sa & sb) - {'dark', 'good'} or any(y['id'] in (x.get('avoid') or []) or y['id'].split(':')[-1] in (x.get('avoid') or []) for x, y in ((a, b), (b, a)))
                     self.assertTrue(kept_apart, (f, t, a['text'], a['meaning'], b['text'], b['meaning']))
 
     def test_the_page_uses_kind_and_sense(self):

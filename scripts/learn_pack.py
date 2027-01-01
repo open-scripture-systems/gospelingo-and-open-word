@@ -148,7 +148,7 @@ CONVERSATIONS = [
     {'id': 'meeting', 'lesson': 'hello', 'title': {'en': 'Meeting someone', 'ja': 'はじめて会う'},
      'turns': [['friend', 'konnichiwa'], ['you', 'konnichiwa'], ['friend', 'hajimemashite'], ['you', 'hajimemashite'],
                ['friend', 'onamae'], ['you', 'watashi-wa'], ['friend', 'yoroshiku'], ['you', 'yoroshiku']],
-     'wrong': ['kami-no-ko', 'yomigaeri', 'amen', 'ten-no', 'kamisama-dare', 'maishuu']},  # 'mata' and 'arigatou' can also be said after 'yoroshiku'
+     'wrong': ['ten-no', 'kamisama-dare', 'maishuu']},  # 'mata' and 'arigatou' can also be said after 'yoroshiku'; what we believe ('kami-no-ko', 'yomigaeri') is never marked "Not this one"
     {'id': 'who-is-god', 'lesson': 'questions', 'title': {'en': 'Who is God? Who is Jesus?', 'ja': '神さまはだれ？ イエスさまはだれ？'},
      'turns': [['friend', 'kamisama-dare'], ['you', 'tsukutta-kata'], ['friend', 'iesu-dare'], ['you', 'kami-no-ko']],
      'wrong': ['konnichiwa', 'amerika-kara', 'hajimemashite', 'maishuu']},

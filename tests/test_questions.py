@@ -12,6 +12,7 @@ import collections, copy, csv, glob, os, re, sys, unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 RAW = os.path.join(ROOT, 'data', 'raw')
+import learn_pairs  # noqa: E402
 HAN, KANA, ARABIC, LATIN = r'[\u3400-\u9fff]', r'[\u3040-\u30ff]', r'[\u0600-\u06ff]', r'[A-Za-z]{2}'
 OTHER = {'en': (HAN, KANA, ARABIC), 'es': (HAN, KANA, ARABIC), 'ja': (ARABIC, LATIN), 'zh': (KANA, ARABIC, LATIN), 'ur': (HAN, KANA, LATIN)}
 
@@ -34,10 +35,25 @@ def family(o):
     return {'name': 'noun', 'part': 'adj'}.get(k, k)
 
 
+def same_form(a, b):
+    """A verb of the same form, a noun of the same gender and number: "He are my soul" is ruled out by grammar alone."""
+    f, ka, kb = family(a), a.get('kind') or '', b.get('kind') or ''
+    return f == family(b) and (f not in ('noun', 'verb') or ka == kb or 'name' in (ka, kb) or '-' not in ka + kb)
+
+
 def parts(meaning):
     """The meanings on a card, one by one: "to give, to grant" has two."""
     m = re.sub(r'\s*[(\uff08][^)\uff09]*[)\uff09]', '', meaning).lower()
     return {re.sub(r'^(to|the|a|an) ', '', x.strip()) for x in re.split('[,;/\u060c\u3001\uff0c\uff1b]', m) if x.strip()}
+
+
+def capital(t):
+    """Is the first letter a capital? None in a writing without capitals."""
+    c = next((x for x in t if x.lower() != x.upper()), None)  # not the mark before \u02bcElohim
+    return c and c == c.upper()
+
+
+BELIEF = ('kami-no-ko', 'yomigaeri', 'tsukutta-kata', 'amen')  # a reply that does not fit is marked "Not this one": never a true word about God
 
 
 def faults(pair, d):
@@ -55,12 +71,16 @@ def faults(pair, d):
         for b in (I[x] for x in pool):
             if parts(a['en']) & parts(b['en']) if a['word'] else a['en'] == b['en']:
                 hit('a wrong choice is also right', key, a['text'], a['en'], b['text'], b['en'])
-            if a['sense'] and set(a['sense'].split(',')) & set(b['sense'].split(',')):
+            if (set(a['sense'].split(',')) & set(b['sense'].split(','))) - {'', 'dark', 'good'}:
                 hit('a wrong choice is also right', key, a['text'], b['text'], a['sense'])
             if kind == 'listen' and a['sound'] == b['sound']:
                 hit('two choices sound alike', key, a['text'], b['text'])
             if kind == 'gap' and 'divine' in b['sense'].split(','):
                 hit('a name of God as a wrong choice in a verse', key, b['text'])
+            if kind == 'gap' and 'dark' in b['sense'].split(','):  # "the evil of God is eternal life"
+                hit('a dark word as a wrong choice in a verse', key, b['text'])
+            if kind == 'gap' and 'dark' in a['sense'].split(',') and 'good' in b['sense'].split(','):  # "lead us not into righteousness"
+                hit('a good word as a wrong choice for a dark one', key, b['text'])
     for i, a in I.items():
         if a['word'] and not a['kind']:
             hit('a word without a kind', i, a['text'])
@@ -74,6 +94,8 @@ def faults(pair, d):
         if q['type'] == 'order':
             if len(q['tiles']) < 2 or not q['hint'].strip():
                 hit('nothing to order, or no help', q['key'])
+            if not q['heard']:  # two orders can both be good grammar (kami wa hajime ni, hajime ni kami wa): the one meant is heard
+                hit('more than one order can be right', q['key'])
             continue
         if q['type'] == 'typed':
             same = [x['text'] for x in I.values() if x['word'] and x['text'] != q['item']['text'] and parts(x['en']) == parts(q['item']['en'])]
@@ -94,6 +116,10 @@ def faults(pair, d):
         lr, lw = wide(r['shown']), [wide(o['shown']) for o in wrong]
         if lw and q.get('near', 1) and (lr > 1.8 * max(lw) and lr - max(lw) > 6 or lr * 1.8 < min(lw) and min(lw) - lr > 6):
             hit('the length gives it away', *show)
+        if q.get('prompt2'):  # a reply in a conversation
+            for o in wrong:
+                if o['id'].rsplit(':', 1)[-1] in BELIEF:
+                    hit('what we believe is marked as wrong', *show)
         if kind in ('meaning', 'listen'):
             for o in ops:
                 if any(re.search(x, o['shown']) for x in OTHER[f]):
@@ -107,10 +133,12 @@ def faults(pair, d):
                 hit('no gap in the verse', q['key'])
             if stands(q['card'], r['text']):
                 hit('the answer is on the screen', r['text'], q['card'][:120])
+            if len({capital(o['shown']) for o in ops}) > 1:
+                hit('a capital letter gives it away', *show)
             for o in wrong:
                 if stands(own, o['text']):
                     hit('a wrong choice is on the screen', o['text'], own[:120])
-                if family(o) != family(r) and not q.get('small') and q.get('near', 0) > 1:  # small: the lesson on the small words of a verse, asked against each other
+                if not same_form(o, r) and not q.get('small'):  # small: the lesson on the small words of a verse, asked against each other
                     hit('the kind of word gives it away', *show)
     return bad
 
@@ -143,6 +171,32 @@ class TestEveryQuestion(unittest.TestCase):
         n = sum(len(d['questions']) for d in self.bank.values())
         self.assertEqual(len(self.bank), 20)
         self.assertGreater(n, 30000)
+
+    # Words that read well in a gap of this verse and are true there too, or say something false about God. Found by reading every possible gap, 2026-12-31.
+    NEVER = {'Jhn.3.16': ('created', 'were made', 'cre\u00f3', '\u9020', '\u521b\u9020', '\u062e\u0644\u0642 \u06a9\u06cc\u0627', 'gift', 'regalo', '\u793c\u7269', '\u8cdc\u7269'),
+             'Jhn.3.17': ('forgive', 'cre\u00f3', '\u9020', '\u9976\u6055'), 'Mat.28.18': ('things', 'kingdom', '\u5fa1\u56fd', '\u56fd\u5ea6'),
+             'Mat.6.9': ('shepherd', 'Pastor', '\u7f8a\u98fc\u3044', '\u7267\u8005'), 'Mat.6.11': ('send',), 'Mat.6.13': ('send',),
+             'Psa.23.1': ('light', 'life', '\u5149', '\u547d', '\u751f\u547d', '\u0646\u064f\u0648\u0631'), 'Psa.23.4': ('lead', '\u5b88\u308b', '\u5f15\u5bfc'),
+             'Rom.6.23': ('end', 'will', 'kingdom', '\u7d42\u308f\u308a', '\u5fa1\u5fc3', '\u65e8\u610f')}
+
+    def test_no_gap_has_a_second_true_answer_or_a_false_line_about_god(self):
+        seen = 0
+        for pair, d in self.bank.items():
+            for key, pool in d['pools'].items():
+                ref = d['items'][key[:-4]].get('ref') if key.endswith('/gap') else None
+                if ref in self.NEVER and ref in d['verses']:
+                    seen += 1
+                    self.assertEqual({d['items'][i]['text'] for i in pool} & set(self.NEVER[ref]), set(), (pair, key))
+        self.assertGreater(seen, 200)
+        known = {(lang, w) for lang, words in learn_pairs.choice_words().items() for w in words}
+        for lang, refs in learn_pairs.also_fits().items():  # the whole list, as the app uses it
+            for ref, words in refs.items():
+                self.assertEqual([w for w in words if (lang, w) not in known], [], (lang, ref))
+                for pair, d in self.bank.items():
+                    if pair.endswith('-' + lang):
+                        for key, pool in d['pools'].items():
+                            if key.endswith('/gap') and d['items'][key[:-4]].get('ref') == ref and ref in d['verses']:
+                                self.assertEqual({d['items'][i]['text'].lower() for i in pool} & set(words), set(), (pair, key))
 
     @unittest.skipUnless(os.path.exists(os.path.join(RAW, 'bsb.tsv')) and os.path.isdir(os.path.join(RAW, 'cmncbs')), 'needs data/raw (scripts/fetch_data.sh)')
     def test_every_verse_is_the_text_of_its_bible(self):
@@ -195,6 +249,19 @@ def bsb(refs):
     return {k: re.sub(r'[\[\]{}]|<[^>]*>|vvv', '', ' '.join(x for _, x in sorted(v, key=lambda x: x[0]))) for k, v in rows.items()}
 
 
+class TestTheSenses(unittest.TestCase):
+    """Words that a learner could defend for each other, found by reading every list of taught words, share a sense in choices.tsv."""
+    NEAR = {'zh': ('\u4e07\u6c11 \u4e16\u4eba', '\u4e16\u4e0a \u5730\u4e0a', '\u4e07\u6c11 \u56fd\u5ea6'), 'en': ('world nations', 'men world', 'with beside', 'Then Therefore', 'made done', 'soul life'),
+            'es': ('mundo tierra', 'mundo gentes', 'hombres mundo', 'pecado mal', 'Vayan ande'), 'ja': ('\u4e16 \u56fd\u6c11', '\u4e16 \u4eba\u3005', '\u5149 \u6804\u5149', '\u3044\u3064\u3082 \u65e5\u3054\u3068'), 'ur': ('\u062f\u064f\u0646\u06cc\u0627 \u0642\u0648\u0645\u0648\u06ba', '\u062f\u064f\u0646\u06cc\u0627 \u0622\u062f\u0645\u06cc\u0648\u06ba')}
+
+    def test_near_words_are_never_choices_against_each_other(self):
+        with open(os.path.join(ROOT, 'data', 'meanings', 'choices.tsv'), encoding='utf8', newline='') as f:
+            sense = {(r['lang'], r['word']): set(r['sense'].split(',')) - {'', 'dark', 'good'} for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE)}
+        for lang, pairs in self.NEAR.items():
+            for a, b in (p.split(' ') for p in pairs):
+                self.assertTrue(sense[lang, a] & sense[lang, b], (lang, a, b))
+
+
 class TestTheRules(unittest.TestCase):
     """One good little course, and the same course with one fault at a time."""
     def setUp(self):
@@ -207,7 +274,7 @@ class TestTheRules(unittest.TestCase):
         base = {'where': 'x', 'level': 'new', 'script': 's', 'type': 'choice', 'prompt': '', 'right': 'a', 'near': 2, 'met': 2}
         self.d['questions'] = [dict(base, key='a/meaning', card='vida', options=[opt('a', 'life'), opt('b', 'light'), opt('c', 'lowland')]),
                                dict(base, key='a/gap', card='John 1:4 En Él estaba la ? In Him was life', options=[opt('a', 'vida'), opt('b', 'luz'), opt('c', 'valle')]),
-                               dict(base, key='v/build0', type='order', hint='In Him was life', tiles=[{'t': 'En Él'}, {'t': 'la vida'}]),
+                               dict(base, key='v/build0', type='order', hint='In Him was life', heard=True, tiles=[{'t': 'En Él'}, {'t': 'la vida'}]),
                                dict(base, key='a/type', type='typed', item=self.d['items']['a'])]
 
     def found(self, change):
@@ -233,12 +300,16 @@ class TestTheRules(unittest.TestCase):
                 ('a wrong choice is also right', lambda d: (item('a', sense='live')(d), item('b', sense='be,live')(d))),
                 ('two choices sound alike', item('b', sound='vida')),
                 ('a name of God as a wrong choice in a verse', lambda d: d['pools']['a/gap'].append('g')),
+                ('a dark word as a wrong choice in a verse', item('b', sense='dark')),
+                ('a good word as a wrong choice for a dark one', lambda d: (item('a', sense='evil,dark')(d), item('b', sense='light,good')(d))),
                 ('a word without a kind', item('c', kind='')),
                 ('the verse does not have the word', item('c', text='monte')),
                 ('the pieces are not the verse', lambda d: d['verses']['Jhn.1.4']['pieces'].pop()),
                 ('nothing to order, or no help', q(2, hint='')),
+                ('more than one order can be right', q(2, heard=False)),
                 ('two words could be typed', item('c', en='the life')),
                 ('not one right answer', q(0, right='z')),
+                ('what we believe is marked as wrong', lambda d: (q(0, prompt2='Pick your reply.')(d), option(0, 1, id='phrase:kami-no-ko')(d))),
                 ('two choices read the same, or one is empty', option(0, 1, shown='lowland')),
                 ('two choices read the same, or one is empty', option(0, 1, shown='')),
                 ('not three choices', lambda d: d['questions'][0]['options'].pop()),
@@ -249,7 +320,9 @@ class TestTheRules(unittest.TestCase):
                 ('no gap in the verse', q(1, card='John 1:4')),
                 ('the answer is on the screen', q(1, card='John 1:4 En la vida ? la')),
                 ('a wrong choice is on the screen', q(1, card='John 1:4 luz ?')),
-                ('the kind of word gives it away', option(1, 1, kind='verb'))):
+                ('a capital letter gives it away', option(1, 1, shown='Luz')),
+                ('the kind of word gives it away', option(1, 1, kind='verb')),
+                ('the kind of word gives it away', lambda d: (option(1, 0, kind='verb-s')(d), option(1, 1, kind='verb-ed')(d), option(1, 2, kind='verb-s')(d)))):
             self.assertIn(rule, self.found(change))
 
 
