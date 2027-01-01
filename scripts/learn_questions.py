@@ -52,8 +52,10 @@ HOOK = r'''
           pools[s.key] = Object.assign(pools[s.key] || {}, all);  /* the same question in another script or on another day has the same key */
         }
         q.auto = o.auto || '';
-      } else if (s.type === 'order') { q.hint = o.hint || ''; var box = document.createElement('div'); s.render(box, { done: function () {}, ready: function () {} }); q.heard = !!box.querySelector('[data-say]'); q.tiles = o.tiles.map(function (t) { return { t: t.t, shown: plain(h(t.h)) }; }); }
+      } else if (s.type === 'order') { q.hint = o.hint || ''; var box = document.createElement('div'); s.render(box, { done: function () {}, ready: function () {} }); q.heard = !!box.querySelector('[data-say]'); q.look = plain((box.querySelector('.lr-look .lr-verse') || {}).innerHTML); q.top = plain(box.innerHTML); q.also = o.also || []; q.tiles = o.tiles.map(function (t) { return { t: t.t, shown: plain(h(t.h)) }; }); }
       else { q.item = item(s.item); q.auto = o.auto || ''; }
+      q.after = plain(h(s.answer)) + ' ' + plain(inVerse(s));  /* what stands there after an answer that was not right */
+      if (s.v) { q.of = s.v.ref; q.place = plain(verseLabel(s.v)); q.whole = plain(jp(s.v.whole, 'md')); }
       out.push(q);
     }
     function play(list, fn) {

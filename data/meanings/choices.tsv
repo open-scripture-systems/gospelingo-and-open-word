@@ -47,10 +47,10 @@ ur	خلق کیا	verb-past	create,good
 ur	مَحَبّت کی	verb-past	love,good
 ur	بخش دیا	verb-past	give
 ur	بھیجا	verb-past	
-ur	پیدا کی گئیں	verb-past	create,good
+ur	پیدا کی گئیں	verb-made	create,good
 ur	دیا گیا ہے	verb-past	give
 ur	حُکم دیا ہے	verb-past	
-ur	چمکتا ہے	verb-now	good
+ur	چمکتا ہے	verb-now-one	good
 ur	بِٹھاتے ہیں	verb-now	
 ur	لے جاتے ہیں	verb-now	lead
 ur	بحال کرتے ہیں	verb-now	restore,good
@@ -62,11 +62,11 @@ ur	نَجات بخشے	verb-may	save,restore,good
 ur	آئے	verb-may	
 ur	پاک مانا جائے	verb-may	holy,good
 ur	خوف کھاؤں گا	verb-may	dark
-ur	عَمل کرنے	verb-may	good
+ur	عَمل کرنے	verb-inf	good
 ur	دعا کیا کرو	verb-ask	
-ur	دیجئے	verb-ask	give
-ur	مُعاف کیجئے	verb-ask	good
-ur	بچائیں	verb-ask	save,restore,good
+ur	دیجئے	verb-please	give
+ur	مُعاف کیجئے	verb-please	good
+ur	بچائیں	verb-please	save,restore,good
 ur	جاؤ	verb-ask	
 ur	شاگرد بناؤ	verb-ask	teach
 ur	پاک غُسل دو	verb-ask	holy
@@ -310,36 +310,36 @@ en	heavens	noun	heaven,good
 en	pastures	noun	
 en	created	verb-ed	make,good
 en	loved	verb-ed	love,good
-en	gave	verb-ed	give
-en	given	verb-ed	give
+en	gave	verb-past	give
+en	given	verb-done	give
 en	said	verb-ed	say
-en	hallowed be	verb-ed	holy,good
-en	have commanded	verb-ed	command,say
+en	hallowed be	verb-let	holy,good
+en	have commanded	verb-have	command,say
 en	believes	verb-s	good
 en	leads	verb-s	lead
 en	guides	verb-s	lead
 en	shines	verb-s	good
 en	restores	verb-s	restore,good
 en	am	verb-be	be
-en	was	verb-ed	be
-en	were made	verb-ed	be,make,good
+en	was	verb-was	be
+en	were made	verb-past	be,make,good
 en	are with me	verb-be	be,near
-en	be done	verb-be	be,done,make
-en	makes me lie down	verb	lie
+en	be done	verb-let	be,done,make
+en	makes me lie down	verb-s	lie
 en	perish	verb	dark
 en	send	verb	go
 en	condemn	verb	dark
 en	save	verb	save,restore,good
 en	deliver	verb	save,restore,good
 en	come	verb	come
-en	came to	verb	come
+en	came to	verb-past	come
 en	lead	verb	lead
 en	want	verb	dark
 en	walk	verb	go
 en	fear	verb	dark
 en	go	verb	go
-en	make disciples	verb	disciple
-en	to obey	verb	obey,good
+en	make disciples	verb-object	disciple
+en	to obey	verb-to	obey,good
 en	forgive	verb	good
 en	Give	verb	give
 en	pray	verb	say,good
@@ -478,9 +478,9 @@ en	sake	noun
 en	shadow	noun	shade,dark
 en	disciples	noun	disciple,good
 en	age	noun	earth
-en	done	verb-ed	done,make
-en	made	verb-ed	make,good
-en	commanded	verb-ed	command,say
+en	done	verb-done	done,make
+en	made	verb-done-ed	make,good
+en	commanded	verb-done-ed	command,say
 en	lie	verb	lie,dark
 en	obey	verb	obey,good
 en	hallowed	adj	holy,good

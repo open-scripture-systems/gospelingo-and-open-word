@@ -22,6 +22,10 @@ def wide(s):
     return len(re.sub(r'[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]', '00', s))
 
 
+def bare(s):
+    return re.sub(r'[\s\u201c\u201d\u2018\u300c\u300d\u300e\u300f\u00ab\u00bb]', '', s or '')  # without the quotation marks that a choice leaves out
+
+
 def stands(text, word):
     """Is this word in the text, as a word? "en" is not in "enviar"."""
     text, word = text.lower(), word.lower()
@@ -35,10 +39,15 @@ def family(o):
     return {'name': 'noun', 'part': 'adj'}.get(k, k)
 
 
+def form_fits(wrong, right):
+    """English: "created" stands for the past and after "has been"; "gave" and "given" for one of them only."""
+    return wrong == right or right in ('verb-past', 'verb-ed') and wrong in ('verb-past', 'verb-ed', 'verb-done-ed') or right.startswith('verb-done') and wrong in ('verb-ed', 'verb-done', 'verb-done-ed')
+
+
 def same_form(a, b):
     """A verb of the same form, a noun of the same gender and number: "He are my soul" is ruled out by grammar alone."""
     f, ka, kb = family(a), a.get('kind') or '', b.get('kind') or ''
-    return f == family(b) and (f not in ('noun', 'verb') or ka == kb or 'name' in (ka, kb) or '-' not in ka + kb)
+    return f == family(b) and (f not in ('noun', 'verb') or form_fits(ka, kb) or 'name' in (ka, kb) or '-' not in ka + kb)
 
 
 def parts(meaning):
@@ -90,11 +99,31 @@ def faults(pair, d):
         if re.sub(r'\s', '', ''.join(p['text'] for p in v['pieces'])) != re.sub(r'\s', '', v['text']):
             hit('the pieces are not the verse', v['ref'])
     for q in d['questions']:
-        kind = re.sub(r'\d+$', '', q['key'].rsplit('/', 1)[-1])
+        kind, after = re.sub(r'\d+$', '', q['key'].rsplit('/', 1)[-1]), bare(q['after'])  # after: what stands there after an answer that was not right
+        if q.get('of') and bare(q['place']) not in after:
+            hit('after a miss the verse and its Bible are not named', q['key'])
+        if q.get('of') and q['type'] != 'order' and bare(q['whole']) not in after:
+            hit('after a miss the verse is not shown', q['key'])
         if q['type'] == 'order':
+            shown, sets = [bare(x) for t in q['tiles'] for x in t['shown'].split() if bare(x)], sorted(t['t'] for t in q['tiles'])
+            if q['script'] not in ('romaji', 'kana') and any(x not in after for x in ([bare(t['t']) for t in q['tiles']] if not q.get('of') else shown)):  # a phrase in kana: its parts are not cut in kana
+                hit('after a miss the answer is not shown', q['key'])
+            if q.get('of'):  # a verse: the order is the one its Bible has, so the learner is told which verse it is and can look at it
+                if bare(q['place']) not in bare(q['top']):
+                    hit('the verse to build is not named', q['key'])
+                if any(x not in bare(q['look']) for x in shown):
+                    hit('the verse cannot be looked at again', q['key'])
+                if q['also']:
+                    hit('a verse in an order its Bible does not have', q['key'])
+                for t in q['tiles']:
+                    if q['script'] != 'hant' and re.sub(r'.*?([\u3001\u3002\uff0c\uff1b\uff1a\u300d\u300f,.;:!?\u061f\u06d4\u060c\u061b]*)$', r'\1', t['t'], flags=re.S) not in t['shown']:
+                        hit('a part has lost its mark', q['key'], t['t'], t['shown'])
+            for o in q['also']:
+                if sorted(o) != sets or o == [t['t'] for t in q['tiles']]:
+                    hit('another order has other parts', q['key'], o)
             if len(q['tiles']) < 2 or not q['hint'].strip():
                 hit('nothing to order, or no help', q['key'])
-            if not q['heard']:  # two orders can both be good grammar (kami wa hajime ni, hajime ni kami wa): the one meant is heard
+            if not q['heard']:  # two orders can both be good grammar (kami wa hajime ni, hajime ni kami wa): where there is a voice the one meant is heard
                 hit('more than one order can be right', q['key'])
             continue
         if q['type'] == 'typed':
@@ -107,6 +136,8 @@ def faults(pair, d):
         if len(right) != 1:
             hit('not one right answer', q['key'])
             continue
+        if bare(right[0]['shown']).lower() not in (after + re.sub(r'[(\uff08][^()\uff08\uff09]*[)\uff09]', '', after)).lower():
+            hit('after a miss the answer is not shown', q['key'], right[0]['shown'], q['after'][:80])
         r, wrong, shown = right[0], [o for o in ops if o['id'] != q['right']], [o['shown'].strip().lower() for o in ops]
         show = (q['where'], q['key'], r['shown'], tuple(o['shown'] for o in wrong))
         if len(set(shown)) < len(shown) or '' in shown:
@@ -249,6 +280,22 @@ def bsb(refs):
     return {k: re.sub(r'[\[\]{}]|<[^>]*>|vvv', '', ' '.join(x for _, x in sorted(v, key=lambda x: x[0]))) for k, v in rows.items()}
 
 
+class TestTheForms(unittest.TestCase):
+    """A form that grammar alone rules out is another kind: "Therefore go and makes me lie down", "All authority has been gave". Found in a sample, 2027-01-01."""
+    def test_the_form_of_each_english_and_urdu_verb(self):
+        with open(os.path.join(ROOT, 'data', 'meanings', 'choices.tsv'), encoding='utf8', newline='') as f:
+            kind = {(r['lang'], r['word']): r['kind'] for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE)}
+        for (lang, w), k in kind.items():
+            if lang == 'en' and k == 'verb':
+                self.assertNotRegex(w, r'^\w+(s|ed|ing)\b|^to |^(came|gave|was|were|have) ', w)
+        for wrong, right in (('makes me lie down', 'go'), ('came to', 'come'), ('gave', 'given'), ('was', 'given'), ('given', 'gave'), ('done', 'created'), ('to obey', 'send')):
+            self.assertFalse(form_fits(kind['en', wrong], kind['en', right]), (wrong, right))
+        for wrong, right in (('created', 'given'), ('created', 'gave'), ('commanded', 'loved'), ('walk', 'go')):
+            self.assertTrue(form_fits(kind['en', wrong], kind['en', right]), (wrong, right))
+        polite = '\u062f\u06cc\u062c\u0626\u06d2', '\u062c\u0627\u0624'  # please give; go (to a friend)
+        self.assertFalse(form_fits(kind['ur', polite[0]], kind['ur', polite[1]]))
+
+
 class TestTheSenses(unittest.TestCase):
     """Words that a learner could defend for each other, found by reading every list of taught words, share a sense in choices.tsv."""
     NEAR = {'zh': ('\u4e07\u6c11 \u4e16\u4eba', '\u4e16\u4e0a \u5730\u4e0a', '\u4e07\u6c11 \u56fd\u5ea6'), 'en': ('world nations', 'men world', 'with beside', 'Then Therefore', 'made done', 'soul life'),
@@ -271,11 +318,14 @@ class TestTheRules(unittest.TestCase):
                   'twice': [], 'pools': {'a/meaning': ['b', 'c'], 'a/gap': ['b', 'c'], 'a/listen': ['b', 'c']},
                   'verses': {'Jhn.1.4': {'ref': 'Jhn.1.4', 'text': 'vida luz valle Dios', 'pieces': [{'text': 'vida luz '}, {'text': 'valle Dios'}], 'line': {'text': 'life light'}}}}
         opt = lambda i, shown: dict(self.d['items'][i], shown=shown)
+        seen = {'of': 'Jhn.1.4', 'place': 'John 1:4 PDT', 'whole': 'vida luz valle Dios', 'after': 'vida life John 1:4 PDT vida luz valle Dios'}
         base = {'where': 'x', 'level': 'new', 'script': 's', 'type': 'choice', 'prompt': '', 'right': 'a', 'near': 2, 'met': 2}
-        self.d['questions'] = [dict(base, key='a/meaning', card='vida', options=[opt('a', 'life'), opt('b', 'light'), opt('c', 'lowland')]),
-                               dict(base, key='a/gap', card='John 1:4 En Él estaba la ? In Him was life', options=[opt('a', 'vida'), opt('b', 'luz'), opt('c', 'valle')]),
-                               dict(base, key='v/build0', type='order', hint='In Him was life', heard=True, tiles=[{'t': 'En Él'}, {'t': 'la vida'}]),
-                               dict(base, key='a/type', type='typed', item=self.d['items']['a'])]
+        self.d['questions'] = [dict(base, **seen, key='a/meaning', card='vida', options=[opt('a', 'life'), opt('b', 'light'), opt('c', 'lowland')]),
+                               dict(base, **seen, key='a/gap', card='John 1:4 En Él estaba la ? In Him was life', options=[opt('a', 'vida'), opt('b', 'luz'), opt('c', 'valle')]),
+                               dict(base, key='v/build0', type='order', hint='In Him was life', heard=True, **dict(seen, after='En Él la vida. John 1:4 PDT'), top='John 1:4 PDT', look='En Él la vida.', also=[], tiles=[{'t': 'En Él', 'shown': 'En Él'}, {'t': 'la vida.', 'shown': 'la vida.'}]),
+                               dict(base, key='p/order', type='order', hint='I go to church every week.', heard=True, top='', look='', after='Cada semana voy a la iglesia', also=[['voy a la iglesia', 'Cada semana']],
+                                    tiles=[{'t': 'Cada semana', 'shown': 'Cada semana'}, {'t': 'voy a la iglesia', 'shown': 'voy a la iglesia'}]),
+                               dict(base, **seen, key='a/type', type='typed', item=self.d['items']['a'])]
 
     def found(self, change):
         d = copy.deepcopy(self.d)
@@ -307,6 +357,15 @@ class TestTheRules(unittest.TestCase):
                 ('the pieces are not the verse', lambda d: d['verses']['Jhn.1.4']['pieces'].pop()),
                 ('nothing to order, or no help', q(2, hint='')),
                 ('more than one order can be right', q(2, heard=False)),
+                ('the verse to build is not named', q(2, top='')),
+                ('the verse cannot be looked at again', q(2, look='')),
+                ('a verse in an order its Bible does not have', q(2, also=[['la vida.', 'En \u00c9l']])),
+                ('a part has lost its mark', lambda d: d['questions'][2]['tiles'][1].update(shown='la vida')),
+                ('another order has other parts', q(3, also=[['voy', 'Cada semana']])),
+                ('after a miss the verse and its Bible are not named', q(0, after='vida life vida luz valle Dios')),
+                ('after a miss the verse is not shown', q(1, after='vida life John 1:4 PDT')),
+                ('after a miss the answer is not shown', q(0, after='John 1:4 PDT vida luz valle Dios')),
+                ('after a miss the answer is not shown', q(3, after='Cada semana')),
                 ('two words could be typed', item('c', en='the life')),
                 ('not one right answer', q(0, right='z')),
                 ('what we believe is marked as wrong', lambda d: (q(0, prompt2='Pick your reply.')(d), option(0, 1, id='phrase:kami-no-ko')(d))),
