@@ -197,6 +197,7 @@ class Page(unittest.TestCase):
         # the "Japanese and English" layout: it has the Greek interlinear and Word Study open (a new reader's layout has neither)
         if not first_visit:
             page.add_init_script("try { if (!localStorage.getItem('ws.layoutName')) localStorage.setItem('ws.layoutName', '\"nichiei\"'); } catch (e) {}")
+            page.add_init_script("try { if (!localStorage.getItem('ws.at')) localStorage.setItem('ws.at', '[\"Jhn\",1,1]'); } catch (e) {}")   # the reader's own place; a first visit opens at John 3:16
         self.errors = []
         page.on("pageerror", lambda e: self.errors.append(str(e)))
         page.goto(self.url + query)
@@ -358,7 +359,7 @@ class Page(unittest.TestCase):
             self.assertEqual(self.errors, [], query)
             page.close()
         page = self.open("?ref=Rom.8.28&lang=en")
-        self.assertIsNone(page.evaluate("WS.store.get('ws.at', null)"))
+        self.assertEqual(page.evaluate("WS.store.get('ws.at', null)"), ["Jhn", 1, 1])
         self.assertIn("ref=Rom.8.28", page.url)
         page.evaluate("Object.defineProperty(navigator, 'clipboard', { value: { writeText: s => { window.copied = s; return Promise.resolve(); } } })")
         page.click("#rail [data-copyref]")
@@ -597,7 +598,7 @@ class Page(unittest.TestCase):
         page.goto(self.url + "?lang=zh")
         page.wait_for_selector(".dv-tab")
         self.assertEqual(page.get_attribute("#prevCh", "aria-label"), "Previous chapter")
-        self.assertEqual(page.inner_text("#chLabel"), "John 1:1")
+        self.assertEqual(page.inner_text("#chLabel"), "John 3:16")   # a first visit
         page.close()
 
     def test_report_a_wrong_line_opens_the_site_feedback_with_the_language(self):
@@ -616,7 +617,7 @@ class Page(unittest.TestCase):
         self.assertEqual(len(sent), 1)
         self.assertTrue(sent[0].startswith("[workspace ui zh] "), sent[0])
         self.assertIn("中文 (zh)", sent[0])
-        self.assertIn("约翰福音 1:1", sent[0])
+        self.assertIn("约翰福音 3:16", sent[0])
         page.close()
 
     def test_the_menu_fits_a_320_pixel_screen(self):

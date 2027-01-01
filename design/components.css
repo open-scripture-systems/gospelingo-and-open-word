@@ -376,6 +376,7 @@ html.owsbig .ows-page p, html.owsbig .ows-page li, html.owsbig .ows-page td { li
 .ows-hero .ows-in { display: grid; gap: var(--sp-5); justify-items: start; }
 .ows-page h1.ows-statement-h { max-width: 21ch; font-size: var(--fs-statement) !important; font-weight: 600 !important; line-height: var(--lh-display) !important; }
 .ows-hero .ows-row { align-items: center; gap: var(--sp-4) var(--sp-6); }
+@media (max-width: 480px) { .ows-hero .ows-row { flex-direction: column; align-items: flex-start; } }  /* two rows from the start: with the fallback font they wrapped, and the page jumped when the font came */
 html:lang(ja) .ows-page h1.ows-statement-h, html.owsja .ows-page h1.ows-statement-h { max-width: 15em; font-size: clamp(28px, 4.4vw, 60px) !important; line-height: 1.35 !important; }
 
 /* ---- Horizon (the home page, the group's owner 2026-12-14: the page "changes color from gray to dark blue", "a big

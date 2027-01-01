@@ -13,7 +13,7 @@ import test_workspace as tw
 from test_workspace import sync_playwright, DATA
 
 
-JAPANESE = "try { if (localStorage.getItem('ows-lang') === null) localStorage.setItem('ows-lang', 'ja'); } catch (e) {}"   # these tests read the Japanese page
+JAPANESE = "try { if (localStorage.getItem('ows-lang') === null) localStorage.setItem('ows-lang', 'ja'); } catch (e) {}" + tw.AT_JOHN_1   # these tests read the Japanese page
 
 
 @unittest.skipUnless(sync_playwright and (DATA / "manifest.json").exists(), "needs Playwright and built data")

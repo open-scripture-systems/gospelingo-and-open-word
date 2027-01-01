@@ -24,7 +24,8 @@ button { cursor: pointer; }
 .icon:hover { background: var(--accent-soft); }
 #cmd { flex: 1 1 160px; min-width: 140px; }
 .lay .ows-select { max-width: 13em; }
-@media (max-width: 1439px) { #layLabel, #brandSub { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media (max-width: 1199px) { #layLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media (max-width: 1439px) { #brandSub { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 #cmdBox { width: 100%; height: var(--ctl); padding: 0 var(--sp-3); border: 1px solid var(--field-line); border-radius: var(--r-sm); background: var(--panel); font-size: var(--fs-base); }
 .chap { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 600; }
 /* The language and text-size controls sit at the right end of the top bar, as on every page of the site (design/). */
@@ -106,7 +107,10 @@ html.owsbig .uidraft { zoom: var(--ows-big-zoom, 1.25); }
 @media (prefers-reduced-motion: reduce) { .ltoggle::before { transition: none; } }
 .status { min-height: 0; padding: 0 12px; font-size: var(--fs-sm); color: var(--mute); }
 .status:not(:empty) { padding: 4px 12px; border-bottom: 1px solid var(--line); }
-.body { flex: 1; display: flex; min-height: 0; }
+.body { flex: 1; display: flex; min-height: 0; position: relative; }
+/* Until the first tile has text (app.js, opened): a line of words instead of empty boxes. */
+.opening { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; margin: 0; padding: var(--sp-4); color: var(--mute); pointer-events: none; }
+.selbar:empty { visibility: hidden; }
 /* The rail: where am I (book and chapter), what can I open (four named menus), how it is shown. One level of
    menus; the few tools most readers use are in the menu that starts open, the rest are one choice away. */
 .rail { width: 264px; flex: none; overflow: auto; border-right: 1px solid var(--line); background: var(--panel); padding: var(--sp-2); }
@@ -217,7 +221,7 @@ mark.df { background: var(--diff); color: inherit; border-radius: 2px; box-shado
 .chips button, .chip { border: 1px solid var(--field-line); background: transparent; border-radius: var(--r-pill); padding: 3px 12px; font-size: var(--fs-sm); }
 .chips button[aria-pressed="true"]::before { content: "\2713\00a0"; }
 @media (pointer: coarse) { .chips button { min-height: var(--ctl); } }
-.chips button:hover { background: var(--accent-soft); }
+@media (hover: hover) { .chips button:hover { background: var(--accent-soft); } }  /* on a touch screen the last one touched would stay coloured, like a second choice */
 .draft { background: var(--warn-bg); border: 1px dashed var(--warn-line); border-radius: 6px; padding: 8px; }
 .draft .tag { font-weight: 700; color: var(--warn); }
 .rend { display: grid; grid-template-columns: minmax(6em, auto) 3em 1fr; gap: 2px 8px; align-items: center; margin-top: 6px; }
@@ -305,6 +309,7 @@ a { color: var(--accent); }
   #cmdBox { padding: 0 var(--sp-2); }
   .top .bigbtn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .body { position: relative; }
+  .rail:empty { display: none; }
   .rail { position: absolute; z-index: 20; top: 0; bottom: 0; left: 0; width: min(300px, 88vw); box-shadow: 4px 0 18px var(--ows-shadow); }
   /* the bottom padding keeps the last line of a tile clear of the floating Feedback button */
   .pane { padding: 6px 8px 72px; }
