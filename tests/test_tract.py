@@ -15,7 +15,6 @@ import build_tract  # noqa: E402
 CARDS = os.path.join(ROOT, 'frontends', 'tract', 'cards')
 PAGE = os.path.join(ROOT, 'frontends', 'home', 'tract.html')
 KOUGO = os.path.join(ROOT, 'data', 'raw', 'jpn-kougo', 'jpn-kougo.osis.xml')
-BSB = os.path.expanduser('~/coding/chapter-and-verse/sources/BSB.json')  # SOURCES.md, BSB row: not committed here
 BANNED = re.compile(r'pok[eé]mon|ポケモン|ポケットモンスター|nintendo|任天堂|ニンテンドー|niantic|ナイアンティック|game ?freak|ゲームフリーク|'
                     r'pikachu|ピカチュウ|creatures inc|株式会社ポケモン', re.I)
 JA = ['ノーマル', 'かくとう', 'ひこう', 'どく', 'じめん', 'いわ', 'むし', 'ゴースト', 'はがね',
@@ -219,16 +218,8 @@ class Verses(unittest.TestCase):
             self.assertEqual(st['verse'], re.sub(r'<[^>]+>', '', src), st['ref'])
 
     def test_english_source(self):
-        if not os.path.exists(BSB):
-            self.skipTest('BSB.json is not on this machine')
-        with open(BSB, encoding='utf8') as f:
-            books = {b['name']: b for b in json.load(f)['books']}
-        name = {'John': 'John', 'Rom': 'Romans'}
+        """The English verses are held to the one BSB text in tests/test_bsb_one_edition.py."""
         self.assertEqual(len(self.g['en']['steps']), 4)
-        for st in self.g['en']['steps']:
-            b, c, v = st['ref'].split('.')
-            ch = next(x for x in books[name[b]]['chapters'] if x['chapter'] == int(c))
-            self.assertEqual(st['verse'], next(x['text'] for x in ch['verses'] if x['verse'] == int(v)), st['ref'])
 
 
 if __name__ == '__main__':

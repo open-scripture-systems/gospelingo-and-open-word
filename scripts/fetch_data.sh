@@ -30,6 +30,10 @@ mkdir -p data/raw/tbesg
 curl -sfL -o data/raw/tbesg/tbesg.txt "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/master/Lexicons/TBESG%20-%20Translators%20Brief%20lexicon%20of%20Extended%20Strongs%20for%20Greek%20-%20STEPBible.org%20CC%20BY.txt"
 mkdir -p data/raw/tipnr
 curl -sfL -o data/raw/tipnr/tipnr.txt "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/master/Proper%20Nouns/TIPNR%20-%20Translators%20Individualised%20Proper%20Names%20with%20all%20References%20-%20STEPBible.org%20CC%20BY.txt"
+# The BSB itself: the one text of every page (data/sources/bsb/edition.json has its checksum); the tables above only link words
+mkdir -p data/raw/bsb
+curl -sfL -o data/raw/bsb/bsb.txt https://bereanbible.com/bsb.txt
+PYTHONPATH=src python3 -m ows.bsb
 python3 -I scripts/bsb_xlsx_to_tsv.py data/raw/bsb_tables.xlsx data/raw/bsb.tsv
 PYTHONPATH=src python3 -m ows.build
 mkdir -p data/raw/xref data/raw/tn

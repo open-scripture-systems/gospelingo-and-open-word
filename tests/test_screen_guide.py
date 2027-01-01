@@ -85,7 +85,7 @@ class ScreenGuide(unittest.TestCase):
             self.assertEqual(j['saying'], j['saying'].strip(), (sid, j['ref']))
         self.assertGreater(n, 200)
 
-    @unittest.skipUnless(os.path.exists(export_screen_guide.BSB_TABLES), 'the Berean tables (data/raw/bsb.tsv) are not on this machine')
+    @unittest.skipUnless(os.path.exists(os.path.join(ROOT, 'data', 'raw', 'bsb', 'bsb.txt')), 'the BSB (data/raw/bsb/bsb.txt) is not on this machine')
     def test_english_sayings_are_the_berean_text_mark_for_mark(self):
         verses = export_screen_guide.verse_texts(None, only='bsb')['bsb']
         self.assertEqual(verses['Mat.9.9'], 'As Jesus went on from there, He saw a man named Matthew sitting at the tax '

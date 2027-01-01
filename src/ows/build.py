@@ -165,43 +165,10 @@ def bsb_items():
 
 
 def bsb_verses():
-    """Assemble BSB verse text (public domain) from the Berean tables, in BSB word order."""
-    path = os.path.join(RAW, 'bsb.tsv')
-    if not os.path.exists(path):
-        return []
-    verses, book, ch, vs = {}, None, 0, 0
-    with open(path, encoding='utf8') as f:
-        f.readline()
-        for line in f:
-            p = line.rstrip('\n').split('\t')
-            p += [''] * (23 - len(p))
-            if p[12]:
-                m = re.match(r'(.+) (\d+):(\d+)$', p[12].strip())
-                if m:
-                    book = BSB_TO_BOOK.get(m.group(1))
-                    ch, vs = int(m.group(2)), int(m.group(3))
-            if not book or not p[2].strip().isdigit():
-                continue
-            eng = p[18].strip()
-            if eng in ('-', 'vvv', '. . .'):
-                eng = ''
-            eng = re.sub(r'\bvvv\b', '', eng)  # the table's marker for "no English word here" also sits inside brackets: ( vvv
-            # The End text column closes a quotation or sets a dash after the word. The dash is written as a comma here.
-            # [\u2019\u2019] there marks a chapter that ends inside a speech (the BSB prints no mark), and [\u201c] in the opening
-            # column one that begins inside a speech (the BSB prints the mark, without the brackets: John 15:1).
-            end = re.sub(r'<[^>]*>|\[\u2019+\]', '', p[22]).strip().replace('\u2014', ',')
-            piece = re.sub(r'[\[\]{}]', '', p[17].strip() + eng + p[19].strip() + p[20].strip() + end).strip()
-            if piece:
-                verses.setdefault((book, ch, vs), []).append((int(p[2]), piece))
-    out = []
-    for (b, c, v), parts in verses.items():
-        text = ' '.join(x for _, x in sorted(parts))
-        text = re.sub(r'<span class=\|reftext\|>.*?</span>|<[^>]*>', '', text)  # the tables carry display markup
-        text = re.sub(r'\s+([,.;:!?\u2019\u201d)])', r'\1', text)
-        text = re.sub(r'([\u2018\u201c(])\s+', r'\1', text)
-        text = re.sub(r'\s*\u2014\s*', ', ', text).rstrip()  # any other dash in the table: a comma, as above
-        out.append((b, BOOKS.index(b), c, v, re.sub(r'\s+', ' ', text).strip()))
-    return out
+    """The New Testament of the one BSB text (src/ows/bsb.py), as (book, number of the book, chapter, verse, text), for the
+    comparison page, which writes a comma for a dash."""
+    from . import bsb
+    return [(b, BOOKS.index(b), c, v, re.sub(r'\s*\u2014\s*', ', ', t).rstrip()) for (b, c, v), t in bsb.verses().items() if b in BOOKS]
 
 
 SCHEMA = '''

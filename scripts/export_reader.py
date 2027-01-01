@@ -14,6 +14,7 @@ from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'src'))
+from ows import bsb  # noqa: E402
 from ows.build import BOOKS, BSB_NAMES, RAW, strong_key  # noqa: E402
 from ows.hebrew import BSB_OT, OT  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, 'scripts', 'translit'))
@@ -40,7 +41,11 @@ def english(p):
     end = re.sub(r'\[\u2019+\]', '', clean(p[22]))
     if re.match(r'\[?\w', end):
         end = ' ' + end
-    plain = [re.sub(r'\s+', ' ', re.sub(r'[\[\]{}]', '', x)) for x in (clean(p[17]), word, clean(p[19]) + clean(p[20]) + end)]
+    word = re.sub(r'\. \. \.\s*(?=\w)|(?<=\w)\s*\. \. \.|^\. \. \.\s*(?=\))', '', word)   # the same marker before a number: ". . . 40,500" (Numbers 26:18)
+    before = clean(p[17])
+    if re.match(r'\(\s*-$', word):                # a bracket on a word without English: "( -" (John 4:8)
+        before, word = before + '(', ''
+    plain = [re.sub(r'\s+', ' ', re.sub(r'[\[\]{}]', '', x)) for x in (before, word, clean(p[19]) + clean(p[20]) + end)]
     return plain[0], plain[1].strip(), plain[2]
 
 
@@ -63,6 +68,13 @@ def with_marks(rows):
     if opening and last is not None:
         out[last][1] += opening
     return out
+
+
+def numbers(rows, text):
+    """The rows of one verse with its numbers as the BSB prints them: the tables leave out the comma of 74,600 in 49 verses."""
+    printed = {n.replace(',', ''): n for n in re.findall(r'\d{1,3}(?:,\d{3})+', text)}
+    return [[place, re.sub(r'(?<![\d,])\d{4,}(?!,?\d)', lambda m: printed.get(m.group(0), m.group(0)), eng), *rest]
+            for place, eng, *rest in rows]
 
 
 def hebrew_keys():
@@ -119,14 +131,14 @@ def main():
             chapters[(book, ch)]['verses'][vs].append((int(p[2]), eng, orig, tr, p[9].strip(), key, int(own) if own.isdigit() else int(p[2])))
     os.makedirs(OUT, exist_ok=True)
     count, total = 0, 0
-    index = []
+    index, printed = [], bsb.verses()
     for book in order:
         code, n = NAME_TO_CODE[book], 0
         for (b, c), data in sorted((k, v) for k, v in chapters.items() if k[0] == book):
             parses, seen, verses = [], {}, []
             for v in sorted(data['verses']):
                 rows, place = [], []
-                for _, eng, orig, tr, parse, key, own in with_marks(sorted(data['verses'][v])):
+                for _, eng, orig, tr, parse, key, own in numbers(with_marks(sorted(data['verses'][v])), printed.get((code, c, v), '')):
                     if not orig and not eng:
                         continue
                     if parse not in seen:
