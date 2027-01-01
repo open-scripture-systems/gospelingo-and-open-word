@@ -1117,18 +1117,18 @@ window.owsLearn.ready('./', function () {
     var rd = it.x.reading, all = rd && v.whole.reading ? v.whole.reading.split(rd).length - 1 : 0;
     return all > 1 || stands(labelText(v) + ' ' + (v.line ? v.line.text : '') + ' ' + v.pieces.map(function (p) { return p.meaning || ''; }).join(' '), it.x.text);
   }
-  /* A missing word is asked only when it is a fair question: two wrong choices that the learner has met, of the same kind (a noun among verbs is found
+  /* A missing word is asked only when it is a fair question: two wrong choices that the learner has met, of the same kind and form (a noun among verbs is found
      by its place), that do not stand in the verse, and the answer nowhere else on the screen. In a first lesson every word met stands in the verse, so the right choice would be the only known one.
      Then the same word is asked in a way this lesson has not used yet, where the other words of the verse are the choices. */
   function gapOr(steps, v, it, make) {
     var wrong = wrongFor(it, 'gap', v);
-    if (wrong.length > 1 && wrong.every(function (x) { return met(x) && family(x) === family(it); }) && wrong.some(function (x) { return alike(shownLength(x, 'gap'), shownLength(it, 'gap')); }) && !readable(v, it)) return steps.push(make());
+    if (wrong.length > 1 && wrong.every(function (x) { return met(x) && sameForm(it, x); }) && wrong.some(function (x) { return alike(shownLength(x, 'gap'), shownLength(it, 'gap')); }) && !readable(v, it)) return steps.push(make());
     var kind = kinds(it).filter(function (k) { return k !== 'order' && !((k === 'meaning' || k === 'say') && printed(it)) && !steps.some(function (st) { return st.key === it.id + '/' + k; }); }).pop();
     if (kind) steps.push(question(it, kind));
   }
-  /* Words that would read well in the gap although the verse says another one: "He gave His one and only gift" (John 3:16). */
-  var ALSO_FITS = { 'Jhn.3.16': ['gift'] };
-  function alsoFits(v, t) { return !!v && (ALSO_FITS[v.ref] || []).indexOf(String(t).toLowerCase()) >= 0; }
+  /* Words that are never a wrong choice in a gap of this verse (data/meanings/also-fits.tsv): the line would be true too, "He gave His one and only gift", or
+     false about God, "He created His one and only Son". */
+  function alsoFits(v, t) { return !!v && ((((PAIRS && PAIRS.fits) || {})[CODE] || {})[v.ref] || []).indexOf(String(t).toLowerCase()) >= 0; }
   /* A verse shown as one choice of three: a quotation that opens here and closes in a later verse would mark it. */
   function looseQuote(s) {
     [['\u201c', '\u201d'], ['\u300c', '\u300d'], ['\u300e', '\u300f'], ['\u00ab', '\u00bb']].forEach(function (q) {
@@ -1139,10 +1139,13 @@ window.owsLearn.ready('./', function () {
   /* The kind of a word and its senses (data/meanings/choices.tsv). One family: a name is a noun, and a participle is used as an adjective. */
   function choiceOf(x) { return (((PAIRS && PAIRS.choice) || {})[CODE] || {})[x.x.text.toLowerCase()] || ['', '']; }
   function family(x) { var k = choiceOf(x)[0].split('-')[0]; return k === 'name' ? 'noun' : k === 'part' ? 'adj' : k; }
-  function sameSense(a, b) { var s = choiceOf(a)[1].split(','); return choiceOf(b)[1].split(',').some(function (w) { return !!w && w !== 'dark' && s.indexOf(w) >= 0; }); }  /* 救 and 拯救, both to save */
+  /* In a gap the form counts too: "He are my soul" or "el sendas" can be ruled out by grammar alone. A verb of the same form, a noun of the same gender and number where the language marks them. */
+  function sameForm(a, b) { var f = family(a), formed = /^(noun|verb)-/; return f === family(b) && (!(f === 'noun' || f === 'verb') || !formed.test(choiceOf(a)[0]) && !formed.test(choiceOf(b)[0]) || choiceOf(a)[0] === choiceOf(b)[0] || /name/.test(choiceOf(a)[0] + choiceOf(b)[0])); }
+  function sameSense(a, b) { var s = choiceOf(a)[1].split(','); return choiceOf(b)[1].split(',').some(function (w) { return !!w && w !== 'dark' && w !== 'good' && s.indexOf(w) >= 0; }); }  /* 救 and 拯救, both to save */
   /* The sense "divine" is on every name of God, of His Son and of His Spirit: they are never choices against each other, and never a wrong choice in
      a gap. "Jesus" crossed out where the verse says "LORD" would teach something false. "dark" (sin, death, evil, to condemn) is never a wrong choice in a gap
-     either: "the evil of God is eternal life" is a line nobody should read here. */
+     either: "the evil of God is eternal life" is a line nobody should read here. And where the missing word is dark, a good one (life, righteousness, to believe)
+     is never a wrong choice: "lead us not into righteousness". */
   /* Does this word stand in the text? Whole words only, where the writing has spaces: "en" does not stand in "enviar". */
   function stands(text, w) {
     w = String(w).toLowerCase(); text = String(text || '').toLowerCase();
@@ -1164,7 +1167,8 @@ window.owsLearn.ready('./', function () {
   function wrongFor(it, kind, verse, only, again) {
     var mine = choiceOf(it), long = shownLength(it, kind);
     var pool = Object.keys(ITEMS).map(function (id) { return ITEMS[id]; }).filter(function (x) { return x.id !== it.id && !x.alone && !!x.word === !!it.word && !!x.whole === !!it.whole && (it.x.avoid || []).indexOf(x.id) < 0 && (x.x.avoid || []).indexOf(it.id) < 0 && !sameSense(it, x) && !(verse && (times(verse, x.x.text) || heardIn(verse, x.x))) &&
-      !(kind === 'gap' && (alsoFits(verse, x.x.text) || /(^|,)(divine|dark)(,|$)/.test(choiceOf(x)[1]) || stands(labelText(verse), x.x.text))) &&
+      !(kind === 'gap' && choiceOf(it)[0] && !only && !sameForm(it, x)) &&
+      !(kind === 'gap' && (alsoFits(verse, x.x.text) || /(^|,)(divine|dark)(,|$)/.test(choiceOf(x)[1]) || /(^|,)dark(,|$)/.test(mine[1]) && /(^|,)good(,|$)/.test(choiceOf(x)[1]) || stands(labelText(verse), x.x.text))) &&
       !(MORE && it.word && enWords(x.en).some(function (w) { return enWords(it.en).indexOf(w) >= 0; })); });  /* hand-cut words and verse units together: "all" and "All" would both be right */
     var mode = script(), unit = UNITOF[it.group], ring = function (f) { return function () { return pool.filter(f).map(function (x) { return x.id; }); }; };
     var fits = function (x) { return alike(long, shownLength(x, kind)); }, kin = function (x) { return !!mine[0] && family(x) === family(it); }, cousin = function (x) { return !/^(noun|verb)?$/.test(family(it)) && !/^(noun|verb)?$/.test(family(x)); }, twin = function (x) { return !!mine[0] && choiceOf(x)[0] === mine[0]; };
@@ -1185,7 +1189,7 @@ window.owsLearn.ready('./', function () {
     /* three choices (three good ones are enough); two when a missed question returns, and for a new word while hardly another word has been met */
     var known = it.whole || pool.filter(met).length > 1 ? 2 : 1;
     var sets = QD.buildOptions({ answer: it.id, seed: it.id + '/' + kind + '/' + said,
-      distinctBy: function (id) { var x = ITEMS[id]; return ['m:' + (plainMeaning(x.en) || x.en).toLowerCase(), 't:' + x.x.text.toLowerCase(), 'k:' + kanaOf(x.x)].concat(choiceOf(x)[1].split(',').filter(Boolean).map(function (w) { return 's:' + w; })); },
+      distinctBy: function (id) { var x = ITEMS[id]; return ['m:' + (plainMeaning(x.en) || x.en).toLowerCase(), 't:' + x.x.text.toLowerCase(), 'k:' + kanaOf(x.x)].concat(choiceOf(x)[1].split(',').filter(function (w) { return w && w !== 'good'; }).map(function (w) { return 's:' + w; })); },
       tiers: [{ name: 'again', wrongOptions: 1, rings: rings }, { name: 'new', wrongOptions: known, rings: rings }, { name: 'learning', wrongOptions: 2, rings: rings }, { name: 'settled', wrongOptions: 2, rings: near.concat(rings) }] });
     return sets.distractors[again ? 'again' : levelOf(it)].map(function (id) { return ITEMS[id]; });
   }
@@ -1590,7 +1594,7 @@ window.owsLearn.ready('./', function () {
       }
       return verseLabel(v) + urLines(u.join(CUR.join), ro.join(' '), 'lg') + '<p class="lr-en" lang="' + ML + '">' + esc(pool ? p.meaning : v.pieces.map(function (x) { return x.meaning; }).join(' ')) + '</p>';
     };
-    return choice({ key: it.id + '/gap', check: ck, verse: true, prompt: T(pool ? 'gapSmall' : 'gap'), card: card, options: function (again) { return [it].concat(wrongFor(it, 'gap', pool ? p : v, pool, again)).map(filling(it)); },
+    return choice({ key: it.id + '/gap', check: ck, verse: true, prompt: T(pool ? 'gapSmall' : 'gap'), card: card, options: function (again) { return [it].concat(wrongFor(it, 'gap', pool ? Object.assign({ ref: v.ref }, p) : v, pool, again)).map(filling(it)); },
       right: it.id, answer: function () { return answerOf(it); }, speak: pool ? p.text : v.text });
   }
   function urduLesson(r) {

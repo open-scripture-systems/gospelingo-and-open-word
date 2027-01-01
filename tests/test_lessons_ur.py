@@ -184,7 +184,7 @@ class TestTheUrduPairs(unittest.TestCase):
                     if a['text'].lower() == b['text'].lower() or not split(a['meaning']) & split(b['meaning']) or frozenset((a['text'], b['text'])) in apart:
                         continue
                     sa, sb = C[a['text'].lower()][1], C[b['text'].lower()][1]
-                    self.assertTrue(sa and sa == sb, (f, t, a['text'], a['meaning'], b['text'], b['meaning']))
+                    self.assertTrue((set(sa.split(',')) & set(sb.split(','))) - {'', 'dark', 'good'}, (f, t, a['text'], a['meaning'], b['text'], b['meaning']))
 
 
 SMALL = {bare(x) for x in 'کے کا کی کو ہمیں اُنہیں یہ دو دیا کرنا ہونا دینا ہے ہیں جاتے کرتے مُجھے گئیں جائے'.split()} | {'la', 'por', 'de', 'cosas', 'las', 'que', 'mi', 'dé', 'sido', 'ha'}

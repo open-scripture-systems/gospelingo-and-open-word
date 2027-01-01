@@ -314,6 +314,7 @@ HAND_MEANINGS = sourced_meanings()
 # "life is eternal" for "es vida eterna", or nothing. data/meanings/README.md says where the words of these phrases come from.
 PIECES_FILE = os.path.join(ROOT, 'data', 'meanings', 'pieces.tsv')
 CHOICES_FILE = os.path.join(ROOT, 'data', 'meanings', 'choices.tsv')
+FITS_FILE = os.path.join(ROOT, 'data', 'meanings', 'also-fits.tsv')
 SOUNDS_FILE = os.path.join(ROOT, 'data', 'meanings', 'ja-words.tsv')
 
 
@@ -343,6 +344,16 @@ def choice_words():
     with open(CHOICES_FILE, encoding='utf8') as f:
         for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
             out.setdefault(r['lang'], {})[r['word'].lower()] = [r['kind'], r['sense']]
+    return out
+
+
+def also_fits():
+    """{language: {ref: [word in small letters]}} from data/meanings/also-fits.tsv: words that are never a wrong choice in a gap of this verse,
+    because the line would be true too ("The LORD is my light") or would say something false about God ("He created His one and only Son")."""
+    out = {}
+    with open(FITS_FILE, encoding='utf8') as f:
+        for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
+            out.setdefault(r['lang'], {})[r['ref']] = [w.lower() for w in r['words'].split(' / ')]
     return out
 
 
@@ -692,6 +703,7 @@ def pairs(cs, jp, base_language):
         'hand': {k: {w: {c: x for c, x in by.items() if c in langs} for w, by in v.items()} for k, v in HAND_MEANINGS.items() if k in langs},
         'phrases': {k: {r: {c: x for c, x in by.items() if c in langs} for r, by in v.items()} for k, v in piece_meanings().items() if k in langs},  # no Urdu in a build without it
         'choice': {k: v for k, v in choice_words().items() if k in langs},
+        'fits': {k: v for k, v in also_fits().items() if k in langs},
         'sound': {k: v for k, v in word_sounds().items() if k in langs},
         'joined': {k: {c: x for c, x in v.items() if c in langs} for k, v in JOINED.items()}, 'key': KEY_WORDS,
         'negation': {k: v for k, v in PIECE_NEGATION.items() if k in langs},
